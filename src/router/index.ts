@@ -7,6 +7,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/Home.vue'),
     meta: { title: 'Dashboard' },
   },
+  {
+    path: '/market',
+    name: 'market',
+    component: () => import('../views/Market.vue'),
+    meta: { title: '市场数据' },
+  },
 ]
 
 export const router = createRouter({

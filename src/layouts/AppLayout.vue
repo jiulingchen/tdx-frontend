@@ -4,6 +4,7 @@
       <div class="brand">TDX</div>
       <el-menu :default-active="activePath" router class="app-menu">
         <el-menu-item index="/">首页</el-menu-item>
+        <el-menu-item index="/market">市场数据</el-menu-item>
       </el-menu>
     </el-aside>
     <el-container>
@@ -28,7 +29,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import Breadcrumbs from '../components/Breadcrumbs.vue'
-import '@element-plus/theme-chalk/dark/css-vars.css'
+import 'element-plus/theme-chalk/dark/css-vars.css'
 
 const route = useRoute()
 const activePath = computed(() => route.path)
