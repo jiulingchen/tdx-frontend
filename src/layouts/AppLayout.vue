@@ -5,6 +5,7 @@
       <el-menu :default-active="activePath" router class="app-menu">
         <el-menu-item index="/">首页</el-menu-item>
         <el-menu-item index="/market">市场数据</el-menu-item>
+        <el-menu-item index="/table-demo">表格演示</el-menu-item>
       </el-menu>
     </el-aside>
     <el-container>

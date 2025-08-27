@@ -13,6 +13,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/Market.vue'),
     meta: { title: '市场数据' },
   },
+  {
+    path: '/table-demo',
+    name: 'table-demo',
+    component: () => import('../views/TableDemo.vue'),
+    meta: { title: '通用表格演示' },
+  },
 ]
 
 export const router = createRouter({
