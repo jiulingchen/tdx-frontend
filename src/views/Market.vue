@@ -21,6 +21,7 @@
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import * as echarts from 'echarts'
+import { marketApi } from '../api/market'
 
 const chartRef = ref<HTMLDivElement | null>(null)
 let chart: echarts.ECharts | null = null
@@ -50,14 +51,8 @@ function setData(dates: string[], candles: number[][]) {
 }
 
 async function fetchOhlcv(): Promise<{ dates: string[]; candles: number[][] }> {
-  const base = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
-  // 后端多市场OHLCV接口（示例）：/api/multi-market/api/multi-market/ohlcv?symbol=...&limit=...
-  const url = `${base}/api/multi-market/api/multi-market/ohlcv?symbol=${encodeURIComponent(symbol.value)}&limit=${limit.value}`
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  // 期望返回 { bars: [{time, open, high, low, close}, ...] } 或类似
-  const json = await res.json().catch(() => ({}))
-  const bars = (json.bars || json.data || []).slice(-limit.value)
+  const json = await marketApi.ohlcv(symbol.value, limit.value).catch(() => null)
+  const bars = (json?.bars || json?.data || []).slice?.(-limit.value) || []
   if (!bars || !Array.isArray(bars) || bars.length === 0) {
     // 退化：生成演示数据
     const now = Date.now()

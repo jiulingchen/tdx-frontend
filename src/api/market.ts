@@ -1,4 +1,5 @@
 import http from './http'
+import { defaultCache } from '../utils/cache'
 
 export interface OhlcvBar {
   time?: string
@@ -15,7 +16,11 @@ export interface OhlcvBar {
 
 export const marketApi = {
   async ohlcv(symbol: string, limit = 200) {
+    const key = `ohlcv:${symbol}:${limit}`
+    const hit = defaultCache.get(key)
+    if (hit) return hit
     const res = await http.get('/api/multi-market/api/multi-market/ohlcv', { params: { symbol, limit } })
+    defaultCache.set(key, res.data)
     return res.data
   },
   async health() {
