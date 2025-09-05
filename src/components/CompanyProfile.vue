@@ -79,18 +79,23 @@
           <pre class="raw">{{ relatedSectionPreview }}</pre>
         </div>
         <div v-else>
-          <el-timeline>
-            <el-timeline-item v-for="(c, i) in companies" :key="i" :timestamp="c.date" placement="top">
-              <el-card>
-                <div class="row"><span class="label">名称</span><span class="val name">{{ c.name }}</span></div>
-                <div class="row"><span class="label">关联关系</span><el-tag :type="tagType(c.relationship)" size="small">{{ c.relationship }}</el-tag></div>
-                <div class="row"><span class="label">持股比例</span><span class="val">{{ c.ownership || '-' }}</span></div>
-                <div class="row"><span class="label">投资期初</span><span class="val">{{ c.investBegin || '-' }}</span></div>
-                <div class="row"><span class="label">投资期末</span><span class="val">{{ c.investEnd || '-' }}</span></div>
-                <div class="row"><span class="label">主营业务</span><span class="val">{{ c.business || '-' }}</span></div>
-              </el-card>
-            </el-timeline-item>
-          </el-timeline>
+          <el-table :data="companies" border>
+            <el-table-column prop="date" label="截止日期" />
+            <el-table-column prop="name" label="关联方名称" />
+            <el-table-column prop="relationship" label="关联关系">
+              <template #default="scope">
+                <el-tag :type="tagType(scope.row.relationship)" size="small">{{ scope.row.relationship }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="ownership" label="所占比例(%)">
+              <template #default="scope">
+                {{ scope.row.ownership || '-' }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="investBegin" label="投资期初(元)" />
+            <el-table-column prop="investEnd" label="投资期末(元)" />
+            <el-table-column prop="business" label="主营业务" />
+          </el-table>
         </div>
       </div>
     </div>
@@ -321,7 +326,7 @@ watch(() => props.symbol, (s) => { if (s) void refresh() }, { immediate: true })
 // 关联企业片段预览供调试
 const relatedSectionPreview = computed(() => {
   const content = profile.value?.content || ''
-  const m = content.match(/^【4\.关联企业】\r?\n([\s\S]*?)(?=^【\d+\.|\Z)/m)
+  const m = content.match(/^[\s\u3000]*【[\s\u3000]*(?:4|四)[\s\u3000]*[\.\u3002、]?[\s\u3000]*关联企业[\s\u3000]*】\s*\r?\n([\s\S]*?)(?=^[\s\u3000]*【\s*\d+[\.\u3002、][^】]*】|\Z)/m)
   const s = m ? m[1].trim() : ''
   return s ? (s.length > 1200 ? s.slice(0, 1200) + '\n…' : s) : '（未截取到关联企业片段）'
 })
