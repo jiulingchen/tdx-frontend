@@ -1,37 +1,63 @@
-export interface CacheEntry<V> { value: V; expireAt: number }
+export interface CacheOptions {
+  ttlMs?: number
+  maxSize?: number
+  namespace?: string
+}
 
-export class TTLCache<K, V> {
-  private store = new Map<K, CacheEntry<V>>()
-  constructor(private ttlMs: number, private maxSize = 100) {}
+interface CacheEntry<T> {
+  value: T
+  expireAt: number
+}
 
-  get(key: K): V | undefined {
-    const entry = this.store.get(key)
-    if (!entry) return undefined
-    if (entry.expireAt < Date.now()) {
+export class SimpleCache {
+  private store = new Map<string, CacheEntry<any>>()
+  private ttlMs: number
+  private maxSize: number
+  private ns: string
+
+  constructor(options: CacheOptions = {}) {
+    this.ttlMs = options.ttlMs ?? 60_000
+    this.maxSize = options.maxSize ?? 500
+    this.ns = options.namespace ?? 'default'
+  }
+
+  private key(raw: any): string {
+    const s = typeof raw === 'string' ? raw : JSON.stringify(raw)
+    return `${this.ns}:${s}`
+  }
+
+  get<T>(k: any): T | undefined {
+    const key = this.key(k)
+    const e = this.store.get(key)
+    if (!e) return undefined
+    if (e.expireAt < Date.now()) {
       this.store.delete(key)
       return undefined
     }
-    // LRU: re-insert to mark recently used
-    this.store.delete(key)
-    this.store.set(key, entry)
-    return entry.value
+    return e.value as T
   }
 
-  set(key: K, value: V): void {
+  set<T>(k: any, v: T, ttlMs?: number): void {
+    const key = this.key(k)
     if (this.store.size >= this.maxSize) {
-      // evict least-recently-used (first inserted)
-      const firstKey = this.store.keys().next().value
-      if (firstKey !== undefined) this.store.delete(firstKey)
+      const it = this.store.keys().next()
+      if (!it.done) this.store.delete(it.value)
     }
-    this.store.set(key, { value, expireAt: Date.now() + this.ttlMs })
+    this.store.set(key, { value: v, expireAt: Date.now() + (ttlMs ?? this.ttlMs) })
   }
 
-  has(key: K): boolean {
-    return this.get(key) !== undefined
+  has(k: any): boolean {
+    return this.get(k) !== undefined
   }
 
-  delete(key: K): void { this.store.delete(key) }
-  clear(): void { this.store.clear() }
+  delete(k: any): void {
+    this.store.delete(this.key(k))
+  }
+
+  clear(): void {
+    this.store.clear()
+  }
 }
 
-export const defaultCache = new TTLCache<string, any>(30_000, 200)
+export const marketCache = new SimpleCache({ namespace: 'market', ttlMs: 30_000 })
+export const factorCache = new SimpleCache({ namespace: 'factor', ttlMs: 60_000 })

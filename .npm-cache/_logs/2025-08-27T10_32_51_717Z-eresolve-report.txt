@@ -1,0 +1,18 @@
+'Log files:
+/Users/shannon/workspace/tdx-frontend/.npm-cache/_logs/2025-08-27T10_32_51_717Z-debug-0.log
+
+# npm resolution error report
+
+While resolving: tdx-frontend@0.0.0
+Found: stylelint@16.23.1
+node_modules/stylelint
+  dev stylelint@"^16.23.1" from the root project
+
+Could not resolve dependency:
+peer stylelint@">= 11.x < 15" from stylelint-config-prettier@9.0.5
+node_modules/stylelint-config-prettier
+  dev stylelint-config-prettier@"^9.0.5" from the root project
+
+Fix the upstream dependency conflict, or retry
+this command with --force or --legacy-peer-deps
+to accept an incorrect (and potentially broken) dependency resolution.

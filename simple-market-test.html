@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单市场数据测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .result { margin: 10px 0; padding: 10px; border-radius: 4px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>简单市场数据测试</h1>
+    
+    <button onclick="testMarketOverview()">测试市场概览</button>
+    <button onclick="testStockList()">测试股票列表</button>
+    <button onclick="testQuote()">测试实时报价</button>
+    
+    <div id="results"></div>
+
+    <script>
+        function showResult(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `result ${type}`;
+            div.textContent = message;
+            results.appendChild(div);
+        }
+
+        async function testMarketOverview() {
+            showResult('开始测试市场概览...', 'info');
+            
+            try {
+                // 测试深市
+                const szResponse = await fetch('http://127.0.0.1:8000/api/market/list-paged?market=SZ&page=1&size=1');
+                const szData = await szResponse.json();
+                
+                // 测试沪市
+                const shResponse = await fetch('http://127.0.0.1:8000/api/market/list-paged?market=SH&page=1&size=1');
+                const shData = await shResponse.json();
+                
+                const result = `✅ 市场概览测试成功 - 深市: ${szData.count}只, 沪市: ${shData.count}只`;
+                showResult(result, 'success');
+                
+            } catch (error) {
+                showResult(`❌ 市场概览测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        async function testStockList() {
+            showResult('开始测试股票列表...', 'info');
+            
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/market/list-paged?market=SZ&page=1&size=5');
+                const data = await response.json();
+                
+                const result = `✅ 股票列表测试成功 - 总数: ${data.count}只, 当前页: ${data.items.length}只`;
+                showResult(result, 'success');
+                
+                // 显示前3只股票
+                data.items.slice(0, 3).forEach(stock => {
+                    showResult(`  ${stock.symbol} - ${stock.name} (${stock.market})`, 'info');
+                });
+                
+            } catch (error) {
+                showResult(`❌ 股票列表测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        async function testQuote() {
+            showResult('开始测试实时报价...', 'info');
+            
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/market/quote?symbol=000001&market=SZ');
+                const data = await response.json();
+                
+                const result = `✅ 实时报价测试成功 - ${data.symbol}: ￥${data.last} (${data.market})`;
+                showResult(result, 'success');
+                
+            } catch (error) {
+                showResult(`❌ 实时报价测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        // 页面加载完成后自动测试
+        window.addEventListener('load', () => {
+            showResult('页面加载完成，可以开始测试', 'info');
+        });
+    </script>
+</body>
+</html> 
+ 
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单市场数据测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .result { margin: 10px 0; padding: 10px; border-radius: 4px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>简单市场数据测试</h1>
+    
+    <button onclick="testMarketOverview()">测试市场概览</button>
+    <button onclick="testStockList()">测试股票列表</button>
+    <button onclick="testQuote()">测试实时报价</button>
+    
+    <div id="results"></div>
+
+    <script>
+        function showResult(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `result ${type}`;
+            div.textContent = message;
+            results.appendChild(div);
+        }
+
+        async function testMarketOverview() {
+            showResult('开始测试市场概览...', 'info');
+            
+            try {
+                // 测试深市
+                const szResponse = await fetch('http://127.0.0.1:8000/api/market/list-paged?market=SZ&page=1&size=1');
+                const szData = await szResponse.json();
+                
+                // 测试沪市
+                const shResponse = await fetch('http://127.0.0.1:8000/api/market/list-paged?market=SH&page=1&size=1');
+                const shData = await shResponse.json();
+                
+                const result = `✅ 市场概览测试成功 - 深市: ${szData.count}只, 沪市: ${shData.count}只`;
+                showResult(result, 'success');
+                
+            } catch (error) {
+                showResult(`❌ 市场概览测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        async function testStockList() {
+            showResult('开始测试股票列表...', 'info');
+            
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/market/list-paged?market=SZ&page=1&size=5');
+                const data = await response.json();
+                
+                const result = `✅ 股票列表测试成功 - 总数: ${data.count}只, 当前页: ${data.items.length}只`;
+                showResult(result, 'success');
+                
+                // 显示前3只股票
+                data.items.slice(0, 3).forEach(stock => {
+                    showResult(`  ${stock.symbol} - ${stock.name} (${stock.market})`, 'info');
+                });
+                
+            } catch (error) {
+                showResult(`❌ 股票列表测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        async function testQuote() {
+            showResult('开始测试实时报价...', 'info');
+            
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/market/quote?symbol=000001&market=SZ');
+                const data = await response.json();
+                
+                const result = `✅ 实时报价测试成功 - ${data.symbol}: ￥${data.last} (${data.market})`;
+                showResult(result, 'success');
+                
+            } catch (error) {
+                showResult(`❌ 实时报价测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        // 页面加载完成后自动测试
+        window.addEventListener('load', () => {
+            showResult('页面加载完成，可以开始测试', 'info');
+        });
+    </script>
+</body>
+</html> 

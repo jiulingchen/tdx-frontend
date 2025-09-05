@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  tdx-frontend-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NODE_ENV: development
+        VITE_APP_ENV: development
+        VITE_API_BASE_URL: http://127.0.0.1:8000
+        VITE_SENTRY_DSN: ""
+    ports:
+      - "5174:80"
+    environment:
+      - NODE_ENV=development
+    profiles:
+      - dev
+
+  tdx-frontend-staging:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NODE_ENV: production
+        VITE_APP_ENV: staging
+        VITE_API_BASE_URL: https://staging-api.example.com
+        VITE_SENTRY_DSN: ${SENTRY_DSN}
+    ports:
+      - "5175:80"
+    environment:
+      - NODE_ENV=production
+    profiles:
+      - staging
+
+  tdx-frontend-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NODE_ENV: production
+        VITE_APP_ENV: production
+        VITE_API_BASE_URL: https://api.example.com
+        VITE_SENTRY_DSN: ${SENTRY_DSN}
+    ports:
+      - "5176:80"
+    environment:
+      - NODE_ENV=production
+    profiles:
+      - prod
+
+  # Development with hot reload
+  tdx-frontend-dev-hot:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "5177:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    profiles:
+      - dev-hot 

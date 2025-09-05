@@ -1,6 +1,6 @@
 import { ref, shallowRef } from 'vue'
 
-export interface UseFetchOptions<TReq = any, TRes = any> {
+export interface UseFetchOptions<TReq = any> {
   immediate?: boolean
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   headers?: Record<string, string>
@@ -9,7 +9,7 @@ export interface UseFetchOptions<TReq = any, TRes = any> {
   baseURL?: string
 }
 
-export function useFetch<TRes = any, TReq = any>(url: string, options: UseFetchOptions<TReq, TRes> = {}) {
+export function useFetch<TRes = any, TReq = any>(url: string, options: UseFetchOptions<TReq> = {}) {
   const loading = ref(false)
   const data = shallowRef<TRes | null>(null)
   const error = shallowRef<any>(null)
@@ -25,7 +25,7 @@ export function useFetch<TRes = any, TReq = any>(url: string, options: UseFetchO
     return u.toString()
   }
 
-  const execute = async (override?: Partial<UseFetchOptions<TReq, TRes>>) => {
+  const execute = async (override?: Partial<UseFetchOptions<TReq>>) => {
     if (controller.value) controller.value.abort()
     controller.value = new AbortController()
 

@@ -2,10 +2,18 @@
   <div class="data-table">
     <div class="toolbar">
       <slot name="filters">
-        <el-input v-model="keyword" placeholder="关键字过滤" clearable style="width: 220px;" />
+        <el-input 
+          v-model="keyword" 
+          :placeholder="t('table.keyword')" 
+          clearable 
+          style="width: 220px;" 
+        />
       </slot>
       <el-dropdown class="ml8">
-        <el-button type="default">列显示<i class="el-icon-arrow-down el-icon--right" /></el-button>
+        <el-button type="default">
+          {{ t('table.columnDisplay') }}
+          <i class="el-icon-arrow-down el-icon--right" />
+        </el-button>
         <template #dropdown>
           <el-dropdown-menu>
             <el-dropdown-item v-for="col in internalColumns" :key="col.key" class="dropdown-item">
@@ -14,10 +22,16 @@
           </el-dropdown-menu>
         </template>
       </el-dropdown>
-      <el-button class="ml8" @click="exportCsv">导出 CSV</el-button>
+      <el-button class="ml8" @click="exportCsv">{{ t('table.exportCsv') }}</el-button>
     </div>
     <el-table :data="pagedData" border style="width: 100%">
-      <el-table-column v-for="col in visibleColumns" :key="col.key" :prop="col.key" :label="col.title" :width="col.width" />
+      <el-table-column 
+        v-for="col in visibleColumns" 
+        :key="col.key" 
+        :prop="col.key" 
+        :label="col.title" 
+        :width="col.width" 
+      />
     </el-table>
     <div class="pager">
       <el-pagination
@@ -27,6 +41,12 @@
         :page-sizes="[10, 20, 50, 100]"
         v-model:page-size="pageSize"
         v-model:current-page="currentPage"
+        :page-size-options="[
+          { label: '10', value: 10 },
+          { label: '20', value: 20 },
+          { label: '50', value: 50 },
+          { label: '100', value: 100 }
+        ]"
       />
     </div>
   </div>
@@ -34,6 +54,7 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 export interface TableColumn {
   key: string
@@ -47,6 +68,8 @@ const props = defineProps<{
   columns: TableColumn[]
   rowKey?: string
 }>()
+
+const { t } = useI18n()
 
 const keyword = ref('')
 const pageSize = ref(20)

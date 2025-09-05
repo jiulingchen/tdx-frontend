@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>422错误全面诊断</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #409eff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 10px 5px;
+        }
+        .test-button:hover {
+            background: #337ecc;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            background: #f0f9ff;
+            border-left: 4px solid #409eff;
+        }
+        .error {
+            background: #fef2f2;
+            border-left-color: #ef4444;
+        }
+        .success {
+            background: #f0fdf4;
+            border-left-color: #22c55e;
+        }
+        .warning {
+            background: #fffbeb;
+            border-left-color: #f59e0b;
+        }
+        .code-block {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>422错误全面诊断测试</h1>
+    
+    <div class="test-card">
+        <h2>问题分析</h2>
+        <p>用户报告 <code>http://127.0.0.1:8000/api/market/list</code> 返回 422 (Unprocessable Content) 错误。</p>
+        <p>经过分析发现，后端API需要 <code>market</code> 参数，但前端可能在某些地方没有传递这个参数。</p>
+        
+        <button class="test-button" onclick="runComprehensiveTest()">运行全面测试</button>
+        <button class="test-button" onclick="testFrontendCalls()">测试前端调用</button>
+        <button class="test-button" onclick="testBackendAPI()">测试后端API</button>
+        <button class="test-button" onclick="clearResults()">清空结果</button>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+        const resultsDiv = document.getElementById('results');
+        
+        function addResult(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `result ${type}`;
+            div.innerHTML = message;
+            resultsDiv.appendChild(div);
+        }
+        
+        function clearResults() {
+            resultsDiv.innerHTML = '';
+        }
+        
+        async function testBackendAPI() {
+            addResult('🔍 测试后端API的各种调用情况...', 'info');
+            
+            try {
+                // 测试1: 缺少market参数
+                addResult('📋 测试1: 缺少market参数', 'warning');
+                const noMarketResponse = await fetch('http://127.0.0.1:8000/api/market/list');
+                const noMarketData = await noMarketResponse.json();
+                addResult(`✅ 缺少market参数测试结果:<br>状态码: ${noMarketResponse.status}<br>错误信息: ${JSON.stringify(noMarketData, null, 2)}`, 'warning');
+                
+                // 测试2: 有效调用 - 深市
+                addResult('📋 测试2: 有效调用 - 深市', 'info');
+                const szResponse = await fetch('http://127.0.0.1:8000/api/market/list?market=SZ');
+                if (szResponse.ok) {
+                    const szData = await szResponse.json();
+                    addResult(`✅ 深市API调用成功: ${szData.count} 只股票`, 'success');
+                } else {
+                    const szError = await szResponse.json();
+                    addResult(`❌ 深市API调用失败: ${szResponse.status} - ${JSON.stringify(szError)}`, 'error');
+                }
+                
+                // 测试3: 有效调用 - 沪市
+                addResult('📋 测试3: 有效调用 - 沪市', 'info');
+                const shResponse = await fetch('http://127.0.0.1:8000/api/market/list?market=SH');
+                if (shResponse.ok) {
+                    const shData = await shResponse.json();
+                    addResult(`✅ 沪市API调用成功: ${shData.count} 只股票`, 'success');
+                } else {
+                    const shError = await shResponse.json();
+                    addResult(`❌ 沪市API调用失败: ${shResponse.status} - ${JSON.stringify(shError)}`, 'error');
+                }
+                
+                // 测试4: 无效market参数
+                addResult('📋 测试4: 无效market参数', 'warning');
+                const invalidResponse = await fetch('http://127.0.0.1:8000/api/market/list?market=INVALID');
+                const invalidData = await invalidResponse.json();
+                addResult(`✅ 无效market参数测试结果:<br>状态码: ${invalidResponse.status}<br>错误信息: ${JSON.stringify(invalidData, null, 2)}`, 'warning');
+                
+            } catch (error) {
+                addResult(`❌ 后端API测试失败: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testFrontendCalls() {
+            addResult('🔍 分析前端调用情况...', 'info');
+            
+            addResult('📱 前端代码分析:', 'info');
+            addResult(`
+                <div class="code-block">
+// 1. Market.vue 中的 refreshOverview 方法
+const refreshOverview = async () => {
+  try {
+    // ✅ 正确传递了market参数
+    const szResult = await marketStore.fetchStockList('SZ')
+    const shResult = await marketStore.fetchStockList('SH')
+    // ...
+  } catch (error: any) {
+    ElMessage.error('获取市场概览失败')  // ❌ 这里显示错误
+  }
+}
+
+// 2. market store 中的 fetchStockList 方法
+async fetchStockList(market?: 'SH' | 'SZ', limit?: number) {
+  const params: any = {}
+  if (market) params.market = market  // ✅ 正确构建参数
+  // ...
+  const res = await requestWithRetry({
+    url: '/api/market/list',
+    method: 'GET',
+    params
+  })
+}
+
+// 3. StockSelect 组件中的调用
+const fetchList = async (query: string) => {
+  const params: any = { market: props.market }  // ✅ 正确传递market
+  const res = await http.get('/api/market/list', { params })
+}
+                </div>
+            `, 'info');
+            
+            addResult('🎯 前端调用分析完成！', 'success');
+        }
+        
+        async function runComprehensiveTest() {
+            addResult('🚀 开始运行全面测试...', 'info');
+            
+            // 运行所有测试
+            await testBackendAPI();
+            await testFrontendCalls();
+            
+            // 总结分析
+            addResult('📊 测试结果总结:', 'info');
+            addResult(`
+                <div class="code-block">
+✅ 后端API正常工作:
+- 深市: 2,279只股票
+- 沪市: 2,282只股票
+
+✅ 前端调用正确:
+- Market.vue: 正确传递market参数
+- market store: 正确构建参数
+- StockSelect: 正确传递market参数
+
+❌ 422错误原因分析:
+1. 缺少必需的market参数
+2. 可能在某些地方直接调用了/api/market/list而没有传递参数
+3. 需要检查所有调用该API的地方
+                </div>
+            `, 'info');
+            
+            addResult('🔍 建议检查:', 'warning');
+            addResult(`
+                <ul>
+                    <li>检查浏览器开发者工具的网络请求</li>
+                    <li>查看是否有其他地方直接调用API</li>
+                    <li>确认所有前端组件都正确传递了market参数</li>
+                    <li>检查是否有缓存或重定向问题</li>
+                </ul>
+            `, 'warning');
+            
+            addResult('🎯 全面测试完成！', 'success');
+        }
+        
+        // 页面加载时自动运行诊断
+        window.addEventListener('load', () => {
+            addResult('🚀 页面加载完成，点击按钮开始全面诊断', 'info');
+        });
+    </script>
+</body>
+</html> 

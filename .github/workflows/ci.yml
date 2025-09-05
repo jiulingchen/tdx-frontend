@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Start dev server
+        run: nohup npm run dev -- --host 127.0.0.1 --port 5173 >/dev/null 2>&1 &
+
+      - name: Wait for dev server
+        run: |
+          for i in {1..30}; do
+            if curl -sSf http://127.0.0.1:5173 >/dev/null; then
+              echo "Vite is up"; exit 0; fi; sleep 1; done; exit 1
+
+      - name: E2E tests
+        run: npm run e2e
+
+      - name: Build
+        run: npm run build
+
+      - name: Start preview server
+        run: nohup npm run preview -- --host 127.0.0.1 --port 5174 >/dev/null 2>&1 &
+
+      - name: Health check preview
+        run: |
+          for i in {1..30}; do
+            if curl -sSf http://127.0.0.1:5174 >/dev/null; then
+              echo "Preview is up"; exit 0; fi; sleep 1; done; exit 1
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tdx-frontend-dist
+          path: dist 

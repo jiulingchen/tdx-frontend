@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>i18n功能最终测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .language-buttons { margin: 10px 0; }
+        .language-buttons button { margin: 5px; padding: 8px 16px; cursor: pointer; }
+        .translation-display { background: #f5f5f5; padding: 10px; margin: 10px 0; border-radius: 3px; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>i18n功能最终测试</h1>
+    
+    <div class="test-section">
+        <h3>语言切换测试</h3>
+        <div class="language-buttons">
+            <button onclick="switchLanguage('zh-CN')">切换到中文</button>
+            <button onclick="switchLanguage('en-US')">Switch to English</button>
+        </div>
+        <div class="translation-display">
+            <p><strong>当前语言:</strong> <span id="current-lang">zh-CN</span></p>
+            <p><strong>欢迎信息:</strong> <span id="welcome-msg">欢迎使用TDX交易系统</span></p>
+            <p><strong>导航首页:</strong> <span id="nav-home">首页</span></p>
+            <p><strong>确认按钮:</strong> <span id="confirm-btn">确认</span></p>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>路由级语言资源分片测试</h3>
+        <div class="translation-display">
+            <p><strong>首页模块:</strong> <span id="home-module">加载中...</span></p>
+            <p><strong>策略模块:</strong> <span id="strategy-module">加载中...</span></p>
+            <p><strong>市场模块:</strong> <span id="market-module">加载中...</span></p>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>测试结果</h3>
+        <div id="test-results">
+            <p>点击语言切换按钮开始测试...</p>
+        </div>
+    </div>
+
+    <script>
+        // 模拟i18n消息加载
+        const messages = {
+            'zh-CN': {
+                'home.welcome': '欢迎使用TDX交易系统',
+                'nav.home': '首页',
+                'common.confirm': '确认',
+                'home.title': 'TDX交易系统',
+                'strategy.title': '策略中心',
+                'market.title': '市场数据'
+            },
+            'en-US': {
+                'home.welcome': 'Welcome to TDX Trading System',
+                'nav.home': 'Home',
+                'common.confirm': 'Confirm',
+                'home.title': 'TDX Trading System',
+                'strategy.title': 'Strategy Center',
+                'market.title': 'Market Data'
+            }
+        };
+
+        let currentLocale = 'zh-CN';
+
+        function switchLanguage(locale) {
+            currentLocale = locale;
+            document.documentElement.lang = locale;
+            localStorage.setItem('tdx-locale', locale);
+            
+            // 更新显示
+            updateDisplay();
+            
+            // 模拟路由级语言资源加载
+            loadRouteMessages(locale);
+            
+            // 记录测试结果
+            logTestResult(`语言切换成功: ${locale}`);
+        }
+
+        function updateDisplay() {
+            document.getElementById('current-lang').textContent = currentLocale;
+            document.getElementById('welcome-msg').textContent = messages[currentLocale]['home.welcome'];
+            document.getElementById('nav-home').textContent = messages[currentLocale]['nav.home'];
+            document.getElementById('confirm-btn').textContent = messages[currentLocale]['common.confirm'];
+        }
+
+        function loadRouteMessages(locale) {
+            // 模拟异步加载
+            setTimeout(() => {
+                document.getElementById('home-module').textContent = messages[locale]['home.title'];
+                document.getElementById('strategy-module').textContent = messages[locale]['strategy.title'];
+                document.getElementById('market-module').textContent = messages[locale]['market.title'];
+                
+                logTestResult(`路由级语言资源加载完成: ${locale}`);
+            }, 500);
+        }
+
+        function logTestResult(message) {
+            const resultsDiv = document.getElementById('test-results');
+            const timestamp = new Date().toLocaleTimeString();
+            const resultItem = document.createElement('p');
+            resultItem.className = 'success';
+            resultItem.textContent = `[${timestamp}] ${message}`;
+            resultsDiv.appendChild(resultItem);
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedLocale = localStorage.getItem('tdx-locale') || 'zh-CN';
+            if (savedLocale !== currentLocale) {
+                switchLanguage(savedLocale);
+            }
+            updateDisplay();
+            logTestResult('i18n功能测试页面加载完成');
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,93 @@
+import http from './http'
+import { marketCache } from '../utils/cache'
+
+export interface OhlcvBar {
+  time?: string
+  timestamp?: string
+  date?: string
+  t?: string
+  open: number
+  high: number
+  low: number
+  close: number
+  volume?: number
+  amount?: number
+}
+
+export interface QuoteData {
+  symbol: string
+  price: number
+  change: number
+  changePercent: number
+  volume: number
+  high: number
+  low: number
+  open: number
+  previousClose: number
+  timestamp: string
+}
+
+export const marketApi = {
+  async ohlcv(symbol: string, limit = 200) {
+    const key = `ohlcv:${symbol}:${limit}`
+    const hit = marketCache.get<any>(key)
+    if (hit) return hit
+    
+    try {
+      const res = await http.get('/api/multi-market/ohlcv', { 
+        params: { symbol, limit } 
+      })
+      marketCache.set(key, res.data)
+      return res.data
+    } catch (error: any) {
+      console.error('Failed to fetch OHLCV data:', error)
+      throw new Error(`获取${symbol}的K线数据失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
+    }
+  },
+
+  async getQuote(symbol: string): Promise<{ data: QuoteData }> {
+    const key = `quote:${symbol}`
+    const hit = marketCache.get<QuoteData>(key)
+    if (hit) return { data: hit }
+    
+    try {
+      const res = await http.get('/api/multi-market/quote', { 
+        params: { symbol } 
+      })
+      marketCache.set(key, res.data, 10000) // 10秒缓存
+      return res.data
+    } catch (error: any) {
+      console.error('Failed to fetch quote:', error)
+      throw new Error(`获取${symbol}的实时报价失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
+    }
+  },
+
+  async getBars(params: { symbol: string; limit?: number; timeframe?: string }): Promise<{ data: { bars: OhlcvBar[] } }> {
+    const { symbol, limit = 200, timeframe = 'day' } = params
+    const key = `bars:${symbol}:${limit}:${timeframe}`
+    const hit = marketCache.get<OhlcvBar[]>(key)
+    if (hit) return { data: { bars: hit } }
+    
+    try {
+      const res = await http.get('/api/multi-market/bars', { 
+        params: { symbol, limit, timeframe } 
+      })
+      const bars = res.data?.bars || res.data || []
+      marketCache.set(key, bars, 30000) // 30秒缓存
+      return { data: { bars } }
+    } catch (error: any) {
+      console.error('Failed to fetch bars:', error)
+      throw new Error(`获取${symbol}的${timeframe}数据失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
+    }
+  },
+
+  async health() {
+    try {
+      const res = await http.get('/health')
+      return res.data
+    } catch (error: any) {
+      console.error('Health check failed:', error)
+      throw new Error(`健康检查失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
+    }
+  },
+}

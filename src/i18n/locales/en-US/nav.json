@@ -1,0 +1,45 @@
+{
+  "nav.home": "Home",
+  "nav.docs": "Documentation Center", 
+  "nav.settings": "System Settings",
+  
+  "layer.data_service": "Data Service",
+  "nav.market": "Market Data Service",
+  "nav.cb": "Convertible Bond Data Service",
+  "nav.etf": "ETF Fund Data Service", 
+  "nav.toolbox": "Toolbox Service",
+  "nav.model": "Factor Model Service",
+  "nav.system": "System Management Service",
+  
+  "layer.factor_calculation": "Factor Calculation",
+  "nav.factor_database": "Factor Database Service",
+  "nav.factor_quality": "Factor Quality Assessment Service",
+  "nav.factor_risk": "Factor Risk Control Service",
+  "nav.performance": "Performance Monitoring Service",
+  
+  "layer.intelligent_analysis": "Intelligent Analysis",
+  "nav.ml_discovery": "ML Factor Discovery Service",
+  "nav.factor_selection": "Intelligent Factor Selection Service",
+  "nav.adaptive_model": "Adaptive Factor Model Service",
+  "nav.intelligent_discovery": "Intelligent Discovery System",
+  
+  "layer.strategy_execution": "Strategy Execution",
+  "nav.strategy": "Strategy Management Service",
+  "nav.factor_signal": "Factor Signal Generation Service",
+  "nav.factor_portfolio_strategy": "Factor Portfolio Strategy Service",
+  "nav.multi_factor_optimizer": "Multi-Factor Model Optimizer Service",
+  
+  "layer.risk_management": "Risk Management",
+  "nav.factor_correlation": "Factor Correlation Analysis Service",
+  "nav.performance_attribution": "Performance Attribution Analysis Service",
+  "nav.factor_risk_parity": "Factor Risk Parity Service",
+  "nav.cross_market_arbitrage": "Cross-Market Arbitrage Service",
+  
+  "layer.system_support": "System Support",
+  "nav.gpu_accelerator": "GPU Accelerator Service",
+  "nav.streaming": "Real-time Streaming Service",
+  "nav.multi_market": "Multi-Market Adapter Service",
+  "nav.errors": "Error Monitoring Service",
+  "nav.factor_microstructure": "Microstructure Analysis Service",
+  "nav.factor_time_series_forecast": "Factor Time Series Forecast Service"
+}

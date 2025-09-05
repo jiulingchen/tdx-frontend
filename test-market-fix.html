@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>市场概览修复测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #409eff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 10px 5px;
+        }
+        .test-button:hover {
+            background: #337ecc;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            background: #f0f9ff;
+            border-left: 4px solid #409eff;
+        }
+        .error {
+            background: #fef2f2;
+            border-left-color: #ef4444;
+        }
+        .success {
+            background: #f0fdf4;
+            border-left-color: #22c55e;
+        }
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .overview-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .item-title {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+        .item-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .item-desc {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <h1>市场概览修复测试</h1>
+    
+    <div class="test-card">
+        <h2>问题诊断</h2>
+        <p>测试修复后的市场概览功能，验证"获取市场概览失败"问题是否已解决。</p>
+        
+        <button class="test-button" onclick="testMarketOverview()">测试市场概览</button>
+        <button class="test-button" onclick="testIndividualAPIs()">测试单独API</button>
+        <button class="test-button" onclick="clearResults()">清空结果</button>
+    </div>
+
+    <div class="overview-grid">
+        <div class="overview-item">
+            <div class="item-title">深市股票</div>
+            <div class="item-value" id="szCount">-</div>
+            <div class="item-desc">深圳证券交易所</div>
+        </div>
+        
+        <div class="overview-item">
+            <div class="item-title">沪市股票</div>
+            <div class="item-value" id="shCount">-</div>
+            <div class="item-desc">上海证券交易所</div>
+        </div>
+        
+        <div class="overview-item">
+            <div class="item-title">总计</div>
+            <div class="item-value" id="totalCount">-</div>
+            <div class="item-desc">两市股票总数</div>
+        </div>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+        const resultsDiv = document.getElementById('results');
+        
+        function addResult(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `result ${type}`;
+            div.innerHTML = message;
+            resultsDiv.appendChild(div);
+        }
+        
+        function clearResults() {
+            resultsDiv.innerHTML = '';
+            document.getElementById('szCount').textContent = '-';
+            document.getElementById('shCount').textContent = '-';
+            document.getElementById('totalCount').textContent = '-';
+        }
+        
+        async function testMarketOverview() {
+            try {
+                addResult('🔄 开始测试市场概览...', 'info');
+                
+                // 模拟前端market store的fetchStockList调用
+                const szResult = await fetchStockList('SZ');
+                addResult(`✅ 深市数据获取成功: ${szResult.count} 只股票`, 'success');
+                
+                const shResult = await fetchStockList('SH');
+                addResult(`✅ 沪市数据获取成功: ${shResult.count} 只股票`, 'success');
+                
+                // 更新显示
+                document.getElementById('szCount').textContent = szResult.count.toLocaleString();
+                document.getElementById('shCount').textContent = shResult.count.toLocaleString();
+                document.getElementById('totalCount').textContent = (szResult.count + shResult.count).toLocaleString();
+                
+                addResult(`🎉 市场概览测试完成！<br>深市: ${szResult.count.toLocaleString()} 只股票<br>沪市: ${shResult.count.toLocaleString()} 只股票<br>总计: ${(szResult.count + shResult.count).toLocaleString()} 只股票`, 'success');
+                
+            } catch (error) {
+                addResult(`❌ 市场概览测试失败: ${error.message}`, 'error');
+                console.error('Market overview test error:', error);
+            }
+        }
+        
+        async function testIndividualAPIs() {
+            try {
+                addResult('🔄 开始测试单独API...', 'info');
+                
+                // 测试深市API
+                const szResponse = await fetch('http://127.0.0.1:8000/api/market/list?market=SZ');
+                if (!szResponse.ok) throw new Error(`深市API请求失败: ${szResponse.status}`);
+                const szData = await szResponse.json();
+                addResult(`✅ 深市API测试成功: ${szData.count} 只股票`, 'success');
+                
+                // 测试沪市API
+                const shResponse = await fetch('http://127.0.0.1:8000/api/market/list?market=SH');
+                if (!shResponse.ok) throw new Error(`沪市API请求失败: ${shResponse.status}`);
+                const shData = await shResponse.json();
+                addResult(`✅ 沪市API测试成功: ${shData.count} 只股票`, 'success');
+                
+                // 测试数据结构
+                addResult(`📊 数据结构验证:<br>深市: market=${szData.market}, count=${szData.count}, items.length=${szData.items?.length}<br>沪市: market=${shData.market}, count=${shData.count}, items.length=${shData.items?.length}`, 'success');
+                
+            } catch (error) {
+                addResult(`❌ 单独API测试失败: ${error.message}`, 'error');
+                console.error('Individual API test error:', error);
+            }
+        }
+        
+        // 模拟前端market store的fetchStockList方法
+        async function fetchStockList(market) {
+            try {
+                const response = await fetch(`http://127.0.0.1:8000/api/market/list?market=${market}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                const data = await response.json();
+                
+                // 验证数据结构
+                if (!data.market || typeof data.count !== 'number' || !Array.isArray(data.items)) {
+                    throw new Error('API返回数据结构不正确');
+                }
+                
+                return data;
+            } catch (error) {
+                throw new Error(`获取${market}股票列表失败: ${error.message}`);
+            }
+        }
+        
+        // 页面加载时自动测试
+        window.addEventListener('load', () => {
+            addResult('🚀 页面加载完成，点击按钮开始测试', 'info');
+        });
+    </script>
+</body>
+</html> 
