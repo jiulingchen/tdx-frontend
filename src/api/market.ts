@@ -114,6 +114,10 @@ export const marketApi = {
       return quote
     } catch (error: any) {
       console.error('Failed to fetch quote:', error)
+      // 检查是否是取消错误，如果是则直接抛出原始错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        throw error
+      }
       throw new Error(`获取${symbol}的实时报价失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
     }
   },
@@ -149,6 +153,10 @@ export const marketApi = {
       return bars
     } catch (error: any) {
       console.error('Failed to fetch bars:', error)
+      // 检查是否是取消错误，如果是则直接抛出原始错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        throw error
+      }
       throw new Error(`获取${symbol}的K线失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
     }
   },
@@ -184,6 +192,10 @@ export const marketApi = {
       return bars
     } catch (error: any) {
       console.error('Failed to fetch realtime bars:', error)
+      // 检查是否是取消错误，如果是则直接抛出原始错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        throw error
+      }
       throw new Error(`获取${symbol}的实时K线数据失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
     }
   },
@@ -212,6 +224,10 @@ export const marketApi = {
       return res.data
     } catch (error: any) {
       console.error('Failed to fetch stock list:', error)
+      // 检查是否是取消错误，如果是则直接抛出原始错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        throw error
+      }
       throw new Error(`获取股票列表失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
     }
   },
@@ -233,20 +249,50 @@ export const marketApi = {
       if (market) params.market = market
       if (sortBy) params.sort_by = sortBy
       
-      const res = await http.get('/api/market/list-paged', { params })
+      console.log('Making API request to /api/market/list-paged with params:', params);
+      
+      const res = await http.get('/api/market/list-paged', { 
+        params,
+        timeout: 30000 // 确保使用30秒超时
+      })
+      console.log('API response:', res);
+      
       const raw = res.data || {}
-      const items = Array.isArray(raw?.data) ? raw.data : (Array.isArray(raw?.items) ? raw.items : [])
-      const total = (typeof raw?.total === 'number' ? raw.total : (typeof raw?.count === 'number' ? raw.count : items.length))
+      console.log('Raw API data:', raw);
+      
+      // 处理嵌套的数据结构
+      let items = []
+      let total = 0
+      
+      if (raw.items && typeof raw.items === 'object') {
+        // 如果items是一个对象，尝试提取其中的data数组
+        items = Array.isArray(raw.items.data) ? raw.items.data : (Array.isArray(raw.items) ? raw.items : [])
+        total = typeof raw.items.total === 'number' ? raw.items.total : (typeof raw.count === 'number' ? raw.count : items.length)
+      } else {
+        // 如果items是直接的数组
+        items = Array.isArray(raw?.data) ? raw.data : (Array.isArray(raw?.items) ? raw.items : [])
+        total = (typeof raw?.total === 'number' ? raw.total : (typeof raw?.count === 'number' ? raw.count : items.length))
+      }
+      
+      console.log('Processed items:', items, 'Total:', total);
+      
       const currentPage = typeof raw?.page === 'number' ? raw.page : page
       const pageSize = typeof raw?.size === 'number' ? raw.size : size
       const pages = typeof raw?.pages === 'number' ? raw.pages : Math.ceil((total || 0) / (pageSize || 1))
       
       const result = { data: items, total, page: currentPage, size: pageSize, pages }
+      console.log('Final result:', result);
       
       // 缓存5分钟
       marketCache.set(key, result, 300000)
       return result
-    } catch (error) {
+    } catch (error: any) {
+      console.error('Failed to fetch stock list paged:', error)
+      console.error('Error config:', error.config);
+      // 检查是否是取消错误，如果是则直接抛出原始错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        throw error
+      }
       throw error
     }
   },
@@ -278,6 +324,10 @@ export const marketApi = {
       return data
     } catch (error: any) {
       console.error('Failed to fetch time sharing:', error)
+      // 检查是否是取消错误，如果是则直接抛出原始错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        throw error
+      }
       throw new Error(`获取${symbol}的分时数据失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
     }
   },
@@ -295,7 +345,7 @@ export const marketApi = {
     if (hit) return hit
     
     try {
-      const res = await http.get('/api/multi-market/api/multi-market/ohlcv', { 
+      const res = await http.get('/api/multi-market/ohlcv', { 
         params: { symbol, limit } 
       })
       
@@ -336,6 +386,10 @@ export const marketApi = {
       return res.data
     } catch (error: any) {
       console.error('Failed to fetch multi-market OHLCV data:', error)
+      // 检查是否是取消错误，如果是则直接抛出原始错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        throw error
+      }
       throw new Error(`获取${symbol}的多市场K线数据失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
     }
   },
@@ -350,6 +404,10 @@ export const marketApi = {
       return res.data
     } catch (error: any) {
       console.error('Health check failed:', error)
+      // 检查是否是取消错误，如果是则直接抛出原始错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        throw error
+      }
       throw new Error(`健康检查失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
     }
   },
@@ -380,7 +438,53 @@ export const marketApi = {
       return res.data
     } catch (error: any) {
       console.error('Failed to fetch company profile:', error)
+      // 检查是否是取消错误，如果是则直接抛出原始错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        throw error
+      }
       throw new Error(`获取${symbol}的公司信息失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
     }
   },
+
+  /**
+   * 获取市场概览数据
+   * API: /api/market/list
+   * 功能: 获取市场总体概览信息（深市和沪市股票数量等）
+   * 返回: 市场概览数据
+   */
+  async getMarketOverview(): Promise<{szCount: number, shCount: number, totalVolume: number, totalAmount: number}> {
+    try {
+      // 获取深市股票数量
+      const szResponse = await http.get('/api/market/list', {
+        params: { market: 'SZ' },
+        timeout: 30000
+      });
+      
+      // 获取沪市股票数量
+      const shResponse = await http.get('/api/market/list', {
+        params: { market: 'SH' },
+        timeout: 30000
+      });
+      
+      // 从响应中提取股票数量
+      const szCount = szResponse.data?.count || 0;
+      const shCount = shResponse.data?.count || 0;
+      
+      // 这里我们简单地返回股票数量，实际的总成交量和总成交额需要其他API支持
+      // 目前先返回0，后续可以根据实际需求调整
+      return {
+        szCount,
+        shCount,
+        totalVolume: 0,  // 需要其他API支持
+        totalAmount: 0   // 需要其他API支持
+      };
+    } catch (error: any) {
+      console.error('Failed to fetch market overview:', error)
+      // 检查是否是取消错误，如果是则直接抛出原始错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        throw error
+      }
+      throw new Error(`获取市场概览失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
+    }
+  }
 }

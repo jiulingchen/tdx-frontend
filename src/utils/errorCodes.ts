@@ -316,3 +316,8 @@ export const getErrorSeverity = (code: string | number): string => {
   const errorInfo = getErrorInfo(code)
   return errorInfo.severity
 } 
+
+// 错误代码工具函数
+// This file is deprecated. Please use the new modular error code utilities in src/utils/errorCodes/
+
+export * from './errorCodes/index'

@@ -1,14 +1,14 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 
+// API Configuration
 export interface ApiConfig {
   baseUrl: string
   timeout: number
   retries: number
-  apiKey?: string
-  token?: string
 }
 
+// Environment Configuration
 export interface Environment {
   name: string
   apiUrl: string
@@ -18,7 +18,7 @@ export interface Environment {
 export const useConfigStore = defineStore('config', () => {
   // API Configuration
   const apiConfig = ref<ApiConfig>({
-    baseUrl: import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000',
+    baseUrl: '', // 空字符串，让axios使用相对路径
     timeout: 30000,
     retries: 3
   })
@@ -27,7 +27,7 @@ export const useConfigStore = defineStore('config', () => {
   const environments = ref<Environment[]>([
     {
       name: 'development',
-      apiUrl: 'http://127.0.0.1:8000',
+      apiUrl: '', // 空字符串，使用默认的相对路径
       description: '本地开发环境'
     },
     {
@@ -52,7 +52,8 @@ export const useConfigStore = defineStore('config', () => {
   // Computed properties
   const currentApiUrl = computed(() => {
     const env = environments.value.find(e => e.name === currentEnvironment.value)
-    return env?.apiUrl || apiConfig.value.baseUrl
+    // 返回空字符串，让axios使用相对路径
+    return env?.apiUrl || ''
   })
 
   const isAuthenticated = computed(() => {
@@ -64,7 +65,6 @@ export const useConfigStore = defineStore('config', () => {
     const env = environments.value.find(e => e.name === envName)
     if (env) {
       currentEnvironment.value = envName
-      apiConfig.value.baseUrl = env.apiUrl
       // Save to localStorage
       localStorage.setItem('tdx-environment', envName)
     }
@@ -146,4 +146,4 @@ export const useConfigStore = defineStore('config', () => {
     updateApiConfig,
     loadFromStorage
   }
-}) 
+})

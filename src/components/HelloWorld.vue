@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { defineProps } from 'vue'
+import { useHelloWorld } from './HelloWorld.ts'
+import './HelloWorld.css'
 
-defineProps<{ msg: string }>()
+const props = defineProps<{ msg: string }>()
 
-const count = ref(0)
+// 使用组合式函数
+const { count } = useHelloWorld()
 </script>
 
 <template>
@@ -33,9 +36,3 @@ const count = ref(0)
   </p>
   <p class="read-the-docs">Click on the Vite and Vue logos to learn more</p>
 </template>
-
-<style scoped>
-.read-the-docs {
-  color: #888;
-}
-</style>

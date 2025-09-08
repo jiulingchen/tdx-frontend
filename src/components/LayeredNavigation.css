@@ -1,0 +1,103 @@
+.layered-navigation {
+  height: 100%;
+  overflow-y: auto;
+}
+
+.nav-section {
+  margin-bottom: 16px;
+}
+
+.special-pages {
+  border-bottom: 1px solid var(--el-border-color-light);
+  padding-bottom: 16px;
+}
+
+.nav-layer {
+  margin-bottom: 8px;
+}
+
+.layer-header {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.layer-header:hover {
+  background-color: var(--el-fill-color-light);
+}
+
+.layer-icon {
+  margin-right: 8px;
+  font-size: 16px;
+}
+
+.layer-title {
+  flex: 1;
+  font-size: 14px;
+}
+
+.layer-toggle {
+  font-size: 12px;
+  transition: transform 0.2s;
+  color: var(--el-text-color-secondary);
+}
+
+.layer-toggle.expanded {
+  transform: rotate(180deg);
+}
+
+.layer-items {
+  margin-left: 20px;
+  border-left: 2px solid var(--el-border-color-lighter);
+  padding-left: 8px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  margin: 2px 0;
+  border-radius: 4px;
+  transition: all 0.2s;
+  font-size: 13px;
+}
+
+.nav-item:hover {
+  background-color: var(--el-fill-color-light);
+}
+
+.nav-item.is-active {
+  background-color: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+}
+
+.layer-item {
+  margin-left: 0;
+  border-left: none;
+  padding-left: 12px;
+}
+
+.nav-icon {
+  margin-right: 8px;
+  font-size: 14px;
+  width: 16px;
+  text-align: center;
+}
+
+/* 暗色主题适配 */
+.dark .layer-header:hover {
+  background-color: var(--el-fill-color-dark);
+}
+
+.dark .nav-item:hover {
+  background-color: var(--el-fill-color-dark);
+}
+
+.dark .nav-item.is-active {
+  background-color: var(--el-color-primary-dark-2);
+}

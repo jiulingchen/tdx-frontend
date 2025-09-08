@@ -85,9 +85,9 @@ const retryConfig: RetryConfig = {
 // Create axios instance with dynamic configuration
 const createHttpClient = (): AxiosInstance => {
   return axios.create({
-    // Use env default; will be overridden in request interceptor via stores
-    baseURL: (import.meta as any).env?.VITE_API_BASE_URL || undefined,
-    timeout: 15000,
+    // 使用相对路径，让Vite代理处理
+    baseURL: '',  // 修改为使用空字符串，不添加任何前缀
+    timeout: 30000, // 增加超时时间到30秒
     headers: {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
@@ -114,8 +114,8 @@ const requestInterceptor = (config: InternalAxiosRequestConfig) => {
   // Add pending request tracking
   addPending(config)
   
-  // Update base URL if needed
-  if (config.baseURL !== configStore.currentApiUrl) {
+  // Update base URL if needed (only if configStore has a valid URL)
+  if (configStore.currentApiUrl && config.baseURL !== configStore.currentApiUrl) {
     config.baseURL = configStore.currentApiUrl
   }
   

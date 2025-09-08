@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, reactive, watch, toRaw } from 'vue'
+import { defineProps, defineEmits } from 'vue'
+import { useDynamicParamsForm } from './DynamicParamsForm.ts'
+import './DynamicParamsForm.css'
 
 interface FieldSchema {
   name: string
@@ -14,85 +16,19 @@ const props = defineProps<{
   params?: Record<string, FieldSchema>
   modelValue?: Record<string, any>
 }>()
-const emit = defineEmits<{
-  (e: 'update:modelValue', v: Record<string, any>): void
-  (e: 'submit', v: Record<string, any>): void
-}>()
 
-const fields = computed<[string, FieldSchema][]>(() => Object.entries(props.params || {}))
+// 修改 emit 定义以解决类型不匹配问题
+const emit = defineEmits(['update:modelValue', 'submit', 'change'])
 
-const formState = reactive<Record<string, any>>({})
-const errors = reactive<Record<string, string>>({})
-
-// initialize defaults
-const initFromProps = () => {
-  const next: Record<string, any> = {}
-  for (const [key, field] of fields.value) {
-    if (props.modelValue && key in props.modelValue!) {
-      next[key] = (props.modelValue as any)[key]
-    } else if (field.default !== undefined) {
-      next[key] = field.default
-    } else if ((field.type || '').toLowerCase() === 'boolean') {
-      next[key] = false
-    } else if ((field.type || '').toLowerCase() === 'number' || (field.type || '').toLowerCase() === 'integer') {
-      next[key] = 0
-    } else {
-      next[key] = ''
-    }
-  }
-  Object.assign(formState, next)
-  clearErrors()
-  emit('update:modelValue', { ...toRaw(formState) })
-}
-
-watch(() => props.params, initFromProps, { immediate: true })
-watch(() => props.modelValue, (v) => {
-  if (!v) return
-  for (const k of Object.keys(v)) formState[k] = (v as any)[k]
-})
-
-function clearErrors() {
-  for (const k of Object.keys(errors)) delete errors[k]
-}
-
-function validate(): boolean {
-  clearErrors()
-  for (const [key, field] of fields.value) {
-    const t = (field.type || '').toLowerCase()
-    const val = formState[key]
-    if (field.required) {
-      const isEmpty = val === undefined || val === null || (typeof val === 'string' && val.trim() === '')
-      if (isEmpty) {
-        errors[key] = '必填项'
-        continue
-      }
-    }
-    if (t === 'number' || t === 'integer') {
-      if (val !== '' && typeof val !== 'number') {
-        errors[key] = '必须为数字'
-        continue
-      }
-    }
-    if (t === 'boolean') {
-      if (typeof val !== 'boolean') {
-        errors[key] = '必须为布尔值'
-        continue
-      }
-    }
-    if (field.enum && field.enum.length) {
-      if (!field.enum.includes(val)) {
-        errors[key] = '不在可选项内'
-        continue
-      }
-    }
-  }
-  return Object.keys(errors).length === 0
-}
-
-const onSubmit = () => {
-  if (!validate()) return
-  emit('submit', { ...toRaw(formState) })
-}
+// 使用组合式函数
+const {
+  fields,
+  formState,
+  errors,
+  clearErrors,
+  validate,
+  onSubmit
+} = useDynamicParamsForm(props, emit)
 </script>
 
 <template>
@@ -120,14 +56,3 @@ const onSubmit = () => {
     </div>
   </form>
 </template>
-
-<style scoped>
-.dyn-form { display: flex; flex-direction: column; gap: 10px; }
-.row { display: grid; grid-template-columns: 160px 1fr; gap: 10px; align-items: center; }
-.label { font-weight: 600; }
-.req { color: #d33; margin-left: 4px; }
-.control input[type="text"], .control input[type="number"], .control select { width: 100%; padding: 6px 8px; border: 1px solid #ddd; border-radius: 6px; }
-.desc { color: #888; font-size: 12px; margin-top: 4px; }
-.error { color: #d33; font-size: 12px; margin-top: 4px; }
-.actions { margin-top: 8px; }
-</style> 

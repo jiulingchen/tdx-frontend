@@ -22,29 +22,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useI18nStore } from '../stores/i18n'
+import { useLanguageSwitcher } from './LanguageSwitcher.ts'
+import './LanguageSwitcher.css'
 import { Setting, ArrowDown, Check } from '@element-plus/icons-vue'
 
-const { t } = useI18n()
-const i18nStore = useI18nStore()
-
-const currentLocale = computed(() => i18nStore.currentLocale)
-
-const availableLocales = computed(() => [
-  { value: 'zh-CN', label: '中文' },
-  { value: 'en-US', label: 'English' }
-])
-
-const currentLanguageLabel = computed(() => {
-  const locale = availableLocales.value.find(l => l.value === currentLocale.value)
-  return locale?.label || '中文'
-})
-
-const handleLanguageChange = (locale: 'zh-CN' | 'en-US') => {
-  i18nStore.setLocale(locale)
-}
+// 使用组合式函数
+const {
+  currentLocale,
+  availableLocales,
+  currentLanguageLabel,
+  handleLanguageChange
+} = useLanguageSwitcher()
 </script>
 
 <style scoped>

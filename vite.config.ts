@@ -25,6 +25,26 @@ export default defineConfig(({ mode }) => {
         '@': resolve(__dirname, 'src'),
       },
     },
+    server: {
+      proxy: {
+        '/api': {
+          target: 'http://127.0.0.1:8000',
+          changeOrigin: true,
+          secure: false,
+          // 修复路径重写规则，确保正确转发请求
+          rewrite: (path) => {
+            console.log('Proxy rewrite:', path)
+            // 不要移除/api前缀，让后端处理完整的路径
+            return path
+          }
+        },
+        '/health': {
+          target: 'http://127.0.0.1:8000',
+          changeOrigin: true,
+          secure: false,
+        }
+      }
+    },
     build: {
       sourcemap: true,
       rollupOptions: {

@@ -1,0 +1,84 @@
+.app-layout { 
+  min-height: 100vh; 
+}
+
+.app-aside { 
+  border-right: 1px solid var(--el-border-color-light);
+  background-color: var(--el-bg-color);
+}
+
+.brand { 
+  height: 60px; 
+  display: flex; 
+  align-items: center; 
+  padding: 0 20px; 
+  font-weight: 700;
+  font-size: 18px;
+  border-bottom: 1px solid var(--el-border-color-light);
+  background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-light-3));
+  color: white;
+}
+
+.brand-icon {
+  margin-right: 8px;
+  font-size: 20px;
+}
+
+.brand-text {
+  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.app-menu { 
+  border-right: none; 
+  background-color: transparent;
+}
+
+.app-header { 
+  display: flex; 
+  align-items: center; 
+  justify-content: space-between; 
+  height: 60px; 
+  border-bottom: 1px solid var(--el-border-color-light);
+  background-color: var(--el-bg-color);
+  padding: 0 20px;
+}
+
+.app-main { 
+  padding: 20px;
+  background-color: var(--el-bg-color-page);
+}
+
+.right { 
+  display: flex; 
+  align-items: center; 
+  gap: 16px; 
+}
+
+.language-dropdown { 
+  margin-right: 8px; 
+}
+
+.theme-switch { 
+  margin-right: 8px; 
+}
+
+.settings-btn { 
+  font-size: 18px; 
+}
+
+/* 暗色主题适配 */
+.dark .brand {
+  background: linear-gradient(135deg, var(--el-color-primary-dark-2), var(--el-color-primary));
+}
+
+.dark .app-aside {
+  background-color: var(--el-bg-color-dark);
+}
+
+.dark .app-header {
+  background-color: var(--el-bg-color-dark);
+}
+
+.dark .app-main {
+  background-color: var(--el-bg-color-page-dark);
+}

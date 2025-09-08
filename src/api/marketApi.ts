@@ -14,7 +14,10 @@ export const marketApi = {
     const params: any = { market }
     if (limit) params.limit = limit
     return http.get(`/api/market/list`, { params })
+  },
+  getMarketOverview() {
+    return http.get(`/api/market/overview`)
   }
 }
 
-export type MarketApi = typeof marketApi 
+export type MarketApi = typeof marketApi

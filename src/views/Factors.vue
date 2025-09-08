@@ -1,11 +1,11 @@
 <template>
   <div class="factors-page">
-    <el-row :gutter="12">
+    <el-row :gutter="24">
       <el-col :span="6">
-        <el-card>
+        <el-card class="factor-card" shadow="hover">
           <template #header>
             <div class="toolbar">
-              <el-input v-model="keyword" placeholder="搜索因子..." clearable />
+              <el-input v-model="keyword" placeholder="搜索因子..." clearable class="search-input" />
             </div>
           </template>
           <el-scrollbar height="560px">
@@ -21,14 +21,14 @@
         </el-card>
       </el-col>
       <el-col :span="18">
-        <el-card>
+        <el-card class="detail-card" shadow="hover">
           <template #header>
             <div class="toolbar">
               <div class="title">{{ activeFactor || '请选择因子' }}</div>
               <div class="actions">
-                <el-date-picker v-model="btRange" type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" class="mr8" />
-                <el-input v-model="btSymbol" placeholder="标的，如 000001" style="width: 160px;" class="mr8" />
-                <el-button type="primary" :disabled="!activeFactor" :loading="btLoading" @click="runPreview">预览回测</el-button>
+                <el-date-picker v-model="btRange" type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" class="mr8 date-picker" />
+                <el-input v-model="btSymbol" placeholder="标的，如 000001" style="width: 160px;" class="mr8 symbol-input" />
+                <el-button type="primary" :disabled="!activeFactor" :loading="btLoading" @click="runPreview" class="preview-btn">预览回测</el-button>
               </div>
             </div>
           </template>
@@ -49,7 +49,7 @@
 
             <div class="section">
               <h4>性能指标</h4>
-              <el-descriptions :column="3" border>
+              <el-descriptions :column="3" border class="metrics-descriptions">
                 <el-descriptions-item label="年化收益">{{ metrics.annReturn }}%</el-descriptions-item>
                 <el-descriptions-item label="最大回撤">{{ metrics.maxDD }}%</el-descriptions-item>
                 <el-descriptions-item label="夏普比率">{{ metrics.sharpe }}</el-descriptions-item>
@@ -67,135 +67,323 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import * as echarts from 'echarts'
-import { factorApi } from '../api/factor'
+import { useFactors } from './Factors.ts'
+import './Factors.css'
 import DynamicParamsForm from '../components/DynamicParamsForm.vue'
 
-const keyword = ref('')
-const groups = ref<{ name: string; factors: string[] }[]>([])
-const activeFactor = ref('')
-
-const filteredGroups = computed(() => {
-  const k = keyword.value.trim().toLowerCase()
-  if (!k) return groups.value
-  return groups.value
-    .map(g => ({ name: g.name, factors: g.factors.filter(f => f.toLowerCase().includes(k)) }))
-    .filter(g => g.factors.length > 0)
-})
-
-const profile = ref<{ description?: string; params?: any } | null>(null)
-const paramSchema = computed(() => profile.value?.params || null)
-const paramsState = ref<Record<string, any>>({})
-function onParamsChange(v: Record<string, any>) { paramsState.value = v }
-
-const btRange = ref<[Date, Date] | null>(null)
-const btSymbol = ref('000001')
-const btLoading = ref(false)
-const equityRef = ref<HTMLDivElement | null>(null)
-let equityChart: echarts.ECharts | null = null
-
-const metrics = ref({ annReturn: 0, maxDD: 0, sharpe: 0, ic: 0, ir: 0, winRate: 0 })
-
-async function loadGroups() {
-  try {
-    const data = await factorApi.listClassifications().catch(() => null)
-    // 兼容结构：[{name, factors}] 或 {classifications:[{...}]}
-    const list = Array.isArray(data) ? data : (data?.classifications || [])
-    groups.value = list.map((g: any) => ({ name: g.name || g.class || g.category || '默认', factors: g.factors || g.items || [] }))
-    if (!activeFactor.value && groups.value[0]?.factors?.[0]) {
-      activeFactor.value = groups.value[0].factors[0]
-      await loadProfile()
-    }
-  } catch (e) { console.error(e) }
-}
-
-async function loadProfile() {
-  profile.value = null
-  if (!activeFactor.value) return
-  try {
-    const data = await factorApi.profile(activeFactor.value).catch(() => null)
-    profile.value = data || { description: `${activeFactor.value} 因子`, params: null }
-  } catch (e) { console.error(e) }
-}
-
-function renderEquity(dates: string[], eq: number[]) {
-  if (!equityRef.value) return
-  if (!equityChart) equityChart = echarts.init(equityRef.value)
-  equityChart.setOption({
-    animation: false,
-    tooltip: { trigger: 'axis' },
-    xAxis: { type: 'category', data: dates },
-    yAxis: { type: 'value' },
-    dataZoom: [{ type: 'inside' }, { type: 'slider' }],
-    series: [{ type: 'line', data: eq, name: 'Equity', showSymbol: false }],
-  })
-}
-
-function calcMetricsFromEquity(eq: number[]) {
-  if (eq.length < 2) return { annReturn: 0, maxDD: 0, sharpe: 0, ic: 0, ir: 0, winRate: 0 }
-  const rets = eq.slice(1).map((v, i) => (v / eq[i]) - 1)
-  let peak = eq[0], maxDD = 0
-  eq.forEach(v => { peak = Math.max(peak, v); maxDD = Math.min(maxDD, (v / peak) - 1) })
-  const mean = rets.reduce((s, v) => s + v, 0) / rets.length
-  const std = Math.sqrt(rets.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / (rets.length || 1))
-  const sharpe = std > 0 ? (mean / std) * Math.sqrt(252) : 0
-  const annReturn = Math.pow(1 + mean, Math.min(rets.length, 252)) - 1
-  const winRate = (rets.filter(v => v > 0).length / rets.length) * 100
-  // IC/IR 这里使用占位（实际应与目标收益或横截面收益相关计算）
-  const ic = 0.05
-  const ir = ic / 0.02
-  return { annReturn: +(annReturn * 100).toFixed(2), maxDD: +(-maxDD * 100).toFixed(2), sharpe: +sharpe.toFixed(2), ic: +ic.toFixed(3), ir: +ir.toFixed(2), winRate: +winRate.toFixed(2) }
-}
-
-async function runPreview() {
-  if (!activeFactor.value) return
-  btLoading.value = true
-  try {
-    // 这里可对接后端回测接口；先做降级：基于随机收益生成演示净值曲线
-    const days = 120
-    const dates: string[] = []
-    const eq: number[] = [1]
-    let now = Date.now() - days * 86400000
-    for (let i = 0; i < days; i++) {
-      now += 86400000
-      dates.push(new Date(now).toISOString().slice(0, 10))
-      const r = (Math.random() - 0.45) / 100 // 约 0.55 胜率
-      eq.push(eq[eq.length - 1] * (1 + r))
-    }
-    renderEquity(dates, eq)
-    metrics.value = calcMetricsFromEquity(eq)
-  } catch (e) { console.error(e) }
-  finally { btLoading.value = false }
-}
-
-function onSelectFactor(f: string) {
-  activeFactor.value = f
-}
-
-watch(activeFactor, async () => {
-  await loadProfile()
-})
-
-onMounted(async () => {
-  await loadGroups()
-})
-
-onBeforeUnmount(() => {
-  if (equityChart) { equityChart.dispose(); equityChart = null }
-})
+// 使用组合式函数
+const {
+  keyword,
+  activeFactor,
+  filteredGroups,
+  profile,
+  paramSchema,
+  paramsState,
+  btRange,
+  btSymbol,
+  btLoading,
+  equityRef,
+  metrics,
+  onSelectFactor,
+  runPreview,
+  onParamsChange
+} = useFactors()
 </script>
 
 <style scoped>
-.factors-page { padding: 8px; }
-.toolbar { display: flex; align-items: center; gap: 8px; }
-.title { font-weight: 600; font-size: 16px; }
-.actions { margin-left: auto; display: flex; align-items: center; }
-.mr8 { margin-right: 8px; }
-.mb12 { margin-bottom: 12px; }
-.section { margin-top: 16px; }
-.factor-menu { border-right: none; }
-.chart { width: 100%; height: 300px; }
-.empty { color: var(--el-text-color-secondary); padding: 24px 0; }
-.placeholder { color: var(--el-text-color-secondary); }
-</style> 
+.factors-page {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+  min-height: 100vh;
+}
+
+.factor-card,
+.detail-card {
+  border-radius: 18px;
+  border: none;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+.factor-card::before,
+.detail-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #409eff, #409eff);
+  border-radius: 18px 18px 0 0;
+}
+
+.detail-card::before {
+  background: linear-gradient(90deg, #67c23a, #67c23a);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-weight: 800;
+  font-size: 20px;
+  color: #2c3e50;
+  letter-spacing: 0.5px;
+}
+
+.actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.search-input,
+.date-picker,
+.symbol-input {
+  border-radius: 12px;
+}
+
+.preview-btn {
+  border-radius: 12px;
+  padding: 12px 24px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.preview-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.mr8 {
+  margin-right: 8px;
+}
+
+.mb12 {
+  margin-bottom: 12px;
+}
+
+.section {
+  margin-top: 24px;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.section h4 {
+  margin: 0 0 20px 0;
+  color: #2c3e50;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  position: relative;
+  padding-bottom: 12px;
+}
+
+.section h4::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 30px;
+  height: 3px;
+  background: linear-gradient(90deg, #409eff, #67c23a);
+  border-radius: 2px;
+}
+
+.factor-menu {
+  border-right: none;
+}
+
+.chart {
+  width: 100%;
+  height: 300px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.empty {
+  color: #909399;
+  padding: 40px 0;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.placeholder {
+  color: #909399;
+  text-align: center;
+  padding: 24px;
+  font-size: 16px;
+}
+
+.metrics-descriptions {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.metrics-descriptions :deep(.el-descriptions__header) {
+  margin-bottom: 16px;
+}
+
+.metrics-descriptions :deep(.el-descriptions__title) {
+  font-weight: 800;
+  color: #2c3e50;
+  font-size: 18px;
+}
+
+.metrics-descriptions :deep(.el-descriptions__body) {
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 12px;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .factors-page {
+    padding: 20px;
+  }
+  
+  .toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .actions {
+    margin-left: 0;
+    width: 100%;
+  }
+  
+  .section {
+    padding: 20px;
+  }
+  
+  .section h4 {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 768px) {
+  .factors-page {
+    padding: 16px;
+  }
+  
+  .el-row {
+    flex-direction: column;
+  }
+  
+  .el-col {
+    width: 100%;
+    margin-bottom: 20px;
+  }
+  
+  .factor-card,
+  .detail-card {
+    margin-bottom: 0;
+  }
+  
+  .toolbar {
+    gap: 12px;
+  }
+  
+  .title {
+    font-size: 18px;
+  }
+  
+  .actions {
+    gap: 12px;
+  }
+  
+  .section {
+    padding: 16px;
+    margin-top: 20px;
+  }
+  
+  .section h4 {
+    font-size: 16px;
+  }
+  
+  .chart {
+    height: 250px;
+  }
+  
+  .metrics-descriptions :deep(.el-descriptions__table) {
+    display: block;
+  }
+  
+  .metrics-descriptions :deep(.el-descriptions__body) {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .factors-page {
+    padding: 12px;
+  }
+  
+  .toolbar {
+    gap: 10px;
+  }
+  
+  .title {
+    font-size: 17px;
+  }
+  
+  .actions {
+    gap: 10px;
+    flex-direction: column;
+  }
+  
+  .date-picker,
+  .symbol-input {
+    width: 100% !important;
+  }
+  
+  .preview-btn {
+    width: 100%;
+  }
+  
+  .section {
+    padding: 12px;
+    margin-top: 16px;
+  }
+  
+  .section h4 {
+    font-size: 15px;
+  }
+  
+  .chart {
+    height: 200px;
+  }
+  
+  .empty {
+    font-size: 16px;
+    padding: 30px 0;
+  }
+  
+  .placeholder {
+    font-size: 14px;
+    padding: 20px;
+  }
+}
+</style>

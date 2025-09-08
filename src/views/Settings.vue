@@ -1,144 +1,35 @@
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { useI18n } from 'vue-i18n'
-import { useConfigStore } from '../stores/config'
-import { useThemeStore } from '../stores/theme'
-import { useI18nStore } from '../stores/i18n'
+import { useSettings } from './Settings.ts'
+import './Settings.css'
 
-const { t } = useI18n()
-const configStore = useConfigStore()
-const themeStore = useThemeStore()
-const i18nStore = useI18nStore()
-
-const activeTab = ref('general')
-
-// API Configuration form
-const apiForm = reactive({
-  baseUrl: configStore.apiConfig.baseUrl,
-  timeout: configStore.apiConfig.timeout,
-  retries: configStore.apiConfig.retries,
-  apiKey: configStore.apiKey,
-  token: configStore.authToken
-})
-
-// Environment selection
-const selectedEnvironment = ref(configStore.currentEnvironment)
-
-// Theme configuration
-const selectedTheme = ref(themeStore.currentTheme)
-
-// Language selection
-const selectedLanguage = ref(i18nStore.currentLocale)
-
-// Custom colors
-const customColors = reactive({ ...themeStore.customColors })
-
-// Form validation
-const apiFormRules = {
-  baseUrl: [
-    { required: true, message: '请输入API基础URL', trigger: 'blur' },
-    { type: 'url', message: '请输入有效的URL格式', trigger: 'blur' }
-  ],
-  timeout: [
-    { required: true, message: '请输入超时时间', trigger: 'blur' },
-    { type: 'number', min: 1000, max: 120000, message: '超时时间应在1-120秒之间', trigger: 'blur' }
-  ],
-  retries: [
-    { required: true, message: '请输入重试次数', trigger: 'blur' },
-    { type: 'number', min: 0, max: 10, message: '重试次数应在0-10之间', trigger: 'blur' }
-  ]
-}
-
-// Actions
-async function saveApiConfig() {
-  try {
-    configStore.updateApiConfig({
-      baseUrl: apiForm.baseUrl,
-      timeout: apiForm.timeout,
-      retries: apiForm.retries
-    })
-    
-    if (apiForm.apiKey) {
-      configStore.setApiKey(apiForm.apiKey)
-    }
-    
-    if (apiForm.token) {
-      configStore.setAuthToken(apiForm.token)
-    }
-    
-    ElMessage.success('API配置已保存')
-  } catch (error) {
-    ElMessage.error('保存失败：' + error)
-  }
-}
-
-function changeEnvironment(env: string) {
-  configStore.setEnvironment(env)
-  apiForm.baseUrl = configStore.currentApiUrl
-  ElMessage.success(`已切换到${env}环境`)
-}
-
-function changeTheme(theme: string) {
-  themeStore.setTheme(theme as any)
-  ElMessage.success(`主题已切换到${theme}`)
-}
-
-function changeLanguage(locale: string) {
-  i18nStore.setLocale(locale as any)
-  ElMessage.success(t('settings.languageChanged', { locale: locale === 'zh-CN' ? '中文' : 'English' }))
-}
-
-function updateCustomColors() {
-  themeStore.updateCustomColors(customColors)
-  ElMessage.success('自定义颜色已保存')
-}
-
-function resetCustomColors() {
-  Object.assign(customColors, {
-    primary: '#409eff',
-    secondary: '#67c23a',
-    accent: '#e6a23c',
-    background: '#ffffff',
-    surface: '#f5f7fa',
-    text: '#303133',
-    border: '#dcdfe6'
-  })
-  themeStore.updateCustomColors(customColors)
-  ElMessage.success('自定义颜色已重置')
-}
-
-async function clearAuth() {
-  try {
-    await ElMessageBox.confirm('确定要清除所有认证信息吗？', '确认操作', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-    
-    configStore.clearAuth()
-    apiForm.apiKey = ''
-    apiForm.token = ''
-    ElMessage.success('认证信息已清除')
-  } catch {
-    // User cancelled
-  }
-}
-
-function testConnection() {
-  ElMessage.info('正在测试连接...')
-  // Here you could implement actual connection testing
-  setTimeout(() => {
-    ElMessage.success('连接测试成功')
-  }, 1000)
-}
+// 使用组合式函数
+const {
+  activeTab,
+  apiForm,
+  selectedEnvironment,
+  selectedTheme,
+  selectedLanguage,
+  customColors,
+  apiFormRules,
+  saveApiConfig,
+  changeEnvironment,
+  changeTheme,
+  changeLanguage,
+  updateCustomColors,
+  resetCustomColors,
+  clearAuth,
+  testConnection,
+  configStore,
+  themeStore,
+  i18nStore
+} = useSettings()
 </script>
 
 <template>
-  <div class="page">
-    <h2>⚙️ 系统设置</h2>
+  <div class="settings-page">
+    <h2 class="page-title">⚙️ 系统设置</h2>
     
-    <el-tabs v-model="activeTab" type="border-card">
+    <el-tabs v-model="activeTab" type="border-card" class="settings-tabs">
       <!-- General Settings -->
       <el-tab-pane label="🔧 常规设置" name="general">
         <div class="settings-section">
@@ -158,7 +49,7 @@ function testConnection() {
           </div>
           
           <h3>语言设置</h3>
-          <el-radio-group v-model="selectedLanguage" @change="changeLanguage">
+          <el-radio-group v-model="selectedLanguage" @change="changeLanguage" class="language-selector">
             <el-radio-button label="zh-CN">中文</el-radio-button>
             <el-radio-button label="en-US">English</el-radio-button>
           </el-radio-group>
@@ -168,7 +59,7 @@ function testConnection() {
       <!-- API Settings -->
       <el-tab-pane label="🔑 API 设置" name="api">
         <div class="settings-section">
-          <el-form :model="apiForm" :rules="apiFormRules" label-width="120px">
+          <el-form :model="apiForm" :rules="apiFormRules" label-width="120px" class="api-form">
             <el-form-item label="基础URL" prop="baseUrl">
               <el-input v-model="apiForm.baseUrl" placeholder="https://api.example.com" />
             </el-form-item>
@@ -189,7 +80,7 @@ function testConnection() {
               <el-input v-model="apiForm.token" type="password" placeholder="输入认证令牌" show-password />
             </el-form-item>
             
-            <el-form-item>
+            <el-form-item class="form-actions">
               <el-button type="primary" @click="saveApiConfig">保存配置</el-button>
               <el-button @click="testConnection">测试连接</el-button>
               <el-button type="danger" @click="clearAuth">清除认证</el-button>
@@ -202,7 +93,7 @@ function testConnection() {
       <el-tab-pane label="🎨 外观设置" name="appearance">
         <div class="settings-section">
           <h3>主题选择</h3>
-          <el-radio-group v-model="selectedTheme" @change="changeTheme">
+          <el-radio-group v-model="selectedTheme" @change="changeTheme" class="theme-selector">
             <el-radio-button label="light">浅色主题</el-radio-button>
             <el-radio-button label="dark">深色主题</el-radio-button>
             <el-radio-button label="auto">跟随系统</el-radio-button>
@@ -282,62 +173,317 @@ function testConnection() {
 </template>
 
 <style scoped>
-.page { padding: 16px; }
-.settings-section { padding: 16px 0; }
-.settings-section h3 { margin: 16px 0 12px; color: var(--el-text-color-primary); border-bottom: 1px solid var(--el-border-color-light); padding-bottom: 8px; }
-
-.environment-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 24px; }
-.env-card { 
-  border: 2px solid var(--el-border-color-light); 
-  border-radius: 8px; 
-  padding: 16px; 
-  cursor: pointer; 
-  transition: all 0.3s;
-  background: var(--el-bg-color);
-}
-.env-card:hover { border-color: var(--el-color-primary); transform: translateY(-2px); }
-.env-card.active { border-color: var(--el-color-primary); background: var(--el-color-primary-light-9); }
-.env-card h4 { margin: 0 0 8px; color: var(--el-text-color-primary); }
-.env-card p { margin: 0 0 8px; color: var(--el-text-color-regular); font-size: 14px; }
-.env-card code { 
-  background: var(--el-fill-color-light); 
-  padding: 4px 8px; 
-  border-radius: 4px; 
-  font-size: 12px; 
-  color: var(--el-text-color-regular);
+.settings-page {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+  min-height: 100vh;
 }
 
-.color-grid { 
-  display: grid; 
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
-  gap: 16px; 
-  margin-bottom: 16px; 
+.page-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: #2c3e50;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  position: relative;
+  padding-bottom: 12px;
+  letter-spacing: 1px;
+  margin-bottom: 24px;
 }
-.color-item { 
-  display: flex; 
-  align-items: center; 
-  gap: 12px; 
-  padding: 12px; 
-  background: var(--el-fill-color-light); 
-  border-radius: 8px; 
-}
-.color-item label { min-width: 80px; color: var(--el-text-color-regular); }
 
-.color-actions { display: flex; gap: 12px; }
+.page-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 80px;
+  height: 4px;
+  background: linear-gradient(90deg, #409eff, #67c23a);
+  border-radius: 2px;
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.4);
+}
 
-.info-grid { 
-  display: grid; 
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
-  gap: 16px; 
+.settings-tabs {
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
 }
-.info-item { 
-  display: flex; 
-  justify-content: space-between; 
-  align-items: center; 
-  padding: 12px; 
-  background: var(--el-fill-color-light); 
-  border-radius: 8px; 
+
+.settings-section {
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  margin-bottom: 24px;
 }
-.info-item label { font-weight: 600; color: var(--el-text-color-regular); }
-.info-item span { color: var(--el-text-color-primary); }
-</style> 
+
+.settings-section h3 {
+  margin: 0 0 20px 0;
+  color: #2c3e50;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  position: relative;
+  padding-bottom: 12px;
+}
+
+.settings-section h3::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 40px;
+  height: 3px;
+  background: linear-gradient(90deg, #409eff, #67c23a);
+  border-radius: 2px;
+}
+
+.environment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.env-card {
+  border: 2px solid rgba(228, 231, 237, 0.8);
+  border-radius: 18px;
+  padding: 24px;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  background: rgba(255, 255, 255, 0.92);
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
+}
+
+.env-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #409eff, #409eff);
+  border-radius: 18px 18px 0 0;
+}
+
+.env-card:hover {
+  border-color: #409eff;
+  transform: translateY(-6px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
+}
+
+.env-card.active {
+  border-color: #409eff;
+  background: rgba(64, 158, 255, 0.05);
+}
+
+.env-card.active::before {
+  background: linear-gradient(90deg, #409eff, #67c23a);
+}
+
+.env-card h4 {
+  margin: 0 0 12px;
+  color: #2c3e50;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.env-card p {
+  margin: 0 0 16px;
+  color: #606266;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.env-card code {
+  background: rgba(228, 231, 237, 0.5);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #606266;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+}
+
+.language-selector,
+.theme-selector {
+  margin-bottom: 32px;
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.color-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: rgba(228, 231, 237, 0.3);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.color-item:hover {
+  background: rgba(228, 231, 237, 0.5);
+  transform: translateY(-2px);
+}
+
+.color-item label {
+  min-width: 80px;
+  color: #606266;
+  font-weight: 600;
+}
+
+.color-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.api-form .el-form-item {
+  margin-bottom: 24px;
+}
+
+.form-actions {
+  margin-top: 32px;
+  display: flex;
+  gap: 16px;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  background: rgba(228, 231, 237, 0.3);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.info-item:hover {
+  background: rgba(228, 231, 237, 0.5);
+  transform: translateY(-2px);
+}
+
+.info-item label {
+  font-weight: 700;
+  color: #606266;
+  font-size: 15px;
+}
+
+.info-item span {
+  color: #2c3e50;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .settings-page {
+    padding: 20px;
+  }
+  
+  .page-title {
+    font-size: 26px;
+  }
+  
+  .settings-section {
+    padding: 20px;
+  }
+  
+  .settings-section h3 {
+    font-size: 18px;
+  }
+  
+  .environment-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  
+  .env-card {
+    padding: 20px;
+  }
+  
+  .color-grid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 20px;
+  }
+  
+  .color-item {
+    padding: 14px;
+    gap: 12px;
+  }
+  
+  .info-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  
+  .info-item {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .settings-page {
+    padding: 16px;
+  }
+  
+  .page-title {
+    font-size: 24px;
+  }
+  
+  .settings-section {
+    padding: 16px;
+  }
+  
+  .settings-section h3 {
+    font-size: 17px;
+  }
+  
+  .env-card {
+    padding: 16px;
+  }
+  
+  .env-card h4 {
+    font-size: 16px;
+  }
+  
+  .color-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  
+  .color-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+  }
+  
+  .form-actions .el-button {
+    width: 100%;
+  }
+}
+</style>

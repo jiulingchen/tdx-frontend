@@ -365,3 +365,8 @@ export const setContext = (name: string, context: Record<string, any>) => {
 
 // Export Sentry instance for direct access
 export { Sentry } 
+
+// Sentry工具函数
+// This file is deprecated. Please use the new modular Sentry utilities in src/utils/sentry/
+
+export * from './sentry/index'

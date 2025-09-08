@@ -1,0 +1,214 @@
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { Refresh } from '@element-plus/icons-vue'
+import { useQuoteStore } from '../stores/quoteStore'
+import { useStockListStore } from '../stores/stockListStore'
+import type { Quote } from '../api/market'
+
+// 定义Props接口
+interface RealTimeQuoteCardProps {
+  symbol?: string
+  market?: 'SH' | 'SZ'
+  autoRefreshInterval?: number
+  showRefreshControls?: boolean
+}
+
+// 定义默认props
+const defaultProps = {
+  symbol: '',
+  market: 'SZ',
+  autoRefreshInterval: 5000,
+  showRefreshControls: true
+}
+
+// 定义组合式函数
+const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
+  const marketStore = useQuoteStore()
+  const stockListStore = useStockListStore()
+
+  // 响应式状态
+  const loading = ref(false)
+  const error = ref<string | null>(null)
+  const autoRefresh = ref(true)
+  const refreshTimer = ref<number | null>(null)
+  const stockName = ref<string>('')
+
+  // 计算属性
+  const quote = computed<Quote | undefined>(() => {
+    if (!props.symbol) return undefined
+    return marketStore.getQuote(props.symbol) ?? undefined
+  })
+  const displayName = computed(() => quote.value?.name || stockName.value)
+  const priceChangeClass = computed(() => {
+    if (!quote.value) return ''
+    const change = quote.value.last - quote.value.pre_close
+    return change > 0 ? 'positive' : change < 0 ? 'negative' : 'neutral'
+  })
+
+  // 方法
+  const fetchStockName = async () => {
+    try {
+      if (quote.value?.name) {
+        stockName.value = quote.value.name
+        return
+      }
+      
+      // 确保stockListStore.stockList是数组
+      const stockList = Array.isArray(stockListStore.stockList) ? stockListStore.stockList : []
+      const stock = stockList.find(item => item?.symbol === props.symbol)
+      if (stock) {
+        stockName.value = stock.name
+      } else {
+        // 如果本地没有找到，尝试从API获取
+        const result = await stockListStore.fetchStockList(props.market)
+        const updatedStockList = Array.isArray(result.items) ? result.items : []
+        const updatedStock = updatedStockList.find(item => item?.symbol === props.symbol)
+        if (updatedStock) {
+          stockName.value = updatedStock.name
+        }
+      }
+    } catch (err) {
+      console.warn('获取股票名称失败:', err)
+    }
+  }
+
+  const fetchQuote = async () => {
+    // 如果没有symbol，不执行请求
+    if (!props.symbol || props.symbol.trim() === '') {
+      return
+    }
+    
+    try {
+      loading.value = true
+      error.value = null
+      await marketStore.fetchQuote(props.symbol, props.market)
+    } catch (err: any) {
+      // 检查是否是取消错误，如果是则不显示错误信息
+      if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
+        console.log('请求被取消:', props.symbol)
+        return
+      }
+      error.value = err.message || '获取报价失败'
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const refreshQuote = () => {
+    fetchQuote()
+  }
+
+  const toggleAutoRefresh = (enabled: boolean) => {
+    if (enabled) {
+      startAutoRefresh()
+    } else {
+      stopAutoRefresh()
+    }
+  }
+
+  const startAutoRefresh = () => {
+    stopAutoRefresh() // 先清除已有的定时器
+    refreshTimer.value = setInterval(() => {
+      fetchQuote()
+    }, props.autoRefreshInterval) as unknown as number
+  }
+
+  const stopAutoRefresh = () => {
+    if (refreshTimer.value) {
+      clearInterval(refreshTimer.value)
+      refreshTimer.value = null
+    }
+  }
+
+  const formatPrice = (price: number): string => {
+    return price.toFixed(2)
+  }
+
+  const formatChange = (change: number): string => {
+    const sign = change >= 0 ? '+' : ''
+    return `${sign}${change.toFixed(2)}`
+  }
+
+  const formatChangePercent = (current: number, previous: number): string => {
+    if (previous === 0) return '0.00%'
+    const changePercent = ((current - previous) / previous) * 100
+    const sign = changePercent >= 0 ? '+' : ''
+    return `${sign}${changePercent.toFixed(2)}%`
+  }
+
+  const formatVolume = (volume: number): string => {
+    if (volume >= 100000000) {
+      return `${(volume / 100000000).toFixed(2)}亿`
+    } else if (volume >= 10000) {
+      return `${(volume / 10000).toFixed(2)}万`
+    }
+    return volume.toString()
+  }
+
+  const formatAmount = (amount: number): string => {
+    if (amount >= 100000000) {
+      return `${(amount / 100000000).toFixed(2)}亿`
+    } else if (amount >= 10000) {
+      return `${(amount / 10000).toFixed(2)}万`
+    }
+    return amount.toFixed(2)
+  }
+
+  const formatTimestamp = (timestamp: string): string => {
+    return new Date(timestamp).toLocaleString('zh-CN')
+  }
+
+  // 生命周期
+  onMounted(() => {
+    if (props.symbol) {
+      fetchStockName()
+      fetchQuote()
+      if (autoRefresh.value) {
+        startAutoRefresh()
+      }
+    }
+  })
+
+  onUnmounted(() => {
+    stopAutoRefresh()
+  })
+
+  // 监听器
+  watch(() => props.symbol, (newSymbol, oldSymbol) => {
+    if (newSymbol !== oldSymbol) {
+      fetchStockName()
+      fetchQuote()
+    }
+  })
+
+  return {
+    loading,
+    error,
+    autoRefresh,
+    refreshTimer,
+    stockName,
+    quote,
+    displayName,
+    priceChangeClass,
+    fetchStockName,
+    fetchQuote,
+    refreshQuote,
+    toggleAutoRefresh,
+    startAutoRefresh,
+    stopAutoRefresh,
+    formatPrice,
+    formatChange,
+    formatChangePercent,
+    formatVolume,
+    formatAmount,
+    formatTimestamp
+  }
+}
+
+// 默认导出组合式函数和默认props
+export default {
+  useRealTimeQuoteCard,
+  defaultProps
+}
+
+// 同时导出Props接口供需要的地方使用
+export type { RealTimeQuoteCardProps }
