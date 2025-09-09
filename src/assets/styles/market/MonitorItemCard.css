@@ -1,0 +1,375 @@
+.monitor-item-card {
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  border: 1px solid rgba(228, 231, 237, 0.8);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+  height: 100%;
+}
+
+.monitor-item-card:hover {
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+  border-color: rgba(64, 158, 255, 0.4);
+}
+
+.monitor-item-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #409eff, #36D9FF);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px;
+  border-bottom: 1px solid rgba(228, 231, 237, 0.6);
+  background: rgba(250, 252, 255, 0.8);
+}
+
+.symbol-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.symbol-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.symbol {
+  font-size: 22px;
+  font-weight: 800;
+  color: #2c3e50;
+  letter-spacing: 0.5px;
+}
+
+.stock-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #606266;
+}
+
+.market-tag {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+}
+
+.market-tag.SH {
+  background: linear-gradient(135deg, #67c23a, #85ce61);
+  color: white;
+}
+
+.market-tag.SZ {
+  background: linear-gradient(135deg, #409eff, #36D9FF);
+  color: white;
+}
+
+.price-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.current-price {
+  font-size: 20px;
+  font-weight: 800;
+  color: #2c3e50;
+  letter-spacing: -0.2px;
+}
+
+.price-change {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.refresh-btn,
+.remove-btn {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.refresh-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.remove-btn {
+  background: linear-gradient(135deg, #f56c6c, #f78989);
+  border: none;
+}
+
+.remove-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(245, 108, 108, 0.3);
+}
+
+.data-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  flex: 1;
+}
+
+.data-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  flex: 1;
+}
+
+.data-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  background: rgba(245, 247, 250, 0.7);
+  border-radius: 10px;
+  border: 1px solid rgba(228, 231, 237, 0.5);
+  transition: all 0.3s ease;
+}
+
+.data-item:hover {
+  background: linear-gradient(135deg, rgba(64, 158, 255, 0.1), rgba(54, 217, 255, 0.1));
+  transform: translateY(-2px);
+  border-color: rgba(64, 158, 255, 0.3);
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #909399;
+}
+
+.value {
+  font-size: 15px;
+  font-weight: 700;
+  color: #303133;
+}
+
+.value.high {
+  color: #ef5350;
+}
+
+.value.low {
+  color: #26a69a;
+}
+
+.timestamp {
+  text-align: center;
+  font-size: 12px;
+  color: #c0c4cc;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(228, 231, 237, 0.6);
+  font-weight: 500;
+}
+
+.loading-state,
+.error-state,
+.no-data {
+  padding: 24px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}
+
+.error-alert {
+  width: 100%;
+}
+
+.positive {
+  color: #ef5350;
+  background: rgba(239, 83, 80, 0.15);
+}
+
+.negative {
+  color: #26a69a;
+  background: rgba(38, 166, 154, 0.15);
+}
+
+.neutral {
+  color: #909399;
+  background: rgba(144, 147, 153, 0.15);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .monitor-item-card {
+    border-radius: 14px;
+  }
+  
+  .card-header {
+    padding: 16px;
+  }
+  
+  .symbol-main {
+    gap: 10px;
+  }
+  
+  .symbol {
+    font-size: 20px;
+  }
+  
+  .stock-name {
+    font-size: 15px;
+  }
+  
+  .market-tag {
+    padding: 3px 10px;
+    font-size: 11px;
+    min-width: 36px;
+  }
+  
+  .current-price {
+    font-size: 18px;
+  }
+  
+  .price-change {
+    font-size: 13px;
+    padding: 2px 8px;
+  }
+  
+  .data-content {
+    padding: 16px;
+    gap: 16px;
+  }
+  
+  .data-grid {
+    gap: 12px;
+  }
+  
+  .data-item {
+    padding: 10px;
+  }
+  
+  .label {
+    font-size: 12px;
+  }
+  
+  .value {
+    font-size: 14px;
+  }
+  
+  .timestamp {
+    font-size: 11px;
+    padding-top: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .monitor-item-card {
+    border-radius: 12px;
+  }
+  
+  .card-header {
+    padding: 14px;
+  }
+  
+  .symbol-main {
+    gap: 8px;
+  }
+  
+  .symbol {
+    font-size: 18px;
+  }
+  
+  .stock-name {
+    font-size: 14px;
+  }
+  
+  .market-tag {
+    padding: 2px 8px;
+    font-size: 10px;
+    min-width: 32px;
+  }
+  
+  .current-price {
+    font-size: 16px;
+  }
+  
+  .price-change {
+    font-size: 12px;
+    padding: 2px 6px;
+  }
+  
+  .card-actions {
+    gap: 6px;
+  }
+  
+  .refresh-btn,
+  .remove-btn {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+  }
+  
+  .data-content {
+    padding: 14px;
+    gap: 14px;
+  }
+  
+  .data-grid {
+    gap: 10px;
+  }
+  
+  .data-item {
+    padding: 8px;
+  }
+  
+  .label {
+    font-size: 11px;
+  }
+  
+  .value {
+    font-size: 13px;
+  }
+  
+  .timestamp {
+    font-size: 10px;
+    padding-top: 8px;
+  }
+}

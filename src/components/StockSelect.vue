@@ -8,8 +8,9 @@
     :remote-method="onRemoteSearch"
     :loading="loading"
     :reserve-keyword="true"
-    style="width: 240px;"
+    style="width: 100%;"
     @change="onChange"
+    @clear="clearSearch"
   >
     <el-option
       v-for="item in options"
@@ -25,7 +26,7 @@
 import { defaultProps, useStockSelect } from './StockSelect.ts'
 // 使用类型导入方式导入Props和Emits
 import type { Props, Emits } from './StockSelect.ts'
-import './StockSelect.css'
+import '@/assets/styles/components/StockSelect.css'
 
 const props = withDefaults(defineProps<Props>(), defaultProps)
 const emit = defineEmits<Emits>()
@@ -37,7 +38,8 @@ const {
   loading,
   onRemoteSearch,
   onChange,
-  formatLabel
+  formatLabel,
+  clearSearch
 } = useStockSelect(props, emit)
 
 </script>

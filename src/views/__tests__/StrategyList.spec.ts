@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import StrategyList from '../StrategyList.vue'
 
-vi.mock('../../api/strategy', () => ({
+vi.mock('../../modules/strategy', () => ({
   strategyApi: {
     listDetail: vi.fn().mockResolvedValue({ items: [
       { name: 'Alpha1', is_builtin: true, description: 'builtin', tags: ['mom'] },
@@ -58,7 +58,7 @@ describe('StrategyList.vue', () => {
   })
 
   it('calls reload and then list on refresh', async () => {
-    const { strategyApi } = await import('../../api/strategy') as any
+    const { strategyApi } = await import('../../modules/strategy') as any
     const wrapper = mount(StrategyList, { global })
     await wrapper.vm.$nextTick()
     await Promise.resolve()
@@ -69,7 +69,7 @@ describe('StrategyList.vue', () => {
   })
 
   it('shows skeleton during loading', async () => {
-    const { strategyApi } = await import('../../api/strategy') as any
+    const { strategyApi } = await import('../../modules/strategy') as any
     strategyApi.listDetail.mockImplementationOnce(() => new Promise((r) => setTimeout(() => r({ items: [] }), 50)))
     const wrapper = mount(StrategyList, { global })
     await wrapper.vm.$nextTick()

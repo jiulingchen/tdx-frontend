@@ -7,69 +7,51 @@
           <span class="header-title">股票列表</span>
         </div>
         <div class="header-controls">
-          <el-select v-model="localListMarket" class="market-select" placeholder="选择市场" @change="onMarketChange">
-            <el-option label="深市 (SZ)" value="SZ" />
-            <el-option label="沪市 (SH)" value="SH" />
-          </el-select>
-          <el-button size="small" type="primary" :loading="loading" @click="handleFetchList">
-            <el-icon><Search /></el-icon>
-            查询
-          </el-button>
+          <MarketSelector
+            v-model="localListMarket"
+            @change="onMarketChange"
+          />
+          <StockSearch
+            v-model="searchKeyword"
+            placeholder="搜索股票代码或名称"
+            :loading="loading"
+            @search="handleSearch"
+          />
+          <RefreshButton @click="handleRefresh" />
           <el-tag type="info" v-if="total" class="count-tag">总数：{{ total }}</el-tag>
           <el-tag type="success" v-if="items.length" class="count-tag">展示：{{ items.length }}</el-tag>
         </div>
       </div>
     </template>
-    <el-table 
-      :data="items" 
-      size="small" 
-      height="360" 
-      v-loading="loading"
-      class="stock-table"
-      :header-cell-style="{ background: '#f5f7fa', fontWeight: 'bold' }"
-      :row-class-name="tableRowClassName"
-    >
-      <el-table-column prop="symbol" label="代码" width="120" sortable>
-        <template #default="scope">
-          <span class="stock-code">{{ scope.row.symbol }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column prop="name" label="名称" min-width="160" sortable>
-        <template #default="scope">
-          <span class="stock-name">{{ scope.row.name }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column prop="market" label="市场" width="100" sortable>
-        <template #default="scope">
-          <el-tag :type="scope.row.market === 'SH' ? 'success' : 'warning'" size="small">
-            {{ scope.row.market === 'SH' ? '沪市' : '深市' }}
-          </el-tag>
-        </template>
-      </el-table-column>
-    </el-table>
-    <div class="pagination-container">
-      <el-pagination
-        background
-        layout="prev, pager, next, sizes, jumper"
-        :total="total"
-        :page-size="pageSize"
-        :current-page="page"
-        @current-change="onPageChange"
-        @size-change="onSizeChange"
-        :page-sizes="[50,100,200,500]"
-        class="stock-pagination"
-      />
-    </div>
+    
+    <StockTable
+      :items="items"
+      :loading="loading"
+      @view-details="viewStockDetails"
+    />
+    
+    <Pagination
+      :page="page"
+      :page-size="pageSize"
+      :total="total"
+      @page-change="onPageChange"
+      @size-change="onSizeChange"
+    />
   </el-card>
 </template>
 
 <script setup lang="ts">
-import { useStockListSection } from './StockListSection'
-import './StockListSection.css'
+import { ref } from 'vue'
+import { useStockListSection } from '../../modules/market/StockListSection'
+import '@/assets/styles/market/StockListSection.css'
 import { 
-  DataBoard,
-  Search
+  DataBoard
 } from '@element-plus/icons-vue'
+import MarketSelector from './StockListSection/MarketSelector.vue'
+import StockSearch from './StockListSection/StockSearch.vue'
+import RefreshButton from './StockListSection/RefreshButton.vue'
+import StockTable from './StockListSection/StockTable.vue'
+import Pagination from './StockListSection/Pagination.vue'
 
 const props = withDefaults(defineProps<{
   listMarket?: 'SH' | 'SZ'
@@ -92,21 +74,23 @@ const emit = defineEmits<{
   (e: 'fetch-list'): void
   (e: 'page-change', page: number): void
   (e: 'size-change', size: number): void
+  (e: 'search', keyword: string): void
+  (e: 'refresh'): void
+  (e: 'view-details', stock: any): void
 }>()
 
 // 使用组合式函数
 const {
   localListMarket,
+  searchKeyword,
   onMarketChange,
   handleFetchList,
   onPageChange,
-  onSizeChange
+  onSizeChange,
+  handleSearch,
+  handleRefresh,
+  viewStockDetails
 } = useStockListSection(props, emit)
-
-// 表格行样式
-const tableRowClassName = (row: any) => {
-  return row.rowIndex % 2 === 0 ? 'even-row' : 'odd-row'
-}
 </script>
 
 <style scoped>
@@ -167,10 +151,6 @@ const tableRowClassName = (row: any) => {
   flex-wrap: wrap;
 }
 
-.market-select {
-  width: 220px;
-}
-
 .count-tag {
   margin: 0;
   border-radius: 12px;
@@ -178,61 +158,10 @@ const tableRowClassName = (row: any) => {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
-.stock-table {
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-}
-
-.stock-code {
-  font-weight: 700;
-  color: #409eff;
-  font-size: 15px;
-}
-
-.stock-name {
-  font-weight: 600;
-  color: #303133;
-  font-size: 15px;
-}
-
-.even-row {
-  background-color: #fafafa;
-}
-
-.odd-row {
-  background-color: #ffffff;
-}
-
-.pagination-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-  padding: 16px 0;
-  border-top: 1px solid rgba(228, 231, 237, 0.8);
-}
-
-.stock-pagination {
-  padding: 0;
-}
-
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .market-select {
-    width: 100%;
-  }
-  
   .header-controls {
     gap: 12px;
-  }
-  
-  .pagination-container {
-    justify-content: center;
-  }
-  
-  .stock-code,
-  .stock-name {
-    font-size: 14px;
   }
 }
 
@@ -241,15 +170,6 @@ const tableRowClassName = (row: any) => {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
-  }
-  
-  .market-select {
-    width: 100%;
-  }
-  
-  .stock-code,
-  .stock-name {
-    font-size: 13px;
   }
   
   .count-tag {

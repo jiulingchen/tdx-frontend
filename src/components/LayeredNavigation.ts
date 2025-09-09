@@ -1,7 +1,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { useI18nStore } from '../stores/i18n'
-import { useAuthStore } from '../stores/auth'
+import { useI18nStore } from '../modules/user/i18n'
+import { useAuthStore } from '../modules/user/auth'
 import { navigationStructure } from '../config/navigation'
 
 export function useLayeredNavigation() {

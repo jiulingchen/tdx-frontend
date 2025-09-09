@@ -1,7 +1,7 @@
 import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useThemeStore } from '../stores/theme'
-import { useI18nStore } from '../stores/i18n'
+import { useThemeStore } from '@/stores'
+import { useI18nStore } from '@/stores'
 import Breadcrumbs from '../components/Breadcrumbs.vue'
 import LayeredNavigation from '../components/LayeredNavigation.vue'
 

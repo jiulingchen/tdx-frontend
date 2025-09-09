@@ -2,9 +2,9 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import * as echarts from 'echarts'
 import type { EChartsType } from 'echarts'
-import { useBarStore } from '../stores/barStore'
+import { useBarStore } from '../stores'
 import { calculateSMA, calculateEMA, calculateBOLL, calculateMACD, calculateRSI } from '../utils/indicatorCalculations'
-import type { IndConfig, defaultInd } from '@/types/kline'
+import type { IndConfig, defaultInd } from '../modules/market/kline'
 
 export function useKlineChart(symbol: string, market: 'SH' | 'SZ' = 'SZ') {
   const barStore = useBarStore()

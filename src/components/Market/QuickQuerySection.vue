@@ -17,68 +17,51 @@
       <div class="query-form">
         <div class="form-row">
           <div class="form-item">
-            <label class="form-label">选择市场</label>
-            <el-select 
-              v-model="localQueryMarket" 
-              class="market-select"
-              placeholder="选择市场"
+            <MarketSelector
+              v-model="localQueryMarket"
               @change="onMarketChange"
-            >
-              <el-option label="深市 (SZ)" value="SZ" />
-              <el-option label="沪市 (SH)" value="SH" />
-            </el-select>
+            />
           </div>
           
-          <div class="form-item">
-            <label class="form-label">股票代码/名称</label>
-            <StockSelect 
-              v-model="localQuerySymbol" 
-              :market="localQueryMarket" 
+          <div class="form-item flex-1">
+            <StockSearchInput
+              v-model="localQuerySymbol"
+              :market="localQueryMarket"
               placeholder="输入股票代码或名称进行搜索"
-              class="stock-select"
               @select="onStockSelect"
+              @change="onSymbolChange"
             />
           </div>
           
           <div class="form-item">
-            <label class="form-label">&nbsp;</label>
-            <el-button 
-              type="primary" 
-              size="large"
-              @click="handleQuery"
+            <QueryButton
               :loading="loading"
-              :disabled="!localQuerySymbol.trim()"
-              class="query-button"
-            >
-              <el-icon><Search /></el-icon>
-              查询报价
-            </el-button>
+              :disabled="!isQueryValid"
+              text="查询报价"
+              @click="handleQuery"
+            />
           </div>
         </div>
       </div>
       
       <!-- 快捷操作 -->
-      <div class="quick-actions">
-        <div class="actions-title">快捷操作</div>
-        <div class="actions-list">
-          <el-button size="small" @click="setQuickQuery('000001', 'SZ')" class="quick-btn">平安银行</el-button>
-          <el-button size="small" @click="setQuickQuery('000002', 'SZ')" class="quick-btn">万科A</el-button>
-          <el-button size="small" @click="setQuickQuery('600036', 'SH')" class="quick-btn">招商银行</el-button>
-          <el-button size="small" @click="setQuickQuery('600519', 'SH')" class="quick-btn">贵州茅台</el-button>
-        </div>
-      </div>
+      <QuickActions @quick-select="setQuickQuery" />
     </div>
   </el-card>
 </template>
 
 <script setup lang="ts">
-import { useQuickQuerySection } from './QuickQuerySection'
-import './QuickQuerySection.css'
-import StockSelect from '../StockSelect.vue'
+import { computed } from 'vue'
+import { useQuickQuerySection } from '@/modules/market/QuickQuerySection'
+import '@/assets/styles/market/QuickQuerySection.css'
 import { 
   Search, 
   Refresh
 } from '@element-plus/icons-vue'
+import MarketSelector from './QuickQuerySection/MarketSelector.vue'
+import StockSearchInput from './QuickQuerySection/StockSearchInput.vue'
+import QueryButton from './QuickQuerySection/QueryButton.vue'
+import QuickActions from './QuickQuerySection/QuickActions.vue'
 
 const props = withDefaults(defineProps<{
   querySymbol?: string
@@ -105,6 +88,40 @@ const {
   onStockSelect,
   handleQuery,
   clearQuery,
-  setQuickQuery
+  setQuickQuery,
+  onSymbolChange
 } = useQuickQuerySection(props, emit)
+
+// 计算属性：判断查询是否有效
+const isQueryValid = computed(() => {
+  const symbol = localQuerySymbol.value.trim()
+  if (!symbol) return false
+  
+  // 如果是6位数字，认为是股票代码
+  if (/^[0-9]{6}$/.test(symbol)) {
+    return true
+  }
+  
+  // 如果是股票名称（至少2个字符）
+  if (symbol.length >= 2) {
+    return true
+  }
+  
+  return false
+})
 </script>
+
+<style scoped>
+/* 样式已移至独立的CSS文件中 */
+
+.flex-1 {
+  flex: 1;
+}
+
+/* 响应式设计 - 在小屏幕上调整布局 */
+@media (max-width: 768px) {
+  .flex-1 {
+    flex: none;
+  }
+}
+</style>

@@ -53,7 +53,7 @@
 
 <script setup lang="ts">
 import { useAppLayout } from './AppLayout'
-import './AppLayout.css'
+import '@/assets/styles/layouts/AppLayout.css'
 import { 
   DataBoard, 
   ArrowDown, 

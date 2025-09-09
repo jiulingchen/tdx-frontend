@@ -1,0 +1,24 @@
+<template>
+  <el-button size="small" type="primary" @click="onClick">
+    <el-icon><Plus /></el-icon>
+    {{ text }}
+  </el-button>
+</template>
+
+<script setup lang="ts">
+import { Plus } from '@element-plus/icons-vue'
+
+const props = withDefaults(defineProps<{
+  text?: string
+}>(), {
+  text: '添加监控'
+})
+
+const emit = defineEmits<{
+  (e: 'click'): void
+}>()
+
+const onClick = () => {
+  emit('click')
+}
+</script>

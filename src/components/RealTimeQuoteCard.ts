@@ -1,8 +1,8 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
-import { useQuoteStore } from '../stores/quoteStore'
-import { useStockListStore } from '../stores/stockListStore'
-import type { Quote } from '../api/market'
+import { useQuoteStore } from '../modules/market/quoteStore'
+import { useStockListStore } from '../modules/market'
+import type { Quote } from '../modules/market'
 
 // 定义Props接口
 interface RealTimeQuoteCardProps {
@@ -31,6 +31,8 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
   const autoRefresh = ref(true)
   const refreshTimer = ref<number | null>(null)
   const stockName = ref<string>('')
+  const previousPrice = ref<number | null>(null)
+  const priceAnimationClass = ref('')
 
   // 计算属性
   const quote = computed<Quote | undefined>(() => {
@@ -108,6 +110,10 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
   const startAutoRefresh = () => {
     stopAutoRefresh() // 先清除已有的定时器
     refreshTimer.value = setInterval(() => {
+      // 保存当前价格用于动画
+      if (quote.value) {
+        previousPrice.value = quote.value.last
+      }
       fetchQuote()
     }, props.autoRefreshInterval) as unknown as number
   }
@@ -157,6 +163,19 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
     return new Date(timestamp).toLocaleString('zh-CN')
   }
 
+  // 监听价格变化，触发动画
+  watch(() => quote.value?.last, (newPrice, oldPrice) => {
+    if (newPrice !== undefined && oldPrice !== undefined && newPrice !== oldPrice) {
+      // 清除之前的动画类
+      priceAnimationClass.value = ''
+      
+      // 触发重新渲染以应用动画
+      setTimeout(() => {
+        priceAnimationClass.value = newPrice > oldPrice ? 'price-up' : 'price-down'
+      }, 0)
+    }
+  })
+
   // 生命周期
   onMounted(() => {
     if (props.symbol) {
@@ -189,6 +208,7 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
     quote,
     displayName,
     priceChangeClass,
+    priceAnimationClass,
     fetchStockName,
     fetchQuote,
     refreshQuote,

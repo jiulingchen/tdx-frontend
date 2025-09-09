@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppLayout from './layouts/AppLayout.vue'
-import './App.css'
+import '@/assets/styles/App.css'
 </script>
 
 <template>

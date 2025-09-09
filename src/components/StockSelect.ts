@@ -17,6 +17,7 @@ export interface StockItem {
 
 export const defaultProps = {
   modelValue: '',
+  market: 'SZ' as 'SH' | 'SZ',
   placeholder: '搜索股票代码/名称',
   limit: undefined  // 不传 limit 时获取所有数据
 }
@@ -37,8 +38,9 @@ export const useStockSelect = (props: Props, emit: (e: any, ...args: any[]) => v
   watch(
     () => props.modelValue,
     (val) => {
-      internalValue.value = val
-    }
+      internalValue.value = val || ''
+    },
+    { immediate: true }
   )
 
   const normalizeItems = (data: any): StockItem[] => {
@@ -71,6 +73,7 @@ export const useStockSelect = (props: Props, emit: (e: any, ...args: any[]) => v
         : items
       options.value = filtered.slice(0, 100) // 控制下拉长度
     } catch (e) {
+      console.error('获取股票列表失败:', e)
       options.value = []
     } finally {
       loading.value = false
@@ -82,13 +85,22 @@ export const useStockSelect = (props: Props, emit: (e: any, ...args: any[]) => v
     if (debounceTimer) clearTimeout(debounceTimer)
     debounceTimer = setTimeout(() => {
       fetchList(lastQuery)
-    }, 250) as unknown as number
+    }, 300) as unknown as number // 增加到300ms防抖延迟，提升用户体验
   }
 
   const onChange = (val: string) => {
-    emit('update:modelValue', val)
+    internalValue.value = val || ''
+    emit('update:modelValue', val || '')
     const selected = options.value.find((o) => o.symbol === val) || null
     emit('select', selected)
+  }
+
+  // 添加清除搜索结果的方法
+  const clearSearch = () => {
+    options.value = []
+    internalValue.value = ''
+    emit('update:modelValue', '')
+    emit('select', null)
   }
 
   onUnmounted(() => {
@@ -103,6 +115,7 @@ export const useStockSelect = (props: Props, emit: (e: any, ...args: any[]) => v
     loading,
     onRemoteSearch,
     onChange,
-    formatLabel
+    formatLabel,
+    clearSearch
   }
 }

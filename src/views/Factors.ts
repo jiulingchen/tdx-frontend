@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as echarts from 'echarts'
-import { factorApi } from '../api/factor'
+import { factorModuleApi as factorApi } from '@/modules/factor'
 
 export function useFactors() {
   const keyword = ref('')

@@ -1,5 +1,5 @@
 import type { Router } from 'vue-router'
-import { useI18nStore } from '@/stores/i18n'
+import { useI18nStore } from '@/stores'
 
 // Route to i18n resource mapping
 const routeToI18nMap: Record<string, string> = {

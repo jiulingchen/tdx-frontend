@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useSettings } from './Settings.ts'
-import './Settings.css'
+import '@/assets/styles/views/Settings.css'
 
 // 使用组合式函数
 const {

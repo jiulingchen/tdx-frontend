@@ -1,5 +1,5 @@
 // 技术指标计算工具函数
-import type { Bar } from '../api/market'
+import type { Bar } from '../modules/market'
 
 // 计算简单移动平均线 (SMA)
 export function calculateSMA(bars: Bar[], period: number): number[] {

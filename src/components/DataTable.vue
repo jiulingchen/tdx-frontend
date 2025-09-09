@@ -55,7 +55,7 @@
 <script setup lang="ts">
 import { defineProps } from 'vue'
 import { useDataTable, type TableColumn } from './DataTable.ts'
-import './DataTable.css'
+import '@/assets/styles/components/DataTable.css'
 
 const props = defineProps<{
   rows: Record<string, any>[]

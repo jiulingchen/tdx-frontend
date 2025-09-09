@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref, computed, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { strategyApi, type StrategyInfo, type StrategySignal } from '../api/strategy'
+import { strategyModuleApi as strategyApi } from '../modules/strategy'
+import type { StrategyInfo, StrategySignal } from '../modules/strategy/strategy'
 import DynamicParamsForm from '../components/DynamicParamsForm.vue'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'

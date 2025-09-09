@@ -8,10 +8,16 @@
               <div class="icon-wrapper" @mouseenter="handleIconHover" @mouseleave="handleIconLeave">
                 <el-icon class="page-icon" :class="{ 'icon-rotate': isIconRotating }"><TrendCharts /></el-icon>
                 <div class="pulse-ring"></div>
+                <div class="pulse-ring-inner"></div>
               </div>
               <div class="title-wrapper">
-                <span class="page-title">股票数据</span>
-                <span class="page-subtitle">实时行情与深度分析</span>
+                <h1 class="page-title">股票数据服务</h1>
+                <p class="page-subtitle">实时行情 · 深度分析 · 智能监控</p>
+                <div class="header-stats">
+                  <el-tag type="primary" effect="dark" size="small">实时数据</el-tag>
+                  <el-tag type="success" effect="dark" size="small">深度分析</el-tag>
+                  <el-tag type="warning" effect="dark" size="small">智能预警</el-tag>
+                </div>
               </div>
             </div>
           </div>
@@ -92,6 +98,9 @@
           @page-change="handleStockListPageChange"
           @size-change="handleStockListSizeChange"
           @update:listMarket="handleListMarketChange"
+          @search="handleStockListSearch"
+          @refresh="handleStockListRefresh"
+          @view-details="handleViewStockDetails"
         />
       </div>
 
@@ -120,8 +129,8 @@ import MarketOverviewSection from '../components/Market/MarketOverviewSection.vu
 import StockListSection from '../components/Market/StockListSection.vue'
 import CompanyProfileSection from '../components/Market/CompanyProfileSection.vue'
 import RealTimeQuoteCard from '../components/RealTimeQuoteCard.vue'
-import { useMarket } from './Market.ts'
-import './Market.css'
+import { useMarket } from './Market'
+import '@/assets/styles/views/Market.css'
 
 // 使用组合式函数
 const {
@@ -155,7 +164,10 @@ const {
   handleFetchStockList,
   handleStockListPageChange,
   handleStockListSizeChange,
-  handleListMarketChange
+  handleListMarketChange,
+  handleStockListSearch,
+  handleStockListRefresh,
+  handleViewStockDetails
 } = useMarket()
 
 </script>

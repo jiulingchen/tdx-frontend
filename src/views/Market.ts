@@ -3,13 +3,15 @@ import { useRouter } from 'vue-router'
 import { 
   TrendCharts, 
   Close,
-  CaretTop
+  CaretTop,
+  Search,
+  Refresh
 } from '@element-plus/icons-vue'
 import RealTimeQuoteCard from '../components/RealTimeQuoteCard.vue'
-import { useStockListStore } from '../stores/stockListStore'
-import { marketApi } from '../api/market'
-import type { Quote } from '../api/market'
-import type { Bar } from '../api/market'
+import { useStockListStore } from '../modules/market'
+import { marketApi } from '../modules/market'
+import type { Quote } from '../modules/market'
+import type { Bar } from '../modules/market'
 import type { IndicatorConfig } from '../types/indicator'
 
 // 新增的独立组件
@@ -42,6 +44,7 @@ export const useMarket = () => {
   const stockListPage = ref(1)
   const stockListPageSize = ref(100)
   const stockListTotal = ref(0)
+  const stockListKeyword = ref('')
 
   // 回到顶部按钮显示状态
   const showBackTop = ref(false)
@@ -148,10 +151,19 @@ export const useMarket = () => {
       )
       stockListItems.value = data.data
       stockListTotal.value = data.total
+      
+      // 如果没有数据，显示提示信息
+      if (data.total === 0) {
+        console.warn(`未找到${listMarket.value === 'SH' ? '沪市' : '深市'}的股票数据`)
+      }
     } catch (error) {
       console.error('获取股票列表失败:', error)
       stockListItems.value = []
       stockListTotal.value = 0
+      
+      // 显示用户友好的错误信息
+      // 这里可以考虑使用 Element Plus 的消息提示组件
+      // 例如: ElMessage.error('获取股票列表失败，请稍后重试')
     } finally {
       stockListLoading.value = false
     }
@@ -172,6 +184,52 @@ export const useMarket = () => {
     listMarket.value = market
     stockListPage.value = 1
     handleFetchStockList()
+  }
+
+  const handleStockListSearch = async (keyword: string) => {
+    stockListKeyword.value = keyword
+    stockListPage.value = 1
+    
+    // 如果有搜索关键词，执行搜索；否则获取全部列表
+    if (keyword.trim()) {
+      try {
+        stockListLoading.value = true
+        // 使用支持搜索的分页API
+        const searchResults = await marketApi.getStockListPaged(
+          listMarket.value, 
+          stockListPage.value, 
+          stockListPageSize.value, 
+          keyword.trim()
+        )
+        
+        stockListItems.value = searchResults.data
+        stockListTotal.value = searchResults.total
+      } catch (error) {
+        console.error('搜索股票列表失败:', error)
+        stockListItems.value = []
+        stockListTotal.value = 0
+      } finally {
+        stockListLoading.value = false
+      }
+    } else {
+      // 没有搜索关键词，获取完整列表
+      handleFetchStockList()
+    }
+  }
+
+  const handleStockListRefresh = () => {
+    // 清除缓存并重新获取数据
+    stockListStore.clearAll()
+    handleFetchStockList()
+  }
+
+  const handleViewStockDetails = (stock: any) => {
+    // 设置当前查询的股票
+    querySymbol.value = stock.symbol
+    queryMarket.value = stock.market
+    
+    // 获取报价数据
+    handleQuery(stock.symbol, stock.market)
   }
 
   // 生命周期
@@ -197,6 +255,7 @@ export const useMarket = () => {
     stockListPage,
     stockListPageSize,
     stockListTotal,
+    stockListKeyword,
     showBackTop,
     isIconRotating,
     indicators,
@@ -216,6 +275,9 @@ export const useMarket = () => {
     handleFetchStockList,
     handleStockListPageChange,
     handleStockListSizeChange,
-    handleListMarketChange
+    handleListMarketChange,
+    handleStockListSearch,
+    handleStockListRefresh,
+    handleViewStockDetails
   }
 }

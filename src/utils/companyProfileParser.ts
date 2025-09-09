@@ -1,8 +1,6 @@
 // 公司信息解析器
 // This file is deprecated. Please use the new modular parsers in src/utils/parsers/
 
-export * from './parsers/index'
-
 export type BasicInfo = {
   companyName: string; englishName: string; shortName: string; code: string; industry: string;
   listDate: string; foundDate: string; capital: string; legal: string; secretary: string;

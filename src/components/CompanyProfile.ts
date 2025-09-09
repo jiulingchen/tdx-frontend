@@ -1,5 +1,5 @@
 import { computed, ref, watch } from 'vue'
-import { useCompanyProfileStore } from '../stores/companyProfileStore'
+import { useCompanyProfileStore } from '@/stores'
 import { parseCompanyProfileContent, type ParsedProfile } from '../utils/companyProfileParser'
 
 // 将 Props 接口改为类型别名
@@ -205,12 +205,12 @@ export const useCompanyProfile = (props: Props) => {
     return /^https?:\/\//i.test(url) ? url : `http://${url}`
   }
 
-  const tagType = (relationship: string): 'success' | 'warning' | 'danger' | 'info' | '' => {
-    if (!relationship) return ''
+  const tagType = (relationship: string): 'success' | 'warning' | 'danger' | 'info' | 'primary' => {
+    if (!relationship) return 'info'
     if (relationship.includes('控股') || relationship.includes('母公司')) return 'success'
     if (relationship.includes('参股') || relationship.includes('子公司')) return 'warning'
-    if (relationship.includes('兄弟')) return 'info'
-    return ''
+    if (relationship.includes('兄弟')) return 'primary'
+    return 'info'
   }
 
   // 监听器

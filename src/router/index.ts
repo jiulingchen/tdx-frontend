@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import { useAuthStore } from '../stores/auth'
+import { useAuthStore } from '../modules/user/auth'
 import { setupI18nGuards } from './guards'
 
 const routes: RouteRecordRaw[] = [
@@ -29,6 +29,12 @@ const routes: RouteRecordRaw[] = [
     name: 'market',
     component: () => import('../views/Market.vue'),
     meta: { title: '股票数据服务' },
+  },
+  {
+    path: '/kline-preview',
+    name: 'kline-preview',
+    component: () => import('../views/KlineChartPreview.vue'),
+    meta: { title: 'K线图预览' },
   },
   {
     path: '/cb',

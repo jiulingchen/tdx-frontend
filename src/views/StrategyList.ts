@@ -1,5 +1,6 @@
 import { onMounted, ref, computed } from 'vue'
-import { strategyApi, type StrategyInfo } from '../api/strategy'
+import { strategyModuleApi as strategyApi } from '../modules/strategy'
+import type { StrategyInfo } from '../modules/strategy/strategy'
 import { ElMessage } from 'element-plus'
 
 export function useStrategyList() {
@@ -42,12 +43,12 @@ export function useStrategyList() {
   const filtered = computed(() => {
     const k = keyword.value.trim().toLowerCase()
     return (items.value || [])
-      .filter((it) => {
+      .filter((it: StrategyInfo) => {
         if (onlyBuiltin.value && !it.is_builtin) return false
         if (onlyPlugin.value && it.is_builtin) return false
         return true
       })
-      .filter((it) => {
+      .filter((it: StrategyInfo) => {
         if (!k) return true
         return [it.name, it.description, (it.tags || []).join(' ')].filter(Boolean).join(' ').toLowerCase().includes(k)
       })

@@ -6,7 +6,7 @@
 
 <script setup lang="ts">
 import { useBreadcrumbs } from './Breadcrumbs.ts'
-import './Breadcrumbs.css'
+import '@/assets/styles/components/Breadcrumbs.css'
 
 const { crumbs, getCrumbLabel } = useBreadcrumbs()
 </script>

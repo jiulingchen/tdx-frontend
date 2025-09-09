@@ -2,7 +2,7 @@
   <el-card class="company-profile-card" shadow="hover">
     <template #header>
       <div class="card-header">
-        <span>公司基本信息</span>
+        <span>{{ basicInfo.companyName || '公司基本信息' }}</span>
         <div>
           <el-tag size="small" v-if="symbol">{{ symbol }} · {{ market }}</el-tag>
           <el-button size="small" type="primary" @click="refresh" :loading="loading" style="margin-left:8px;">刷新</el-button>
@@ -107,7 +107,7 @@
 import { defaultProps, useCompanyProfile } from './CompanyProfile.ts'
 // 使用类型导入方式导入Props
 import type { Props } from './CompanyProfile.ts'
-import './CompanyProfile.css'
+import '@/assets/styles/components/CompanyProfile.css'
 
 const props = withDefaults(defineProps<Props>(), defaultProps)
 

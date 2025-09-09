@@ -1,14 +1,8 @@
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { Plus, Delete } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import RealTimeQuoteCard from './RealTimeQuoteCard.vue'
 import { useQuoteStore } from '../stores/quoteStore'
-import StockSelect from './StockSelect.vue'
-
-export interface MonitoredSymbol {
-  symbol: string
-  market: 'SH' | 'SZ'
-}
+import type { MonitoredSymbol } from './PriceMonitor.types'
 
 export const usePriceMonitor = () => {
   const marketStore = useQuoteStore()
@@ -34,6 +28,7 @@ export const usePriceMonitor = () => {
       localStorage.setItem('tdx-monitored-symbols', JSON.stringify(symbols))
     } catch (error) {
       console.error('Failed to save monitored symbols:', error)
+      ElMessage.error('保存监控列表失败')
     }
   }
 
@@ -51,7 +46,7 @@ export const usePriceMonitor = () => {
     if (!symbol) return
     
     // 检查是否已存在
-    if (monitoredSymbols.value.some(item => item.symbol === symbol)) {
+    if (monitoredSymbols.value.some((item: MonitoredSymbol) => item.symbol === symbol)) {
       ElMessage.warning('该标的已在监控列表中')
       return
     }
@@ -83,7 +78,7 @@ export const usePriceMonitor = () => {
   }
 
   const removeSymbol = (symbol: string) => {
-    const index = monitoredSymbols.value.findIndex(item => item.symbol === symbol)
+    const index = monitoredSymbols.value.findIndex((item: MonitoredSymbol) => item.symbol === symbol)
     if (index > -1) {
       monitoredSymbols.value.splice(index, 1)
       saveMonitoredSymbols(monitoredSymbols.value)
@@ -100,7 +95,7 @@ export const usePriceMonitor = () => {
     
     refreshing.value = true
     try {
-      const promises = monitoredSymbols.value.map(item => 
+      const promises = monitoredSymbols.value.map((item: MonitoredSymbol) => 
         marketStore.fetchQuote(item.symbol, item.market)
       )
       
@@ -116,7 +111,7 @@ export const usePriceMonitor = () => {
   // 自动刷新所有监控的标的
   const startAutoRefresh = () => {
     const interval = setInterval(() => {
-      monitoredSymbols.value.forEach(item => {
+      monitoredSymbols.value.forEach((item: MonitoredSymbol) => {
         marketStore.fetchQuote(item.symbol, item.market)
       })
     }, 10000) // 10秒刷新一次
@@ -129,7 +124,7 @@ export const usePriceMonitor = () => {
   
   onMounted(() => {
     // 加载所有监控标的的数据
-    monitoredSymbols.value.forEach(item => {
+    monitoredSymbols.value.forEach((item: MonitoredSymbol) => {
       marketStore.fetchQuote(item.symbol, item.market)
     })
     

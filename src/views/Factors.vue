@@ -68,7 +68,7 @@
 
 <script setup lang="ts">
 import { useFactors } from './Factors.ts'
-import './Factors.css'
+import '@/assets/styles/views/Factors.css'
 import DynamicParamsForm from '../components/DynamicParamsForm.vue'
 
 // 使用组合式函数

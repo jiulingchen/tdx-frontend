@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { defineProps } from 'vue'
 import { useHelloWorld } from './HelloWorld.ts'
-import './HelloWorld.css'
+import '@/assets/styles/components/HelloWorld.css'
 
 const props = defineProps<{ msg: string }>()
 

@@ -51,7 +51,6 @@
 
 <script setup lang="ts">
 import { useHome } from './Home.ts'
-import './Home.css'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 
 // 使用组合式函数
@@ -317,3 +316,5 @@ const { t, stats } = useHome()
     font-size: 1.3rem;
   }
 }
+
+</style>

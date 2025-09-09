@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useStrategyList } from './StrategyList.ts'
-import './StrategyList.css'
-import type { StrategyInfo } from '../api/strategy'
+import '@/assets/styles/views/StrategyList.css'
+import type { StrategyInfo } from '../modules/strategy/strategy'
 
 // 使用组合式函数
 const {

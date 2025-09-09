@@ -1,10 +1,10 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse, type AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { ElMessage } from 'element-plus'
-import { useConfigStore } from '../stores/config'
-import { useI18nStore } from '../stores/i18n'
+import { useConfigStore } from '../modules/user/config'
+import { useI18nStore } from '../modules/user/i18n'
 import { getErrorInfo, getUserFriendlyMessage, isErrorRetryable } from '../utils/errorCodes'
 import { captureError, captureMessage, addBreadcrumb } from '../utils/sentry'
-import { useAuthStore } from '../stores/auth'
+import { useAuthStore } from '../modules/user/auth'
 import { readCsrfToken, redactSensitive } from '../utils/security'
 
 // Enhanced API response type

@@ -1,14 +1,12 @@
 import { createPinia } from 'pinia'
 export const pinia = createPinia()
 
-export * from './market'
-export * from './factor'
-export * from './strategy'
-export * from './portfolio'
-export * from './gpu'
-export * from './monitor'
-export * from './toolbox'
-export * from './i18n'
-export * from './theme'
-export * from './config'
-export * from './backtest'
+// 从模块目录导入
+export * from '../modules/market'
+export * from '../modules/factor'
+export * from '../modules/strategy'
+export * from '../modules/portfolio'
+export * from '../modules/gpu'
+export * from '../modules/monitor'
+export * from '../modules/toolbox'
+export * from '../modules/user'

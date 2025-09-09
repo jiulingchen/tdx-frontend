@@ -1,0 +1,56 @@
+/* StockSelect 组件样式优化 */
+.stock-select {
+  width: 100%;
+}
+
+.stock-select :deep(.el-select) {
+  width: 100%;
+}
+
+.stock-select :deep(.el-select .el-input__inner) {
+  border-radius: 8px;
+  border: 1px solid #dcdfe6;
+  transition: all 0.3s ease;
+}
+
+.stock-select :deep(.el-select .el-input__inner:hover) {
+  border-color: #409eff;
+}
+
+.stock-select :deep(.el-select .el-input__inner:focus) {
+  border-color: #409eff;
+  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+}
+
+.stock-select :deep(.el-select-dropdown) {
+  border-radius: 8px;
+  border: 1px solid #e4e7ed;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.stock-select :deep(.el-select-dropdown__item) {
+  padding: 8px 12px;
+  transition: background-color 0.2s;
+}
+
+.stock-select :deep(.el-select-dropdown__item:hover) {
+  background-color: #f5f7fa;
+}
+
+.stock-select :deep(.el-select-dropdown__item.selected) {
+  color: #409eff;
+  font-weight: 500;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .stock-select :deep(.el-select .el-input__inner) {
+    font-size: 14px;
+    padding: 8px 12px;
+  }
+  
+  .stock-select :deep(.el-select-dropdown__item) {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+}

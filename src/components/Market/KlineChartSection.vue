@@ -1,158 +1,95 @@
 <template>
-  <el-card class="kline-chart-card" shadow="hover">
+  <el-card class="kline-chart-card" shadow="never">
     <template #header>
       <div class="card-header">
         <div class="header-left">
           <el-icon class="header-icon"><TrendCharts /></el-icon>
-          <span class="header-title">K线图</span>
-        </div>
-        <div class="kline-controls" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <!-- 周期Tabs已移至卡片内容顶部，移除下拉框选择 -->
-           <!-- 复权选项与手动按钮已隐藏，自动在Tab或获取报价后加载 -->
+          <span class="header-title">K线图表</span>
         </div>
       </div>
     </template>
 
-    <!-- 周期 Tabs -->
-    <el-tabs v-model="localKCategory" type="card" class="kline-tabs" @tab-change="onCategoryChange">
-      <el-tab-pane label="1分" name="1m" />
-      <el-tab-pane label="5分" name="5m" />
-      <el-tab-pane label="15分" name="15m" />
-      <el-tab-pane label="30分" name="30m" />
-      <el-tab-pane label="60分" name="60m" />
-      <el-tab-pane label="日K" name="day" />
-      <el-tab-pane label="周K" name="week" />
-      <el-tab-pane label="月K" name="month" />
-    </el-tabs>
+    <!-- 时间周期选择器 -->
+    <PeriodSelector
+      v-model="localKCategory"
+      @change="onCategoryChange"
+    />
 
-    <div class="legend-inline" v-if="symbol">
-      <el-tag type="info" effect="plain">{{ symbol }}({{ name }}) · {{ localKCategory }}</el-tag>
-      <div class="legend-badges">
-        <span class="l-badge ma5">MA5</span>
-        <span class="l-badge ma10">MA10</span>
-        <span class="l-badge ma20">MA20</span>
-        <span class="l-badge ma60">MA60</span>
-        <span class="l-badge ema20">EMA20</span>
-        <span class="l-badge boll">BOLL</span>
-        <span class="l-badge macd">MACD</span>
-        <span class="l-badge rsi">RSI</span>
-      </div>
-      <div class="indicator-controls">
-        <!-- 添加主图均值线显示控制开关 -->
-        <el-switch 
-          v-model="localShowMainMA" 
-          @change="onMainMAChange"
-          active-text="主图MA" 
-          size="small"
-        />
-      </div>
-      <el-dropdown trigger="click" @command="handleIndicatorCommand">
-        <el-button size="small" type="primary" plain>指标开关/参数</el-button>
-        <template #dropdown>
-          <el-dropdown-menu class="ind-menu">
-            <div class="ind-section">
-              <div class="ind-row"><el-switch v-model="localInd.ma.enabled" @change="onIndChange" /> <span>MA</span></div>
-              <div class="ind-row">
-                <span>周期</span>
-                <el-input-number v-model="localInd.ma.p1" :min="2" :max="120" size="small" @change="onIndChange" />
-                <el-input-number v-model="localInd.ma.p2" :min="2" :max="120" size="small" @change="onIndChange" />
-                <el-input-number v-model="localInd.ma.p3" :min="2" :max="120" size="small" @change="onIndChange" />
-              </div>
-            </div>
-            <el-dropdown-item divided disabled></el-dropdown-item>
-            <div class="ind-section">
-              <div class="ind-row"><el-switch v-model="localInd.ema.enabled" @change="onIndChange" /> <span>EMA</span></div>
-              <div class="ind-row">
-                <span>周期</span>
-                <el-input-number v-model="localInd.ema.p" :min="2" :max="240" size="small" @change="onIndChange" />
-              </div>
-            </div>
-            <el-dropdown-item divided disabled></el-dropdown-item>
-            <div class="ind-section">
-              <div class="ind-row"><el-switch v-model="localInd.boll.enabled" @change="onIndChange" /> <span>BOLL</span></div>
-              <div class="ind-row">
-                <span>周期/K</span>
-                <el-input-number v-model="localInd.boll.p" :min="5" :max="120" size="small" @change="onIndChange" />
-                <el-input-number v-model="localInd.boll.k" :min="1" :max="4" :step="0.5" size="small" @change="onIndChange" />
-              </div>
-            </div>
-            <el-dropdown-item divided disabled></el-dropdown-item>
-            <div class="ind-section">
-              <div class="ind-row"><el-switch v-model="localInd.macd.enabled" @change="onIndChange" /> <span>MACD</span></div>
-              <div class="ind-row">
-                <span>快/慢/信号</span>
-                <el-input-number v-model="localInd.macd.fast" :min="2" :max="60" size="small" @change="onIndChange" />
-                <el-input-number v-model="localInd.macd.slow" :min="5" :max="120" size="small" @change="onIndChange" />
-                <el-input-number v-model="localInd.macd.signal" :min="2" :max="60" size="small" @change="onIndChange" />
-              </div>
-            </div>
-            <el-dropdown-item divided disabled></el-dropdown-item>
-            <div class="ind-section">
-              <div class="ind-row"><el-switch v-model="localInd.rsi.enabled" @change="onIndChange" /> <span>RSI</span></div>
-              <div class="ind-row">
-                <span>周期</span>
-                <el-input-number v-model="localInd.rsi.p" :min="2" :max="60" size="small" @change="onIndChange" />
-              </div>
-            </div>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
-    </div>
-    <div ref="klineRef" class="kline-chart"></div>
+    <!-- 指标控制器 -->
+    <IndicatorControls
+      :showMainMA="localShowMainMA"
+      @toggle-indicator="onIndChange"
+      @update:showMainMA="onMainMAChange"
+    />
+
+    <!-- K线图表容器 -->
+    <KlineChart
+      :symbol="symbol"
+      :name="name"
+      :kCategory="localKCategory"
+      :kAdjust="kAdjust"
+      :ind="localInd"
+      :bars="bars"
+      :isDark="isDark"
+      :showMainMA="localShowMainMA"
+      @update:kCategory="emit('update:kCategory', $event)"
+      @update:ind="emit('update:ind', $event)"
+      @fetch-kline="(s, m, c, a) => emit('fetch-kline', s, m, c, a)"
+      @update:showMainMA="emit('update:showMainMA', $event)"
+    />
   </el-card>
 </template>
 
 <script setup lang="ts">
-import { 
-  TrendCharts
-} from '@element-plus/icons-vue'
-import { useKlineChartSection } from './KlineChartSection'
-import './KlineChartSection.css'
+import { TrendCharts } from '@element-plus/icons-vue'
+import { useKlineChartSection } from '@/modules/market/KlineChartSection'
+import '@/assets/styles/market/KlineChartSection.css'
+import type { IndicatorConfig } from '../../types/indicator'
+import PeriodSelector from './KlineChartSection/PeriodSelector.vue'
+import KlineChart from './KlineChartSection/KlineChart.vue'
+import IndicatorControls from './KlineChartSection/IndicatorControls.vue'
 
-interface Props {
+const props = withDefaults(defineProps<{
   symbol?: string
   name?: string
   kCategory?: '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'
   kAdjust?: 'none' | 'qfq' | 'hfq'
-  ind?: any
+  ind?: IndicatorConfig
   bars?: any[]
   isDark?: boolean
-  // 添加主图均值线显示控制属性
   showMainMA?: boolean
-}
-
-interface Emits {
-  (e: 'update:kCategory', value: '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'): void
-  (e: 'update:ind', value: any): void
-  (e: 'fetch-kline', symbol: string, market: string, category: string, adjust: string): void
-  // 添加主图均值线显示控制事件
-  (e: 'update:showMainMA', value: boolean): void
-}
-
-const props = withDefaults(defineProps<Props>(), {
+}>(), {
   symbol: '',
   name: '',
   kCategory: 'day',
   kAdjust: 'none',
+  ind: () => ({
+    ma: { enabled: true, p1: 5, p2: 10, p3: 20, p4: 60 },
+    ema: { enabled: false, p: 20 },
+    boll: { enabled: false, p: 20, k: 2 },
+    macd: { enabled: false, fast: 12, slow: 26, signal: 9 },
+    rsi: { enabled: false, p: 14 }
+  }),
   bars: () => [],
   isDark: false,
-  // 默认显示主图均值线
   showMainMA: true
 })
 
-const emit = defineEmits<Emits>()
+const emit = defineEmits<{
+  (e: 'update:kCategory', value: '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'): void
+  (e: 'update:ind', value: IndicatorConfig): void
+  (e: 'fetch-kline', symbol: string, market: string, category: string, adjust: string): void
+  (e: 'update:showMainMA', value: boolean): void
+}>()
 
 // 使用组合式函数
 const {
   localKCategory,
   localInd,
   localShowMainMA,
-  klineRef,
   onCategoryChange,
   onMainMAChange,
-  onIndChange,
-  handleIndicatorCommand,
-  renderKline
+  onIndChange
 } = useKlineChartSection(props, emit)
 </script>
 
@@ -163,9 +100,11 @@ const {
   border: none;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  background: #ffffff; /* 使用纯色背景 */
+  background: #ffffff;
   position: relative;
   overflow: hidden;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
 .kline-chart-card::before {
@@ -175,13 +114,18 @@ const {
   left: 0;
   right: 0;
   height: 4px;
-  background: #409eff; /* 使用纯色 */
+  background: linear-gradient(90deg, #409eff, #6495ed, #87ceeb);
   border-radius: 18px 18px 0 0;
+  box-shadow: 0 2px 6px rgba(64, 158, 255, 0.4);
 }
 
 .kline-chart-card:hover {
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
   transform: translateY(-4px);
+}
+
+.kline-chart-card:hover::before {
+  box-shadow: 0 2px 12px rgba(64, 158, 255, 0.6);
 }
 
 .card-header {
@@ -210,6 +154,29 @@ const {
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.header-icon::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(64, 158, 255, 0.2) 0%, transparent 70%);
+  transform: rotate(30deg);
+  animation: rotate 4s linear infinite;
+}
+
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .header-title {
@@ -217,144 +184,42 @@ const {
   font-weight: 800;
   color: #2c3e50;
   letter-spacing: 0.5px;
+  background: linear-gradient(90deg, #409eff, #6495ed, #87ceeb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-.kline-tabs {
-  margin-bottom: 20px;
-}
-
-.kline-tabs :deep(.el-tabs__item) {
-  font-weight: 600;
-  color: #606266;
-  transition: all 0.3s ease;
-}
-
-.kline-tabs :deep(.el-tabs__item.is-active) {
-  color: #409eff;
-  font-weight: 700;
-}
-
-.kline-tabs :deep(.el-tabs__active-bar) {
-  background-color: #409eff;
-}
-
-.kline-tabs :deep(.el-tabs__nav-wrap::after) {
-  background-color: rgba(228, 231, 237, 0.8);
-}
-
-.legend-inline {
-  display: flex; 
-  gap: 16px; 
-  align-items: center; 
-  flex-wrap: wrap;
-  padding: 16px 20px;
-  background: rgba(245, 247, 250, 0.85);
-  border-radius: 12px;
-  margin-bottom: 20px;
-  border: 1px solid rgba(228, 231, 237, 0.6);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-.legend-badges { 
-  display: flex; 
-  gap: 8px; 
-  flex-wrap: wrap; 
-}
-
-.l-badge { 
-  font-size: 12px; 
-  padding: 4px 10px; 
-  border-radius: 16px; 
-  background: rgba(255, 255, 255, 0.9);
-  color: #606266; 
-  border: 1px solid rgba(228, 231, 237, 0.8); 
-  font-weight: 600;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  transition: all 0.3s ease;
-}
-
-.l-badge:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.l-badge.ma5 { 
-  border-color: #409eff; 
-  color: #409eff; 
-  background: rgba(64, 158, 255, 0.1);
-}
-
-.l-badge.ma10 { 
-  border-color: #67c23a; 
-  color: #67c23a; 
-  background: rgba(103, 194, 58, 0.1);
-}
-
-.l-badge.ma20 { 
-  border-color: #e6a23c; 
-  color: #e6a23c; 
-  background: rgba(230, 162, 60, 0.1);
-}
-
-.l-badge.ma60 { 
-  border-color: #f56c6c; 
-  color: #f56c6c; 
-  background: rgba(245, 108, 108, 0.1);
-}
-
-.l-badge.ema20 { 
-  border-color: #909399; 
-  color: #909399; 
-  background: rgba(144, 147, 153, 0.1);
-}
-
-.l-badge.boll { 
-  border-color: #8e71c7; 
-  color: #8e71c7; 
-  background: rgba(142, 113, 199, 0.1);
-}
-
-.l-badge.macd { 
-  border-color: #f56c6c; 
-  color: #f56c6c; 
-  background: rgba(245, 108, 108, 0.1);
-}
-
-.l-badge.rsi { 
-  border-color: #73c0de; 
-  color: #73c0de; 
-  background: rgba(115, 192, 222, 0.1);
-}
-
-.kline-chart {
-  width: 100%;
-  height: 720px;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-  border: 1px solid rgba(228, 231, 237, 0.6);
-}
-
-/* 响应式高度 */
+/* 响应式设计 */
 @media (max-width: 1200px) {
-  .kline-chart { 
-    height: 560px; 
+  .header-title {
+    font-size: 18px;
   }
   
-  .legend-inline {
-    gap: 12px;
-    padding: 14px 16px;
-  }
-  
-  .l-badge {
-    font-size: 11px;
-    padding: 3px 8px;
+  .header-icon {
+    font-size: 20px;
+    padding: 8px;
+    width: 38px;
+    height: 38px;
   }
 }
 
 @media (max-width: 992px) {
-  .kline-chart { 
-    height: 480px; 
+  .header-title {
+    font-size: 18px;
+  }
+  
+  .header-icon {
+    font-size: 20px;
+    padding: 8px;
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (max-width: 768px) {
+  .card-header {
+    margin-bottom: 12px;
   }
   
   .header-title {
@@ -369,35 +234,7 @@ const {
   }
 }
 
-@media (max-width: 768px) {
-  .kline-chart { 
-    height: 420px; 
-  }
-  
-  .card-header {
-    margin-bottom: 12px;
-  }
-  
-  .kline-tabs {
-    margin-bottom: 16px;
-  }
-  
-  .legend-inline {
-    gap: 10px;
-    padding: 12px 14px;
-  }
-  
-  .l-badge {
-    font-size: 10px;
-    padding: 2px 6px;
-  }
-}
-
 @media (max-width: 576px) {
-  .kline-chart { 
-    height: 360px; 
-  }
-  
   .header-title {
     font-size: 16px;
   }
@@ -407,17 +244,6 @@ const {
     padding: 6px;
     width: 34px;
     height: 34px;
-  }
-  
-  .legend-inline {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-  
-  .legend-badges {
-    width: 100%;
-    justify-content: center;
   }
 }
 
@@ -444,22 +270,5 @@ const {
   font-weight: 600;
   color: #606266;
   min-width: 60px;
-}
-
-/* 添加主图均值线控制样式 */
-.indicator-controls {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.indicator-controls :deep(.el-switch__label) {
-  font-weight: 600;
-  color: #606266;
-}
-
-.indicator-controls :deep(.el-switch.is-checked .el-switch__core) {
-  border-color: #409eff;
-  background-color: #409eff;
 }
 </style>
