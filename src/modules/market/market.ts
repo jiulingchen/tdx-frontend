@@ -293,69 +293,121 @@ export const marketApi = {
       let pages = 0
       
       // 处理嵌套的数据结构
-      // API返回的数据结构: { market, page, size, count, items: { data, total, page, size, pages } }
-      if (raw.items && typeof raw.items === 'object' && !Array.isArray(raw.items) && raw.items.data) {
-        // 如果items是一个对象且包含data字段，提取其中的data数组和total
-        items = Array.isArray(raw.items.data) ? raw.items.data : []
-        // 优先使用items中的total，如果没有则使用raw.count
-        total = typeof raw.items.total === 'number' ? raw.items.total : (typeof raw.count === 'number' ? raw.count : items.length)
-        currentPage = typeof raw.items.page === 'number' ? raw.items.page : (typeof raw.page === 'number' ? raw.page : page)
-        pageSize = typeof raw.items.size === 'number' ? raw.items.size : (typeof raw.size === 'number' ? raw.size : size)
-        pages = typeof raw.items.pages === 'number' ? raw.items.pages : (typeof raw.pages === 'number' ? raw.pages : Math.ceil(total / pageSize))
-      } else if (Array.isArray(raw)) {
-        // 处理直接返回数组的情况
-        items = raw
-        total = raw.length
-        currentPage = page
-        pageSize = size
-        pages = Math.ceil(total / pageSize)
-      } else if (raw.data && Array.isArray(raw.data)) {
-        // 处理返回 { data: [], count: number, ... } 的情况
+      // API返回的数据结构: { data: [], total: number, page: number, size: number, pages: number }
+      if (raw.data && Array.isArray(raw.data)) {
+        // 正确处理API返回的数据结构
         items = raw.data
-        total = typeof raw.count === 'number' ? raw.count : (typeof raw.total === 'number' ? raw.total : items.length)
+        // 优先使用API返回的total值，如果不可用则通过非分页接口获取
+        if (typeof raw.total === 'number' && raw.total > 0) {
+          total = raw.total
+        } else {
+          // 始终通过非分页API获取总数以确保一致性
+          if (market) {
+            try {
+              const nonPagedRes = await http.get('/api/market/list', { 
+                params: { market },
+                timeout: 30000
+              })
+              
+              if (nonPagedRes && nonPagedRes.data && typeof nonPagedRes.data.count === 'number') {
+                total = nonPagedRes.data.count
+              } else {
+                total = items.length
+              }
+            } catch (nonPagedError) {
+              console.warn('获取非分页数据失败:', nonPagedError)
+              total = items.length
+            }
+          } else {
+            total = items.length
+          }
+        }
         currentPage = typeof raw.page === 'number' ? raw.page : page
         pageSize = typeof raw.size === 'number' ? raw.size : size
         pages = typeof raw.pages === 'number' ? raw.pages : Math.ceil(total / pageSize)
+      } else if (Array.isArray(raw)) {
+        // 处理直接返回数组的情况
+        items = raw
+        // 始终通过非分页API获取总数以确保一致性
+        if (market) {
+          try {
+            const nonPagedRes = await http.get('/api/market/list', { 
+              params: { market },
+              timeout: 30000
+            })
+            
+            if (nonPagedRes && nonPagedRes.data && typeof nonPagedRes.data.count === 'number') {
+              total = nonPagedRes.data.count
+            } else {
+              total = raw.length
+            }
+          } catch (nonPagedError) {
+            console.warn('获取非分页数据失败:', nonPagedError)
+            total = raw.length
+          }
+        } else {
+          total = raw.length
+        }
+        currentPage = page
+        pageSize = size
+        pages = Math.ceil(total / pageSize)
+      } else if (raw.items && Array.isArray(raw.items)) {
+        // 处理可能的第三种数据结构 { market, count, items }
+        items = raw.items
+        // 优先使用API返回的count值，如果不可用则通过非分页接口获取
+        if (typeof raw.count === 'number' && raw.count > 0) {
+          total = raw.count
+        } else {
+          // 始终通过非分页API获取总数以确保一致性
+          if (market) {
+            try {
+              const nonPagedRes = await http.get('/api/market/list', { 
+                params: { market },
+                timeout: 30000
+              })
+              
+              if (nonPagedRes && nonPagedRes.data && typeof nonPagedRes.data.count === 'number') {
+                total = nonPagedRes.data.count
+              } else {
+                total = items.length
+              }
+            } catch (nonPagedError) {
+              console.warn('获取非分页数据失败:', nonPagedError)
+              total = items.length
+            }
+          } else {
+            total = items.length
+          }
+        }
+        currentPage = page
+        pageSize = size
+        pages = Math.ceil(total / pageSize)
       } else {
         // 默认情况 - 尝试从原始数据中提取信息
-        if (raw.items && Array.isArray(raw.items)) {
-          items = raw.items
-          total = typeof raw.count === 'number' ? raw.count : items.length
-          currentPage = typeof raw.page === 'number' ? raw.page : page
-          pageSize = typeof raw.size === 'number' ? raw.size : size
-          pages = typeof raw.pages === 'number' ? raw.pages : Math.ceil(total / pageSize)
-        } else {
-          items = []
-          total = 0
-          currentPage = page
-          pageSize = size
-          pages = 0
-        }
-      }
-      
-      // 特殊处理：如果total为0或明显不正确，尝试通过非分页API获取正确的总数
-      // 对于沪市，如果total小于2000（明显不正确），则使用非分页API获取正确的总数
-      // 对于深市，如果total为0，则使用非分页API获取正确的总数
-      if (((market === 'SH' && total < 2000) || (market === 'SZ' && total === 0)) && market) {
-        try {
-          // 获取非分页数据以获得正确的总数
-          const nonPagedRes = await http.get('/api/market/list', { 
-            params: { market },
-            timeout: 30000
-          })
-          
-          if (nonPagedRes && nonPagedRes.data && Array.isArray(nonPagedRes.data.items)) {
-            const correctTotal = nonPagedRes.data.items.length
-            // 如果非分页API返回了正确的总数，则使用这个总数
-            if (correctTotal > total) {
-              total = correctTotal
-              pages = Math.ceil(total / pageSize)
+        items = []
+        // 始终通过非分页API获取总数以确保一致性
+        if (market) {
+          try {
+            const nonPagedRes = await http.get('/api/market/list', { 
+              params: { market },
+              timeout: 30000
+            })
+            
+            if (nonPagedRes && nonPagedRes.data && typeof nonPagedRes.data.count === 'number') {
+              total = nonPagedRes.data.count
+            } else {
+              total = 0
             }
+          } catch (nonPagedError) {
+            console.warn('获取非分页数据失败:', nonPagedError)
+            total = 0
           }
-        } catch (nonPagedError) {
-          console.warn('获取非分页数据失败:', nonPagedError)
-          // 如果获取非分页数据失败，继续使用分页API的数据
+        } else {
+          total = 0
         }
+        currentPage = page
+        pageSize = size
+        pages = Math.ceil(total / pageSize)
       }
       
       const result: PaginatedResponse<StockItem> = { 

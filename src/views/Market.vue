@@ -70,7 +70,6 @@
           :name="currentQuote.name"
           :k-category="kCategory"
           :bars="klineBars"
-          :ind="indicators"
           @update:k-category="kCategory = $event"
           @fetch-kline="fetchKlineData"
         />
@@ -147,7 +146,6 @@ const {
   stockListTotal,
   showBackTop,
   isIconRotating,
-  indicators,
   klineBars,
   listMarket,
   kCategory,

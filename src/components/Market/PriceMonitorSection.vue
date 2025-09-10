@@ -24,14 +24,14 @@
       <el-form label-width="80px" :model="formModel" ref="formRef">
         <el-form-item label="股票代码" prop="symbol" :rules="[{ required: true, message: '请输入股票代码', trigger: 'blur' }]">
           <StockSelect 
-            v-model="newSymbol" 
-            :market="newMarket"
+            v-model="formModel.symbol" 
+            :market="formModel.market"
             placeholder="搜索股票代码/名称"
             @select="onStockSelect"
           />
         </el-form-item>
         <el-form-item label="市场" prop="market" :rules="[{ required: true, message: '请选择市场', trigger: 'change' }]">
-          <el-radio-group v-model="newMarket">
+          <el-radio-group v-model="formModel.market">
             <el-radio label="SZ" border size="small">深市</el-radio>
             <el-radio label="SH" border size="small">沪市</el-radio>
           </el-radio-group>
@@ -88,13 +88,13 @@ const {
 const formRef = ref()
 const formModel = ref({
   symbol: '',
-  market: 'SZ'
+  market: 'SZ' as 'SH' | 'SZ'
 })
 
 // 处理股票选择事件
 const onStockSelect = (item: any) => {
   if (item && item.market) {
-    newMarket.value = item.market
+    formModel.value.market = item.market
   }
 }
 
@@ -103,6 +103,16 @@ const handleAddSymbol = async () => {
   if (formRef.value) {
     try {
       await formRef.value.validate()
+      // 更新newSymbol和newMarket的值
+      newSymbol.value = formModel.value.symbol
+      // 类型检查确保值是 'SH' | 'SZ' 中的一个
+      const market = formModel.value.market
+      if (market === 'SH' || market === 'SZ') {
+        newMarket.value = market
+      } else {
+        // 如果不是有效值，使用默认值 'SZ'
+        newMarket.value = 'SZ'
+      }
       addSymbolToList()
     } catch (error) {
       console.log('表单验证失败:', error)

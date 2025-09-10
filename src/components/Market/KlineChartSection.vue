@@ -15,27 +15,16 @@
       @change="onCategoryChange"
     />
 
-    <!-- 指标控制器 -->
-    <IndicatorControls
-      :showMainMA="localShowMainMA"
-      @toggle-indicator="onIndChange"
-      @update:showMainMA="onMainMAChange"
-    />
-
     <!-- K线图表容器 -->
     <KlineChart
       :symbol="symbol"
       :name="name"
       :kCategory="localKCategory"
       :kAdjust="kAdjust"
-      :ind="localInd"
       :bars="bars"
       :isDark="isDark"
-      :showMainMA="localShowMainMA"
       @update:kCategory="emit('update:kCategory', $event)"
-      @update:ind="emit('update:ind', $event)"
       @fetch-kline="(s, m, c, a) => emit('fetch-kline', s, m, c, a)"
-      @update:showMainMA="emit('update:showMainMA', $event)"
     />
   </el-card>
 </template>
@@ -44,52 +33,34 @@
 import { TrendCharts } from '@element-plus/icons-vue'
 import { useKlineChartSection } from '@/modules/market/KlineChartSection'
 import '@/assets/styles/market/KlineChartSection.css'
-import type { IndicatorConfig } from '../../types/indicator'
 import PeriodSelector from './KlineChartSection/PeriodSelector.vue'
 import KlineChart from './KlineChartSection/KlineChart.vue'
-import IndicatorControls from './KlineChartSection/IndicatorControls.vue'
 
 const props = withDefaults(defineProps<{
   symbol?: string
   name?: string
   kCategory?: '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'
   kAdjust?: 'none' | 'qfq' | 'hfq'
-  ind?: IndicatorConfig
   bars?: any[]
   isDark?: boolean
-  showMainMA?: boolean
 }>(), {
   symbol: '',
   name: '',
   kCategory: 'day',
   kAdjust: 'none',
-  ind: () => ({
-    ma: { enabled: true, p1: 5, p2: 10, p3: 20, p4: 60 },
-    ema: { enabled: false, p: 20 },
-    boll: { enabled: false, p: 20, k: 2 },
-    macd: { enabled: false, fast: 12, slow: 26, signal: 9 },
-    rsi: { enabled: false, p: 14 }
-  }),
   bars: () => [],
-  isDark: false,
-  showMainMA: true
+  isDark: false
 })
 
 const emit = defineEmits<{
   (e: 'update:kCategory', value: '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'): void
-  (e: 'update:ind', value: IndicatorConfig): void
   (e: 'fetch-kline', symbol: string, market: string, category: string, adjust: string): void
-  (e: 'update:showMainMA', value: boolean): void
 }>()
 
 // 使用组合式函数
 const {
   localKCategory,
-  localInd,
-  localShowMainMA,
-  onCategoryChange,
-  onMainMAChange,
-  onIndChange
+  onCategoryChange
 } = useKlineChartSection(props, emit)
 </script>
 

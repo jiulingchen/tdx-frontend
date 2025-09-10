@@ -97,6 +97,12 @@ export function usePriceMonitorSection() {
         duration: 3000
       })
     }).catch(error => {
+      // 检查是否是取消错误，如果是则忽略
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        console.log('Quote request was canceled (this is normal):', symbol)
+        return
+      }
+      
       console.error('获取报价失败:', error)
       ElNotification({
         title: '添加提醒',
@@ -175,7 +181,13 @@ export function usePriceMonitorSection() {
     const interval = setInterval(() => {
       if (monitoredSymbols.value.length > 0 && !refreshing.value) {
         monitoredSymbols.value.forEach((item: MonitoredSymbol) => {
-          marketStore.fetchQuote(item.symbol, item.market)
+          marketStore.fetchQuote(item.symbol, item.market).catch(error => {
+            // 忽略取消错误，这是正常现象
+            if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+              return
+            }
+            console.error('Auto refresh quote error:', error)
+          })
         })
       }
     }, 10000) // 10秒刷新一次

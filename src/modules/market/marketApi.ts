@@ -16,7 +16,28 @@ export const marketApi = {
     return http.get(`/api/market/list`, { params })
   },
   getMarketOverview() {
-    return http.get(`/api/market/overview`)
+    // 使用Promise.all同时获取深市和沪市数据，提高性能
+    return Promise.all([
+      http.get(`/api/market/list`, { params: { market: 'SZ' } }),
+      http.get(`/api/market/list`, { params: { market: 'SH' } })
+    ]).then(([szResponse, shResponse]) => {
+      // 从响应中提取股票数量，使用count字段而不是items.length
+      const szCount = szResponse.data?.count || 0;
+      const shCount = shResponse.data?.count || 0;
+      
+      // 计算总成交量和总成交额
+      let totalVolume = 0;
+      let totalAmount = 0;
+      
+      // 这里我们简单地返回股票数量，实际的总成交量和总成交额需要其他API支持
+      // 目前先返回0，后续可以根据实际需求调整
+      return {
+        szCount,
+        shCount,
+        totalVolume,
+        totalAmount
+      };
+    });
   }
 }
 

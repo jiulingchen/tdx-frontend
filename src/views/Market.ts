@@ -12,7 +12,6 @@ import { useStockListStore } from '../modules/market'
 import { marketApi } from '../modules/market'
 import type { Quote } from '../modules/market'
 import type { Bar } from '../modules/market'
-import type { IndicatorConfig } from '../types/indicator'
 
 // 新增的独立组件
 import QuickQuerySection from '../components/Market/QuickQuerySection.vue'
@@ -51,15 +50,6 @@ export const useMarket = () => {
 
   // 图标旋转状态
   const isIconRotating = ref(false)
-
-  // 指标配置
-  const indicators = ref<IndicatorConfig>({
-    ma: { enabled: true, p1: 5, p2: 10, p3: 20, p4: 60 },
-    ema: { enabled: false, p: 20 },
-    boll: { enabled: false, p: 20, k: 2 },
-    macd: { enabled: false, fast: 12, slow: 26, signal: 9 },
-    rsi: { enabled: false, p: 14 }
-  })
 
   // K线数据
   const klineBars = ref<Bar[]>([])
@@ -106,10 +96,19 @@ export const useMarket = () => {
   ) => {
     try {
       const data = await marketApi.getBars(symbol, market as 'SH' | 'SZ', category, 200, adjust as 'none'|'qfq'|'hfq')
-      klineBars.value = data
+      // 检查数据是否有效
+      if (data && Array.isArray(data) && data.length > 0) {
+        klineBars.value = data
+      } else {
+        // 如果没有数据，设置为空数组并记录日志
+        klineBars.value = []
+        console.warn(`获取到的K线数据为空: symbol=${symbol}, market=${market}, category=${category}`)
+      }
     } catch (error) {
       console.error('获取K线数据失败:', error)
       klineBars.value = []
+      // 可以考虑添加用户友好的错误提示
+      // 例如: ElMessage.error('获取K线数据失败，请稍后重试')
     }
   }
 
@@ -258,7 +257,6 @@ export const useMarket = () => {
     stockListKeyword,
     showBackTop,
     isIconRotating,
-    indicators,
     klineBars,
     listMarket,
     kCategory,
