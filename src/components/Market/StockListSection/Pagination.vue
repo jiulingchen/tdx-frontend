@@ -8,7 +8,7 @@
       :current-page="page"
       @current-change="onPageChange"
       @size-change="onSizeChange"
-      :page-sizes="[50,100,200,500]"
+      :page-sizes="[10,20,50,100]"
       class="stock-pagination"
     />
   </div>
@@ -21,7 +21,7 @@ const props = withDefaults(defineProps<{
   total?: number
 }>(), {
   page: 1,
-  pageSize: 100,
+  pageSize: 10,
   total: 0
 })
 

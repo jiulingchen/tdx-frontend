@@ -12,3 +12,6 @@ export type { StrategyApi }
 
 // 导出backtest模块的其他内容
 export * from './backtest'
+
+// Composables
+export * from './composables/strategyListComposable'

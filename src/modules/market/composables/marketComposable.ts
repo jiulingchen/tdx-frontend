@@ -7,19 +7,19 @@ import {
   Search,
   Refresh
 } from '@element-plus/icons-vue'
-import RealTimeQuoteCard from '../components/RealTimeQuoteCard.vue'
-import { useStockListStore } from '../modules/market'
-import { marketApi } from '../modules/market'
-import type { Quote } from '../modules/market'
-import type { Bar } from '../modules/market'
+import RealTimeQuoteCard from '../../../components/RealTimeQuoteCard.vue'
+import { useStockListStore } from '../index'
+import { marketApi } from '../index'
+import type { Quote } from '../index'
+import type { Bar } from '../index'
 
 // 新增的独立组件
-import QuickQuerySection from '../components/Market/QuickQuerySection.vue'
-import KlineChartSection from '../components/Market/KlineChartSection.vue'
-import PriceMonitorSection from '../components/Market/PriceMonitorSection.vue'
-import MarketOverviewSection from '../components/Market/MarketOverviewSection.vue'
-import StockListSection from '../components/Market/StockListSection.vue'
-import CompanyProfileSection from '../components/Market/CompanyProfileSection.vue'
+import QuickQuerySection from '../../../components/Market/QuickQuerySection.vue'
+import KlineChartSection from '../../../components/Market/KlineChartSection.vue'
+import PriceMonitorSection from '../../../components/Market/PriceMonitorSection.vue'
+import MarketOverviewSection from '../../../components/Market/MarketOverviewSection.vue'
+import StockListSection from '../../../components/Market/StockListSection.vue'
+import CompanyProfileSection from '../../../components/Market/CompanyProfileSection.vue'
 
 export const useMarket = () => {
   const router = useRouter()
@@ -41,7 +41,7 @@ export const useMarket = () => {
   const stockListLoading = ref(false)
   const stockListItems = ref<any[]>([])
   const stockListPage = ref(1)
-  const stockListPageSize = ref(100)
+  const stockListPageSize = ref(10)
   const stockListTotal = ref(0)
   const stockListKeyword = ref('')
 

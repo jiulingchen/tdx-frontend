@@ -9,3 +9,6 @@ import type { FactorApi } from './factorApi'
 // 明确导出以解决命名冲突
 export { factorModuleApi, factorApiModule }
 export type { FactorApi }
+
+// Composables
+export * from './composables/factorsComposable'

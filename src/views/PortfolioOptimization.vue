@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { usePortfolioOptimization } from './PortfolioOptimization.ts'
+import { usePortfolioOptimization } from '@/modules/portfolio'
 import '@/assets/styles/views/PortfolioOptimization.css'
 
 // 使用组合式函数

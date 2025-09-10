@@ -128,7 +128,7 @@ import MarketOverviewSection from '../components/Market/MarketOverviewSection.vu
 import StockListSection from '../components/Market/StockListSection.vue'
 import CompanyProfileSection from '../components/Market/CompanyProfileSection.vue'
 import RealTimeQuoteCard from '../components/RealTimeQuoteCard.vue'
-import { useMarket } from './Market'
+import { useMarket } from '@/modules/market'
 import '@/assets/styles/views/Market.css'
 
 // 使用组合式函数

@@ -1,6 +1,6 @@
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useI18nStore } from '../modules/user/i18n'
+import { useI18nStore } from '../i18n'
 
 export function useHome() {
   const { t } = useI18n()

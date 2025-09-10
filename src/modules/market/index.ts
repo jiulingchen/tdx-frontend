@@ -107,3 +107,6 @@ export * from './basicInfoParser'
 export * from './businessInfoParser'
 export * from './ipoInfoParser'
 export * from './relatedCompanyParser'
+
+// Composables
+export * from './composables/marketComposable'

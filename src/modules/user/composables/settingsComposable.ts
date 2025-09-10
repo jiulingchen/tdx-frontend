@@ -1,9 +1,9 @@
 import { ref, reactive } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
-import { useConfigStore } from '../stores/config'
-import { useThemeStore } from '../stores/theme'
-import { useI18nStore } from '../stores/i18n'
+import { useConfigStore } from '../config'
+import { useThemeStore } from '../theme'
+import { useI18nStore } from '../i18n'
 
 export function useSettings() {
   const { t } = useI18n()

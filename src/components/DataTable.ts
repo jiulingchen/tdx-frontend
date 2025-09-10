@@ -12,7 +12,7 @@ export function useDataTable(props: { rows: Record<string, any>[]; columns: Tabl
   const { t } = useI18n()
 
   const keyword = ref('')
-  const pageSize = ref(20)
+  const pageSize = ref(10)
   const currentPage = ref(1)
 
   const internalColumns = reactive(props.columns.map(c => ({ ...c, visible: c.visible ?? true })))

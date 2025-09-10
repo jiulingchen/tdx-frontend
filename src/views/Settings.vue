@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useSettings } from './Settings.ts'
+import { useSettings } from '@/modules/user/composables/settingsComposable'
 import '@/assets/styles/views/Settings.css'
 
 // 使用组合式函数

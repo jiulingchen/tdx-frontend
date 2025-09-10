@@ -1,6 +1,6 @@
 import { onMounted, ref, computed } from 'vue'
-import { strategyModuleApi as strategyApi } from '../modules/strategy'
-import type { StrategyInfo } from '../modules/strategy/strategy'
+import { strategyModuleApi as strategyApi } from '../'
+import type { StrategyInfo } from '../strategy'
 import { ElMessage } from 'element-plus'
 
 export function useStrategyList() {
