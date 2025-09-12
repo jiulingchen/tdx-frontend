@@ -1,5 +1,5 @@
 // 关联公司信息解析器
-import type { RelatedCompany } from '../../types/companyProfile'
+import type { RelatedCompany } from './companyProfile'
 
 function isBorderLine(ln: string): boolean {
   return /[┌┬┐├┼┤└┴┘─]+/.test(ln)

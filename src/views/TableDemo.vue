@@ -25,7 +25,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useI18nStore } from '../stores/i18n'
+import { useI18nStore } from '@/modules/user/i18n'
 import DataTable from '../components/DataTable.vue'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 
@@ -127,33 +127,20 @@ const columns = computed(() => [
 ])
 
 onMounted(async () => {
-  console.log('🚀 TableDemo component mounted')
-  console.log('🌐 Current locale:', locale.value)
-  console.log('📦 i18nStore state:', {
-    currentLocale: i18nStore.currentLocale,
-    isLoading: i18nStore.isLoading,
-    error: i18nStore.error
-  })
-  
   // 加载表格相关的翻译
   try {
-    console.log('📥 Loading table translations...')
     await i18nStore.loadRouteMessagesForRoute('table')
-    console.log('✅ Table translations loaded successfully')
     
     // 验证翻译是否正确加载
     const testKey = 'table.title'
     const translatedValue = t(testKey)
-    console.log(`🔍 Translation test - ${testKey}: "${translatedValue}"`)
     
     if (translatedValue === testKey) {
-      console.warn('⚠️ Translation not working properly')
-    } else {
-      console.log('✅ Translation working correctly')
+      // Translation not working properly
     }
     
   } catch (error) {
-    console.error('❌ Failed to load table translations:', error)
+    // Failed to load table translations
   }
 })
 </script>

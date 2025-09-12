@@ -1,7 +1,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { Plus, Delete } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { useQuoteStore } from '../stores/quoteStore'
+import { useQuoteStore } from '@/stores'
 import type { MonitoredSymbol } from './PriceMonitor.types'
 
 export const usePriceMonitor = () => {
@@ -27,7 +27,6 @@ export const usePriceMonitor = () => {
     try {
       localStorage.setItem('tdx-monitored-symbols', JSON.stringify(symbols))
     } catch (error) {
-      console.error('Failed to save monitored symbols:', error)
       ElMessage.error('保存监控列表失败')
     }
   }

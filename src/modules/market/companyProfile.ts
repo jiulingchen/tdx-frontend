@@ -3,13 +3,19 @@ export interface BasicInfo {
   companyName: string
   englishName: string
   shortName: string
+  formerName?: string  // 添加曾用简称字段
+  relatedListing?: string  // 添加关联上市字段
   code: string
   industry: string
+  securityCategory?: string  // 添加证券类别字段
+  relatedIndices?: string  // 添加相关指数字段
   listDate: string
   foundDate: string
   capital: string
   legal: string
+  generalManager?: string  // 添加总经理字段
   secretary: string
+  securitiesRepresentative?: string  // 添加证券事务代表字段
   phone: string
   fax: string
   website: string

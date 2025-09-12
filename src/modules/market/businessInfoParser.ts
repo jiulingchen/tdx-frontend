@@ -1,187 +1,340 @@
 // 经营信息解析器
-import type { BusinessInfo } from '../../types/companyProfile'
+import type { BusinessInfo } from './companyProfile'
 
 const EMPTY_BUSINESS: BusinessInfo = { scope: '', main: '', intro: '', history: '' }
 
+/**
+ * 判断是否为表格边框线
+ * @param line 行内容
+ * @returns 是否为边框线
+ */
 function isBorder(line: string): boolean {
   return /[┌┬┐├┼┤└┴┘─]+/.test(line)
 }
 
+/**
+ * 标准化标签文本
+ * @param s 原始文本
+ * @returns 标准化后的文本
+ */
 function normalizeLabelText(s: string): string {
-  return s.replace(/[┌┬┐├┼┤└┴┘─]/g, '').replace(/\s+/g, '').replace(/^[|｜]+|[|｜]+$/g, '').trim()
+  return s.replace(/[┌┬┐├┼┤└┴┘─]/g, '').replace(/\s+/g, '').replace(/^[│|｜]+|[│|｜]+$/g, '').trim()
 }
 
+/**
+ * 按竖线分割列，保留空列
+ * @param line 行内容
+ * @returns 分割后的列数组
+ */
 function splitColumnsKeepEmpty(line: string): string[] {
-  return line.split('｜').map((p) => p.trim())
+  // 同时处理多种竖线符号
+  return line.split(/[│｜|]/).map((p) => p.trim())
 }
 
+/**
+ * 清理单元格内容
+ * @param text 原始文本
+ * @returns 清理后的文本
+ */
 function cleanupCell(text: string): string {
   return (text || '')
     .replace(/[┌┬┐├┼┤└┴┘─]/g, '')
     .replace(/\r/g, '')
     .replace(/\n+/g, ' ')
     .replace(/\s+/g, ' ')
-    .replace(/^[|｜]+|[|｜]+$/g, '')
+    .replace(/^[│|｜]+|[│|｜]+$/g, '')  // 修复：同时处理多种竖线符号
     .trim()
 }
 
+/**
+ * 保留换行符的清理函数
+ * @param text 原始文本
+ * @returns 清理后的文本
+ */
 function cleanupPreserveNewlines(text: string): string {
   return (text || '')
-    .replace(/[┌┬┐├┼┤└┴┘─]/g, '')
-    .replace(/\r/g, '')
-    .replace(/[ \t]+\n/g, '\n')
-    .split(/\n/)
+    .replace(/[┌┬┐├┼┤└┴┘─]/g, '')  // 移除表格边框字符
+    .replace(/\r\n/g, '\n')        // 统一换行符为Unix格式
+    .replace(/\r/g, '\n')          // 处理Mac格式换行符
+    .replace(/[ \t]+\n/g, '\n')    // 移除行尾空格和制表符
+    .split(/\n/)                   // 按换行符分割
     .map((line) => {
-      const cells = line.split('｜').map((s) => s.replace(/^[|｜]+|[|｜]+$/g, '').trim())
-      const firstNonEmpty = cells.find((c) => c.length > 0) || ''
-      return firstNonEmpty
+      // 处理包含竖线的行，保留内容
+      const cells = line.split(/[│｜|]/).map((s) => s.replace(/^[│|｜]+|[│|｜]+$/g, '').trim());
+      // 过滤空单元格并用空格连接
+      return cells.filter((c) => c.length > 0).join(' ');
     })
-    .filter((l) => l.length > 0)
-    .join('\n')
+    .filter((l) => l.length > 0)   // 过滤空行
+    .join('')                     // 用空连接，而不是空格，保持原文本连接
+    .replace(/\s+/g, ' ')         // 合并多个空格为单个空格
+    // 特殊处理"见证"问题，确保"见 证"能正确转换为"见证"
+    .replace(/见\s*证/g, '见证')
+    .trim();
 }
 
+/**
+ * 解析经营信息
+ * @param section 原始内容
+ * @returns 经营信息对象
+ */
 export function parseBusiness(section: string): BusinessInfo {
   if (!section) return EMPTY_BUSINESS
-  // 兼容多种"经营范围"标签变体
-  const scopeLabelVariants = [
-    '经营范围',
-    '经营范围及主营业务',
-    '经营范围和主营业务',
-    '经营范围（含）',
-    '经营范围(含)',
-    // 新增更宽泛/常见别名
-    '业务范围',
-    '经营业务范围',
-    '经营范围与主营业务',
-    '经营范围及业务',
-    '经营范围描述',
-    '经营范围(主营)'
-  ]
-  // 先尝试精确标签保留换行
-  let scopePreserved = ''
-  for (const lab of scopeLabelVariants) {
-    scopePreserved = pickMultilinePreserve(section, lab) || scopePreserved
-    if (scopePreserved) break
+  
+  // 解析经营范围
+  let scope = parseScopeSection(section);
+  
+  // 解析主营业务
+  let main = parseMainBusinessSection(section);
+  
+  // 解析公司简介
+  let intro = parseCompanyIntroSection(section);
+  
+  // 解析历史介绍
+  let history = parseHistorySection(section);
+
+  const result = { scope: scope || '', main: main || '', intro, history };
+  return result;
+}
+
+/**
+ * 解析经营范围
+ * @param section 原始内容
+ * @returns 经营范围文本
+ */
+function parseScopeSection(section: string): string {
+  if (!section) return '';
+  
+  // 首先尝试直接匹配最常见的格式
+  // 针对API数据格式进行精确匹配，使用更准确的正则表达式
+  let scopeMatch = section.match(/│经营范围│([\s\S]*?)│\s*[\n\r]/);
+  if (scopeMatch && scopeMatch[1]) {
+    let scope = scopeMatch[1].trim();
+    // 清理结果，只移除特定的竖线符号
+    scope = scope.replace(/[│｜|]/g, '').replace(/\s+/g, ' ').trim();
+    return scope;
   }
-  // 再尝试宽松匹配：以"经营范围"开头，允许后缀词语/括号
-  if (!scopePreserved) {
-    const m = section.match(/经营范围[^\n｜：:]*[：:]\s*([\s\S]*?)(?=\n(?:├|└|[\u2500-\u257F])|\n(?:主营业务|主要业务|公司简介|历史介绍|发行上市|基本资料)\s*(?:｜|：|:)|$)/m)
-    scopePreserved = m ? cleanupPreserveNewlines(m[1]) : ''
+  
+  // 尝试另一种常见格式 - 匹配到下一个字段或结束标记
+  scopeMatch = section.match(/│经营范围│([\s\S]*?)(?=\s*│[^\s]+\s*│|\s*[├└【])/);
+  if (scopeMatch && scopeMatch[1]) {
+    let scope = scopeMatch[1].trim();
+    // 清理结果
+    scope = scope.replace(/[│｜|]/g, '').replace(/\s+/g, ' ').trim();
+    return scope;
   }
-  // 表格列对齐兜底（竖表）
-  let scopeCol = ''
-  if (!scopePreserved) {
-    for (const lab of scopeLabelVariants) {
-      scopeCol = collectFieldByColumn(section, lab)
-      if (scopeCol) break
+  
+  // 尝试简化格式匹配 - 更宽松的匹配
+  scopeMatch = section.match(/经营范围[｜|]\s*([^\n]*)/);
+  if (scopeMatch && scopeMatch[1]) {
+    let scope = scopeMatch[1].trim();
+    // 清理结果
+    scope = scope.replace(/[│｜|]/g, '').replace(/\s+/g, ' ').trim();
+    return scope;
+  }
+  
+  // 如果直接匹配失败，使用逐行扫描方式
+  const lines = section.split(/\r\n|\n/);
+  let scopeLines: string[] = [];
+  let collecting = false;
+  
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    
+    // 跳过边框线
+    if (isBorder(line)) {
+      continue;
+    }
+    
+    // 如果包含经营范围标签，开始收集
+    if (line.includes('经营范围')) {
+      collecting = true;
+      // 尝试从当前行提取内容
+      const match = line.match(/经营范围\s*[│｜|]\s*(.*?)(?:\s*[│｜|]|$)/);
+      if (match && match[1]) {
+        const content = match[1].trim();
+        if (content) {
+          scopeLines.push(content);
+        }
+      }
+      continue;
+    }
+    
+    // 如果正在收集且行不包含其他标签，则继续收集
+    if (collecting) {
+      // 如果遇到其他字段标签则停止
+      if (line.includes('主营业务') || line.includes('公司简介') || line.includes('历史介绍') || 
+          line.includes('【') || line.includes('├') || line.includes('└')) {
+        break;
+      }
+      
+      // 提取内容
+      let content = line.trim();
+      // 如果行包含竖线，提取中间的内容
+      if (content.includes('｜') || content.includes('│') || content.includes('|')) {
+        const parts = content.split(/[｜│|]/).map(part => part.trim());
+        // 通常内容在中间部分
+        if (parts.length >= 3) {
+          content = parts[1] || parts[2] || '';
+        } else if (parts.length === 2) {
+          content = parts[1] || '';
+        }
+      }
+      
+      if (content) {
+        scopeLines.push(content);
+      }
     }
   }
-  // 行后续收集兜底（横表/正文）
-  let scopeFollow = ''
-  if (!scopePreserved && !scopeCol) {
-    scopeFollow = collectFollowingLines(section, '经营范围')
+  
+  // 如果收集到内容，组合成最终结果
+  if (scopeLines.length > 0) {
+    // 使用更宽松的连接方式
+    let scope = scopeLines.join(' ')
+      .replace(/[│｜|]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return scope;
   }
-  let scope = scopePreserved || scopeCol || scopeFollow
-  if (scope) {
-    scope = scope
-      .replace(/[|｜]/g, '')
-      .replace(/<br\s*\/?>(\s*)/gi, '\n')
-      .replace(/\s+\n/g, '\n')
-      .replace(/\n{3,}/g, '\n\n')
-      .trim()
-  }
+  
+  return '';
+}
 
+/**
+ * 解析主营业务
+ * @param section 原始内容
+ * @returns 主营业务文本
+ */
+function parseMainBusinessSection(section: string): string {
   // 主营业务：多标签优先，宽松正则次之，表格列兜底，最后通用兜底
   const mainLabelVariants = ['主营业务', '主要业务', '主营产品', '主营业务构成', '主营业务情况', '主要业务情况', '业务范围']
   let main = ''
   for (const lab of mainLabelVariants) {
     main = pickMultilinePreserve(section, lab) || main
-    if (main) break
+    if (main) {
+      break
+    }
   }
   if (!main) {
-    const m2 = section.match(/主[营要][^\n｜：:]*[：:]\s*([\s\S]*?)(?=\n(?:├|└|[\u2500-\u257F])|\n(?:公司简介|历史介绍|经营范围)\s*(?:｜|：|:)|$)/m)
-    if (m2) main = cleanupPreserveNewlines(m2[1])
+    // 修复：更精确地限制匹配范围，确保只匹配主营业务内容，不包含其他部分
+    // 修改正则表达式，使其在遇到下一个字段标签时停止匹配
+    const m2 = section.match(/主[营要][^\n｜：:]*[：:]\s*([\s\S]*?)(?=\n(?:├|└|[\u2500-\u257F])|\n(?:公司简介|历史介绍|经营范围|发行上市)\s*(?:｜|：|:)|\n\s*\S+\s*[｜│|]|\n\s*[｜│|]\s*\S+|\n\s*[^\s]+\s*$|\n\s*【|$)/m)
+    if (m2) {
+      main = cleanupPreserveNewlines(m2[1]);
+    }
   }
   if (!main) {
-    main = parseMainBusinessFromTable(section)
+    main = parseMainBusinessFromTable(section);
   }
   if (!main) {
-    main = pickMultiline(section, '主营业务')
+    main = pickMultiline(section, '主营业务');
   }
+  
   if (main) {
+    // 特殊处理：对于主营业务，我们不添加换行符，保持内容在同一行
     main = main
-      .replace(/[|｜]/g, '')
-      .replace(/<br\s*\/?>(\s*)/gi, '\n')
-      .replace(/；\s*/g, '；\n')
-      .replace(/(?<!\d)\.(?!\d|\n)/g, '.\n')
-      .replace(/\s+\n/g, '\n')
-      .replace(/\n{3,}/g, '\n\n')
+      .replace(/[|｜│]/g, '')
+      .replace(/\s+/g, ' ')
+      // 确保"见证"词汇正确处理
+      .replace(/见\s*证/g, '见证')
       .trim()
   }
+  
+  return main || '';
+}
 
-  // 历史介绍：多标签 → 宽松正则 → 表格列兜底 → 通用兜底（轻量清理，不强制换行）
-  const historyLabelVariants = ['历史介绍', '公司沿革', '发展历程', '历史沿革', '企业沿革']
-  let history = ''
-  for (const lab of historyLabelVariants) {
-    history = pickMultilinePreserve(section, lab) || history
-    if (history) break
-  }
-  if (!history) {
-    const mH = section.match(/(历史介绍|公司沿革|发展历程|历史沿革|企业沿革)[^\n｜：:]*[：:]\s*([\s\S]*?)(?=\n(?:├|└|[\u2500-\u257F])|\n(?:公司简介|经营范围|主营业务)\s*(?:｜|：|:)|$)/m)
-    if (mH) history = cleanupPreserveNewlines(mH[2] || '')
-  }
-  if (!history) {
-    history = parseHistoryFromTable(section)
-  }
-  if (!history) {
-    history = pickMultiline(section, '历史介绍')
-  }
-  if (history) {
-    history = history
-      .replace(/[|｜]/g, '')
-      .replace(/<br\s*\/?>(\s*)/gi, '')
-      .replace(/([\u4e00-\u9fff])\s+([\u4e00-\u9fff])/g, '$1$2')
-      .replace(/([\u4e00-\u9fff])\s+([A-Za-z0-9])/g, '$1$2')
-      .replace(/([A-Za-z0-9])\s+([\u4e00-\u9fff])/g, '$1$2')
-      .trim()
-  }
-
+/**
+ * 解析公司简介
+ * @param section 原始内容
+ * @returns 公司简介文本
+ */
+function parseCompanyIntroSection(section: string): string {
   // 公司简介：多标签→宽松正则→表格列兜底→通用兜底，并格式化（保持你当前风格，不强制换行）
   const introLabelVariants = ['公司简介', '公司介绍', '企业简介', '公司简况', '公司总体情况']
   let intro = ''
   for (const lab of introLabelVariants) {
     intro = pickMultilinePreserve(section, lab) || intro
-    if (intro) break
+    if (intro) {
+      break
+    }
   }
   if (!intro) {
     const m3 = section.match(/公司(介绍|简况)[^\n｜：:]*[：:]\s*([\s\S]*?)(?=\n(?:├|└|[\u2500-\u257F])|\n(?:历史介绍|经营范围|主营业务|公司沿革|发展历程)\s*(?:｜|：|:)|$)/m)
-    if (m3) intro = cleanupPreserveNewlines(m3[2] || m3[1])
+    if (m3) {
+      intro = cleanupPreserveNewlines(m3[2] || m3[1]);
+    }
   }
   if (!intro) {
-    intro = parseCompanyIntroFromTable(section)
+    intro = parseCompanyIntroFromTable(section);
   }
   if (!intro) {
-    intro = collectFieldByColumn(section, '公司简介') || pickMultiline(section, '公司简介')
+    intro = collectFieldByColumn(section, '公司简介') || pickMultiline(section, '公司简介');
   }
   if (intro) {
     const introOriginal = intro
     intro = intro
-      .replace(/[|｜]/g, '')
+      .replace(/[|｜│]/g, '')
       .replace(/<br\s*\/?>(\s*)/gi, '')
       .replace(/。(?!\n)/g, '。')
       .replace(/(?<!\d)\.(?!\d|\n)/g, '.')
-      .replace(/([\u4e00-\u9fff])\s+([\u4e00-\u9fff])/g, '$1$2')
-      .replace(/([\u4e00-\u9fff])\s+([A-Za-z0-9])/g, '$1$2')
-      .replace(/([A-Za-z0-9])\s+([\u4e00-\u9fff])/g, '$1$2')
-      .replace(/^\s*\d{4}-\d{2}-\d{2}\s*◇[^\n]*\n(?=\s*[\u4e00-\u9fffA-Za-z0-9])/, '')
+      .replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g, '$1$2')
+      .replace(/([\u4e00-\u9fa5])\s+([A-Za-z0-9])/g, '$1$2')
+      .replace(/([A-Za-z0-9])\s+([\u4e00-\u9fa5])/g, '$1$2')
+      .replace(/^\s*\d{4}-\d{2}-\d{2}\s*◇[^\n]*\n(?=\s*[\u4e00-\u9fa5A-Za-z0-9])/, '')
       .replace(/\s+\n/g, '')
       .trim()
     if (!intro) intro = introOriginal
   }
-
-  return { scope: scope || '', main: main || '', intro, history }
+  
+  return intro || '';
 }
 
+/**
+ * 解析历史介绍
+ * @param section 原始内容
+ * @returns 历史介绍文本
+ */
+function parseHistorySection(section: string): string {
+  // 历史介绍：多标签 → 宽松正则 → 表格列兜底 → 通用兜底（轻量清理，不强制换行）
+  const historyLabelVariants = ['历史介绍', '公司沿革', '发展历程', '历史沿革', '企业沿革']
+  let history = ''
+  for (const lab of historyLabelVariants) {
+    history = pickMultilinePreserve(section, lab) || history
+    if (history) {
+      break
+    }
+  }
+  if (!history) {
+    const mH = section.match(/(历史介绍|公司沿革|发展历程|历史沿革|企业沿革)[^\n｜：:]*[：:]\s*([\s\S]*?)(?=\n(?:├|└|[\u2500-\u257F])|\n(?:公司简介|经营范围|主营业务)\s*(?:｜|：|:)|$)/m)
+    if (mH) {
+      history = cleanupPreserveNewlines(mH[2] || '');
+    }
+  }
+  if (!history) {
+    history = parseHistoryFromTable(section);
+  }
+  if (!history) {
+    history = pickMultiline(section, '历史介绍');
+  }
+  if (history) {
+    const originalHistory = history;
+    history = history
+      .replace(/[|｜│]/g, '')
+      .replace(/<br\s*\/?>(\s*)/gi, '')
+      .replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g, '$1$2')
+      .replace(/([\u4e00-\u9fa5])\s+([A-Za-z0-9])/g, '$1$2')
+      .replace(/([A-Za-z0-9])\s+([\u4e00-\u9fa5])/g, '$1$2')
+      .trim()
+  }
+  
+  return history || '';
+}
+
+/**
+ * 按列收集字段内容
+ * @param section 原始内容
+ * @param label 标签
+ * @returns 字段内容
+ */
 function collectFieldByColumn(section: string, label: string): string {
   const lines = section.split(/\r\n|\n/)
   let captured = ''
@@ -219,18 +372,268 @@ function collectFieldByColumn(section: string, label: string): string {
   return captured.trim()
 }
 
+/**
+ * 保留多行内容的提取函数
+ * @param section 原始内容
+ * @param label 标签
+ * @returns 提取的内容
+ */
 function pickMultilinePreserve(section: string, label: string): string {
-  const re = new RegExp(`${label}\\s*｜([\\s\\S]*?)(?=\\n├|\\n└|\\n[\\u2500-\\u257F]|\\n\\S+?\\s*｜|$)`, 'm')
-  const m = section.match(re)
-  return m ? cleanupPreserveNewlines(m[1]) : ''
+  // 特殊处理主营业务的跨行数据格式
+  if (label === '主营业务') {
+    const lines = section.split(/\r\n|\n/);
+    let contentLines: string[] = [];
+    let mainBusinessFound = false;
+    
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      
+      // 找到主营业务行
+      if (line.includes('主营业务')) {
+        mainBusinessFound = true;
+        // 使用更准确的分割方式处理多种竖线符号
+        const parts = line.split(/[｜│|]/);
+        // 主营业务内容通常在索引2的位置（考虑空的第一列）
+        if (parts.length > 2) {
+          contentLines.push(parts[2]);
+        } else if (parts.length > 1) {
+          // 备用方案：取最后一个非空部分
+          const lastPart = parts[parts.length - 1];
+          if (lastPart && lastPart.trim()) {
+            contentLines.push(lastPart);
+          }
+        }
+      } 
+      // 找到续行（第一列为空的行）
+      else if (mainBusinessFound && contentLines.length > 0 && line.trim().startsWith('｜') && line.split(/[｜│|]/).length > 2) {
+        const parts = line.split(/[｜│|]/);
+        // 续行内容通常在索引2的位置
+        if (parts.length > 2) {
+          contentLines.push(parts[2]);
+        } else if (parts.length > 1) {
+          // 备用方案：取最后一个非空部分
+          const lastPart = parts[parts.length - 1];
+          if (lastPart && lastPart.trim()) {
+            contentLines.push(lastPart);
+          }
+        }
+      }
+      // 处理另一种续行格式：第一列为空字符串（或只包含空格）
+      else if (mainBusinessFound && contentLines.length > 0 && (line.startsWith('｜') || line.startsWith('│') || line.startsWith('|'))) {
+        const parts = line.split(/[｜│|]/);
+        // 续行内容通常在索引2的位置
+        // 需要检查parts的长度以及各部分是否为空（考虑空格的情况）
+        if (parts.length > 2) {
+          // 检查第一列和第二列是否为空或只包含空格
+          const firstColEmpty = !parts[0] || parts[0].trim() === '';
+          const secondColEmpty = !parts[1] || parts[1].trim() === '';
+          
+          if (firstColEmpty && secondColEmpty && parts[2]) {
+            contentLines.push(parts[2]);
+          } else if (parts.length > 1) {
+            // 备用方案：取最后一个非空部分
+            const lastPart = parts[parts.length - 1];
+            if (lastPart && lastPart.trim()) {
+              contentLines.push(lastPart);
+            }
+          }
+        } else if (parts.length > 1) {
+          // 备用方案：取最后一个非空部分
+          const lastPart = parts[parts.length - 1];
+          if (lastPart && lastPart.trim()) {
+            contentLines.push(lastPart);
+          }
+        }
+      }
+      // 如果已经找到主营业务并且遇到新的标签行，则停止处理
+      else if (mainBusinessFound && (
+        line.includes('公司简介') || 
+        line.includes('历史介绍') || 
+        line.includes('经营范围') || 
+        line.includes('├') || 
+        line.includes('└') ||
+        (line.trim().startsWith('｜') && line.includes('证券简称')) ||
+        (line.trim().startsWith('｜') && line.includes('相关指数')) ||
+        line.match(/^\s*\S+\s*[｜│|]/) // 匹配其他字段标签行
+      )) {
+        break;
+      }
+    }
+    
+    // 合并内容
+    if (contentLines.length > 0) {
+      let result = contentLines.join(''); // 使用空字符串连接，保持原文本连接
+      // 清理特殊字符
+      result = result
+        .replace(/[|｜│]/g, '')
+        .replace(/\s+/g, ' ')
+        .replace(/见\s*证/g, '见证')
+        .trim();
+        
+      return result;
+    }
+  }
+  
+  // 对于公司简介等其他字段，使用改进的正则表达式来处理跨多行的数据
+  if (label === '公司简介' || label === '公司介绍' || label === '企业简介' || label === '公司简况' || label === '公司总体情况') {
+    // 使用更精确的正则表达式匹配标签及其后的内容，包括跨多行的数据
+    // 匹配标签行及其后续的空列续行
+    const re = new RegExp(`${label}\\s*[│｜|]\\s*([\\s\\S]*?)(?=\\n\\s*[├└【]|\\n\\s*\\S+\\s*[│｜|]|\\n\\s*[│｜|]\\s*\\S+|\\n\\s*\\S+\\s*[：:]|\\n\\s*\\S+\\s*$|$)`, 'm');
+    const m = section.match(re);
+    
+    if (m) {
+      // 获取匹配的内容并进行清理
+      let content = m[1];
+      // 处理跨行数据：查找后续的续行（第一列和第二列为空的行）
+      const lines = section.split(/\r\n|\n/);
+      let collecting = false;
+      let additionalLines: string[] = [];
+      
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        
+        // 如果包含标签，开始收集
+        if (line.includes(label)) {
+          collecting = true;
+          continue;
+        }
+        
+        // 如果正在收集且行是续行（第一列和第二列为空）
+        if (collecting) {
+          // 如果遇到其他字段标签或边框则停止
+          if (line.includes('├') || line.includes('└') || line.includes('【') || 
+              line.match(/^\s*\S+\s*[│｜|]/) || line.includes('主营业务') || 
+              line.includes('经营范围') || line.includes('历史介绍')) {
+            break;
+          }
+          
+          // 检查是否为续行（第一列和第二列为空）
+          if (line.includes('｜')) {
+            const parts = line.split('｜').map(part => part.trim());
+            if (parts.length >= 3 && (!parts[0] || parts[0].trim() === '') && (!parts[1] || parts[1].trim() === '')) {
+              // 这是续行，提取第三列内容
+              if (parts[2]) {
+                additionalLines.push(parts[2]);
+              }
+            } else {
+              // 不是续行，停止收集
+              break;
+            }
+          } else {
+            // 没有竖线，不是续行格式，停止收集
+            break;
+          }
+        }
+      }
+      
+      // 将原始内容和续行内容合并
+      if (additionalLines.length > 0) {
+        content = content + additionalLines.join('');
+      }
+      
+      const result = cleanupPreserveNewlines(content);
+      return result;
+    }
+  } else {
+    // 使用更宽松的正则表达式匹配多种竖线符号，并能处理跨多行的数据
+    // 改进正则表达式以更好地处理跨行数据
+    const re = new RegExp(`${label}\\s*[│｜|]\\s*([\\s\\S]*?)(?=\\n\\s*[├└【]|\\n\\s*\\S+\\s*[│｜|]|\\n\\s*[│｜|]\\s*\\S+|\\n\\s*\\S+\\s*[：:]|\\n\\s*\\S+\\s*$|$)`, 'm');
+    const m = section.match(re);
+    
+    if (m) {
+      const result = cleanupPreserveNewlines(m[1]);
+      return result;
+    }
+  }
+  
+  // 备用方法：逐行扫描，专门处理跨多行的数据
+  const lines = section.split(/\r\n|\n/);
+  let collecting = false;
+  let contentLines: string[] = [];
+  
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    
+    // 如果包含标签，开始收集
+    if (line.includes(label)) {
+      collecting = true;
+      // 尝试从当前行提取内容
+      const match = line.match(new RegExp(`${label}\\s*[│｜|]\\s*(.*?)(?:\\s*[│｜|]|$)`));
+      if (match && match[1]) {
+        const content = match[1].trim();
+        if (content) {
+          contentLines.push(content);
+        }
+      }
+      continue;
+    }
+    
+    // 如果正在收集且行不包含其他标签，则继续收集
+    if (collecting) {
+      // 如果遇到其他字段标签或边框则停止
+      if (line.includes('├') || line.includes('└') || line.includes('【') || 
+          line.match(/^\s*\S+\s*[│｜|]/) || line.includes('公司简介') || 
+          line.includes('经营范围') || line.includes('历史介绍') || 
+          line.includes('主营业务')) {
+        break;
+      }
+      
+      // 提取内容，特别处理跨行数据
+      let content = line.trim();
+      // 如果行包含竖线，提取中间的内容
+      if (content.includes('｜') || content.includes('│') || content.includes('|')) {
+        const parts = content.split(/[｜│|]/).map(part => part.trim());
+        // 对于跨行数据，通常第二列是空的，内容在第三列
+        if (parts.length >= 3 && parts[0] === '' && parts[1] === '') {
+          // 这是续行：第一列和第二列为空，内容在第三列
+          content = parts[2] || '';
+        } else if (parts.length >= 3 && parts[0] === '│' && parts[1] === '') {
+          // 处理另一种续行格式
+          content = parts[2] || '';
+        } else if (parts.length >= 2) {
+          // 普通情况：取第二列或最后一列
+          content = parts[1] || parts[parts.length - 1] || '';
+        }
+      }
+      
+      if (content && !content.includes('├') && !content.includes('└')) {
+        contentLines.push(content);
+      }
+    }
+  }
+  
+  if (contentLines.length > 0) {
+    const result = contentLines.join('')  // 使用空连接而不是空格，保持原文本连接
+      .replace(/[│｜|]/g, '')
+      .replace(/\s+/g, ' ')
+      // 特殊处理"见证"问题
+      .replace(/见\s*证/g, '见证')
+      .trim();
+    return result;
+  }
+  
+  return '';
 }
 
+/**
+ * 提取多行内容
+ * @param section 原始内容
+ * @param label 标签
+ * @returns 提取的内容
+ */
 function pickMultiline(section: string, label: string): string {
-  const re = new RegExp(`${label}\\s*｜([\\s\\S]*?)(?=\\n├|\\n└|\\n[\\u2500-\\u257F]|\\n\\S+?\\s*｜|$)`, 'm')
+  // 修复：使用更通用的正则表达式匹配多种竖线符号
+  const re = new RegExp(`${label}\\s*[│｜|]([\\s\\S]*?)(?=\\n├|\\n└|\\n[\\u2500-\\u257F]|\\n\\S+?\\s*[│｜|]|$)`, 'm')
   const m = section.match(re)
   return m ? cleanupCell(m[1]) : ''
 }
 
+/**
+ * 收集后续行内容
+ * @param section 原始内容
+ * @param label 标签
+ * @returns 收集的内容
+ */
 function collectFollowingLines(section: string, label: string): string {
   const lines = section.split(/\n/)
   let start = -1
@@ -246,9 +649,10 @@ function collectFollowingLines(section: string, label: string): string {
   for (let i = start + 1; i < lines.length; i++) {
     const ln = lines[i]
     if (isBorder(ln)) break
-    if (/^\s*\S+\s*｜/.test(ln)) {
+    // 修复：使用更通用的正则表达式匹配多种竖线符号
+    if (/^\s*\S+\s*[│｜|]/.test(ln)) {
       // likely next label row begins, stop
-      const head = normalizeLabelText(ln.split('｜', 1)[0] || '')
+      const head = normalizeLabelText(ln.split(/[│｜|]/, 1)[0] || '')
       if (head && head !== label) break
     }
     const cleaned = cleanupPreserveNewlines(ln)
@@ -257,7 +661,11 @@ function collectFollowingLines(section: string, label: string): string {
   return acc.join('\n').trim()
 }
 
-// 仅用于"主营业务"的表格列解析兜底
+/**
+ * 从表格中解析主营业务
+ * @param section 原始内容
+ * @returns 主营业务文本
+ */
 function parseMainBusinessFromTable(section: string): string {
   // 1) 预处理：统一换行，保留原文
   const text = section.replace(/\r\n/g, '\n')
@@ -298,16 +706,44 @@ function parseMainBusinessFromTable(section: string): string {
     // 处于采集中：遇到边框则结束；否则从相同列（或最后一列）续接文字
     if (isBorder(raw)) break
 
-    // 本表格通常第二行第一列为空，并在最后一列续写
-    const next = (valueCol >= 0 && valueCol < cols.length) ? cols[valueCol] : (cols[cols.length - 1] || '')
-    if (next) acc.push(next)
+    // 改进逻辑以更好地处理跨行数据
+    // 特别处理跨行情况：如果当前行的第一列为空（或只包含空格），第二列也为空（或只包含空格），说明是续行
+    if (cols.length >= 3) {
+      const firstColEmpty = !cols[0] || cols[0].trim() === '';
+      const secondColEmpty = !cols[1] || cols[1].trim() === '';
+      
+      if (firstColEmpty && secondColEmpty) {
+        // 这是续行：第一列和第二列为空，内容在第三列
+        const continuation = cols[2] || '';
+        if (continuation && !isBorder(raw)) acc.push(continuation);
+      } else if (cols.length >= 3 && cols[0] === '│' && secondColEmpty) {
+        // 处理另一种续行格式
+        const continuation = cols[2] || '';
+        if (continuation && !isBorder(raw)) acc.push(continuation);
+      } else {
+        // 普通情况
+        const next = (valueCol >= 0 && valueCol < cols.length) ? cols[valueCol] : (cols[cols.length - 1] || '');
+        if (next && !isBorder(raw)) acc.push(next);
+      }
+    } else {
+      // 普通情况
+      const next = (valueCol >= 0 && valueCol < cols.length) ? cols[valueCol] : (cols[cols.length - 1] || '');
+      if (next && !isBorder(raw)) acc.push(next);
+    }
+    
+    // 如果遇到其他字段标签则停止
+    if (raw.includes('公司简介') || raw.includes('经营范围') || raw.includes('历史介绍')) {
+      break;
+    }
   }
 
   // 4) 合并清洗（去竖线碎片、合并空格），然后按"；/。"断行
-  let out = acc.join(' ')
+  let out = acc.join('')  // 使用空连接而不是空格，保持原文本连接
   out = out
-    .replace(/[|｜]/g, '')
+    .replace(/[|｜│]/g, '')
     .replace(/\s+/g, ' ')
+    // 特殊处理"见证"问题
+    .replace(/见\s*证/g, '见证')
     .trim()
 
   if (!out) return ''
@@ -322,7 +758,11 @@ function parseMainBusinessFromTable(section: string): string {
   return out
 }
 
-// 仅用于"公司简介"的表格列解析兜底
+/**
+ * 从表格中解析公司简介
+ * @param section 原始内容
+ * @returns 公司简介文本
+ */
 function parseCompanyIntroFromTable(section: string): string {
   const text = section.replace(/\r\n/g, '\n')
   const lines = text.split('\n')
@@ -356,7 +796,24 @@ function parseCompanyIntroFromTable(section: string): string {
       continue
     }
 
-    if (isBorder(raw)) break
+    // 处理续行：如果当前行的第一列和第二列为空（或只包含空格），说明是续行
+    if (cols.length >= 3) {
+      const firstColEmpty = !cols[0] || cols[0].trim() === '';
+      const secondColEmpty = !cols[1] || cols[1].trim() === '';
+      
+      if (firstColEmpty && secondColEmpty) {
+        // 这是续行：第一列和第二列为空，内容在第三列
+        const continuation = cols[2] || '';
+        if (continuation && !isBorder(raw)) acc.push(continuation);
+        continue;
+      }
+    }
+
+    // 如果遇到边框或其他字段标签则停止
+    if (isBorder(raw) || raw.includes('主营业务') || raw.includes('经营范围') || raw.includes('历史介绍')) {
+      break;
+    }
+
     const next = (valueCol >= 0 && valueCol < cols.length) ? cols[valueCol] : (cols[cols.length - 1] || '')
     if (next) acc.push(next)
   }
@@ -366,10 +823,10 @@ function parseCompanyIntroFromTable(section: string): string {
     .replace(/[|｜]/g, '')
     .replace(/\s+/g, ' ')
     // 移除中文字符之间的意外空格
-    .replace(/([\u4e00-\u9fff])\s+([\u4e00-\u9fff])/g, '$1$2')
+    .replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g, '$1$2')
     // 移除中英文/数字之间的意外空格
-    .replace(/([\u4e00-\u9fff])\s+([A-Za-z0-9])/g, '$1$2')
-    .replace(/([A-Za-z0-9])\s+([\u4e00-\u9fff])/g, '$1$2')
+    .replace(/([\u4e00-\u9fa5])\s+([A-Za-z0-9])/g, '$1$2')
+    .replace(/([A-Za-z0-9])\s+([\u4e00-\u9fa5])/g, '$1$2')
     .replace(/<br\s*\/?>(\s*)/gi, '')
     .replace(/。(?!\n)/g, '。')
     .replace(/(?<!\d)\.(?!\d|\n)/g, '.')
@@ -379,7 +836,11 @@ function parseCompanyIntroFromTable(section: string): string {
   return out
 }
 
-// 仅用于"历史介绍"的表格列解析兜底
+/**
+ * 从表格中解析历史介绍
+ * @param section 原始内容
+ * @returns 历史介绍文本
+ */
 function parseHistoryFromTable(section: string): string {
   const text = section.replace(/\r\n/g, '\n')
   const lines = text.split('\n')
@@ -424,9 +885,9 @@ function parseHistoryFromTable(section: string): string {
     .replace(/\s+/g, ' ')
     .replace(/<br\s*\/?>(\s*)/gi, '')
     // 修复中文断词与中英文之间的意外空格
-    .replace(/([\u4e00-\u9fff])\s+([\u4e00-\u9fff])/g, '$1$2')
-    .replace(/([\u4e00-\u9fff])\s+([A-Za-z0-9])/g, '$1$2')
-    .replace(/([A-Za-z0-9])\s+([\u4e00-\u9fff])/g, '$1$2')
+    .replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g, '$1$2')
+    .replace(/([\u4e00-\u9fa5])\s+([A-Za-z0-9])/g, '$1$2')
+    .replace(/([A-Za-z0-9])\s+([\u4e00-\u9fa5])/g, '$1$2')
     .trim()
 
   return out

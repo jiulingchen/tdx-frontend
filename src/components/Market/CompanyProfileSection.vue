@@ -1,15 +1,5 @@
 <template>
-  <el-card class="company-profile-card" shadow="hover">
-    <template #header>
-      <div class="card-header">
-        <span>{{ basicInfo.companyName || '公司基本信息' }}</span>
-        <div>
-          <el-tag size="small" v-if="symbol">{{ symbol }} · {{ market }}</el-tag>
-          <el-button size="small" type="primary" @click="refresh" :loading="loading" style="margin-left:8px;">刷新</el-button>
-        </div>
-      </div>
-    </template>
-
+  <el-card class="company-profile-card" shadow="never">
     <div v-if="!symbol" class="center">
       <el-empty description="请选择股票代码" />
     </div>
@@ -18,29 +8,40 @@
       <div v-if="loading" class="center"><el-skeleton :rows="6" animated /></div>
       <div v-else-if="error" class="center"><el-alert :title="error" type="error" show-icon /></div>
 
-      <!-- 基本资料 -->
-      <BasicInfo 
-        :basic-info="basicInfo"
-        :format-url="formatUrl"
-      />
+      <div v-else>
+        <!-- 公司名称和代码展示 -->
+        <div class="company-header">
+          <h2 class="company-name">{{ basicInfo.companyName }}</h2>
+          <div class="company-code">{{ basicInfo.code }} | {{ basicInfo.shortName }}</div>
+          <el-tag class="industry-tag" type="primary">{{ basicInfo.industry }}</el-tag>
+        </div>
 
-      <!-- 经营范围与简介 -->
-      <BusinessInfo 
-        :business-info="businessInfo"
-      />
+        <!-- 基本资料 -->
+        <BasicInfo 
+          :basic-info="basicInfo"
+          :format-url="formatUrl"
+        />
 
-      <!-- 发行上市（关键字段） -->
-      <IpoInfo 
-        :ipo-info="ipoInfo"
-        :ipo-view="ipoView"
-      />
+        <!-- 经营范围与简介 -->
+        <BusinessInfo 
+          :business-info="businessInfo"
+        />
 
-      <!-- 关联企业 -->
-      <RelatedCompanies 
-        :companies="companies"
-        :related-section-preview="relatedSectionPreview"
-        :tag-type="tagType"
-      />
+        <!-- 发行上市（关键字段） -->
+        <IpoInfo 
+          :ipo-info="ipoInfo"
+          :ipo-view="ipoView"
+        />
+
+        <!-- 关联企业 -->
+        <RelatedCompanies 
+          :companies="companies"
+          :related-section-preview="relatedSectionPreview"
+          :tag-type="tagType"
+        />
+        
+        <!-- 原始数据模块已移除 -->
+      </div>
     </div>
   </el-card>
 </template>
@@ -55,10 +56,11 @@ import BasicInfo from './CompanyProfileSection/BasicInfo.vue'
 import BusinessInfo from './CompanyProfileSection/BusinessInfo.vue'
 import IpoInfo from './CompanyProfileSection/IpoInfo.vue'
 import RelatedCompanies from './CompanyProfileSection/RelatedCompanies.vue'
+// 移除了 RawContent 的导入
 
 const props = withDefaults(defineProps<Props>(), defaultProps)
 
-// 使用组合式函数
+// Using the composable function
 const {
   loading,
   error,
@@ -71,18 +73,17 @@ const {
   refresh,
   formatUrl,
   tagType
+  // 移除了 rawContent
 } = useCompanyProfile(props)
 </script>
 
 <style scoped>
 .company-profile-card {
-  border-radius: 18px;
+  border-radius: 16px;
   border: none;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
   position: relative;
   overflow: hidden;
 }
@@ -94,17 +95,32 @@ const {
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #409eff, #409eff);
-  border-radius: 18px 18px 0 0;
+  background: linear-gradient(90deg, #409eff, #36D7B7);
+  border-radius: 16px 16px 0 0;
 }
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.company-header {
+  text-align: center;
+  padding: 20px 0;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.company-name {
+  font-size: 24px;
+  font-weight: 600;
+  color: #303133;
+  margin: 0 0 8px 0;
+}
+
+.company-code {
+  font-size: 16px;
+  color: #606266;
   margin-bottom: 12px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(228, 231, 237, 0.8);
+}
+
+.industry-tag {
+  font-size: 12px;
 }
 
 .center {
@@ -112,11 +128,5 @@ const {
   justify-content: center;
   align-items: center;
   min-height: 200px;
-}
-
-.block-pre {
-  white-space: pre-wrap;
-  word-break: break-word;
-  line-height: 1.5;
 }
 </style>

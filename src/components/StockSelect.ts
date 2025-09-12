@@ -73,7 +73,6 @@ export const useStockSelect = (props: Props, emit: (e: any, ...args: any[]) => v
         : items
       options.value = filtered.slice(0, 100) // 控制下拉长度
     } catch (e) {
-      console.error('获取股票列表失败:', e)
       options.value = []
     } finally {
       loading.value = false

@@ -125,7 +125,8 @@ export const useMonitorItemCard = (props: MonitorItemCardProps) => {
     } else if (amount >= 10000) {
       return `${(amount / 10000).toFixed(2)}万`
     }
-    return amount.toString()
+    // 对于小于10000的数值，也保留两位小数
+    return amount.toFixed(2)
   }
 
   const formatTimestamp = (timestamp: string | undefined): string => {

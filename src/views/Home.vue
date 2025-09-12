@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { useHome } from './Home.ts'
+import { useHome } from '@/modules/user/composables/homeComposable'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 
 // 使用组合式函数

@@ -564,7 +564,7 @@ function parseRelated(section: string): RelatedCompany[] {
   }))
 }
 
-// 仅用于“主营业务”的表格列解析兜底
+// 仅用于"主营业务"的表格列解析兜底
 function parseMainBusinessFromTable(section: string): string {
   // 1) 预处理：统一换行，保留原文
   const text = section.replace(/\r\n/g, '\n')
@@ -575,7 +575,7 @@ function parseMainBusinessFromTable(section: string): string {
   const splitColsKeepEmpty = (ln: string) => ln.split('｜').map(s => s.trim())
   const normLabel = (s: string) => s.replace(/[┌┬┐├┼┤└┴┘─]/g, '').replace(/\s+/g, '').replace(/^([|｜])+|([|｜])+$/g, '').trim()
 
-  // 3) 定位“主营业务”这一行以及其值列索引（label列后一列）
+  // 3) 定位"主营业务"这一行以及其值列索引（label列后一列）
   let capturing = false
   let valueCol = -1
   let acc: string[] = []
@@ -585,7 +585,7 @@ function parseMainBusinessFromTable(section: string): string {
     if (!raw.includes('｜')) { if (capturing && isBorder(raw)) break; continue }
     const cols = splitColsKeepEmpty(raw)
 
-    // 命中“主营业务”标签行：确定值列
+    // 命中"主营业务"标签行：确定值列
     if (!capturing) {
       for (let j = 0; j < cols.length; j++) {
         if (normLabel(cols[j]) === '主营业务') {
@@ -602,16 +602,29 @@ function parseMainBusinessFromTable(section: string): string {
     // 处于采集中：遇到边框则结束；否则从相同列（或最后一列）续接文字
     if (isBorder(raw)) break
 
-    // 本表格通常第二行第一列为空，并在最后一列续写
-    const next = (valueCol >= 0 && valueCol < cols.length) ? cols[valueCol] : (cols[cols.length - 1] || '')
-    if (next) acc.push(next)
+    // 改进逻辑以更好地处理跨行数据
+    // 特别处理跨行情况：如果当前行的第一列为空，说明是续行
+    if (cols.length >= 3 && cols[0] === '' && cols[1] === '') {
+      // 这是续行：第一列和第二列为空，内容在第三列
+      const continuation = cols[2] || ''
+      if (continuation && !isBorder(raw)) acc.push(continuation)
+    } else if (cols.length >= 3 && cols[0] === '│' && cols[1] === '') {
+      // 处理另一种续行格式
+      const continuation = cols[2] || ''
+      if (continuation && !isBorder(raw)) acc.push(continuation)
+    } else {
+      // 普通情况
+      const next = (valueCol >= 0 && valueCol < cols.length) ? cols[valueCol] : (cols[cols.length - 1] || '')
+      if (next && !isBorder(raw)) acc.push(next)
+    }
   }
 
-  // 4) 合并清洗（去竖线碎片、合并空格），然后按“；/。”断行
+  // 4) 合并清洗（去竖线碎片、合并空格），然后按"；/。"断行
   let out = acc.join(' ')
   out = out
-    .replace(/[|｜]/g, '')
+    .replace(/[|｜│]/g, '')
     .replace(/\s+/g, ' ')
+    .replace(/见\s*证/g, '见证')  // 特殊处理"见证"问题
     .trim()
 
   if (!out) return ''
@@ -852,7 +865,8 @@ export function parseCompanyProfileContent(content: string): ParsedProfile {
   const sec1 = extractSection(normalizedContent, '^【1\\.基本资料】', '^(【|$)')
   const sec2 = extractSection(normalizedContent, '^【2\\.发行上市】', '^(【|$)')
   const sec4 = extractRelatedSection(normalizedContent)
-  const sec3 = extractSection(normalizedContent, '^【3\\.经营与简介】', '^(【|$)')
+  // 修复：使用更精确的结束模式，匹配下一个章节或文件结束
+  const sec3 = extractSection(normalizedContent, '^【3\\.经营与简介】', '(^【|\\Z)')
 
   const basic = parseBasic(sec1)
   // 优先使用【3.经营与简介】片段；若为空，回退到【1.基本资料】或全文
@@ -863,7 +877,7 @@ export function parseCompanyProfileContent(content: string): ParsedProfile {
   if (!(business.scope || business.main || business.intro || business.history)) {
     business = parseBusiness(normalizedContent)
   }
-  // 仅“发行上市”使用独立方法解析（隔离归一化与兜底）
+  // 仅"发行上市"使用独立方法解析（隔离归一化与兜底）
   const ipo = parseIpoIsolated(sec2, normalizedContent)
 
   // 关联企业：先解析截取片段，若为空再用全文兜底

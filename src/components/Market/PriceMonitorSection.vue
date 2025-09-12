@@ -115,7 +115,7 @@ const handleAddSymbol = async () => {
       }
       addSymbolToList()
     } catch (error) {
-      console.log('表单验证失败:', error)
+      // 表单验证失败
     }
   }
 }

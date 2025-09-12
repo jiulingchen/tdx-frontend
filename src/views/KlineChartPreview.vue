@@ -73,7 +73,7 @@ const handleCategoryChange = (category: any) => {
 }
 
 onMounted(() => {
-  console.log('K线图预览页面已加载')
+  // K线图预览页面已加载
 })
 </script>
 

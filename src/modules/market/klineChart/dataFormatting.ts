@@ -73,10 +73,10 @@ export const formatTooltipContent = (params: any[]) => {
   if (klineParam) {
     const data = klineParam.data;
     if (data && Array.isArray(data) && data.length >= 4) {
-      const open = Number(data[0]);
-      const close = Number(data[1]);
-      const low = Number(data[2]);
-      const high = Number(data[3]);
+      const open = Number(data[1]);
+      const close = Number(data[2]);
+      const low = Number(data[3]);
+      const high = Number(data[4]);
 
       if (!isNaN(open) && !isNaN(close) && !isNaN(low) && !isNaN(high) &&
           isFinite(open) && isFinite(close) && isFinite(low) && isFinite(high)) {

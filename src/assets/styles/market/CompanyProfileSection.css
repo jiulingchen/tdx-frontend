@@ -1,1 +1,74 @@
-/* 公司基本信息区域的样式可以在这里添加 */
+/* 公司概况组件全局样式 */
+
+/* 卡片样式统一 */
+.company-profile-card .el-card {
+  border-radius: 12px;
+  border: 1px solid #ebeef5;
+  margin-bottom: 20px;
+}
+
+.company-profile-card .el-card__header {
+  padding: 15px 20px;
+  border-bottom: 1px solid #ebeef5;
+  background-color: #fafafa;
+}
+
+.company-profile-card .el-card__body {
+  padding: 20px;
+}
+
+/* 描述列表样式优化 */
+.company-profile-card .el-descriptions {
+  background-color: #fff;
+}
+
+.company-profile-card .el-descriptions__header {
+  margin-bottom: 16px;
+}
+
+.company-profile-card .el-descriptions__title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.company-profile-card .el-descriptions__label {
+  font-weight: 500;
+  color: #606266;
+  background-color: #fafafa;
+  width: 120px;
+}
+
+.company-profile-card .el-descriptions__content {
+  color: #303133;
+}
+
+/* 表格样式优化 */
+.company-profile-card .el-table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.company-profile-card .el-table th {
+  background-color: #fafafa;
+  font-weight: 500;
+  color: #606266;
+}
+
+/* 分页控件样式 */
+.company-profile-card .el-pagination {
+  padding: 15px 0;
+  justify-content: center;
+}
+
+/* 响应式优化 */
+@media (max-width: 768px) {
+  .company-profile-card .el-descriptions__label {
+    width: 100px;
+  }
+  
+  .company-profile-card .el-table th,
+  .company-profile-card .el-table td {
+    padding: 8px 0;
+  }
+}

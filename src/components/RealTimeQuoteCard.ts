@@ -69,7 +69,7 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
         }
       }
     } catch (err) {
-      console.warn('获取股票名称失败:', err)
+      // 静默处理获取股票名称失败的情况
     }
   }
 
@@ -86,7 +86,6 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
     } catch (err: any) {
       // 检查是否是取消错误，如果是则不显示错误信息
       if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
-        console.log('请求被取消:', props.symbol)
         return
       }
       error.value = err.message || '获取报价失败'

@@ -81,10 +81,6 @@ export const marketApi = {
    * 返回: Quote模型
    */
   async getQuote(symbol: string, market: 'SH' | 'SZ' = 'SZ'): Promise<Quote> {
-    const key = `quote:${symbol}:${market}`
-    const hit = marketCache.get<Quote>(key)
-    if (hit) return hit
-    
     // 使用请求管理器创建控制器
     const controllerKey = `quote:${symbol}:${market}`
     const controller = requestManager.getController(controllerKey)
@@ -118,8 +114,7 @@ export const marketApi = {
       // 请求完成后移除控制器
       requestManager.removeController(controllerKey)
       
-      // 缓存10秒（实时数据）
-      marketCache.set(key, quote, 10000)
+      // 不进行缓存，每次都请求后端
       return quote
     } catch (error: any) {
       // 请求完成后移除控制器
@@ -630,6 +625,41 @@ export const marketApi = {
         throw error
       }
       throw new Error(`获取${symbol}的公司信息失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
+    }
+  },
+
+  /**
+   * 获取最新提示数据
+   * API: /api/market/latest-tips
+   * 功能: 获取指定股票的最新提示信息
+   * 参数: symbol, market
+   * 返回: 最新提示数据列表
+   */
+  async getLatestTips(symbol: string, market: 'SH' | 'SZ' = 'SZ'): Promise<any[]> {
+    const key = `latest-tips:${symbol}:${market}`
+    const hit = marketCache.get<any[]>(key)
+    if (hit) return hit
+    
+    try {
+      const res = await http.get('/api/market/latest-tips', {
+        params: {
+          symbol,
+          market
+        },
+        timeout: 30000
+      })
+      
+      const data = Array.isArray(res.data) ? res.data : []
+      // 缓存5分钟
+      marketCache.set(key, data, 300000)
+      return data
+    } catch (error: any) {
+      console.error('Failed to fetch latest tips:', error)
+      // 检查是否是取消错误，如果是则直接抛出原始错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        throw error
+      }
+      throw new Error(`获取${symbol}的最新提示失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
     }
   },
 

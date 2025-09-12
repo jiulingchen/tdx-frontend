@@ -1,5 +1,5 @@
 // IPO信息解析器
-import type { IpoInfo } from '../../types/companyProfile'
+import type { IpoInfo } from './companyProfile'
 
 const EMPTY_IPO: IpoInfo = {
   listDate: '',
@@ -180,7 +180,9 @@ export function parseIpoIsolated(sec2Raw: string, fullRaw: string): IpoInfo {
       '首发发行量(亿股)',
       '首发发行量（亿股）',
       '发行数量(亿股)',
-      '发行数量（亿股）'
+      '发行数量（亿股）',
+      '发行量(股)',
+      '发行量（股）'
     ]
     const { v: issueVolumeRaw, lab: volLab } = pickByLabels(section, volLabels)
     let issueVolume = ''
@@ -202,12 +204,12 @@ export function parseIpoIsolated(sec2Raw: string, fullRaw: string): IpoInfo {
       }
     }
 
-    const firstOpen = normalizeNum(pickField(section, '上市首日开盘价\\(元\\)') || collectFieldByColumn(section, '上市首日开盘价(元)'))
-    const firstClose = normalizeNum(pickField(section, '上市首日收盘价\\(元\\)') || collectFieldByColumn(section, '上市首日收盘价(元)'))
-    const issuePrice = normalizeNum(pickField(section, '首发每股发行价\\(元\\)') || collectFieldByColumn(section, '首发每股发行价(元)'))
-    const faceValue = normalizeNum(pickField(section, '首发每股面值\\(元\\)') || collectFieldByColumn(section, '首发每股面值(元)'))
-    const method = (pickField(section, '首发发行方式') || collectFieldByColumn(section, '首发发行方式')).trim()
-    const totalMv = normalizeNum(pickField(section, '发行总市值\\(元\\)') || collectFieldByColumn(section, '发行总市值(元)'))
+    const firstOpen = normalizeNum(pickField(section, '上市首日开盘价\\(元\\)') || collectFieldByColumn(section, '上市首日开盘价(元)') || pickField(section, '上市首日开盘价') || collectFieldByColumn(section, '上市首日开盘价'))
+    const firstClose = normalizeNum(pickField(section, '上市首日收盘价\\(元\\)') || collectFieldByColumn(section, '上市首日收盘价(元)') || pickField(section, '上市首日收盘价') || collectFieldByColumn(section, '上市首日收盘价'))
+    const issuePrice = normalizeNum(pickField(section, '首发每股发行价\\(元\\)') || collectFieldByColumn(section, '首发每股发行价(元)') || pickField(section, '每股发行价\\(元\\)') || collectFieldByColumn(section, '每股发行价(元)') || pickField(section, '每股发行价') || collectFieldByColumn(section, '每股发行价'))
+    const faceValue = normalizeNum(pickField(section, '首发每股面值\\(元\\)') || collectFieldByColumn(section, '首发每股面值(元)') || pickField(section, '每股面值\\(元\\)') || collectFieldByColumn(section, '每股面值(元)') || pickField(section, '每股面值') || collectFieldByColumn(section, '每股面值'))
+    const method = (pickField(section, '首发发行方式') || collectFieldByColumn(section, '首发发行方式') || pickField(section, '发行方式') || collectFieldByColumn(section, '发行方式')).trim()
+    const totalMv = normalizeNum(pickField(section, '发行总市值\\(元\\)') || collectFieldByColumn(section, '发行总市值(元)') || pickField(section, '发行总市 值\\(元\\)') || collectFieldByColumn(section, '发行总市 值(元)') || pickField(section, '发行总市值') || collectFieldByColumn(section, '发行总市值') || pickField(section, '发行总市 值') || collectFieldByColumn(section, '发行总市 值')).trim()
     const underwriter = (pickField(section, '主承销商') || collectFieldByColumn(section, '主承销商')).trim()
 
     return { listDate, firstOpen, firstClose, issueVolume, issuePrice, faceValue, method, totalMv, underwriter, issueVolumeUnit, issueVolumeAbs }

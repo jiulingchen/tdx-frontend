@@ -103,8 +103,8 @@
         />
       </div>
 
-      <!-- 公司基本信息 -->
-      <CompanyProfileSection 
+      <!-- 最新提示与公司信息 -->
+      <LatestTips 
         :symbol="querySymbol" 
         :market="queryMarket"
       />
@@ -127,6 +127,8 @@ import PriceMonitorSection from '../components/Market/PriceMonitorSection.vue'
 import MarketOverviewSection from '../components/Market/MarketOverviewSection.vue'
 import StockListSection from '../components/Market/StockListSection.vue'
 import CompanyProfileSection from '../components/Market/CompanyProfileSection.vue'
+import LatestTips from '../components/Market/LatestTips.vue'
+import LatestTipsCollapse from '../components/Market/LatestTipsCollapse.vue'
 import RealTimeQuoteCard from '../components/RealTimeQuoteCard.vue'
 import { useMarket } from '@/modules/market'
 import '@/assets/styles/views/Market.css'
