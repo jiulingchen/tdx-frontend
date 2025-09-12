@@ -79,7 +79,7 @@ export const useCompanyProfileStore = defineStore('companyProfile', {
         
         const errorMessage = error?.message || '获取公司信息失败'
         this.errors.companyProfile = errorMessage
-        console.error('Failed to fetch company profile:', error)
+        // console.error('Failed to fetch company profile:', error)
         throw error
       } finally {
         this.loading.companyProfile = false

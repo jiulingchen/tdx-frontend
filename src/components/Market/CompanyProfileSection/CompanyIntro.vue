@@ -1,0 +1,108 @@
+<template>
+  <div class="block-pre intro-content" id="business-intro">
+    <div class="content-text">{{ displayIntro }}</div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+
+const props = defineProps<{
+  businessInfo: {
+    scope: string
+    main: string
+    intro: string
+    history: string
+  }
+}>()
+
+const displayIntro = computed(() => {
+  const introValue = props.businessInfo.intro || '-'
+  if (introValue === '-') return introValue
+  
+  // 对公司简介进行格式化处理：去掉多余空格，不换行
+  return introValue
+    .replace(/\s+/g, ' ')  // 合并多个空格为单个空格
+    .trim()
+})
+</script>
+
+<style scoped>
+.block-pre {
+  white-space: pre-wrap; /* 保持原有的换行行为 */
+  word-break: break-word; /* 允许单词换行 */
+  line-height: 1.7;
+  color: #606266;
+  font-size: 14px;
+  padding: 16px;
+  border-radius: 8px;
+  background-color: #fafafa;
+  border: 1px solid #ebeef5;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.block-pre::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(to bottom, #409eff, #67c23a, #e6a23c, #f56c6c);
+}
+
+.block-pre:hover {
+  background-color: #f5f7fa;
+  border-color: #dcdfe6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.content-text {
+  padding-left: 12px;
+}
+
+.intro-content {
+  background-color: #f0f9eb;
+  border-color: #c2e7b0;
+}
+
+.intro-content:hover {
+  background-color: #e1f3d8;
+  border-color: #67c23a;
+}
+
+/* Webkit浏览器滚动条样式 */
+.block-pre::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.block-pre::-webkit-scrollbar-track {
+  background: #f5f7fa;
+  border-radius: 3px;
+}
+
+.block-pre::-webkit-scrollbar-thumb {
+  background-color: #c0c4cc;
+  border-radius: 3px;
+  transition: background-color 0.3s ease;
+}
+
+.block-pre::-webkit-scrollbar-thumb:hover {
+  background-color: #a0a4aa;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .block-pre {
+    padding: 12px;
+    font-size: 13px;
+  }
+  
+  .content-text {
+    padding-left: 8px;
+  }
+}
+</style>

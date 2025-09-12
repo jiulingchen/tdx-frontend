@@ -36,7 +36,7 @@ export function usePriceMonitorSection() {
       }
       return []
     } catch (error) {
-      console.error('加载监控列表失败:', error)
+      // console.error('加载监控列表失败:', error)
       ElMessage.error('加载监控列表失败')
       return []
     }
@@ -46,7 +46,7 @@ export function usePriceMonitorSection() {
     try {
       localStorage.setItem('tdx-monitored-symbols', JSON.stringify(symbols))
     } catch (error) {
-      console.error('保存监控列表失败:', error)
+      // console.error('保存监控列表失败:', error)
       ElMessage.error('保存监控列表失败')
     }
   }
@@ -99,11 +99,11 @@ export function usePriceMonitorSection() {
     }).catch(error => {
       // 检查是否是取消错误，如果是则忽略
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
-        console.log('Quote request was canceled (this is normal):', symbol)
+        // console.log('Quote request was canceled (this is normal):', symbol)
         return
       }
       
-      console.error('获取报价失败:', error)
+      // console.error('获取报价失败:', error)
       ElNotification({
         title: '添加提醒',
         message: `${symbol} 已添加到监控列表，但获取数据失败`,
@@ -163,7 +163,7 @@ export function usePriceMonitorSection() {
         duration: 3000
       })
     } catch (error) {
-      console.error('刷新失败:', error)
+      // console.error('刷新失败:', error)
       ElNotification({
         title: '刷新失败',
         message: '部分监控标的刷新失败，请稍后重试',
@@ -186,7 +186,7 @@ export function usePriceMonitorSection() {
             if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
               return
             }
-            console.error('Auto refresh quote error:', error)
+            // console.error('Auto refresh quote error:', error)
           })
         })
       }

@@ -28,7 +28,7 @@ export const requestWithRetry = async <T = any>(config: AxiosRequestConfig, retr
     return response.data
   } catch (error: any) {
     if (error.retryable && retryCount < retryConfig.retries) {
-      console.log(`🔄 Retrying request (${retryCount + 1}/${retryConfig.retries})`)
+      // console.log(`🔄 Retrying request (${retryCount + 1}/${retryConfig.retries})`)
 
       // 添加Sentry面包屑用于重试
       addBreadcrumb('http', `Retrying request (${retryCount + 1}/${retryConfig.retries})`, {

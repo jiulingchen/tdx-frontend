@@ -57,7 +57,7 @@ export const useMonitorItemCard = (props: MonitorItemCardProps) => {
       if (!displayName.value) {
         displayName.value = props.symbol
       }
-      console.warn('获取股票名称失败:', err)
+      // console.warn('获取股票名称失败:', err)
     }
   }
 

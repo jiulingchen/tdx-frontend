@@ -83,7 +83,7 @@ export const useMarket = () => {
       // 获取K线数据
       await fetchKlineData(symbol, market, kCategory.value, 'none')
     } catch (error) {
-      console.error('查询失败:', error)
+      // console.error('查询失败:', error)
       currentQuote.value = null
     }
   }
@@ -105,7 +105,7 @@ export const useMarket = () => {
         console.warn(`获取到的K线数据为空: symbol=${symbol}, market=${market}, category=${category}`)
       }
     } catch (error) {
-      console.error('获取K线数据失败:', error)
+      // console.error('获取K线数据失败:', error)
       klineBars.value = []
       // 可以考虑添加用户友好的错误提示
       // 例如: ElMessage.error('获取K线数据失败，请稍后重试')
@@ -136,7 +136,7 @@ export const useMarket = () => {
       const data = await marketApi.getMarketOverview()
       overview.value = data
     } catch (error) {
-      console.error('获取市场概览失败:', error)
+      // console.error('获取市场概览失败:', error)
     }
   }
 
@@ -156,7 +156,7 @@ export const useMarket = () => {
         console.warn(`未找到${listMarket.value === 'SH' ? '沪市' : '深市'}的股票数据`)
       }
     } catch (error) {
-      console.error('获取股票列表失败:', error)
+      // console.error('获取股票列表失败:', error)
       stockListItems.value = []
       stockListTotal.value = 0
       
@@ -204,7 +204,7 @@ export const useMarket = () => {
         stockListItems.value = searchResults.data
         stockListTotal.value = searchResults.total
       } catch (error) {
-        console.error('搜索股票列表失败:', error)
+        // console.error('搜索股票列表失败:', error)
         stockListItems.value = []
         stockListTotal.value = 0
       } finally {

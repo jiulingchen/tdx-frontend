@@ -78,20 +78,16 @@ export const useStockListStore = defineStore('stockList', {
       const key = `stock-list-paged:${market || 'all'}:${page}:${size}:${sortBy || 'default'}`
       const hit = marketCache.get<PaginatedResponse<StockItem>>(key)
       if (hit) {
-        console.log('Stock list cache hit:', hit);
         return hit
       }
 
       try {
-        console.log('Fetching stock list from API:', { market, page, size, sortBy });
         const result = await marketApi.getStockListPaged(market, page, size, sortBy)
-        console.log('Stock list API result:', result);
         marketCache.set(key, result, 300000)
         return result
       } catch (error: any) {
         const errorMessage = error?.message || '获取分页股票列表失败'
         this.errors.stockList = errorMessage
-        console.error('Failed to fetch stock list paged:', error)
         
         // 返回默认的分页结果，避免前端出错
         return {

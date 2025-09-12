@@ -46,7 +46,7 @@ export class Poller {
           // 执行失败，检查是否需要重试
           if (this.retryCount < this.options.maxRetries) {
             this.retryCount++
-            console.warn(`Poller retry ${this.retryCount}/${this.options.maxRetries} after error:`, error)
+            // console.warn(`Poller retry ${this.retryCount}/${this.options.maxRetries} after error:`, error)
             // 使用重试延迟
             this.timer = setTimeout(tick, this.options.retryDelay)
           } else {

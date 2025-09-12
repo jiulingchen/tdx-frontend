@@ -217,7 +217,7 @@ function parseMainBusinessSection(section: string): string {
   if (!main) {
     // 修复：更精确地限制匹配范围，确保只匹配主营业务内容，不包含其他部分
     // 修改正则表达式，使其在遇到下一个字段标签时停止匹配
-    const m2 = section.match(/主[营要][^\n｜：:]*[：:]\s*([\s\S]*?)(?=\n(?:├|└|[\u2500-\u257F])|\n(?:公司简介|历史介绍|经营范围|发行上市)\s*(?:｜|：|:)|\n\s*\S+\s*[｜│|]|\n\s*[｜│|]\s*\S+|\n\s*[^\s]+\s*$|\n\s*【|$)/m)
+    const m2 = section.match(/主[营要][^\n｜：:]*[：:]\s*([\s\S]*?)(?=\n(?:├|└|[\u2500-\u257F])|\n(?:公司简介|历史介绍|经营范围|发行上市)\s*(?:｜|：|:)|\n\s*\S+\s*[｜│|]|$)/m)
     if (m2) {
       main = cleanupPreserveNewlines(m2[1]);
     }
@@ -474,76 +474,203 @@ function pickMultilinePreserve(section: string, label: string): string {
     }
   }
   
-  // 对于公司简介等其他字段，使用改进的正则表达式来处理跨多行的数据
+  // 特殊处理公司简介的跨行数据格式
   if (label === '公司简介' || label === '公司介绍' || label === '企业简介' || label === '公司简况' || label === '公司总体情况') {
-    // 使用更精确的正则表达式匹配标签及其后的内容，包括跨多行的数据
-    // 匹配标签行及其后续的空列续行
-    const re = new RegExp(`${label}\\s*[│｜|]\\s*([\\s\\S]*?)(?=\\n\\s*[├└【]|\\n\\s*\\S+\\s*[│｜|]|\\n\\s*[│｜|]\\s*\\S+|\\n\\s*\\S+\\s*[：:]|\\n\\s*\\S+\\s*$|$)`, 'm');
-    const m = section.match(re);
+    const lines = section.split(/\r\n|\n/);
+    let contentLines: string[] = [];
+    let introFound = false;
     
-    if (m) {
-      // 获取匹配的内容并进行清理
-      let content = m[1];
-      // 处理跨行数据：查找后续的续行（第一列和第二列为空的行）
-      const lines = section.split(/\r\n|\n/);
-      let collecting = false;
-      let additionalLines: string[] = [];
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
       
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        
-        // 如果包含标签，开始收集
-        if (line.includes(label)) {
-          collecting = true;
-          continue;
-        }
-        
-        // 如果正在收集且行是续行（第一列和第二列为空）
-        if (collecting) {
-          // 如果遇到其他字段标签或边框则停止
-          if (line.includes('├') || line.includes('└') || line.includes('【') || 
-              line.match(/^\s*\S+\s*[│｜|]/) || line.includes('主营业务') || 
-              line.includes('经营范围') || line.includes('历史介绍')) {
-            break;
+      // 找到公司简介行
+      if (line.includes(label)) {
+        introFound = true;
+        // 使用更准确的分割方式处理多种竖线符号
+        const parts = line.split(/[｜│|]/);
+        // 公司简介内容通常在索引2的位置（考虑空的第一列）
+        if (parts.length > 2) {
+          contentLines.push(parts[2]);
+        } else if (parts.length > 1) {
+          // 备用方案：取最后一个非空部分
+          const lastPart = parts[parts.length - 1];
+          if (lastPart && lastPart.trim()) {
+            contentLines.push(lastPart);
           }
+        }
+      } 
+      // 找到续行（第一列为空的行）
+      else if (introFound && contentLines.length > 0 && line.trim().startsWith('｜') && line.split(/[｜│|]/).length > 2) {
+        const parts = line.split(/[｜│|]/);
+        // 续行内容通常在索引2的位置
+        if (parts.length > 2) {
+          contentLines.push(parts[2]);
+        } else if (parts.length > 1) {
+          // 备用方案：取最后一个非空部分
+          const lastPart = parts[parts.length - 1];
+          if (lastPart && lastPart.trim()) {
+            contentLines.push(lastPart);
+          }
+        }
+      }
+      // 处理另一种续行格式：第一列为空字符串（或只包含空格）
+      else if (introFound && contentLines.length > 0 && (line.startsWith('｜') || line.startsWith('│') || line.startsWith('|'))) {
+        const parts = line.split(/[｜│|]/);
+        // 续行内容通常在索引2的位置
+        // 需要检查parts的长度以及各部分是否为空（考虑空格的情况）
+        if (parts.length > 2) {
+          // 检查第一列和第二列是否为空或只包含空格
+          const firstColEmpty = !parts[0] || parts[0].trim() === '';
+          const secondColEmpty = !parts[1] || parts[1].trim() === '';
           
-          // 检查是否为续行（第一列和第二列为空）
-          if (line.includes('｜')) {
-            const parts = line.split('｜').map(part => part.trim());
-            if (parts.length >= 3 && (!parts[0] || parts[0].trim() === '') && (!parts[1] || parts[1].trim() === '')) {
-              // 这是续行，提取第三列内容
-              if (parts[2]) {
-                additionalLines.push(parts[2]);
-              }
-            } else {
-              // 不是续行，停止收集
-              break;
+          if (firstColEmpty && secondColEmpty && parts[2]) {
+            contentLines.push(parts[2]);
+          } else if (parts.length > 1) {
+            // 备用方案：取最后一个非空部分
+            const lastPart = parts[parts.length - 1];
+            if (lastPart && lastPart.trim()) {
+              contentLines.push(lastPart);
             }
-          } else {
-            // 没有竖线，不是续行格式，停止收集
-            break;
+          }
+        } else if (parts.length > 1) {
+          // 备用方案：取最后一个非空部分
+          const lastPart = parts[parts.length - 1];
+          if (lastPart && lastPart.trim()) {
+            contentLines.push(lastPart);
           }
         }
       }
-      
-      // 将原始内容和续行内容合并
-      if (additionalLines.length > 0) {
-        content = content + additionalLines.join('');
+      // 如果已经找到公司简介并且遇到新的标签行，则停止处理
+      else if (introFound && (
+        line.includes('历史介绍') || 
+        line.includes('经营范围') || 
+        line.includes('主营业务') || 
+        line.includes('├') || 
+        line.includes('└') ||
+        (line.trim().startsWith('｜') && line.includes('证券简称')) ||
+        (line.trim().startsWith('｜') && line.includes('相关指数')) ||
+        line.match(/^\s*\S+\s*[｜│|]/) // 匹配其他字段标签行
+      )) {
+        break;
       }
-      
-      const result = cleanupPreserveNewlines(content);
-      return result;
     }
-  } else {
-    // 使用更宽松的正则表达式匹配多种竖线符号，并能处理跨多行的数据
-    // 改进正则表达式以更好地处理跨行数据
-    const re = new RegExp(`${label}\\s*[│｜|]\\s*([\\s\\S]*?)(?=\\n\\s*[├└【]|\\n\\s*\\S+\\s*[│｜|]|\\n\\s*[│｜|]\\s*\\S+|\\n\\s*\\S+\\s*[：:]|\\n\\s*\\S+\\s*$|$)`, 'm');
-    const m = section.match(re);
     
-    if (m) {
-      const result = cleanupPreserveNewlines(m[1]);
+    // 合并内容
+    if (contentLines.length > 0) {
+      let result = contentLines.join(''); // 使用空字符串连接，保持原文本连接
+      // 清理特殊字符
+      result = result
+        .replace(/[|｜│]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+        
       return result;
     }
+  }
+  
+  // 特殊处理历史介绍的跨行数据格式
+  if (label === '历史介绍' || label === '公司沿革' || label === '发展历程' || label === '历史沿革' || label === '企业沿革') {
+    const lines = section.split(/\r\n|\n/);
+    let contentLines: string[] = [];
+    let historyFound = false;
+    
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      
+      // 找到历史介绍行
+      if (line.includes(label)) {
+        historyFound = true;
+        // 使用更准确的分割方式处理多种竖线符号
+        const parts = line.split(/[｜│|]/);
+        // 历史介绍内容通常在索引2的位置（考虑空的第一列）
+        if (parts.length > 2) {
+          contentLines.push(parts[2]);
+        } else if (parts.length > 1) {
+          // 备用方案：取最后一个非空部分
+          const lastPart = parts[parts.length - 1];
+          if (lastPart && lastPart.trim()) {
+            contentLines.push(lastPart);
+          }
+        }
+      } 
+      // 找到续行（第一列为空的行）
+      else if (historyFound && contentLines.length > 0 && line.trim().startsWith('｜') && line.split(/[｜│|]/).length > 2) {
+        const parts = line.split(/[｜│|]/);
+        // 续行内容通常在索引2的位置
+        if (parts.length > 2) {
+          contentLines.push(parts[2]);
+        } else if (parts.length > 1) {
+          // 备用方案：取最后一个非空部分
+          const lastPart = parts[parts.length - 1];
+          if (lastPart && lastPart.trim()) {
+            contentLines.push(lastPart);
+          }
+        }
+      }
+      // 处理另一种续行格式：第一列为空字符串（或只包含空格）
+      else if (historyFound && contentLines.length > 0 && (line.startsWith('｜') || line.startsWith('│') || line.startsWith('|'))) {
+        const parts = line.split(/[｜│|]/);
+        // 续行内容通常在索引2的位置
+        // 需要检查parts的长度以及各部分是否为空（考虑空格的情况）
+        if (parts.length > 2) {
+          // 检查第一列和第二列是否为空或只包含空格
+          const firstColEmpty = !parts[0] || parts[0].trim() === '';
+          const secondColEmpty = !parts[1] || parts[1].trim() === '';
+          
+          if (firstColEmpty && secondColEmpty && parts[2]) {
+            contentLines.push(parts[2]);
+          } else if (parts.length > 1) {
+            // 备用方案：取最后一个非空部分
+            const lastPart = parts[parts.length - 1];
+            if (lastPart && lastPart.trim()) {
+              contentLines.push(lastPart);
+            }
+          }
+        } else if (parts.length > 1) {
+          // 备用方案：取最后一个非空部分
+          const lastPart = parts[parts.length - 1];
+          if (lastPart && lastPart.trim()) {
+            contentLines.push(lastPart);
+          }
+        }
+      }
+      // 如果已经找到历史介绍并且遇到新的标签行，则停止处理
+      else if (historyFound && (
+        line.includes('公司简介') || 
+        line.includes('经营范围') || 
+        line.includes('主营业务') || 
+        line.includes('├') || 
+        line.includes('└') ||
+        (line.trim().startsWith('｜') && line.includes('证券简称')) ||
+        (line.trim().startsWith('｜') && line.includes('相关指数')) ||
+        line.match(/^\s*\S+\s*[｜│|]/) // 匹配其他字段标签行
+      )) {
+        break;
+      }
+    }
+    
+    // 合并内容
+    if (contentLines.length > 0) {
+      let result = contentLines.join(''); // 使用空字符串连接，保持原文本连接
+      // 清理特殊字符
+      result = result
+        .replace(/[|｜│]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+        
+      return result;
+    }
+  }
+  
+  // 对于其他字段，使用改进的正则表达式来处理跨多行的数据
+  // 使用更宽松的正则表达式匹配多种竖线符号，并能处理跨多行的数据
+  // 改进正则表达式以更好地处理跨行数据
+  const re = new RegExp(`${label}\\s*[│｜|]\\s*([\\s\\S]*?)(?=\\n\\s*[├└【]|\\n\\s*\\S+\\s*[│｜|]|\\n\\s*[│｜|]\\s*\\S+|\\n\\s*\\S+\\s*[：:]|\\n\\s*\\S+\\s*$|$)`, 'm');
+  const m = section.match(re);
+  
+  if (m) {
+    const result = cleanupPreserveNewlines(m[1]);
+    return result;
   }
   
   // 备用方法：逐行扫描，专门处理跨多行的数据

@@ -155,14 +155,14 @@ const requestInterceptor = (config: InternalAxiosRequestConfig) => {
   
   // Log request in development
   if (import.meta.env.DEV) {
-    console.log('🚀 HTTP Request:', {
-      method: config.method?.toUpperCase(),
-      url: config.url,
-      baseURL: config.baseURL,
-      headers: config.headers,
-      params: config.params,
-      data: config.data
-    })
+    // console.log('🚀 HTTP Request:', {
+    //   method: config.method?.toUpperCase(),
+    //   url: config.url,
+    //   baseURL: config.baseURL,
+    //   headers: config.headers,
+    //   params: config.params,
+    //   data: config.data
+    // })
   }
   
   return config
@@ -185,12 +185,12 @@ const responseInterceptor = (response: AxiosResponse<ApiResponse>) => {
   
   // Log response in development
   if (import.meta.env.DEV) {
-    console.log('✅ HTTP Response:', {
-      status: response.status,
-      statusText: response.statusText,
-      url: response.config.url,
-      data: response.data
-    })
+    // console.log('✅ HTTP Response:', {
+    //   status: response.status,
+    //   statusText: response.statusText,
+    //   url: response.config.url,
+    //   data: response.data
+    // })
   }
   
   // Handle business logic errors with enhanced error code mapping
@@ -219,7 +219,7 @@ const responseInterceptor = (response: AxiosResponse<ApiResponse>) => {
         method: response.config.method
       })
       
-      console.warn('API business error:', error)
+      // console.warn('API business error:', error)
       return Promise.reject(error)
     }
   }
@@ -308,7 +308,7 @@ const errorInterceptor = async (error: AxiosError | any): Promise<never> => {
   })
   
   // Log error
-  console.error('❌ HTTP Error:', httpError)
+  // console.error('❌ HTTP Error:', httpError)
   
   // Enhanced error handling with user-friendly messages and actions
   if (httpError.status === 401) {
@@ -390,7 +390,7 @@ export const requestWithRetry = async <T = any>(
     return response.data
   } catch (error: any) {
     if (error.retryable && retryCount < retryConfig.retries) {
-      console.log(`🔄 Retrying request (${retryCount + 1}/${retryConfig.retries})`)
+      // console.log(`🔄 Retrying request (${retryCount + 1}/${retryConfig.retries})`)
       
       // Add Sentry breadcrumb for retry
       addBreadcrumb('http', `Retrying request (${retryCount + 1}/${retryConfig.retries})`, {

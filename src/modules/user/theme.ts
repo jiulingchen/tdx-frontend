@@ -111,7 +111,7 @@ export const useThemeStore = defineStore('theme', () => {
         const colors = JSON.parse(savedColors)
         Object.assign(customColors.value, colors)
       } catch (e) {
-        console.warn('Failed to parse saved custom colors:', e)
+        // console.warn('Failed to parse saved custom colors:', e)
       }
     }
   }

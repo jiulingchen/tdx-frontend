@@ -60,13 +60,13 @@ export const useQuoteStore = defineStore('quote', {
       } catch (error: any) {
         // 检查是否是取消错误，如果是则直接重新抛出，不设置错误状态
         if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
-          console.log('Quote request canceled:', symbol)
+          // console.log('Quote request canceled:', symbol)
           throw error
         }
         
         const errorMessage = error?.message || '获取实时报价失败'
         this.errors.quote = errorMessage
-        console.error('Failed to fetch quote:', error)
+        // console.error('Failed to fetch quote:', error)
         throw error
       } finally {
         this.loading.quote = false
@@ -109,16 +109,16 @@ export const useQuoteStore = defineStore('quote', {
           } catch (error: any) {
             // 检查是否是取消错误，如果是则不设置错误状态
             if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
-              console.log('Quote polling request canceled:', symbol)
+              // console.log('Quote polling request canceled:', symbol)
               return
             }
             
-            console.error('Quote polling error:', error)
+            // console.error('Quote polling error:', error)
             // 设置错误信息，但不中断轮询
             this.errors.quote = error?.message || '轮询获取报价失败'
             // 对于超时错误，增加重试间隔
             if (error?.message?.includes('timeout')) {
-              console.warn(`Quote polling timeout for ${symbol}, will retry with longer interval`)
+              // console.warn(`Quote polling timeout for ${symbol}, will retry with longer interval`)
             }
           }
         },

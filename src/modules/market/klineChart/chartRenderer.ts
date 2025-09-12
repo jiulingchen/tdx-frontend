@@ -141,17 +141,17 @@ export function renderKline(params: RenderParams) {
   // 修复条件判断，确保在有symbol和bars时才渲染
   // 在生产环境中减少日志输出
   if (import.meta.env.MODE === 'development') {
-    console.log('开始渲染K线图:', {
-      hasSymbol: !!props.symbol,
-      barsLength: props.bars?.length,
-      symbol: props.symbol
-    });
+    // console.log('开始渲染K线图:', {
+    //   hasSymbol: !!props.symbol,
+    //   barsLength: props.bars?.length,
+    //   symbol: props.symbol
+    // });
   }
 
   // 修复条件判断，确保在有symbol和bars时才渲染
   if (!props.symbol || !props.bars || props.bars.length === 0) {
     if (import.meta.env.MODE === 'development') {
-      console.log('无法渲染K线图：缺少必要数据');
+      // console.log('无法渲染K线图：缺少必要数据');
     }
     // 如果有图表实例但没有数据，清理图表
     if (kChart) {
@@ -168,12 +168,12 @@ export function renderKline(params: RenderParams) {
       if (klineRef.offsetWidth > 0 && klineRef.offsetHeight > 0) {
         kChart = echarts.init(klineRef);
         if (import.meta.env.MODE === 'development') {
-          console.log('ECharts实例初始化成功');
+          // console.log('ECharts实例初始化成功');
         }
       } else {
         // 如果DOM元素尺寸为0，等待下一帧再尝试
         if (import.meta.env.MODE === 'development') {
-          console.log('DOM元素尺寸为0，等待下一帧再尝试初始化');
+          // console.log('DOM元素尺寸为0，等待下一帧再尝试初始化');
         }
         requestAnimationFrame(() => {
           if (klineRef && !kChart) {
@@ -181,7 +181,7 @@ export function renderKline(params: RenderParams) {
             if (klineRef.offsetWidth > 0 && klineRef.offsetHeight > 0) {
               kChart = echarts.init(klineRef);
               if (import.meta.env.MODE === 'development') {
-                console.log('ECharts实例延迟初始化成功');
+                // console.log('ECharts实例延迟初始化成功');
               }
             }
           }
@@ -199,7 +199,7 @@ export function renderKline(params: RenderParams) {
   // 只有在kChart存在时才设置选项
   if (!kChart) {
     if (import.meta.env.MODE === 'development') {
-      console.log('ECharts实例未初始化');
+      // console.log('ECharts实例未初始化');
     }
     return { kChart };
   }
@@ -222,11 +222,11 @@ export function renderKline(params: RenderParams) {
   }
 
   if (import.meta.env.MODE === 'development') {
-    console.log('K线图数据准备完成:', {
-      datesLength: dates.length,
-      ohlcLength: ohlc.length,
-      hasValidData: dates.length > 0 && ohlc.length > 0
-    });
+    // console.log('K线图数据准备完成:', {
+    //   datesLength: dates.length,
+    //   ohlcLength: ohlc.length,
+    //   hasValidData: dates.length > 0 && ohlc.length > 0
+    // });
   }
 
   // 使用优化的缺口检测算法 - 只在需要时检测
@@ -251,10 +251,10 @@ export function renderKline(params: RenderParams) {
     kChart.resize();
 
     if (import.meta.env.MODE === 'development') {
-      console.log('K线图渲染完成');
+      // console.log('K线图渲染完成');
     }
   } catch (error) {
-    console.error('渲染K线图时出错:', error);
+    // console.error('渲染K线图时出错:', error);
   }
 
   return { kChart };

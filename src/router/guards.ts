@@ -33,9 +33,9 @@ export function setupI18nGuards(router: Router) {
       try {
         // Load route-specific i18n messages
         await i18nStore.loadRouteMessagesForRoute(routeName)
-        console.log(`✅ Loaded i18n messages for route: ${routeName}`)
+        // console.log(`✅ Loaded i18n messages for route: ${routeName}`)
       } catch (error) {
-        console.warn(`⚠️ Failed to load i18n messages for route: ${routeName}`, error)
+        // console.warn(`⚠️ Failed to load i18n messages for route: ${routeName}`, error)
         // Continue navigation even if i18n loading fails
       }
     }
@@ -51,8 +51,8 @@ export async function preloadCommonRoutes() {
   
   try {
     await i18nStore.preloadRoutes(commonRoutes)
-    console.log('✅ Preloaded common route i18n messages')
+    // console.log('✅ Preloaded common route i18n messages')
   } catch (error) {
-    console.warn('⚠️ Failed to preload common routes:', error)
+    // console.warn('⚠️ Failed to preload common routes:', error)
   }
 }

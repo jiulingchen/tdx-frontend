@@ -25,7 +25,7 @@ export class PerformanceMonitor {
 
     // Log in development
     if (import.meta.env.MODE === 'development') {
-      console.log(`📊 Metric: ${name} = ${value}`)
+      // console.log(`📊 Metric: ${name} = ${value}`)
     }
   }
 
@@ -166,7 +166,7 @@ export class PerformanceMonitor {
         longTaskObserver.observe({ entryTypes: ['longtask'] })
         this.observers.set('longtask', longTaskObserver)
       } catch (error) {
-        console.warn('Failed to observe long tasks:', error)
+        // console.warn('Failed to observe long tasks:', error)
       }
     }
   }

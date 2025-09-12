@@ -42,19 +42,19 @@ async function initializeApp() {
   try {
     // 等待i18n初始化完成
     await initLocale()
-    console.log('✅ i18n initialized successfully')
+    // console.log('✅ i18n initialized successfully')
     
     // 预加载常用路由的翻译
     const { preloadCommonRoutes } = await import('./router/guards')
     await preloadCommonRoutes()
-    console.log('✅ Common routes preloaded successfully')
+    // console.log('✅ Common routes preloaded successfully')
     
     // 挂载应用
     app.mount('#app')
-    console.log('✅ App mounted successfully')
+    // console.log('✅ App mounted successfully')
     
   } catch (error) {
-    console.error('❌ Failed to initialize app:', error)
+    // console.error('❌ Failed to initialize app:', error)
     // 即使初始化失败也要挂载应用
     app.mount('#app')
   }
@@ -62,7 +62,7 @@ async function initializeApp() {
 
 // Set up global error handler
 app.config.errorHandler = (error: any, instance: any, info: any) => {
-  console.error('Global error:', error, info)
+  // console.error('Global error:', error, info)
   
   // Send to Sentry
   if (import.meta.env.PROD) {
@@ -78,7 +78,7 @@ app.config.errorHandler = (error: any, instance: any, info: any) => {
 
 // Set up unhandled rejection handler
 window.addEventListener('unhandledrejection', (event) => {
-  console.error('Unhandled promise rejection:', event.reason)
+  // console.error('Unhandled promise rejection:', event.reason)
   
   // Send to Sentry
   if (import.meta.env.PROD) {

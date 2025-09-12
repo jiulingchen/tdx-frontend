@@ -262,9 +262,9 @@ export async function loadRouteMessages(routeName: string, locale: 'zh-CN' | 'en
     // 标记为已加载
     loadedRoutePacks.add(packKey)
     
-    console.log(`✅ Loaded route messages for ${routeName} (${locale})`)
+    // console.log(`✅ Loaded route messages for ${routeName} (${locale})`)
   } catch (error) {
-    console.warn(`⚠️ Failed to load route messages for ${routeName} (${locale}):`, error)
+    // console.warn(`⚠️ Failed to load route messages for ${routeName} (${locale}):`, error)
   }
 }
 
