@@ -23,9 +23,31 @@ const EMPTY_BUSINESS: BusinessInfo = { scope: '', main: '', intro: '', history: 
 const EMPTY_IPO: IpoInfo = { listDate: '', firstOpen: '', firstClose: '', issueVolume: '', issuePrice: '', faceValue: '', method: '', totalMv: '', underwriter: '', issueVolumeUnit: '', issueVolumeAbs: '' }
 
 export function extractSection(content: string, startPattern: string, endPattern: string): string {
-  const re = new RegExp(`${startPattern}\r?\n([\n\r\s\S]*?)(?=${endPattern})`, 'm')
-  const m = content.match(re)
-  return m ? m[1].trim() : ''
+  const lines = content.split(/\r\n|\n/)
+  let startIndex = -1
+  let endIndex = -1
+  
+  // 查找开始模式
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].match(new RegExp(startPattern))) {
+      startIndex = i
+      break
+    }
+  }
+  
+  if (startIndex === -1) return ''
+  
+  // 查找结束模式
+  for (let i = startIndex + 1; i < lines.length; i++) {
+    if (lines[i].match(new RegExp(endPattern))) {
+      endIndex = i
+      break
+    }
+  }
+  
+  if (endIndex === -1) endIndex = lines.length
+  
+  return lines.slice(startIndex + 1, endIndex).join('\n')
 }
 
 function cleanupCell(text: string): string {
@@ -106,7 +128,7 @@ function parseKeyValuesFromTable(section: string): Record<string, string> {
     if (isBorder(line)) continue
     if (!line.includes('｜')) continue
     const parts = splitColumns(line)
-    for (let i = 0; i + 1 < parts.length; i += 2) {
+    for (let i = 1; i + 1 < parts.length; i += 2) {
       const label = normalizeLabelText(parts[i])
       const value = cleanupCell(parts[i + 1])
       if (!label) continue
@@ -124,13 +146,21 @@ function pickField(section: string, label: string): string {
 }
 
 function pickMultiline(section: string, label: string): string {
-  const re = new RegExp(`${label}\s*｜([\s\S]*?)(?=\n├|\n└|\n[\u2500-\u257F]|\n\S+?\s*｜|$)`, 'm')
+  const re = new RegExp(`${label}\s*｜([\s\S]*?)(?=
+├|
+└|
+[\u2500-\u257F]|
+\S+?\s*｜|$)`, 'm')
   const m = section.match(re)
   return m ? cleanupCell(m[1]) : ''
 }
 
 function pickMultilinePreserve(section: string, label: string): string {
-  const re = new RegExp(`${label}\s*｜([\s\S]*?)(?=\n├|\n└|\n[\u2500-\u257F]|\n\S+?\s*｜|$)`, 'm')
+  const re = new RegExp(`${label}\s*｜([\s\S]*?)(?=
+├|
+└|
+[\u2500-\u257F]|
+\S+?\s*｜|$)`, 'm')
   const m = section.match(re)
   return m ? cleanupPreserveNewlines(m[1]) : ''
 }
@@ -432,7 +462,8 @@ function parseRelated(section: string): RelatedCompany[] {
     if (Object.keys(colMap).length === 0) {
       const cells = cols
       if (cells.length >= 3 && /^\d{4}[./-]\d{2}[./-]\d{2}$/.test((cells[0] || '').trim())) {
-        if (current) out.push(current)
+      if (current) out.push(current)
+        debugger
         current = {
           date: (cells[0] || '').replace(/[./]/g, '-').trim(),
           name: cells[1] || '',
@@ -493,8 +524,9 @@ function parseRelated(section: string): RelatedCompany[] {
       if (!raw.includes('｜')) continue
       const cells = splitKeep(raw)
       // 数据行：第一列像日期
-      if (cells.length >= 3 && /^\d{4}[./-]\d{2}[./-]\d{2}$/.test((cells[0] || '').trim())) {
+      if (cells.length >= 7 && /^\d{4}[./-]\d{2}[./-]\d{2}$/.test((cells[0] || '').trim())) {
         if (cur) out.push(cur)
+        debugger
         cur = {
           date: (cells[0] || '').replace(/[./]/g, '-').trim(),
           name: (cells[1] || '').trim(),
@@ -527,6 +559,7 @@ function parseRelated(section: string): RelatedCompany[] {
       if (m) {
         if (cur) out.push(cur)
         const cols = splitKeep(raw)
+        debugger
         cur = {
           date: (m[1] || '').replace(/[./]/g, '-'),
           name: (cols[1] || '').trim(),

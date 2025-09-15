@@ -12,23 +12,33 @@ const EMPTY_IPO: IpoInfo = {
   totalMv: '',
   underwriter: '',
   issueVolumeUnit: '',
-  issueVolumeAbs: ''
+  issueVolumeAbs: '',
+  onlineIssueDate: '',
+  issueFee: '',
+  netProceeds: '',
+  oldShareholderRatio: '',
+  oldShareholderVolume: '',
+  secondaryMarketRate: '',
+  onlineOversubscription: '',
+  offlineOversubscription: '',
+  offlineValidVolume: '',
+  paidUpShares: '',
+  abandonedShares: '',
+  dilutedPe: '',
+  weightedPe: '',
+  sponsor: ''
 }
 
-function isBorder(line: string): boolean {
+function isBorderLine(line: string): boolean {
   return /[┌┬┐├┼┤└┴┘─]+/.test(line)
 }
 
-function normalizeLabelText(s: string): string {
-  return s.replace(/[┌┬┐├┼┤└┴┘─]/g, '').replace(/\s+/g, '').replace(/^[|｜]+|[|｜]+$/g, '').trim()
+function splitColumns(line: string): string[] {
+  return line.split('｜').map(col => col.trim())
 }
 
-function splitColumnsKeepEmpty(line: string): string[] {
-  return line.split('｜').map((p) => p.trim())
-}
-
-function cleanupCell(text: string): string {
-  return (text || '')
+function cleanupValue(value: string): string {
+  return (value || '')
     .replace(/[┌┬┐├┼┤└┴┘─]/g, '')
     .replace(/\r/g, '')
     .replace(/\n+/g, ' ')
@@ -37,197 +47,213 @@ function cleanupCell(text: string): string {
     .trim()
 }
 
-function collectFieldByColumn(section: string, label: string): string {
-  const lines = section.split(/\r\n|\n/)
-  let captured = ''
-  let valueColIndex = -1
-  let inCapture = false
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]
-    if (isBorder(line)) {
-      if (inCapture) break
-      else continue
-    }
-    if (!line.includes('｜')) continue
-    const parts = splitColumnsKeepEmpty(line)
-    // try find label cell on this line
-    if (!inCapture) {
-      for (let j = 0; j < parts.length; j++) {
-        if (normalizeLabelText(parts[j]) === label) {
-          valueColIndex = j + 1
-          const val = parts[valueColIndex] || ''
-          captured += (captured ? ' ' : '') + cleanupCell(val)
-          inCapture = true
-          break
-        }
-      }
-    } else {
-      // continuation lines: append same column index if exists
-      if (valueColIndex >= 0 && valueColIndex < parts.length) {
-        const val = parts[valueColIndex] || ''
-        if (val) captured += (captured ? ' ' : '') + cleanupCell(val)
-      } else {
-        break
-      }
-    }
+function normalizeDate(dateStr: string): string {
+  if (!dateStr) return ''
+  // 处理各种日期格式
+  const match = dateStr.match(/(\d{4})[年./-](\d{1,2})[月./-](\d{1,2})日?/)
+  if (match) {
+    const year = match[1]
+    const month = match[2].padStart(2, '0')
+    const day = match[3].padStart(2, '0')
+    return `${year}-${month}-${day}`
   }
-  return captured.trim()
+  return dateStr.replace(/[./]/g, '-')
 }
 
-function pickField(section: string, label: string): string {
-  const re = new RegExp(`${label}\\s*｜([^\\r\\n｜]+)`, 'm')
-  const m = section.match(re)
-  return m ? cleanupCell(m[1]) : ''
+function normalizeNumber(numStr: string): string {
+  if (!numStr) return ''
+  return numStr.replace(/,/g, '').trim()
+}
+
+function extractShares(value: string): { value: string; unit: string; abs: string } {
+  if (!value) return { value: '', unit: '', abs: '' }
+  
+  const match = value.trim().match(/([\d,.]+)\s*(万亿|亿股|亿|万股|万|股)?/)
+  if (!match) return { value: value.trim(), unit: '', abs: '' }
+  
+  const numStr = (match[1] || '').replace(/,/g, '')
+  const unit = match[2] || ''
+  
+  // 计算绝对股数
+  let n = Number(numStr)
+  if (!Number.isFinite(n)) return { value: numStr, unit, abs: '' }
+  
+  if (unit.includes('万亿')) n *= 1000000000000
+  else if (unit.includes('亿')) n *= 100000000
+  else if (unit.includes('万')) n *= 10000
+  
+  const abs = String(Math.round(n))
+  return { value: numStr, unit, abs }
+}
+
+function extractMoney(value: string): { value: string; unit: string; abs: string } {
+  if (!value) return { value: '', unit: '', abs: '' }
+  
+  const match = value.trim().match(/([\d,.]+)\s*(万亿|亿|万|元)?/)
+  if (!match) return { value: value.trim(), unit: '', abs: '' }
+  
+  const numStr = (match[1] || '').replace(/,/g, '')
+  const unit = match[2] || '元'
+  
+  // 计算绝对金额
+  let n = Number(numStr)
+  if (!Number.isFinite(n)) return { value: numStr, unit, abs: '' }
+  
+  if (unit.includes('万亿')) n *= 1000000000000
+  else if (unit.includes('亿')) n *= 100000000
+  else if (unit.includes('万')) n *= 10000
+  
+  const abs = String(Math.round(n))
+  return { value: numStr, unit, abs }
 }
 
 export function parseIpo(section: string): IpoInfo {
   if (!section) return EMPTY_IPO
-  return {
-    // 上市日期：列对齐 → 精确标签 → 别名 → 就近日期正则
-    listDate:
-      collectFieldByColumn(section, '上市日期') ||
-      pickField(section, '上市日期') ||
-      pickField(section, '挂牌日期') ||
-      pickField(section, '上市时间') ||
-      (() => {
-        const m = section.match(/上市(?:日期|时间)?\s*[：:｜]\s*([0-9]{4}[./-][0-9]{2}[./-][0-9]{2})/)
-        return m ? m[1] : ''
-      })(),
-    firstOpen: pickField(section, '上市首日开盘价\\(元\\)'),
-    firstClose: pickField(section, '上市首日收盘价\\(元\\)'),
-    issueVolume: pickField(section, '首发发行量\\(股\\)'),
-    issuePrice: pickField(section, '首发每股发行价\\(元\\)'),
-    faceValue: pickField(section, '首发每股面值\\(元\\)'),
-    method: pickField(section, '首发发行方式'),
-    totalMv: pickField(section, '发行总市值\\(元\\)'),
-    underwriter: pickField(section, '主承销商')
-  }
-}
-
-// 独立的"发行上市"解析方法：不影响其它解析逻辑
-export function parseIpoIsolated(sec2Raw: string, fullRaw: string): IpoInfo {
-  const normalizeCnDate = (s: string): string => {
-    const m = (s || '').match(/(\d{4})[年./-](\d{1,2})[月./-](\d{1,2})日?/)
-    if (!m) return (s || '').trim()
-    const y = m[1]
-    const mm = m[2].padStart(2, '0')
-    const dd = m[3].padStart(2, '0')
-    return `${y}-${mm}-${dd}`
-  }
-  const normalizeNum = (s: string): string => (s || '').replace(/,/g, '').trim()
-  // 同时提供：1) 原始单位的值；2) 折算为"股"的绝对值
-  const extractShares = (raw: string): { value: string; unit: string; abs: string } => {
-    if (!raw) return { value: '', unit: '', abs: '' }
-    const m = raw.trim().match(/([\d,.]+)\s*(万亿|亿股|亿|万股|万|股)?/)
-    if (!m) return { value: raw.trim(), unit: '', abs: '' }
-    const numStr = (m[1] || '').replace(/,/g, '')
-    const unit = m[2] || ''
-    // 计算绝对股数
-    let n = Number(numStr)
-    if (!Number.isFinite(n)) return { value: numStr, unit, abs: '' }
-    if (unit.includes('万亿')) n *= 1000000000000
-    else if (unit.includes('亿')) n *= 100000000
-    else if (unit.includes('万')) n *= 10000
-    const abs = String(Math.round(n))
-    return { value: numStr, unit, abs }
-  }
-  const normalizeContent = (s: string) => (s || '').replace(/<br\s*\/?>(\s*)/gi, '\n')
-  const pickByLabels = (section: string, labels: string[]) => {
-    for (const lab of labels) {
-      const v = collectFieldByColumn(section, lab) || pickField(section, lab)
-      if (v) return { v, lab }
-    }
-    return { v: '', lab: '' }
-  }
-  const parseInner = (sectionRaw: string): IpoInfo => {
-    const section = normalizeContent(sectionRaw)
-    // 日期
-    let listDate = collectFieldByColumn(section, '上市日期') || pickField(section, '上市日期') || pickField(section, '挂牌日期') || pickField(section, '上市时间')
-    if (!listDate) {
-      const m1 = section.match(/上市(?:日期|时间)?\s*[：:｜]\s*([0-9]{4}[./-][0-9]{1,2}[./-][0-9]{1,2})/)
-      if (m1) listDate = m1[1]
-    }
-    if (!listDate) {
-      const m2 = section.match(/上市(?:日期|时间)?\s*[：:｜]\s*([0-9]{4}年[0-9]{1,2}月[0-9]{1,2}日?)/)
-      if (m2) listDate = normalizeCnDate(m2[1])
-    }
-    listDate = listDate ? normalizeCnDate(listDate).replace(/[./]/g, '-').trim() : ''
-
-    // 发行量（保留单位 + 绝对股数）
-    const volLabels = [
-      '首发发行量(股)',
-      '首发发行量（股）',
-      '首发发行量',
-      '发行数量(股)',
-      '发行数量（股）',
-      '发行数量',
-      '实际发行量(股)',
-      '实际发行量（股）',
-      '实际发行量',
-      '发行股数(股)',
-      '发行股数（股）',
-      '发行股数',
-      '本次发行数量(股)',
-      '本次发行数量（股）',
-      '本次发行数量',
-      '本次发行量(股)',
-      '本次发行量（股）',
-      '本次发行量',
-      '首发发行量(万股)',
-      '首发发行量（万股）',
-      '发行数量(万股)',
-      '发行数量（万股）',
-      '首发发行量(亿股)',
-      '首发发行量（亿股）',
-      '发行数量(亿股)',
-      '发行数量（亿股）',
-      '发行量(股)',
-      '发行量（股）'
-    ]
-    const { v: issueVolumeRaw, lab: volLab } = pickByLabels(section, volLabels)
-    let issueVolume = ''
-    let issueVolumeUnit = ''
-    let issueVolumeAbs = ''
-    if (issueVolumeRaw) {
-      const parsed = extractShares(issueVolumeRaw)
-      issueVolume = parsed.value
-      issueVolumeUnit = parsed.unit || (volLab.includes('亿股') ? '亿股' : volLab.includes('万股') ? '万股' : '股')
-      issueVolumeAbs = parsed.abs
-    }
-    if (!issueVolume) {
-      const mVol2 = section.match(/(首发发行量|发行数量|实际发行量|发行股数|本次发行数量|本次发行量)\s*[：:｜]\s*([\d,.]+)\s*(万亿|亿股|亿|万股|万|股)?/)
-      if (mVol2) {
-        const parsed = extractShares(`${mVol2[2]}${mVol2[3] || ''}`)
-        issueVolume = parsed.value
-        issueVolumeUnit = parsed.unit || '股'
-        issueVolumeAbs = parsed.abs
+  
+  console.log('=== IPO解析器调试信息 ===')
+  console.log('输入数据:', section.substring(0, 200) + '...')
+  
+  const lines = section.split(/\r\n|\n/)
+  const data: Record<string, string> = {}
+  
+  console.log('总行数:', lines.length)
+  
+  // 解析表格数据
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    
+    // 跳过边框行
+    if (isBorderLine(line)) continue
+    
+    // 跳过不包含分隔符的行
+    if (!line.includes('｜')) continue
+    
+    const columns = splitColumns(line)
+    console.log(`解析第${i}行:`, columns)
+    
+    // 处理普通的4列数据 - 修复逻辑，从索引1开始
+    if (columns.length >= 4) {
+      for (let j = 1; j < columns.length - 1; j += 2) {
+        const label = cleanupValue(columns[j])
+        const value = cleanupValue(columns[j + 1])
+        
+        if (label && value && value !== '-') {
+          data[label] = value
+          console.log(`提取字段: ${label} = ${value}`)
+        }
       }
     }
-
-    const firstOpen = normalizeNum(pickField(section, '上市首日开盘价\\(元\\)') || collectFieldByColumn(section, '上市首日开盘价(元)') || pickField(section, '上市首日开盘价') || collectFieldByColumn(section, '上市首日开盘价'))
-    const firstClose = normalizeNum(pickField(section, '上市首日收盘价\\(元\\)') || collectFieldByColumn(section, '上市首日收盘价(元)') || pickField(section, '上市首日收盘价') || collectFieldByColumn(section, '上市首日收盘价'))
-    const issuePrice = normalizeNum(pickField(section, '首发每股发行价\\(元\\)') || collectFieldByColumn(section, '首发每股发行价(元)') || pickField(section, '每股发行价\\(元\\)') || collectFieldByColumn(section, '每股发行价(元)') || pickField(section, '每股发行价') || collectFieldByColumn(section, '每股发行价'))
-    const faceValue = normalizeNum(pickField(section, '首发每股面值\\(元\\)') || collectFieldByColumn(section, '首发每股面值(元)') || pickField(section, '每股面值\\(元\\)') || collectFieldByColumn(section, '每股面值(元)') || pickField(section, '每股面值') || collectFieldByColumn(section, '每股面值'))
-    const method = (pickField(section, '首发发行方式') || collectFieldByColumn(section, '首发发行方式') || pickField(section, '发行方式') || collectFieldByColumn(section, '发行方式')).trim()
-    const totalMv = normalizeNum(pickField(section, '发行总市值\\(元\\)') || collectFieldByColumn(section, '发行总市值(元)') || pickField(section, '发行总市 值\\(元\\)') || collectFieldByColumn(section, '发行总市 值(元)') || pickField(section, '发行总市值') || collectFieldByColumn(section, '发行总市值') || pickField(section, '发行总市 值') || collectFieldByColumn(section, '发行总市 值')).trim()
-    const underwriter = (pickField(section, '主承销商') || collectFieldByColumn(section, '主承销商')).trim()
-
-    return { listDate, firstOpen, firstClose, issueVolume, issuePrice, faceValue, method, totalMv, underwriter, issueVolumeUnit, issueVolumeAbs }
+    // 处理特殊的2列数据（如主承销商、保荐人）
+    else if (columns.length >= 2) {
+      const label = cleanupValue(columns[0])
+      const value = cleanupValue(columns[1])
+      
+      if (label && value && value !== '-') {
+        data[label] = value
+        console.log(`提取字段: ${label} = ${value}`)
+      }
+    }
   }
+  
+  console.log('解析后的数据:', data)
+  
+  // 提取发行量信息
+  const issueVolumeRaw = data['发行量(股)'] || data['发行量'] || ''
+  const issueVolumeInfo = extractShares(issueVolumeRaw)
+  
+  // 提取发行总市值信息
+  const totalMvRaw = data['发行总市值(元)'] || data['发行总市值'] || ''
+  const totalMvInfo = extractMoney(totalMvRaw)
+  
+  // 提取发行费用信息
+  const issueFeeRaw = data['发行费用(元)'] || data['发行费用'] || ''
+  const issueFeeInfo = extractMoney(issueFeeRaw)
+  
+  // 提取募集资金净额信息
+  const netProceedsRaw = data['募集资金净额(元)'] || data['募集资金净额'] || ''
+  const netProceedsInfo = extractMoney(netProceedsRaw)
+  
+  const result = {
+    // 基本信息
+    listDate: normalizeDate(data['上市日期'] || ''),
+    onlineIssueDate: normalizeDate(data['网上发行日期'] || ''),
+    
+    // 价格信息
+    firstOpen: normalizeNumber(data['上市首日开盘价(元)'] || data['上市首日开盘价'] || ''),
+    firstClose: normalizeNumber(data['上市首日收盘价(元)'] || data['上市首日收盘价'] || ''),
+    issuePrice: normalizeNumber(data['每股发行价(元)'] || data['每股发行价'] || ''),
+    faceValue: normalizeNumber(data['每股面值(元)'] || data['每股面值'] || ''),
+    
+    // 发行信息
+    method: data['发行方式'] || '',
+    issueVolume: issueVolumeInfo.value,
+    issueVolumeUnit: issueVolumeInfo.unit || '股',
+    issueVolumeAbs: issueVolumeInfo.abs,
+    
+    // 资金信息
+    totalMv: totalMvInfo.value,
+    issueFee: issueFeeInfo.value,
+    netProceeds: netProceedsInfo.value,
+    
+    // 股东信息
+    oldShareholderVolume: data['老股东发售总量(股)'] || data['老股东发售总量'] || '',
+    oldShareholderRatio: data['老股东发售总量占总发行量比(%)'] || data['老股东发售总量占总发行量比'] || '',
+    
+    // 中签率信息
+    secondaryMarketRate: data['二级市场配售中签率(%)'] || data['二级市场配售中签率'] || '',
+    
+    // 认购信息
+    onlineOversubscription: data['网上_超额认购倍数'] || data['网上超额认购倍数'] || '',
+    offlineOversubscription: data['网下_超额认购倍数'] || data['网下超额认购倍数'] || '',
+    offlineValidVolume: data['网下_有效申购总量(股)'] || data['网下有效申购总量(股)'] || '',
+    paidUpShares: data['缴款认购股份数(股)'] || data['缴款认购股份数'] || '',
+    abandonedShares: data['放弃认购股份数(股)'] || data['放弃认购股份数'] || '',
+    
+    // 市盈率信息
+    dilutedPe: data['每股摊薄市盈率'] || '',
+    weightedPe: data['每股加权市盈率'] || '',
+    
+    // 机构信息
+    underwriter: data['主承销商'] || '',
+    sponsor: data['保荐人'] || ''
+  }
+  
+  console.log('最终解析结果:', result)
+  console.log('=== IPO解析器调试信息结束 ===')
+  
+  return result
+}
 
-  const fromSec2 = parseInner(sec2Raw)
-  const fromFull = parseInner(fullRaw)
+// 兼容旧版本的解析方法
+export function parseIpoIsolated(sec2Raw: string, fullRaw: string): IpoInfo {
+  const fromSec2 = parseIpo(sec2Raw)
+  const fromFull = parseIpo(fullRaw)
+  
   return {
     listDate: fromSec2.listDate || fromFull.listDate,
+    onlineIssueDate: fromSec2.onlineIssueDate || fromFull.onlineIssueDate,
     firstOpen: fromSec2.firstOpen || fromFull.firstOpen,
     firstClose: fromSec2.firstClose || fromFull.firstClose,
-    issueVolume: fromSec2.issueVolume || fromFull.issueVolume,
     issuePrice: fromSec2.issuePrice || fromFull.issuePrice,
     faceValue: fromSec2.faceValue || fromFull.faceValue,
     method: fromSec2.method || fromFull.method,
-    totalMv: fromSec2.totalMv || fromFull.totalMv,
-    underwriter: fromSec2.underwriter || fromFull.underwriter,
+    issueVolume: fromSec2.issueVolume || fromFull.issueVolume,
     issueVolumeUnit: fromSec2.issueVolumeUnit || fromFull.issueVolumeUnit,
-    issueVolumeAbs: fromSec2.issueVolumeAbs || fromFull.issueVolumeAbs
+    issueVolumeAbs: fromSec2.issueVolumeAbs || fromFull.issueVolumeAbs,
+    totalMv: fromSec2.totalMv || fromFull.totalMv,
+    issueFee: fromSec2.issueFee || fromFull.issueFee,
+    netProceeds: fromSec2.netProceeds || fromFull.netProceeds,
+    oldShareholderVolume: fromSec2.oldShareholderVolume || fromFull.oldShareholderVolume,
+    oldShareholderRatio: fromSec2.oldShareholderRatio || fromFull.oldShareholderRatio,
+    secondaryMarketRate: fromSec2.secondaryMarketRate || fromFull.secondaryMarketRate,
+    onlineOversubscription: fromSec2.onlineOversubscription || fromFull.onlineOversubscription,
+    offlineOversubscription: fromSec2.offlineOversubscription || fromFull.offlineOversubscription,
+    offlineValidVolume: fromSec2.offlineValidVolume || fromFull.offlineValidVolume,
+    paidUpShares: fromSec2.paidUpShares || fromFull.paidUpShares,
+    abandonedShares: fromSec2.abandonedShares || fromFull.abandonedShares,
+    dilutedPe: fromSec2.dilutedPe || fromFull.dilutedPe,
+    weightedPe: fromSec2.weightedPe || fromFull.weightedPe,
+    underwriter: fromSec2.underwriter || fromFull.underwriter,
+    sponsor: fromSec2.sponsor || fromFull.sponsor
   }
 }

@@ -33,17 +33,48 @@ export interface BusinessInfo {
 }
 
 export interface IpoInfo {
+  // 基本信息
   listDate: string
+  onlineIssueDate: string
+  
+  // 价格信息
   firstOpen: string
   firstClose: string
-  issueVolume: string
   issuePrice: string
   faceValue: string
+  
+  // 发行信息
   method: string
-  totalMv: string
-  underwriter: string
+  issueVolume: string
   issueVolumeUnit?: string
   issueVolumeAbs?: string
+  
+  // 资金信息
+  totalMv: string
+  issueFee: string
+  netProceeds: string
+  
+  // 股东信息
+  oldShareholderVolume: string
+  oldShareholderRatio: string
+  
+  // 中签率信息
+  secondaryMarketRate: string
+  
+  // 认购信息
+  onlineOversubscription: string
+  offlineOversubscription: string
+  offlineValidVolume: string
+  paidUpShares: string
+  abandonedShares: string
+  
+  // 市盈率信息
+  dilutedPe: string
+  weightedPe: string
+  
+  // 机构信息
+  underwriter: string
+  sponsor: string
 }
 
 export interface RelatedCompany {

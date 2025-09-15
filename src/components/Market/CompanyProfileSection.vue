@@ -37,9 +37,8 @@
         <RelatedCompanies 
           :companies="companies"
           :related-section-preview="relatedSectionPreview"
-          :tag-type="tagType"
-        />
-        
+          :raw-content="relatedSectionPreview"
+        />        
         <!-- 原始数据模块已移除 -->
       </div>
     </div>

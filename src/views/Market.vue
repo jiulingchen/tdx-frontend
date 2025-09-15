@@ -1,8 +1,8 @@
 <template>
   <div class="market-page">
     <div class="page-header-wrapper">
-      <el-page-header @back="goBack">
-        <template #content>
+    <el-page-header @back="goBack">
+      <template #content>
           <div class="page-header-content">
             <div class="header-wrapper">
               <div class="icon-wrapper" @mouseenter="handleIconHover" @mouseleave="handleIconLeave">
@@ -17,14 +17,14 @@
                   <el-tag type="primary" effect="dark" size="small">实时数据</el-tag>
                   <el-tag type="success" effect="dark" size="small">深度分析</el-tag>
                   <el-tag type="warning" effect="dark" size="small">智能预警</el-tag>
-                </div>
+              </div>
               </div>
             </div>
           </div>
         </template>
       </el-page-header>
-    </div>
-
+          </div>
+          
     <div class="market-content">
       <!-- 快速查询区域 -->
       <QuickQuerySection 
@@ -36,30 +36,30 @@
 
       <!-- 实时报价显示 -->
       <transition name="slide-fade">
-        <el-card v-if="currentQuote" class="quote-display" shadow="hover">
-          <template #header>
-            <div class="card-header">
-              <div class="header-left">
-                <el-icon class="header-icon"><TrendCharts /></el-icon>
+      <el-card v-if="currentQuote" class="quote-display" shadow="hover">
+        <template #header>
+          <div class="card-header">
+            <div class="header-left">
+              <el-icon class="header-icon"><TrendCharts /></el-icon>
                 <div class="header-text">
-                  <span class="header-title">实时报价</span>
+              <span class="header-title">实时报价</span>
                   <span class="header-subtitle">{{ currentQuote.name }} ({{ currentQuote.symbol }})</span>
                 </div>
                 <el-tag :type="currentQuote.market === 'SH' ? 'success' : 'warning'" class="market-tag">{{ currentQuote.market === 'SH' ? '沪市' : '深市' }}</el-tag>
-              </div>
-              <el-button size="small" type="danger" plain @click="currentQuote = null">
-                <el-icon><Close /></el-icon>
-                关闭
-              </el-button>
             </div>
-          </template>
-          <RealTimeQuoteCard 
+            <el-button size="small" type="danger" plain @click="currentQuote = null">
+              <el-icon><Close /></el-icon>
+              关闭
+            </el-button>
+          </div>
+        </template>
+        <RealTimeQuoteCard 
             v-if="currentQuote" 
-            :symbol="currentQuote.symbol" 
-            :market="currentQuote.market" 
-            :auto-refresh-interval="5000" 
-          />
-        </el-card>
+          :symbol="currentQuote.symbol"
+          :market="currentQuote.market"
+          :auto-refresh-interval="5000"
+        />
+      </el-card>
       </transition>
 
       <!-- K线图展示 -->
@@ -79,7 +79,7 @@
       <PriceMonitorSection v-model:show-monitor="showMonitor" />
 
       <div class="market-grid">
-        <!-- 市场概览 -->
+      <!-- 市场概览 -->
         <MarketOverviewSection 
           :overview="overview"
           @refresh="refreshOverview"
@@ -100,8 +100,8 @@
           @search="handleStockListSearch"
           @refresh="handleStockListRefresh"
           @view-details="handleViewStockDetails"
-        />
-      </div>
+          />
+        </div>
 
       <!-- 最新提示与公司信息 -->
       <LatestTips 
@@ -135,7 +135,7 @@ import '@/assets/styles/views/Market.css'
 
 // 使用组合式函数
 const {
-  // 响应式状态
+// 响应式状态
   querySymbol,
   queryMarket,
   currentQuote,

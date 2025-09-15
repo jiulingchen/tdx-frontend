@@ -1,0 +1,14 @@
+import { ref, computed } from 'vue'
+import { 
+  OfficeBuilding,
+  Search, 
+  Refresh, 
+  Calendar, 
+  Money, 
+  Briefcase, 
+  InfoFilled,
+  User,
+  TrendCharts,
+  Star
+} from '@element-plus/icons-vue'
+import type { RelatedCompany } from '../../../modules/market/companyProfile'

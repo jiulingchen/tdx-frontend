@@ -197,7 +197,7 @@ function parseKeyValuesFromTable(section: string): Record<string, string> {
     if (isBorder(line)) continue
     if (!line.includes('｜')) continue
     const parts = splitColumnsKeepEmpty(line)
-    for (let i = 0; i + 1 < parts.length; i += 2) {
+    for (let i = 1; i + 1 < parts.length; i += 2) {
       const label = normalizeLabelText(parts[i])
       const value = cleanupCell(parts[i + 1])
       if (!label) continue

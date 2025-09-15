@@ -1,0 +1,330 @@
+<template>
+  <!-- 修复：关联企业数据显示错位问题 - 2024.09.13 -->
+  <el-card class="info-card" shadow="never">
+    <template #header>
+      <div class="card-header">
+        <span class="card-title">关联企业</span>
+      </div>
+    </template>
+    <div class="related-wrap">
+      <div v-if="parsedCompanies.length === 0" class="no-data">
+        <el-empty description="暂无关联企业数据" />
+        <div class="debug-info" v-if="props.relatedSectionPreview">
+          <h4>调试信息（原始数据片段）：</h4>
+          <pre style="max-height: 200px; overflow-y: auto; font-size: 12px; background: #f5f5f5; padding: 10px;">{{ props.relatedSectionPreview.substring(0, 500) }}...</pre>
+        </div>
+      </div>
+      <div v-else>
+        <!-- 表格显示 -->
+        <el-table 
+          :data="paginatedCompanies" 
+          stripe 
+          border
+          style="width: 100%"
+          :header-cell-style="{ background: '#f5f7fa', color: '#606266' }"
+        >
+          <el-table-column prop="date" label="截止日期" width="120" align="center" />
+          <el-table-column prop="name" label="关联方名称" min-width="200" show-overflow-tooltip />
+          <el-table-column prop="relationship" label="关联关系" width="150" align="center">
+            <template #default="{ row }">
+              <el-tag :type="getTagType(row.relationship)" size="small">
+                {{ row.relationship }}
+              </el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="ownership" label="所占比例(%)" width="120" align="center" />
+          <el-table-column prop="investBegin" label="投资期初(元)" width="120" align="center" />
+          <el-table-column prop="investEnd" label="投资期末(元)" width="120" align="center" />
+          <el-table-column prop="business" label="主营业务" min-width="200" show-overflow-tooltip />
+        </el-table>
+        
+        <!-- 分页 -->
+        <div class="pagination-wrap" v-if="parsedCompanies.length > pageSize">
+          <el-pagination
+            v-model:current-page="currentPage"
+            v-model:page-size="pageSize"
+            :page-sizes="[10, 20, 50, 100]"
+            :small="false"
+            :disabled="false"
+            :background="true"
+            layout="total, sizes, prev, pager, next, jumper"
+            :total="parsedCompanies.length"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+          />
+        </div>
+      </div>
+    </div>
+  </el-card>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import type { RelatedCompany } from '../../../modules/market/companyProfile'
+
+interface Props {
+  companies?: RelatedCompany[]
+  relatedSectionPreview?: string
+  rawContent?: string
+
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  companies: () => [],
+  relatedSectionPreview: '',
+  rawContent: '',
+
+})
+
+// 分页相关
+const currentPage = ref(1)
+const pageSize = ref(10)
+
+const handleSizeChange = (val: number) => {
+  pageSize.value = val
+  currentPage.value = 1
+}
+
+const handleCurrentChange = (val: number) => {
+  currentPage.value = val
+}
+
+// 获取标签类型
+const getTagType = (relationship: string): string => {
+  if (relationship.includes('控股') || relationship.includes('股东')) {
+    return 'danger'
+  } else if (relationship.includes('子') || relationship.includes('关联')) {
+    return 'success'
+  } else if (relationship.includes('参股') || relationship.includes('投资')) {
+    return 'warning'
+  }
+  return 'info'
+}
+
+// 解析关联企业数据
+const parsedCompanies = computed(() => {
+  // 如果有解析好的数据，直接使用
+  if (props.companies && props.companies.length > 0) {
+    console.log('使用props.companies数据:', props.companies.length, '条')
+    return props.companies
+  }
+  
+  // 否则从原始内容解析
+  const rawContent = props.rawContent || props.relatedSectionPreview
+  if (!rawContent) {
+    console.log('没有原始内容可解析')
+    return []
+  }
+  
+  console.log('开始解析原始内容，长度:', rawContent.length)
+  const result = parseRelatedCompanies(rawContent)
+  console.log('解析结果:', result.length, '条数据')
+  return result
+})
+
+// 计算当前页的数据
+const paginatedCompanies = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  const end = start + pageSize.value
+  return parsedCompanies.value.slice(start, end)
+})
+
+// 解析关联企业数据的函数 - 使用与主解析器一致的逻辑
+function parseRelatedCompanies(content: string): RelatedCompany[] {
+  if (!content) return []
+  
+  const lines = content.split(/\r\n|\n/)
+  const companies: RelatedCompany[] = []
+  
+  // 尝试定位表头，识别关键列索引（支持两行表头合并）
+  let headerIdx = -1
+  let colMap: Record<string, number> = {}
+
+  const tryBuildHeaderMap = (i: number) => {
+    const row1 = lines[i].split('｜').map(s => s.trim())
+    const row2 = i + 1 < lines.length && !/[┌┬┐├┼┤└┴┘─]+/.test(lines[i + 1]) && lines[i + 1].includes('｜') ? lines[i + 1].split('｜').map(s => s.trim()) : []
+    const composite: string[] = []
+    const maxLen = Math.max(row1.length, row2.length)
+    for (let j = 0; j < maxLen; j++) {
+      const a = (row1[j] || '').replace(/[┌┬┐├┼┤└┴┘─]/g, '').trim().replace(/\s+/g, '').replace(/^[|｜]+|[|｜]+$/g, '')
+      const b = (row2[j] || '').replace(/[┌┬┐├┼┤└┴┘─]/g, '').trim().replace(/\s+/g, '').replace(/^[|｜]+|[|｜]+$/g, '')
+      const label = a + b
+      composite.push(label)
+    }
+    const labels = composite
+    const known = ['日期','时间','截止日期','名称','公司名称','关联方名称','关联关系','持股比例','持股比率','所占比例','投资期初余额(元)','投资期末余额(元)','投资期初余额','投资期末余额','主营业务','业务']
+    const hasAny = labels.some(l => known.includes(l))
+    if (!hasAny) return { ok: false }
+    const map: Record<string, number> = {}
+    for (let j = 0; j < labels.length; j++) {
+      const l = labels[j]
+      if (l === '日期' || l === '时间' || l === '截止日期') map['date'] = j
+      else if (l === '名称' || l === '公司名称' || l === '关联方名称') map['name'] = j
+      else if (l === '关联关系') map['relationship'] = j
+      else if (l === '持股比例' || l === '持股比率' || l === '所占比例' || l === '所占比例(％)' || l === '所占比例(%)') map['ownership'] = j
+      else if (l === '投资期初余额(元)' || l === '投资期初余额' || l === '期初余额(元)' || l === '投资期初') map['investBegin'] = j
+      else if (l === '投资期末余额(元)' || l === '投资期末余额' || l === '期末余额(元)' || l === '投资期末') map['investEnd'] = j
+      else if (l === '主营业务' || l === '业务') map['business'] = j
+    }
+    return { ok: true, map, headerRows: row2.length ? 2 : 1 }
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i]
+    if (/[┌┬┐├┼┤└┴┘─]+/.test(ln) || !ln.includes('｜')) continue
+    const { ok, map, headerRows } = tryBuildHeaderMap(i) as any
+    if (ok) {
+      headerIdx = i + (headerRows - 1)
+      colMap = map
+      break
+    }
+  }
+
+  console.log('表头映射:', colMap)
+
+  // 读取数据行
+  let current: RelatedCompany | null = null
+  for (let i = headerIdx >= 0 ? headerIdx + 1 : 0; i < lines.length; i++) {
+    const raw = lines[i]
+    if (/[┌┬┐├┼┤└┴┘─]+/.test(raw)) {
+      if (current) {
+        companies.push(current)
+        current = null
+      }
+      continue
+    }
+    if (!raw.includes('｜')) continue
+    const cols = raw.split('｜').map(s => s.trim())
+
+    // 若没有表头映射，则回退到旧逻辑：按固定列+日期格式
+    if (Object.keys(colMap).length === 0) {
+      const cells = cols
+      if (cells.length >= 7 && /^\d{4}[./-]\d{2}[./-]\d{2}$/.test((cells[0] || '').trim())) {
+        if (current) companies.push(current)
+        debugger
+        current = {
+          date: (cells[0] || '').replace(/[./]/g, '-').trim(),
+          name: (cells[1] || '').trim(),
+          relationship: (cells[2] || '').trim(),
+          ownership: (cells[3] || '').trim(),
+          investBegin: (cells[4] || '').trim(),
+          investEnd: (cells[5] || '').trim(),
+          business: (cells[6] || '').trim()
+        }
+        continue
+      }
+      if (current) {
+        if (cells.length >= 2 && cells[1]) current.name = (current.name ? current.name + cells[1] : cells[1]).replace(/\s+/g, '')
+        const tail = cells[cells.length - 1]
+        if (tail) current.business = ((current.business ? current.business + ' ' : '') + tail).trim()
+      }
+      continue
+    }
+
+    // 有表头映射：按映射取值
+    const getBy = (k: string) => {
+      const idx = colMap[k]
+      return idx != null && idx < cols.length ? cols[idx] : ''
+    }
+    const dateRaw = (getBy('date') || '').trim()
+    const name = getBy('name')
+    const relationship = getBy('relationship')
+    const ownership = getBy('ownership')
+    const investBegin = getBy('investBegin')
+    const investEnd = getBy('investEnd')
+    const business = getBy('business')
+
+    const isDateRow = /^\d{4}[./-]\d{2}[./-]\d{2}$/.test(dateRaw)
+
+    if (isDateRow) {
+      if (current) companies.push(current)
+      const date = dateRaw.replace(/[./]/g, '-')
+      current = {
+        date,
+        name: name || '',
+        relationship: relationship || '',
+        ownership: ownership || '',
+        investBegin: investBegin || '',
+        investEnd: investEnd || '',
+        business: business || ''
+      }
+    } else if (current) {
+      // 续行：根据列的内容判断是哪个字段的续行
+      // 如果第3列有内容且第1列没有日期，则是关系的续行
+      if (relationship && !dateRaw) {
+        current.relationship += ' ' + relationship
+      }
+      // 如果第7列有内容且第1列没有日期，则是业务的续行
+      if (business && !dateRaw) {
+        current.business += ' ' + business
+      }
+    }
+  }
+  if (current) companies.push(current)
+
+  // 清洗
+  const cleanedCompanies = companies.map(company => ({
+    ...company,
+    date: (company.date || '').trim(),
+    name: (company.name || '').replace(/^[|｜]+|[|｜]+$/g, '').trim(),
+    relationship: (company.relationship || '').trim(),
+    ownership: (company.ownership || '').replace(/\s+/g, '').replace(/%$/, '').replace(/％$/, ''),
+    investBegin: (company.investBegin || '').trim(),
+    investEnd: (company.investEnd || '').trim(),
+    business: (company.business || '').replace(/[|｜]/g, '').replace(/\s+/g, ' ').trim()
+  }))
+
+  console.log('最终解析结果:', cleanedCompanies)
+  return cleanedCompanies
+}
+</script>
+
+<style scoped>
+.related-wrap {
+  width: 100%;
+}
+
+.no-data {
+  text-align: center;
+  padding: 40px 0;
+}
+
+.debug-info {
+  margin-top: 20px;
+  text-align: left;
+  padding: 20px;
+  background: #f9f9f9;
+  border-radius: 4px;
+}
+
+.debug-info h4 {
+  margin-bottom: 10px;
+  color: #666;
+}
+
+.pagination-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.info-card {
+  margin-bottom: 20px;
+}
+
+.info-card :deep(.el-card__body) {
+  padding: 20px;
+}
+</style>

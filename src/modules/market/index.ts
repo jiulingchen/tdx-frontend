@@ -1,72 +1,10 @@
-// 公司信息解析器入口文件
-export type { BasicInfo, BusinessInfo, IpoInfo, RelatedCompany, ParsedProfile } from './companyProfile'
-export { parseBasic } from './basicInfoParser'
-export { parseBusiness } from './businessInfoParser'
-export { parseIpo, parseIpoIsolated } from './ipoInfoParser'
-export { parseRelated, extractRelatedSection } from './relatedCompanyParser'
-
-// 主解析函数
-import type { ParsedProfile } from './companyProfile'
+import { extractSection } from '@/utils/companyProfileParser'
+import { extractRelatedSection } from './relatedCompanyParser'
 import { parseBasic } from './basicInfoParser'
 import { parseBusiness } from './businessInfoParser'
-import { parseIpoIsolated } from './ipoInfoParser'
-import { parseRelated, extractRelatedSection } from './relatedCompanyParser'
-
-// 提取部分
-function extractSection(content: string, startPattern: string, endPattern: string): string {
-  let startMarker = "";
-  let endMarker = "【";
-  
-  // 根据startPattern确定开始标记
-  if (startPattern.includes("1\\.基本资料")) {
-    startMarker = "【1.基本资料】";
-  } else if (startPattern.includes("2\\.发行上市")) {
-    startMarker = "【2.发行上市】";
-  } else if (startPattern.includes("3\\.经营与简介")) {
-    startMarker = "【3.经营与简介】";
-  }
-  
-  const startIndex = content.indexOf(startMarker);
-  if (startIndex === -1) return '';
-  
-  const contentAfterStart = content.substring(startIndex + startMarker.length);
-  
-  // 对于经营与简介部分，我们需要更准确地查找结束位置
-  let endIndex = -1;
-  if (startPattern.includes("3\\.经营与简介")) {
-    // 查找下一个主要部分的开始标记
-    const nextMarkers = ["【4.关联企业】", "【5.", "【6.", "【7.", "【8.", "【9."];
-    for (const marker of nextMarkers) {
-      const index = contentAfterStart.indexOf(marker);
-      if (index !== -1) {
-        if (endIndex === -1 || index < endIndex) {
-          endIndex = index;
-        }
-      }
-    }
-  } else {
-    // 查找下一个【标记的位置
-    endIndex = contentAfterStart.indexOf(endMarker);
-  }
-  
-  if (endIndex === -1) {
-    // 如果没有找到下一个标记，返回从开始标记到内容末尾的所有内容
-    // 但需要跳过第一行（标题行）
-    const firstNewline = contentAfterStart.indexOf('\n');
-    if (firstNewline !== -1) {
-      return contentAfterStart.substring(firstNewline + 1).trim();
-    }
-    return contentAfterStart.trim();
-  }
-  
-  const sectionContent = contentAfterStart.substring(0, endIndex);
-  // 同样需要跳过第一行（标题行）
-  const firstNewline = sectionContent.indexOf('\n');
-  if (firstNewline !== -1) {
-    return sectionContent.substring(firstNewline + 1).trim();
-  }
-  return sectionContent.trim();
-}
+import { parseIpo, parseIpoIsolated } from './ipoInfoParser'
+import { parseRelated } from './relatedCompanyParser'
+import type { ParsedProfile } from './companyProfile'
 
 export function parseCompanyProfileContent(content: string): ParsedProfile {
   const EMPTY_BASIC = {
@@ -98,17 +36,48 @@ export function parseCompanyProfileContent(content: string): ParsedProfile {
   const EMPTY_BUSINESS = { scope: '', main: '', intro: '', history: '' }
 
   const EMPTY_IPO = {
+    // 基本信息
     listDate: '',
+    onlineIssueDate: '',
+    
+    // 价格信息
     firstOpen: '',
     firstClose: '',
-    issueVolume: '',
     issuePrice: '',
     faceValue: '',
+    
+    // 发行信息
     method: '',
-    totalMv: '',
-    underwriter: '',
+    issueVolume: '',
     issueVolumeUnit: '',
-    issueVolumeAbs: ''
+    issueVolumeAbs: '',
+    
+    // 资金信息
+    totalMv: '',
+    issueFee: '',
+    netProceeds: '',
+    
+    // 股东信息
+    oldShareholderVolume: '',
+    oldShareholderRatio: '',
+    
+    // 中签率信息
+    secondaryMarketRate: '',
+    
+    // 认购信息
+    onlineOversubscription: '',
+    offlineOversubscription: '',
+    offlineValidVolume: '',
+    paidUpShares: '',
+    abandonedShares: '',
+    
+    // 市盈率信息
+    dilutedPe: '',
+    weightedPe: '',
+    
+    // 机构信息
+    underwriter: '',
+    sponsor: ''
   }
 
   const EMPTY_RELATED: any[] = []

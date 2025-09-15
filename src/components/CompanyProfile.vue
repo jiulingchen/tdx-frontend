@@ -80,21 +80,21 @@
         </div>
         <div v-else>
           <el-table :data="companies" border>
-            <el-table-column prop="date" label="截止日期" />
-            <el-table-column prop="name" label="关联方名称" />
-            <el-table-column prop="relationship" label="关联关系">
+            <el-table-column prop="date" label="截止日期" width="120" align="center" />
+            <el-table-column prop="name" label="关联方名称" min-width="200" />
+            <el-table-column prop="relationship" label="关联关系" width="150" align="center">
               <template #default="scope">
                 <el-tag :type="tagType(scope.row.relationship)" size="small">{{ scope.row.relationship }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="ownership" label="所占比例(%)">
+            <el-table-column prop="ownership" label="所占比例(%)" width="120" align="center">
               <template #default="scope">
                 {{ scope.row.ownership || '-' }}
               </template>
             </el-table-column>
-            <el-table-column prop="investBegin" label="投资期初(元)" />
-            <el-table-column prop="investEnd" label="投资期末(元)" />
-            <el-table-column prop="business" label="主营业务" />
+            <el-table-column prop="investBegin" label="投资期初(元)" width="150" align="right" />
+            <el-table-column prop="investEnd" label="投资期末(元)" width="150" align="right" />
+            <el-table-column prop="business" label="主营业务" min-width="200" />
           </el-table>
         </div>
       </div>
