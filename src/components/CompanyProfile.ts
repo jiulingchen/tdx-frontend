@@ -5,7 +5,7 @@ import type { BasicInfo, BusinessInfo, IpoInfo, RelatedCompany } from '@/modules
 
 export interface Props {
   symbol?: string
-  market?: string
+  market?: 'SH' | 'SZ'
 }
 
 export const defaultProps: Props = {

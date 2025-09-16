@@ -110,13 +110,10 @@ function extractMoney(value: string): { value: string; unit: string; abs: string
 export function parseIpo(section: string): IpoInfo {
   if (!section) return EMPTY_IPO
   
-  console.log('=== IPO解析器调试信息 ===')
-  console.log('输入数据:', section.substring(0, 200) + '...')
   
   const lines = section.split(/\r\n|\n/)
   const data: Record<string, string> = {}
   
-  console.log('总行数:', lines.length)
   
   // 解析表格数据
   for (let i = 0; i < lines.length; i++) {
@@ -129,7 +126,6 @@ export function parseIpo(section: string): IpoInfo {
     if (!line.includes('｜')) continue
     
     const columns = splitColumns(line)
-    console.log(`解析第${i}行:`, columns)
     
     // 处理普通的4列数据 - 修复逻辑，从索引1开始
     if (columns.length >= 4) {
@@ -139,7 +135,6 @@ export function parseIpo(section: string): IpoInfo {
         
         if (label && value && value !== '-') {
           data[label] = value
-          console.log(`提取字段: ${label} = ${value}`)
         }
       }
     }
@@ -150,12 +145,10 @@ export function parseIpo(section: string): IpoInfo {
       
       if (label && value && value !== '-') {
         data[label] = value
-        console.log(`提取字段: ${label} = ${value}`)
       }
     }
   }
   
-  console.log('解析后的数据:', data)
   
   // 提取发行量信息
   const issueVolumeRaw = data['发行量(股)'] || data['发行量'] || ''
@@ -218,8 +211,6 @@ export function parseIpo(section: string): IpoInfo {
     sponsor: data['保荐人'] || ''
   }
   
-  console.log('最终解析结果:', result)
-  console.log('=== IPO解析器调试信息结束 ===')
   
   return result
 }

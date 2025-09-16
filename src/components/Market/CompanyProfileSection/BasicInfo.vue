@@ -1,100 +1,228 @@
 <template>
-  <el-card class="info-card" shadow="never">
+  <el-card class="basic-info-card" shadow="never">
     <template #header>
       <div class="card-header">
-        <el-icon class="header-icon"><Document /></el-icon>
-        <span class="card-title">基本资料</span>
+        <div class="header-left">
+          <el-icon class="header-icon"><Document /></el-icon>
+          <div class="header-content">
+            <h3 class="header-title">基本资料</h3>
+            <span class="header-subtitle">公司基本信息</span>
+          </div>
+        </div>
       </div>
     </template>
-    <el-row :gutter="20">
-      <el-col :span="24">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="公司名称" :span="2">
-            <span class="highlight-text company-name">{{ basicInfo.companyName || '-' }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="英文名称" :span="2">
-            <span class="english-name">{{ basicInfo.englishName || '-' }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="证券简称">
-            <el-tag class="info-tag" type="primary">{{ basicInfo.shortName || '-' }}</el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="证券代码">
-            <el-tag class="info-tag code-tag" type="primary">{{ basicInfo.code || '-' }}</el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="曾用简称" :span="2" v-if="basicInfo.formerName">
-            <el-tag class="info-tag" type="info">{{ basicInfo.formerName || '-' }}</el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="关联上市" :span="2" v-if="basicInfo.relatedListing">
-            <span class="related-listing">{{ basicInfo.relatedListing || '-' }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="相关指数" :span="2" v-if="basicInfo.relatedIndices">
-            <el-tag class="info-tag" type="warning">{{ basicInfo.relatedIndices || '-' }}</el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="行业类别" :span="2">
-            <el-tag class="info-tag" type="success">{{ basicInfo.industry || '-' }}</el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="证券类别" :span="2" v-if="basicInfo.securityCategory">
-            <el-tag class="info-tag" type="primary">{{ basicInfo.securityCategory || '-' }}</el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="上市日期">
-            <span class="date-text">{{ basicInfo.listDate || '-' }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="成立日期">
-            <span class="date-text">{{ basicInfo.foundDate || '-' }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="注册资本" :span="2">
-            <span class="highlight-text capital-text">{{ basicInfo.capital || '-' }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="法人代表">
-            <span class="person-text">{{ basicInfo.legal || '-' }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="总 经 理">
-            <span class="person-text">{{ basicInfo.generalManager || '-' }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="公司董秘">
-            <span class="person-text">{{ basicInfo.secretary || '-' }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="证券事务代表">
-            <span class="person-text">{{ basicInfo.securitiesRepresentative || '-' }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="联系电话">
-            <span class="contact-text">{{ basicInfo.phone || '-' }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="传真">
-            <span class="contact-text">{{ basicInfo.fax || '-' }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="公司网址" :span="2">
-            <el-link 
-              v-if="basicInfo.website" 
-              :href="formatUrl(basicInfo.website)" 
-              target="_blank" 
-              type="primary"
-              class="website-link"
-            >
-              {{ basicInfo.website }}
-            </el-link>
-            <span v-else>-</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="电子信箱" :span="2">
-            <span class="email-text">{{ basicInfo.email || '-' }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="注册地址" :span="2">
-            <span class="address-text">{{ basicInfo.regAddress || '-' }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="办公地址" :span="2">
-            <span class="address-text">{{ basicInfo.officeAddress || '-' }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="会计事务所" :span="2">
-            <span class="audit-text">{{ basicInfo.auditFirm || '-' }}</span>
-          </el-descriptions-item>
-        </el-descriptions>
-      </el-col>
-    </el-row>
+    
+    <div class="card-content">
+      <div class="info-sections">
+        <!-- 公司基本信息 -->
+        <div class="info-section">
+          <div class="section-header">
+            <el-icon class="section-icon"><OfficeBuilding /></el-icon>
+            <h4 class="section-title">公司信息</h4>
+          </div>
+          <div class="section-content">
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">公司名称</div>
+                <div class="info-value company-name">{{ basicInfo.companyName || '-' }}</div>
+              </div>
+              <div class="info-item" v-if="basicInfo.englishName">
+                <div class="info-label">英文名称</div>
+                <div class="info-value english-name">{{ basicInfo.englishName }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">证券简称</div>
+                <div class="info-value">
+                  <el-tag class="info-tag" type="primary">{{ basicInfo.shortName || '-' }}</el-tag>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">证券代码</div>
+                <div class="info-value">
+                  <el-tag class="info-tag code-tag" type="primary">{{ basicInfo.code || '-' }}</el-tag>
+                </div>
+              </div>
+              <div class="info-item" v-if="basicInfo.formerName">
+                <div class="info-label">曾用简称</div>
+                <div class="info-value">
+                  <el-tag class="info-tag" type="info">{{ basicInfo.formerName }}</el-tag>
+                </div>
+              </div>
+              <div class="info-item" v-if="basicInfo.relatedListing">
+                <div class="info-label">关联上市</div>
+                <div class="info-value related-listing">{{ basicInfo.relatedListing }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 行业分类信息 -->
+        <div class="info-section">
+          <div class="section-header">
+            <el-icon class="section-icon"><TrendCharts /></el-icon>
+            <h4 class="section-title">行业分类</h4>
+          </div>
+          <div class="section-content">
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">行业类别</div>
+                <div class="info-value">
+                  <el-tag class="info-tag" type="success">{{ basicInfo.industry || '-' }}</el-tag>
+                </div>
+              </div>
+              <div class="info-item" v-if="basicInfo.securityCategory">
+                <div class="info-label">证券类别</div>
+                <div class="info-value">
+                  <el-tag class="info-tag" type="primary">{{ basicInfo.securityCategory }}</el-tag>
+                </div>
+              </div>
+              <div class="info-item" v-if="basicInfo.relatedIndices">
+                <div class="info-label">相关指数</div>
+                <div class="info-value">
+                  <el-tag class="info-tag" type="warning">{{ basicInfo.relatedIndices }}</el-tag>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 时间信息 -->
+        <div class="info-section">
+          <div class="section-header">
+            <el-icon class="section-icon"><Clock /></el-icon>
+            <h4 class="section-title">时间信息</h4>
+          </div>
+          <div class="section-content">
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">上市日期</div>
+                <div class="info-value date-text">{{ basicInfo.listDate || '-' }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">成立日期</div>
+                <div class="info-value date-text">{{ basicInfo.foundDate || '-' }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">注册资本</div>
+                <div class="info-value capital-text">{{ basicInfo.capital || '-' }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 管理层信息 -->
+        <div class="info-section">
+          <div class="section-header">
+            <el-icon class="section-icon"><User /></el-icon>
+            <h4 class="section-title">管理层</h4>
+          </div>
+          <div class="section-content">
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">法人代表</div>
+                <div class="info-value person-text">{{ basicInfo.legal || '-' }}</div>
+              </div>
+              <div class="info-item" v-if="basicInfo.generalManager">
+                <div class="info-label">总经理</div>
+                <div class="info-value person-text">{{ basicInfo.generalManager }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">公司董秘</div>
+                <div class="info-value person-text">{{ basicInfo.secretary || '-' }}</div>
+              </div>
+              <div class="info-item" v-if="basicInfo.securitiesRepresentative">
+                <div class="info-label">证券事务代表</div>
+                <div class="info-value person-text">{{ basicInfo.securitiesRepresentative }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 联系信息 -->
+        <div class="info-section">
+          <div class="section-header">
+            <el-icon class="section-icon"><Phone /></el-icon>
+            <h4 class="section-title">联系信息</h4>
+          </div>
+          <div class="section-content">
+            <div class="info-grid">
+              <div class="info-item" v-if="basicInfo.phone">
+                <div class="info-label">联系电话</div>
+                <div class="info-value contact-text">{{ basicInfo.phone }}</div>
+              </div>
+              <div class="info-item" v-if="basicInfo.fax">
+                <div class="info-label">传真</div>
+                <div class="info-value contact-text">{{ basicInfo.fax }}</div>
+              </div>
+              <div class="info-item" v-if="basicInfo.website">
+                <div class="info-label">公司网址</div>
+                <div class="info-value">
+                  <el-link 
+                    :href="formatUrl(basicInfo.website)" 
+                    target="_blank" 
+                    type="primary"
+                    class="website-link"
+                  >
+                    {{ basicInfo.website }}
+                  </el-link>
+                </div>
+              </div>
+              <div class="info-item" v-if="basicInfo.email">
+                <div class="info-label">电子信箱</div>
+                <div class="info-value email-text">{{ basicInfo.email }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 地址信息 -->
+        <div class="info-section">
+          <div class="section-header">
+            <el-icon class="section-icon"><Location /></el-icon>
+            <h4 class="section-title">地址信息</h4>
+          </div>
+          <div class="section-content">
+            <div class="info-grid">
+              <div class="info-item" v-if="basicInfo.regAddress">
+                <div class="info-label">注册地址</div>
+                <div class="info-value address-text">{{ basicInfo.regAddress }}</div>
+              </div>
+              <div class="info-item" v-if="basicInfo.officeAddress">
+                <div class="info-label">办公地址</div>
+                <div class="info-value address-text">{{ basicInfo.officeAddress }}</div>
+              </div>
+              <div class="info-item" v-if="basicInfo.auditFirm">
+                <div class="info-label">会计事务所</div>
+                <div class="info-value audit-text">{{ basicInfo.auditFirm }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 无数据状态 -->
+        <div v-if="!hasAnyData" class="empty-state">
+          <div class="empty-content">
+            <el-icon class="empty-icon"><Document /></el-icon>
+            <h4 class="empty-title">暂无基本信息</h4>
+            <p class="empty-description">当前公司还没有基本信息数据</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </el-card>
 </template>
 
 <script setup lang="ts">
-import { Document } from '@element-plus/icons-vue'
+import { computed } from 'vue'
+import { 
+  Document, 
+  OfficeBuilding, 
+  TrendCharts, 
+  Clock, 
+  User, 
+  Phone, 
+  Location 
+} from '@element-plus/icons-vue'
 
 const props = defineProps<{
   basicInfo: {
@@ -124,67 +252,166 @@ const props = defineProps<{
   }
   formatUrl: (url: string) => string
 }>()
+
+const hasAnyData = computed(() => {
+  return props.basicInfo.companyName || 
+         props.basicInfo.englishName || 
+         props.basicInfo.shortName || 
+         props.basicInfo.code ||
+         props.basicInfo.industry ||
+         props.basicInfo.listDate ||
+         props.basicInfo.foundDate ||
+         props.basicInfo.capital ||
+         props.basicInfo.legal ||
+         props.basicInfo.secretary
+})
 </script>
 
 <style scoped>
-.info-card {
-  margin-bottom: 20px;
-  border-radius: 12px;
-  border: 1px solid #ebeef5;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+.basic-info-card {
+  border-radius: 8px;
+  border: 1px solid #e4e7ed;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   transition: all 0.3s ease;
-  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  background: #ffffff;
+  margin-bottom: 20px;
 }
 
-.info-card:hover {
-  box-shadow: 0 6px 16px 0 rgba(0, 0, 0, 0.15);
-  transform: translateY(-2px);
+.basic-info-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 }
 
 .card-header {
   display: flex;
   align-items: center;
-  padding: 12px 0;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0f2f5;
+  background: #fafbfc;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .header-icon {
-  margin-right: 10px;
   font-size: 20px;
   color: #409eff;
-  background: linear-gradient(135deg, #409eff 0%, #337ecc 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  background: #f0f9ff;
+  padding: 8px;
+  border-radius: 6px;
 }
 
-.card-title {
-  font-size: 20px;
+.header-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.header-title {
+  font-size: 16px;
   font-weight: 600;
   color: #303133;
-  background: linear-gradient(135deg, #303133 0%, #606266 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  margin: 0;
 }
 
-:deep(.el-descriptions__label) {
-  font-weight: 500;
+.header-subtitle {
+  font-size: 12px;
+  color: #909399;
+  font-weight: 400;
+}
+
+.card-content {
+  padding: 20px;
+}
+
+.info-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.info-section {
+  background: #fafbfc;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #f0f2f5;
+  transition: all 0.3s ease;
+}
+
+.info-section:hover {
+  background: #f5f7fa;
+  border-color: #e4e7ed;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+.section-icon {
+  font-size: 16px;
+  color: #409eff;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  margin: 0;
+}
+
+.section-content {
   color: #606266;
-  background-color: #f5f7fa;
-  width: 120px;
+  line-height: 1.6;
+  font-size: 14px;
 }
 
-:deep(.el-descriptions__content) {
-  color: #303133;
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
 }
 
-.highlight-text {
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  background: #ffffff;
+  border-radius: 6px;
+  border: 1px solid #f0f2f5;
+  transition: all 0.2s ease;
+}
+
+.info-item:hover {
+  background: #f8f9fa;
+  border-color: #e4e7ed;
+}
+
+.info-label {
+  font-size: 12px;
+  color: #909399;
   font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.info-value {
+  font-size: 14px;
   color: #303133;
+  font-weight: 500;
+  word-break: break-word;
 }
 
 .company-name {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
   color: #409eff;
 }
@@ -201,18 +428,22 @@ const props = defineProps<{
 
 .person-text {
   color: #409eff;
+  font-weight: 500;
 }
 
 .date-text {
   color: #67c23a;
+  font-weight: 500;
 }
 
 .contact-text {
   color: #909399;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
 }
 
 .address-text {
   color: #606266;
+  line-height: 1.5;
 }
 
 .audit-text {
@@ -221,19 +452,16 @@ const props = defineProps<{
 
 .email-text {
   color: #409eff;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
 }
 
 .website-link {
   font-weight: 500;
+  text-decoration: none;
 }
 
-.info-tag {
-  margin-right: 6px;
-  margin-bottom: 4px;
-}
-
-.code-tag {
-  font-weight: 600;
+.website-link:hover {
+  text-decoration: underline;
 }
 
 .related-listing {
@@ -241,19 +469,82 @@ const props = defineProps<{
   font-weight: 500;
 }
 
+.info-tag {
+  margin-right: 6px;
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.code-tag {
+  font-weight: 600;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.empty-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.empty-icon {
+  font-size: 48px;
+  color: #c0c4cc;
+}
+
+.empty-title {
+  font-size: 16px;
+  color: #909399;
+  margin: 0;
+  font-weight: 500;
+}
+
+.empty-description {
+  color: #c0c4cc;
+  margin: 0;
+  font-size: 14px;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
-  :deep(.el-descriptions__label) {
-    width: 100px;
+  .card-header {
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  
+  .info-sections {
+    gap: 16px;
+  }
+  
+  .info-section {
+    padding: 12px;
+  }
+  
+  .info-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  .info-item {
+    padding: 10px;
+  }
+  
+  .section-title {
     font-size: 13px;
   }
   
-  .card-title {
-    font-size: 18px;
+  .info-value {
+    font-size: 13px;
   }
   
   .company-name {
-    font-size: 16px;
+    font-size: 15px;
   }
 }
 </style>

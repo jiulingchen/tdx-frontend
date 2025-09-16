@@ -39,18 +39,14 @@ export function parseRelated(section: string): RelatedCompany[] {
   const lines = section.split(/\r\n|\n/)
   const out: RelatedCompany[] = []
 
-  console.log("=== 开始解析关联企业数据 ===")
-  console.log("总行数:", lines.length)
 
   let current: RelatedCompany | null = null
 
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i]
-    console.log(`处理第${i}行:`, raw)
 
     // 跳过边框行
     if (isBorderLine(raw)) {
-      console.log('检测到边框行，结束当前记录')
       if (current) {
         out.push(current)
         current = null
@@ -60,27 +56,22 @@ export function parseRelated(section: string): RelatedCompany[] {
 
     // 跳过不包含分隔符的行
     if (!raw.includes('｜')) {
-      console.log('不包含分隔符，跳过')
       continue
     }
 
     const cols = splitKeep(raw)
-    console.log('分割后的列:', cols)
 
     // 如果列数少于7列，跳过（可能是表头或无效行）
     if (cols.length < 7) {
-      console.log('列数不足，跳过')
       continue
     }
 
     // 检查第一列是否是日期（格式：YYYY-MM-DD）
     const dateStr = cols[1] ? cols[1].trim() : ''
     const isDateRow = /^\d{4}[./-]\d{2}[./-]\d{2}$/.test(dateStr)
-    console.log('是否为日期行:', isDateRow, '日期:', dateStr)
 
     if (isDateRow) {
       // 这是一个新记录的开始
-      console.log('创建新记录')
       if (current) {
         out.push(current)
       }
@@ -94,29 +85,22 @@ export function parseRelated(section: string): RelatedCompany[] {
         investEnd: (cols[6] || '').trim(),
         business: (cols[7] || '').trim()
       }
-      console.log('创建新记录:', current)
     } else if (current) {
       // 这是一个续行，需要追加到当前记录
-      console.log('处理续行')
-      console.log('续行处理 - 当前行:', raw)
 
       // 追加关联关系（第3列）
       const relationshipPart = (cols[3] || '').trim()
       if (relationshipPart) {
         current.relationship = (current.relationship + relationshipPart).trim()
-        console.log('更新关联关系:', current.relationship)
       }
 
       // 追加主营业务（第7列）
       const businessPart = (cols[7] || '').trim()
       if (businessPart) {
         current.business = (current.business + businessPart).trim()
-        console.log('更新主营业务:', current.business)
       }
 
-      console.log('续行处理完成:', current)
     } else {
-      console.log('没有当前记录，跳过')
     }
   }
 
@@ -125,8 +109,6 @@ export function parseRelated(section: string): RelatedCompany[] {
     out.push(current)
   }
 
-  console.log('解析完成，共解析出', out.length, '条记录')
-  console.log('解析结果:', out)
 
   // 清理数据
   return out.map((r) => ({
