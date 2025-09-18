@@ -14,22 +14,74 @@
       <el-tab-pane label="最新提示" name="latestTips">
         <div class="tips-content">
           <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else-if="!tipsData || tipsData.length === 0" description="暂无最新提示数据" />
-          <el-collapse v-else v-model="activeCollapseItems" accordion>
-            <el-collapse-item 
-              v-for="(tip, index) in tipsData" 
-              :key="index" 
-              :name="index"
-              :title="tip.title || `提示 ${index + 1}`"
-            >
-              <div class="tip-content">
-                <p>{{ tip.content }}</p>
-                <div class="tip-meta">
-                  <el-tag type="info" size="small">{{ tip.date }}</el-tag>
-                </div>
-              </div>
-            </el-collapse-item>
-          </el-collapse>
+          <template v-else>
+            <div class="tips-modules">
+              <!-- 最新提醒 -->
+              <LatestReminder
+                :data="latestReminderData"
+                :importance="latestReminderImportance"
+                :date="latestReminderDate"
+                :source="latestReminderSource"
+                :original-content="latestReminderOriginal"
+                class="module-item"
+              />
+              
+              <!-- 机构持股变化 -->
+              <InstitutionalHoldings
+                :data="institutionalHoldingsData"
+                :importance="institutionalHoldingsImportance"
+                :date="institutionalHoldingsDate"
+                :source="institutionalHoldingsSource"
+                :original-content="institutionalHoldingsOriginal"
+                class="module-item"
+              />
+              
+              <!-- 概念板块 -->
+              <ConceptSectors
+                :data="conceptSectorsData"
+                :importance="conceptSectorsImportance"
+                :date="conceptSectorsDate"
+                :source="conceptSectorsSource"
+                :original-content="conceptSectorsOriginal"
+                class="module-item"
+              />
+              
+              <!-- 风险提示 -->
+              <RiskWarning
+                :data="riskWarningData"
+                :importance="riskWarningImportance"
+                :date="riskWarningDate"
+                :source="riskWarningSource"
+                :original-content="riskWarningOriginal"
+                class="module-item"
+              />
+            </div>
+            
+            <!-- 其他提示信息 -->
+            <template v-if="tipsData && tipsData.length > 0">
+              <el-divider />
+              <el-collapse v-model="activeCollapseItems" accordion>
+                <el-collapse-item 
+                  v-for="(tip, index) in tipsData" 
+                  :key="index" 
+                  :name="index"
+                  :title="tip.title || `提示 ${index + 1}`"
+                >
+                  <div class="tip-content">
+                    <p>{{ tip.content }}</p>
+                    <div class="tip-meta">
+                      <el-tag type="info" size="small">{{ tip.date }}</el-tag>
+                    </div>
+                  </div>
+                </el-collapse-item>
+              </el-collapse>
+            </template>
+            
+            <!-- 空状态 -->
+            <div v-if="!hasStructuredTips && (!tipsData || tipsData.length === 0)" class="empty-state">
+              <el-empty description="暂无最新提示数据" />
+            </div>
+          </template>
         </div>
       </el-tab-pane>
       
@@ -159,6 +211,10 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, computed } from 'vue'
 import CompanyProfileSection from './CompanyProfileSection.vue'
+import LatestReminder from './LatestReminder/LatestReminder.vue'
+import InstitutionalHoldings from './InstitutionalHoldings/InstitutionalHoldings.vue'
+import ConceptSectors from './ConceptSectors/ConceptSectors.vue'
+import RiskWarning from './RiskWarning/RiskWarning.vue'
 import { marketApi } from '@/modules/market'
 import { useCompanyProfile } from '../CompanyProfile'
 
@@ -171,10 +227,48 @@ const props = defineProps<{
 const { basicInfo, refresh: refreshCompanyProfile } = useCompanyProfile(props)
 
 // 状态管理
-const activeTab = ref('companyProfile')
+const activeTab = ref('latestTips')
 const activeCollapseItems = ref<number[]>([])
 const loading = ref(false)
 const tipsData = ref<any[]>([])
+
+// 最新提醒数据
+const latestReminderData = ref<any | null>(null)
+const latestReminderImportance = ref<string>('high')
+const latestReminderDate = ref<string>('')
+const latestReminderSource = ref<string>('')
+const latestReminderOriginal = ref<string>('')
+
+// 机构持股数据
+const institutionalHoldingsData = ref<any | null>(null)
+const institutionalHoldingsImportance = ref<string>('high')
+const institutionalHoldingsDate = ref<string>('')
+const institutionalHoldingsSource = ref<string>('')
+const institutionalHoldingsOriginal = ref<string>('')
+
+// 概念板块数据
+const conceptSectorsData = ref<any | null>(null)
+const conceptSectorsImportance = ref<string>('high')
+const conceptSectorsDate = ref<string>('')
+const conceptSectorsSource = ref<string>('')
+const conceptSectorsOriginal = ref<string>('')
+
+// 风险提示数据
+const riskWarningData = ref<any | null>(null)
+const riskWarningImportance = ref<string>('high')
+const riskWarningDate = ref<string>('')
+const riskWarningSource = ref<string>('')
+const riskWarningOriginal = ref<string>('')
+
+// 计算属性 - 判断是否有结构化数据
+const hasLatestReminder = computed(() => latestReminderData.value !== null)
+const hasInstitutionalHoldings = computed(() => institutionalHoldingsData.value !== null)
+const hasConceptSectors = computed(() => conceptSectorsData.value !== null)
+const hasRiskWarning = computed(() => riskWarningData.value !== null)
+
+const hasStructuredTips = computed(() => {
+  return !!(latestReminderData.value || institutionalHoldingsData.value || conceptSectorsData.value || riskWarningData.value)
+})
 
 // 处理标签页切换
 const handleTabChange = (tabName: string) => {
@@ -188,9 +282,76 @@ const fetchLatestTips = async () => {
   loading.value = true
   try {
     // 调用实际的API获取最新提示数据
-    const data = await marketApi.getLatestTips(props.symbol, props.market)
-    tipsData.value = data
+    const resp: any = await marketApi.getLatestTips(props.symbol, props.market)
+    console.log('LatestTips API Response:', resp);
+
+    // 清空旧数据
+    latestReminderData.value = null
+    institutionalHoldingsData.value = null
+    conceptSectorsData.value = null
+    riskWarningData.value = null
+
+    // 最新提醒
+    const lr = resp?.latestReminder || resp?.latest_tip || null
+    if (lr) {
+      console.log('Latest Reminder Data:', lr);
+      latestReminderData.value = lr?.data ?? lr
+      latestReminderImportance.value = lr?.importance ?? 'high'
+      latestReminderDate.value = lr?.date ?? ''
+      latestReminderSource.value = lr?.source ?? ''
+      latestReminderOriginal.value = lr?.originalContent ?? ''
+    }
+
+    // 机构持股
+    const ih = resp?.institutionalHoldings || resp?.institution_holdings || null
+    if (ih) {
+      console.log('Institutional Holdings Data:', ih);
+      institutionalHoldingsData.value = ih?.data ?? ih
+      institutionalHoldingsImportance.value = ih?.importance ?? 'high'
+      institutionalHoldingsDate.value = ih?.date ?? ''
+      institutionalHoldingsSource.value = ih?.source ?? ''
+      institutionalHoldingsOriginal.value = ih?.originalContent ?? ''
+    }
+
+    // 概念板块
+    const cs = resp?.conceptSectors || resp?.concepts || null
+    if (cs) {
+      console.log('Concept Sectors Data:', cs);
+      conceptSectorsData.value = cs?.data ?? cs
+      conceptSectorsImportance.value = cs?.importance ?? 'high'
+      conceptSectorsDate.value = cs?.date ?? ''
+      conceptSectorsSource.value = cs?.source ?? ''
+      conceptSectorsOriginal.value = cs?.originalContent ?? ''
+    }
+
+    // 风险提示
+    const rw = resp?.riskWarning || resp?.risk || null
+    if (rw) {
+      console.log('Risk Warning Data:', rw);
+      riskWarningData.value = rw?.data ?? rw
+      riskWarningImportance.value = rw?.importance ?? 'high'
+      riskWarningDate.value = rw?.date ?? ''
+      riskWarningSource.value = rw?.source ?? ''
+      riskWarningOriginal.value = rw?.originalContent ?? ''
+    }
+
+    // 纯文本/列表型提示作为回退显示
+    const tips = resp?.tips || resp?.latestTips || Array.isArray(resp) ? resp : []
+    tipsData.value = Array.isArray(tips) ? tips : []
+    
+    console.log('Computed Properties:', {
+      hasLatestReminder: hasLatestReminder.value,
+      hasInstitutionalHoldings: hasInstitutionalHoldings.value,
+      hasConceptSectors: hasConceptSectors.value,
+      hasRiskWarning: hasRiskWarning.value,
+      hasStructuredTips: hasStructuredTips.value
+    });
   } catch (error) {
+    console.error('获取最新提示数据失败:', error)
+    latestReminderData.value = null
+    institutionalHoldingsData.value = null
+    conceptSectorsData.value = null
+    riskWarningData.value = null
     tipsData.value = []
   } finally {
     loading.value = false
@@ -279,5 +440,21 @@ onMounted(() => {
   font-size: 18px;
   font-weight: 600;
   color: #303133;
+}
+
+.tips-modules {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.module-item {
+  margin-bottom: 16px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 0;
 }
 </style>

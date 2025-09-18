@@ -32,13 +32,14 @@
 
     <div class="card-content">
       <div class="reminder-sections">
-        <div class="reminder-section" v-if="latestTipData">
+        <div class="reminder-section" v-if="latestTipData || originalContent">
           <div class="section-header">
             <el-icon class="section-icon"><InfoFilled /></el-icon>
             <h4 class="section-title">提醒详情</h4>
           </div>
           <div class="section-content">
-            <ComplexTable :data="latestTipData" />
+            <ComplexTable v-if="latestTipData" :data="latestTipData" />
+            <div v-else>暂无结构化数据</div>
           </div>
         </div>
 

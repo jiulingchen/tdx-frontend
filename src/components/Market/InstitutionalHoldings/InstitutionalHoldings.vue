@@ -120,12 +120,18 @@
         </div>
 
         <!-- 无数据状态 -->
-        <div v-if="!hasAnyData" class="empty-state">
+        <div class="empty-state" v-if="!hasAnyData && !originalContent">
           <div class="empty-content">
             <el-icon class="empty-icon"><OfficeBuilding /></el-icon>
             <h4 class="empty-title">暂无机构持股数据</h4>
             <p class="empty-description">当前没有机构持股变化信息</p>
           </div>
+        </div>
+        
+        <!-- 调试信息 -->
+        <div class="debug-info" v-if="data && Object.keys(data).length > 0 && !hasAnyData && !originalContent">
+          <h4>调试信息</h4>
+          <pre>{{ JSON.stringify(data, null, 2) }}</pre>
         </div>
       </div>
     </div>
