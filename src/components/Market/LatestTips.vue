@@ -77,10 +77,6 @@
               </el-collapse>
             </template>
             
-            <!-- 空状态 -->
-            <div v-if="!hasStructuredTips && (!tipsData || tipsData.length === 0)" class="empty-state">
-              <el-empty description="暂无最新提示数据" />
-            </div>
           </template>
         </div>
       </el-tab-pane>
