@@ -2,8 +2,8 @@ import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useThemeStore } from '@/stores'
 import { useI18nStore } from '@/stores'
-import Breadcrumbs from '../components/Breadcrumbs.vue'
-import LayeredNavigation from '../components/LayeredNavigation.vue'
+import Breadcrumbs from '../components/Breadcrumbs.vue?raw'
+import LayeredNavigation from '../components/LayeredNavigation.vue?raw'
 
 export const useAppLayout = () => {
   const route = useRoute()
@@ -22,7 +22,7 @@ export const useAppLayout = () => {
   }
 
   onMounted(() => {
-    // Theme and i18n stores are already initialized
+    // 初始化逻辑（如果需要）
   })
 
   return {

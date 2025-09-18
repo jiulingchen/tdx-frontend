@@ -24,12 +24,14 @@
         <el-descriptions-item label="英文名称" :span="2">{{ basicInfo.englishName || '-' }}</el-descriptions-item>
         <el-descriptions-item label="证券简称">{{ basicInfo.shortName || '-' }}</el-descriptions-item>
         <el-descriptions-item label="证券代码">{{ basicInfo.code || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="关联上市" :span="2">{{ basicInfo.relatedListing || '-' }}</el-descriptions-item>
         <el-descriptions-item label="行业类别" :span="2">{{ basicInfo.industry || '-' }}</el-descriptions-item>
         <el-descriptions-item label="上市日期">{{ basicInfo.listDate || '-' }}</el-descriptions-item>
         <el-descriptions-item label="成立日期">{{ basicInfo.foundDate || '-' }}</el-descriptions-item>
         <el-descriptions-item label="注册资本" :span="2">{{ basicInfo.capital || '-' }}</el-descriptions-item>
         <el-descriptions-item label="法人代表">{{ basicInfo.legal || '-' }}</el-descriptions-item>
         <el-descriptions-item label="公司董秘">{{ basicInfo.secretary || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="证券事务代表">{{ basicInfo.securitiesRepresentative || '-' }}</el-descriptions-item>
         <el-descriptions-item label="联系电话">{{ basicInfo.phone || '-' }}</el-descriptions-item>
         <el-descriptions-item label="传真">{{ basicInfo.fax || '-' }}</el-descriptions-item>
         <el-descriptions-item label="公司网址" :span="2">
@@ -84,7 +86,7 @@
             <el-table-column prop="name" label="关联方名称" min-width="200" />
             <el-table-column prop="relationship" label="关联关系" width="150" align="center">
               <template #default="scope">
-                <el-tag :type="tagType(scope.row.relationship)" size="small">{{ scope.row.relationship }}</el-tag>
+                <el-tag :type="getTagType(scope.row.relationship)" size="small">{{ scope.row.relationship }}</el-tag>
               </template>
             </el-table-column>
             <el-table-column prop="ownership" label="所占比例(%)" width="120" align="center">
@@ -103,6 +105,11 @@
 </template>
 
 <script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+const activeTab = ref('overview')
+import { useCompanyProfileStore } from '../modules/market/companyProfileStore'
+import { parseCompanyProfileContent, type ParsedProfile } from '../modules/market'
+
 // 使用命名导入方式导入defaultProps和useCompanyProfile
 import { defaultProps, useCompanyProfile } from './CompanyProfile.ts'
 // 使用类型导入方式导入Props
@@ -125,5 +132,13 @@ const {
   formatUrl,
   tagType
 } = useCompanyProfile(props)
+
+// 修复tagType函数返回类型
+const getTagType = (relationship: string) => {
+  if (relationship.includes('控股') || relationship.includes('母公司') || relationship.includes('子公司')) return 'danger'
+  if (relationship.includes('参股')) return 'warning'
+  if (relationship.includes('关联')) return 'success'
+  return 'info'
+}
 
 </script>

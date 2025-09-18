@@ -1,55 +1,53 @@
 <script setup lang="ts">
-import { onMounted, ref, onBeforeUnmount } from 'vue'
-import * as echarts from 'echarts'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useBacktestStore } from '../stores/backtest'
+import { ElCard, ElRow, ElCol, ElDivider } from 'element-plus'
+import * as echarts from 'echarts'
 
 const store = useBacktestStore()
-const equityRef = ref<HTMLDivElement | null>(null)
-const ddRef = ref<HTMLDivElement | null>(null)
-const distRef = ref<HTMLDivElement | null>(null)
-let eqChart: echarts.ECharts | null = null
-let ddChart: echarts.ECharts | null = null
-let distChart: echarts.ECharts | null = null
+const chartRef = ref<HTMLElement | null>(null)
+const chart = ref<echarts.ECharts | null>(null)
+const ddRef = ref<HTMLElement | null>(null)
+const ddChart = ref<echarts.ECharts | null>(null)
+const distRef = ref<HTMLElement | null>(null)
+const distChart = ref<echarts.ECharts | null>(null)
+
+const res = computed(() => store.result)
+const dates = computed(() => res.value?.equity.map(e => e.t) || [])
+const eq = computed(() => res.value?.equity.map(e => e.equity) || [])
+const dd = computed(() => res.value?.equity.map(e => e.dd) || [])
+const metrics = computed(() => res.value?.metrics)
+
+const returns = computed(() => res.value?.trades.map(t => t.ret) || [])
 
 function render() {
-  const res = store.result
-  if (!res) return
-  const dates = res.equity.map(e => e.t)
-  const eq = res.equity.map(e => e.equity)
-  const dd = res.equity.map(e => e.dd)
+  if (!res.value) return
 
-  if (equityRef.value && !eqChart) eqChart = echarts.init(equityRef.value)
-  eqChart?.setOption({
+  if (chartRef.value && !chart.value) chart.value = echarts.init(chartRef.value)
+  chart.value?.setOption({
     animation: false,
     tooltip: { trigger: 'axis' },
-    xAxis: { type: 'category', data: dates },
+    xAxis: { type: 'category', data: dates.value },
     yAxis: { type: 'value' },
     dataZoom: [{ type: 'inside' }, { type: 'slider' }],
-    series: [{ type: 'line', data: eq, name: 'Equity', smooth: true, showSymbol: false }],
+    series: [
+      { type: 'line', data: eq.value, name: 'Equity', smooth: true, showSymbol: false },
+      { type: 'line', data: dd.value, name: 'Drawdown', smooth: true, showSymbol: false, lineStyle: { color: '#ef4444' } },
+    ],
   })
 
-  if (ddRef.value && !ddChart) ddChart = echarts.init(ddRef.value)
-  ddChart?.setOption({
-    animation: false,
-    tooltip: { trigger: 'axis' },
-    xAxis: { type: 'category', data: dates },
-    yAxis: { type: 'value', axisLabel: { formatter: (v: number) => `${(-v*100).toFixed(0)}%` } },
-    series: [{ type: 'line', data: dd, name: 'Drawdown', smooth: true, showSymbol: false, lineStyle: { color: '#ef4444' } }],
-  })
-
-  const returns = res.trades.map(t => t.ret)
   const bins = 20
-  const minR = Math.min(...returns, -0.2)
-  const maxR = Math.max(...returns, 0.2)
+  const minR = Math.min(...returns.value, -0.2)
+  const maxR = Math.max(...returns.value, 0.2)
   const width = (maxR - minR) / bins
   const hist = Array.from({ length: bins }, () => 0)
-  for (const r of returns) {
+  for (const r of returns.value) {
     const idx = Math.min(bins - 1, Math.max(0, Math.floor((r - minR) / width)))
     hist[idx]++
   }
   const labels = Array.from({ length: bins }, (_, i) => `${((minR + i*width)*100).toFixed(1)}%`)
-  if (distRef.value && !distChart) distChart = echarts.init(distRef.value)
-  distChart?.setOption({
+  if (distRef.value && !distChart.value) distChart.value = echarts.init(distRef.value)
+  distChart.value?.setOption({
     animation: false,
     tooltip: { trigger: 'axis' },
     xAxis: { type: 'category', data: labels },
@@ -59,7 +57,9 @@ function render() {
 }
 
 function resize() {
-  eqChart?.resize(); ddChart?.resize(); distChart?.resize()
+  chart.value?.resize()
+  ddChart.value?.resize()
+  distChart.value?.resize()
 }
 
 onMounted(() => {
@@ -69,27 +69,27 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', resize)
-  if (eqChart) { eqChart.dispose(); eqChart = null }
-  if (ddChart) { ddChart.dispose(); ddChart = null }
-  if (distChart) { distChart.dispose(); distChart = null }
+  if (chart.value) { chart.value.dispose(); chart.value = null }
+  if (ddChart.value) { ddChart.value.dispose(); ddChart.value = null }
+  if (distChart.value) { distChart.value.dispose(); distChart.value = null }
 })
 </script>
 
 <template>
   <div class="page">
     <h2>回测结果</h2>
-    <div v-if="!store.result" class="empty">暂无结果，请先在“回测配置”运行回测。</div>
+    <div v-if="!store.result" class="empty">暂无结果，请先在"回测配置"运行回测。</div>
     <template v-else>
       <div class="metrics">
-        <div class="m-item"><div class="k">年化收益</div><div class="v">{{ store.result.metrics.annReturn }}%</div></div>
-        <div class="m-item"><div class="k">最大回撤</div><div class="v">{{ store.result.metrics.maxDD }}%</div></div>
-        <div class="m-item"><div class="k">夏普比率</div><div class="v">{{ store.result.metrics.sharpe }}</div></div>
-        <div class="m-item"><div class="k">胜率</div><div class="v">{{ store.result.metrics.winRate }}%</div></div>
+        <div class="m-item"><div class="k">年化收益</div><div class="v">{{ metrics?.annReturn }}%</div></div>
+        <div class="m-item"><div class="k">最大回撤</div><div class="v">{{ metrics?.maxDD }}%</div></div>
+        <div class="m-item"><div class="k">夏普比率</div><div class="v">{{ metrics?.sharpe }}</div></div>
+        <div class="m-item"><div class="k">胜率</div><div class="v">{{ metrics?.winRate }}%</div></div>
       </div>
       <div class="grid">
         <div class="card">
           <h3>收益曲线</h3>
-          <div ref="equityRef" class="chart"></div>
+          <div ref="chartRef" class="chart"></div>
         </div>
         <div class="card">
           <h3>回撤</h3>

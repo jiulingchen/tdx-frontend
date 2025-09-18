@@ -1,6 +1,6 @@
 // 市场状态管理入口文件
-export * from '../quoteStore'
-export * from '../barStore'
-export * from '../stockListStore'
-export * from '../companyProfileStore'
-export * from '../timeSharingStore'
+export * from '../../modules/market/quoteStore'
+export * from '../../modules/market/barStore'
+export * from '../../modules/market/stockListStore'
+export * from '../../modules/market/companyProfileStore'
+export * from '../../modules/market/timeSharingStore'

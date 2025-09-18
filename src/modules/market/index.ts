@@ -1,10 +1,22 @@
-import { extractSection } from '@/utils/companyProfileParser'
 import { extractRelatedSection } from './relatedCompanyParser'
 import { parseBasic } from './basicInfoParser'
 import { parseBusiness } from './businessInfoParser'
 import { parseIpo, parseIpoIsolated } from './ipoInfoParser'
 import { parseRelated } from './relatedCompanyParser'
 import type { ParsedProfile } from './companyProfile'
+
+/**
+ * 从文本内容中提取指定区间的部分
+ * @param content - 原始文本内容
+ * @param startPattern - 开始标记的正则模式
+ * @param endPattern - 结束标记的正则模式
+ * @returns 提取的内容，未找到时返回空字符串
+ */
+function extractSection(content: string, startPattern: string, endPattern: string): string {
+  const re = new RegExp(`${startPattern}\\s*\n([\\s\\S]*?)(?=\\n${endPattern}|$)`, 'm')
+  const match = content.match(re)
+  return match ? match[1].trim() : ''
+}
 
 export function parseCompanyProfileContent(content: string): ParsedProfile {
   const EMPTY_BASIC = {
@@ -111,14 +123,13 @@ export function parseCompanyProfileContent(content: string): ParsedProfile {
   // 仅"发行上市"使用独立方法解析（隔离归一化与兜底）
   const ipo = parseIpoIsolated(sec2, normalizedContent)
 
-  // 关联企业：先解析截取片段，若为空再用全文兜底
+  // 先使用【4.关联企业】片段解析，若为空则用全文兜底
   let related = parseRelated(sec4)
   if (!related || related.length === 0) {
     related = parseRelated(normalizedContent)
   }
 
-  const result = { basic, business, ipo, related }
-  return result
+  return { basic, business, ipo, related }
 }
 
 // 市场模块入口文件

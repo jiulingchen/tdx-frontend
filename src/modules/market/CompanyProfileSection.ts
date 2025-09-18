@@ -1,4 +1,4 @@
-import CompanyProfile from '../CompanyProfile.vue'
+import CompanyProfile from '../../components/CompanyProfile.vue'
 
 export interface Props {
   symbol?: string

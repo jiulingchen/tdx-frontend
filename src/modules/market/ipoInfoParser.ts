@@ -151,7 +151,7 @@ export function parseIpo(section: string): IpoInfo {
   
   
   // 提取发行量信息
-  const issueVolumeRaw = data['发行量(股)'] || data['发行量'] || ''
+  const issueVolumeRaw = data['首发发行量(股)'] || data['发行量(股)'] || data['发行量'] || ''
   const issueVolumeInfo = extractShares(issueVolumeRaw)
   
   // 提取发行总市值信息
@@ -174,8 +174,8 @@ export function parseIpo(section: string): IpoInfo {
     // 价格信息
     firstOpen: normalizeNumber(data['上市首日开盘价(元)'] || data['上市首日开盘价'] || ''),
     firstClose: normalizeNumber(data['上市首日收盘价(元)'] || data['上市首日收盘价'] || ''),
-    issuePrice: normalizeNumber(data['每股发行价(元)'] || data['每股发行价'] || ''),
-    faceValue: normalizeNumber(data['每股面值(元)'] || data['每股面值'] || ''),
+    issuePrice: normalizeNumber(data['首发每股发行价(元)'] || data['每股发行价(元)'] || data['每股发行价'] || ''),
+    faceValue: normalizeNumber(data['首发每股面值(元)'] || data['每股面值(元)'] || data['每股面值'] || ''),
     
     // 发行信息
     method: data['发行方式'] || '',

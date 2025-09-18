@@ -50,55 +50,13 @@ async function initializeApp() {
     await initLocale()
     // console.log('✅ i18n initialized successfully')
     
-    // 预加载常用路由的翻译
-    const { preloadCommonRoutes } = await import('./router/guards')
-    await preloadCommonRoutes()
-    // console.log('✅ Common routes preloaded successfully')
-    
-    // 挂载应用
+    // Mount the app
     app.mount('#app')
     // console.log('✅ App mounted successfully')
-    
   } catch (error) {
-    // console.error('❌ Failed to initialize app:', error)
-    // 即使初始化失败也要挂载应用
-    app.mount('#app')
+    console.error('❌ Failed to initialize app:', error)
   }
 }
 
-// Set up global error handler
-app.config.errorHandler = (error: any, instance: any, info: any) => {
-  // console.error('Global error:', error, info)
-  
-  // Send to Sentry
-  if (import.meta.env.PROD) {
-    import('./utils/sentry').then(({ captureError }) => {
-      captureError(error as Error, {
-        component: instance?.$options?.name || 'Unknown',
-        info,
-        url: window.location.href
-      })
-    })
-  }
-}
-
-// Set up unhandled rejection handler
-window.addEventListener('unhandledrejection', (event) => {
-  // console.error('Unhandled promise rejection:', event.reason)
-  
-  // Send to Sentry
-  if (import.meta.env.PROD) {
-    import('./utils/sentry').then(({ captureError }) => {
-      captureError(new Error(event.reason), {
-        type: 'unhandledrejection',
-        url: window.location.href
-      })
-    })
-  }
-  
-  // Prevent default browser behavior
-  event.preventDefault()
-})
-
-// 启动应用
+// Start the app
 initializeApp()
