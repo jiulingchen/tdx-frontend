@@ -1,0 +1,2 @@
+export { default as LatestReminder } from '@/components/Market/LatestReminder/LatestReminder.vue'
+export type { default as LatestReminderProps } from '@/components/Market/LatestReminder/LatestReminder.vue' 

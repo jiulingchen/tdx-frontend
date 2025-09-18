@@ -1,0 +1,2 @@
+export { default as InstitutionalHoldings } from '@/components/Market/InstitutionalHoldings/InstitutionalHoldings.vue'
+export type { default as InstitutionalHoldingsProps } from '@/components/Market/InstitutionalHoldings/InstitutionalHoldings.vue' 

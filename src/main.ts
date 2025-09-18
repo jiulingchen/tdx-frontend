@@ -7,7 +7,6 @@ import 'element-plus/theme-chalk/dark/css-vars.css'
 import App from './App.vue'
 import { router } from './router'
 import { i18n, initLocale } from './i18n'
-import { initSentry } from './utils/sentry'
 import { performanceMonitor } from './utils/performance'
 
 const app = createApp(App)
@@ -25,14 +24,21 @@ app.use(i18n)
 // Initialize router
 app.use(router)
 
-// Initialize Sentry with enhanced configuration
-initSentry(app, {
-  environment: import.meta.env.MODE,
-  release: import.meta.env.VITE_APP_VERSION || '1.0.0',
-  enablePerformanceMonitoring: true,
-  enableWebVitals: true,
-  tracesSampleRate: import.meta.env.MODE === 'production' ? 0.1 : 1.0
-})
+// Initialize Sentry with enhanced configuration (only in production)
+if (import.meta.env.PROD) {
+  // Dynamic import to avoid bundling Sentry in dev
+  import('./utils/sentry').then(({ initSentry }) => {
+    initSentry(app, {
+      environment: import.meta.env.MODE,
+      release: import.meta.env.VITE_APP_VERSION || '1.0.0',
+      enablePerformanceMonitoring: true,
+      enableWebVitals: true,
+      tracesSampleRate: import.meta.env.MODE === 'production' ? 0.1 : 1.0
+    })
+  }).catch(() => {
+    // noop
+  })
+}
 
 // Initialize performance monitoring
 performanceMonitor.startAutoMonitoring()

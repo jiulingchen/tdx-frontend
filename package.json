@@ -31,7 +31,7 @@
   },
   "dependencies": {
     "@sentry/tracing": "^7.120.4",
-    "@sentry/vue": "^10.7.0",
+    "@sentry/vue": "^7.120.4",
     "axios": "^1.11.0",
     "echarts": "^6.0.0",
     "element-plus": "^2.11.1",
@@ -43,8 +43,8 @@
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^19.8.1",
-    "@typescript-eslint/eslint-plugin": "^6.21.0",
-    "@typescript-eslint/parser": "^6.21.0",
+    "@typescript-eslint/eslint-plugin": "^8.8.0",
+    "@typescript-eslint/parser": "^8.8.0",
     "@vitejs/plugin-vue": "5.1.4",
     "@vitest/coverage-v8": "2.0.5",
     "@vue/test-utils": "^2.4.6",
@@ -63,7 +63,7 @@
     "prettier": "^3.6.2",
     "rollup-plugin-visualizer": "5.12.0",
     "stylelint": "^16.23.1",
-    "stylelint-config-prettier": "^9.0.5",
+
     "stylelint-config-standard-scss": "^14.0.0",
     "tsx": "^4.20.5",
     "typescript": "~5.8.3",

@@ -18,12 +18,20 @@ export default defineConfig(({ mode }) => {
     )
   }
 
+  const isDev = mode === 'development'
+
+  const alias = [
+    { find: '@', replacement: resolve(__dirname, 'src') },
+  ] as { find: string | RegExp; replacement: string }[]
+
+  if (isDev) {
+    alias.push({ find: /^@sentry(.*)$/, replacement: resolve(__dirname, 'src/utils/sentry/empty.ts') })
+  }
+
   return {
     plugins,
     resolve: {
-      alias: {
-        '@': resolve(__dirname, 'src'),
-      },
+      alias,
     },
     server: {
       proxy: {

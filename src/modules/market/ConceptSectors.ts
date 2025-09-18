@@ -1,0 +1,2 @@
+export { default as ConceptSectors } from '@/components/Market/ConceptSectors/ConceptSectors.vue'
+export type { default as ConceptSectorsProps } from '@/components/Market/ConceptSectors/ConceptSectors.vue' 
