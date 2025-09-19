@@ -15,6 +15,12 @@ export const marketApi = {
     if (limit) params.limit = limit
     return http.get(`/api/market/list`, { params })
   },
+  getLatestTips(symbol: string, market: 'SH' | 'SZ') {
+    return http.get(`/api/market/latest-tips`, { params: { symbol, market } })
+  },
+  getCompanyProfile(symbol: string, market: 'SH' | 'SZ') {
+    return http.get(`/api/market/company-profile`, { params: { symbol, market } })
+  },
   getMarketOverview() {
     // 使用Promise.all同时获取深市和沪市数据，提高性能
     return Promise.all([

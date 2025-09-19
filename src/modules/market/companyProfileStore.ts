@@ -1,7 +1,7 @@
 // 公司基本信息状态管理
 import { defineStore } from 'pinia'
-import { requestWithRetry } from '../../api'
 import { marketCache } from '../../utils/cache'
+import { marketApi } from './marketApi'
 
 export interface CompanyProfileState {
   // 公司信息
@@ -54,20 +54,25 @@ export const useCompanyProfileStore = defineStore('companyProfile', {
         //   return cached
         // }
 
-        const profile = await requestWithRetry<any>({
-          url: '/api/market/company-profile',  // 修复URL，移除重复的/api前缀
-          method: 'GET',
-          params: { symbol, market }
-        })
-
-        this.companyProfiles[symbol] = profile
+        // 使用marketApi获取公司概况数据
+        const response = await marketApi.getCompanyProfile(symbol, market)
+        
+        // 处理响应数据
+        let profileData = null;
+        if (response && response.data) {
+          profileData = response.data;
+        } else if (response) {
+          profileData = response;
+        }
+        
+        this.companyProfiles[symbol] = profileData
         
         // 缓存30分钟
         // marketCache.set(cacheKey, profile, 1800000)
 
         // 清除错误
         this.errors.companyProfile = null
-        return profile
+        return profileData
       } catch (error: any) {
         // 检查是否是取消的请求，如果是则不显示错误
         if (error?.code === 'ERR_CANCELED' || (error?.message && error.message.includes('canceled'))) {
@@ -99,9 +104,6 @@ export const useCompanyProfileStore = defineStore('companyProfile', {
       this.errors = {
         companyProfile: null
       }
-
-      // 清除缓存
-      marketCache.clear()
     },
 
     // 错误管理

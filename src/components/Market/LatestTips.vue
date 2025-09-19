@@ -211,7 +211,7 @@ import LatestReminder from './LatestReminder/LatestReminder.vue'
 import InstitutionalHoldings from './InstitutionalHoldings/InstitutionalHoldings.vue'
 import ConceptSectors from './ConceptSectors/ConceptSectors.vue'
 import RiskWarning from './RiskWarning/RiskWarning.vue'
-import { marketApi } from '@/modules/market'
+import { useLatestTipsStore } from '@/modules/market/latestTipsStore'
 import { useCompanyProfile } from '../CompanyProfile'
 
 const props = defineProps<{
@@ -222,133 +222,189 @@ const props = defineProps<{
 // 使用公司信息组合函数
 const { basicInfo, refresh: refreshCompanyProfile } = useCompanyProfile(props)
 
+// 使用最新的独立store
+const latestTipsStore = useLatestTipsStore()
+
 // 状态管理
-const activeTab = ref('latestTips')
+const activeTab = ref('latest-tips')
 const activeCollapseItems = ref<number[]>([])
 const loading = ref(false)
-const tipsData = ref<any[]>([])
 
-// 最新提醒数据
-const latestReminderData = ref<any | null>(null)
-const latestReminderImportance = ref<string>('high')
-const latestReminderDate = ref<string>('')
-const latestReminderSource = ref<string>('')
-const latestReminderOriginal = ref<string>('')
-
-// 机构持股数据
-const institutionalHoldingsData = ref<any | null>(null)
-const institutionalHoldingsImportance = ref<string>('high')
-const institutionalHoldingsDate = ref<string>('')
-const institutionalHoldingsSource = ref<string>('')
-const institutionalHoldingsOriginal = ref<string>('')
-
-// 概念板块数据
-const conceptSectorsData = ref<any | null>(null)
-const conceptSectorsImportance = ref<string>('high')
-const conceptSectorsDate = ref<string>('')
-const conceptSectorsSource = ref<string>('')
-const conceptSectorsOriginal = ref<string>('')
-
-// 风险提示数据
-const riskWarningData = ref<any | null>(null)
-const riskWarningImportance = ref<string>('high')
-const riskWarningDate = ref<string>('')
-const riskWarningSource = ref<string>('')
-const riskWarningOriginal = ref<string>('')
-
-// 计算属性 - 判断是否有结构化数据
-const hasLatestReminder = computed(() => latestReminderData.value !== null)
-const hasInstitutionalHoldings = computed(() => institutionalHoldingsData.value !== null)
-const hasConceptSectors = computed(() => conceptSectorsData.value !== null)
-const hasRiskWarning = computed(() => riskWarningData.value !== null)
-
-const hasStructuredTips = computed(() => {
-  return !!(latestReminderData.value || institutionalHoldingsData.value || conceptSectorsData.value || riskWarningData.value)
+// 从 store 中获取当前股票的最新提示数据
+const getCurrentTips = computed(() => {
+  return props.symbol ? latestTipsStore.getLatestTips(props.symbol) : null
 })
 
-// 处理标签页切换
-const handleTabChange = (tabName: string) => {
-  // 可以在这里添加特定标签页的逻辑
-}
+// 最新提醒数据
+const latestReminderData = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.latestReminder?.data || null
+})
+
+const latestReminderImportance = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.latestReminder?.importance || 'medium'
+})
+
+const latestReminderDate = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.latestReminder?.date || ''
+})
+
+const latestReminderSource = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.latestReminder?.source || ''
+})
+
+const latestReminderOriginal = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.latestReminder?.originalContent || ''
+})
+
+// 机构持股变化数据
+const institutionalHoldingsData = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.institutionalHoldings?.data || null
+})
+
+const institutionalHoldingsImportance = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.institutionalHoldings?.importance || 'medium'
+})
+
+const institutionalHoldingsDate = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.institutionalHoldings?.date || ''
+})
+
+const institutionalHoldingsSource = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.institutionalHoldings?.source || ''
+})
+
+const institutionalHoldingsOriginal = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.institutionalHoldings?.originalContent || ''
+})
+
+// 概念板块数据
+const conceptSectorsData = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.conceptSectors?.data || null
+})
+
+const conceptSectorsImportance = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.conceptSectors?.importance || 'medium'
+})
+
+const conceptSectorsDate = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.conceptSectors?.date || ''
+})
+
+const conceptSectorsSource = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.conceptSectors?.source || ''
+})
+
+const conceptSectorsOriginal = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.conceptSectors?.originalContent || ''
+})
+
+// 风险提示数据
+const riskWarningData = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.riskWarning?.data || null
+})
+
+const riskWarningImportance = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.riskWarning?.importance || 'medium'
+})
+
+const riskWarningDate = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.riskWarning?.date || ''
+})
+
+const riskWarningSource = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.riskWarning?.source || ''
+})
+
+const riskWarningOriginal = computed(() => {
+  const tips = getCurrentTips.value
+  return tips?.riskWarning?.originalContent || ''
+})
+
+// 其他提示数据（非结构化）
+const tipsData = computed(() => {
+  const tips = getCurrentTips.value
+  const rawTips = tips?.tips || tips?.latestTips || []
+  return Array.isArray(rawTips) ? rawTips : []
+})
+
+// 计算属性：判断各模块是否有有效数据
+const hasLatestReminder = computed(() => {
+  const data = latestReminderData.value
+  return !!(data && (
+    data.indicatorsTable ||
+    data.metricsSummary ||
+    data.latestEvents ||
+    data.additionalTables
+  ))
+})
+
+const hasInstitutionalHoldings = computed(() => {
+  const data = institutionalHoldingsData.value
+  return !!(data && (
+    data.headers ||
+    data.rows ||
+    data.summary ||
+    data.trends
+  ))
+})
+
+const hasConceptSectors = computed(() => {
+  const data = conceptSectorsData.value
+  return !!(data && (
+    data.headers ||
+    data.rows ||
+    data.summary ||
+    data.hotConcepts ||
+    data.trends
+  ))
+})
+
+const hasRiskWarning = computed(() => {
+  const data = riskWarningData.value
+  return !!(data && (
+    data.content ||
+    data.categories ||
+    data.indicators ||
+    data.summary ||
+    data.reminders
+  ))
+})
+
+const hasStructuredTips = computed(() => {
+  return hasLatestReminder.value || 
+         hasInstitutionalHoldings.value || 
+         hasConceptSectors.value || 
+         hasRiskWarning.value
+})
 
 // 获取最新提示数据
 const fetchLatestTips = async () => {
   if (!props.symbol || !props.market) return
   
-  loading.value = true
   try {
-    // 调用实际的API获取最新提示数据
-    const resp: any = await marketApi.getLatestTips(props.symbol, props.market)
-    console.log('LatestTips API Response:', resp);
-
-    // 清空旧数据
-    latestReminderData.value = null
-    institutionalHoldingsData.value = null
-    conceptSectorsData.value = null
-    riskWarningData.value = null
-
-    // 最新提醒
-    const lr = resp?.latestReminder || resp?.latest_tip || null
-    if (lr) {
-      console.log('Latest Reminder Data:', lr);
-      latestReminderData.value = lr?.data ?? lr
-      latestReminderImportance.value = lr?.importance ?? 'high'
-      latestReminderDate.value = lr?.date ?? ''
-      latestReminderSource.value = lr?.source ?? ''
-      latestReminderOriginal.value = lr?.originalContent ?? ''
-    }
-
-    // 机构持股
-    const ih = resp?.institutionalHoldings || resp?.institution_holdings || null
-    if (ih) {
-      console.log('Institutional Holdings Data:', ih);
-      institutionalHoldingsData.value = ih?.data ?? ih
-      institutionalHoldingsImportance.value = ih?.importance ?? 'high'
-      institutionalHoldingsDate.value = ih?.date ?? ''
-      institutionalHoldingsSource.value = ih?.source ?? ''
-      institutionalHoldingsOriginal.value = ih?.originalContent ?? ''
-    }
-
-    // 概念板块
-    const cs = resp?.conceptSectors || resp?.concepts || null
-    if (cs) {
-      console.log('Concept Sectors Data:', cs);
-      conceptSectorsData.value = cs?.data ?? cs
-      conceptSectorsImportance.value = cs?.importance ?? 'high'
-      conceptSectorsDate.value = cs?.date ?? ''
-      conceptSectorsSource.value = cs?.source ?? ''
-      conceptSectorsOriginal.value = cs?.originalContent ?? ''
-    }
-
-    // 风险提示
-    const rw = resp?.riskWarning || resp?.risk || null
-    if (rw) {
-      console.log('Risk Warning Data:', rw);
-      riskWarningData.value = rw?.data ?? rw
-      riskWarningImportance.value = rw?.importance ?? 'high'
-      riskWarningDate.value = rw?.date ?? ''
-      riskWarningSource.value = rw?.source ?? ''
-      riskWarningOriginal.value = rw?.originalContent ?? ''
-    }
-
-    // 纯文本/列表型提示作为回退显示
-    const tips = resp?.tips || resp?.latestTips || Array.isArray(resp) ? resp : []
-    tipsData.value = Array.isArray(tips) ? tips : []
-    
-    console.log('Computed Properties:', {
-      hasLatestReminder: hasLatestReminder.value,
-      hasInstitutionalHoldings: hasInstitutionalHoldings.value,
-      hasConceptSectors: hasConceptSectors.value,
-      hasRiskWarning: hasRiskWarning.value,
-      hasStructuredTips: hasStructuredTips.value
-    });
+    loading.value = true
+    await latestTipsStore.fetchLatestTips(props.symbol, props.market)
   } catch (error) {
     console.error('获取最新提示数据失败:', error)
-    latestReminderData.value = null
-    institutionalHoldingsData.value = null
-    conceptSectorsData.value = null
-    riskWarningData.value = null
-    tipsData.value = []
   } finally {
     loading.value = false
   }
@@ -362,18 +418,31 @@ const refresh = () => {
   }
 }
 
-// 监听symbol和market变化
-watch(() => [props.symbol, props.market], () => {
-  if (props.symbol && props.market) {
+// 处理标签页切换
+const handleTabChange = (tabName: string) => {
+  if (tabName === 'latest-tips') {
     fetchLatestTips()
-    refreshCompanyProfile()
+  }
+}
+
+// 监听股票代码和市场变化
+watch(() => [props.symbol, props.market], ([newSymbol, newMarket], [oldSymbol, oldMarket]) => {
+  if (newSymbol !== oldSymbol || newMarket !== oldMarket) {
+    if (activeTab.value === 'latest-tips' && props.symbol && props.market) {
+      fetchLatestTips()
+    }
+    if (props.symbol && props.market) {
+      refreshCompanyProfile()
+    }
   }
 })
 
-// 组件挂载时初始化
+// 组件挂载时获取数据
 onMounted(() => {
-  if (props.symbol && props.market) {
+  if (activeTab.value === 'latest-tips' && props.symbol && props.market) {
     fetchLatestTips()
+  }
+  if (props.symbol && props.market) {
     refreshCompanyProfile()
   }
 })
