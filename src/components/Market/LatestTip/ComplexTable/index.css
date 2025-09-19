@@ -1,0 +1,12 @@
+.latest-tip-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .latest-tip-container {
+    gap: 20px;
+  }
+}

@@ -33,47 +33,30 @@
     </template>
 
     <div class="card-content">
-      <!-- 调试信息 -->
-      <div v-if="debugMode" class="debug-info">
-        <h4>调试信息</h4>
-        <p>Props:</p>
-        <pre>{{ JSON.stringify({ data, importance, date, source, originalContent }, null, 2) }}</pre>
-        <p>Has Structured Data: {{ hasStructuredData }}</p>
-        <p>Has Any Data: {{ hasAnyData }}</p>
-      </div>
-      
-      <div class="reminder-sections">
-        <!-- 结构化数据展示 -->
-        <div class="reminder-section" v-if="hasStructuredData">
-          <div class="section-header">
-            <div class="section-header-content">
-              <el-icon class="section-icon"><InfoFilled /></el-icon>
-              <h4 class="section-title">提醒详情</h4>
-            </div>
-          </div>
-          <div class="section-content">
-            <ComplexTable :data="data" />
-          </div>
+      <!-- 结构化数据展示 -->
+      <div class="reminder-section" v-if="hasStructuredData">
+        <div class="section-content">
+          <ComplexTable :data="data" />
         </div>
+      </div>
 
-        <!-- 空状态 -->
-        <div v-if="!hasStructuredData" class="empty-state">
-          <div class="empty-content">
-            <div class="empty-graphic">
-              <el-icon class="empty-icon"><Bell /></el-icon>
-            </div>
-            <h4 class="empty-title">暂无最新提醒</h4>
-            <p class="empty-description">当前没有重要的市场或公司提醒信息</p>
-            <el-button 
-              v-if="source" 
-              type="primary" 
-              size="small" 
-              @click="$emit('refresh')"
-              round
-            >
-              刷新数据
-            </el-button>
+      <!-- 空状态 -->
+      <div v-else class="empty-state">
+        <div class="empty-content">
+          <div class="empty-graphic">
+            <el-icon class="empty-icon"><Bell /></el-icon>
           </div>
+          <h4 class="empty-title">暂无最新提醒</h4>
+          <p class="empty-description">当前没有重要的市场或公司提醒信息</p>
+          <el-button 
+            v-if="source" 
+            type="primary" 
+            size="small" 
+            @click="$emit('refresh')"
+            round
+          >
+            刷新数据
+          </el-button>
         </div>
       </div>
     </div>
@@ -81,8 +64,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { Bell, InfoFilled } from '@element-plus/icons-vue'
+import { computed } from 'vue'
+import { Bell } from '@element-plus/icons-vue'
 import ComplexTable from '../LatestTip/ComplexTable.vue'
 import type { LatestReminderData } from '@/modules/market/latestReminderParser'
 
@@ -91,23 +74,18 @@ interface Props {
   importance?: string
   date?: string
   source?: string
-  originalContent?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
   data: undefined,
   importance: 'high',
   date: '',
-  source: '',
-  originalContent: ''
+  source: ''
 })
 
 const emit = defineEmits<{
   (e: 'refresh'): void
 }>()
-
-// 调试模式
-const debugMode = ref(false)
 
 // 计算属性
 const hasStructuredData = computed(() => {
@@ -116,7 +94,9 @@ const hasStructuredData = computed(() => {
   return (
     (props.data.indicatorsTable && 
      props.data.indicatorsTable.headers && 
-     props.data.indicatorsTable.headers.length > 0) ||
+     props.data.indicatorsTable.headers.length > 0 &&
+     props.data.indicatorsTable.rows &&
+     props.data.indicatorsTable.rows.length > 0) ||
     (props.data.metricsSummary && props.data.metricsSummary.length > 0) ||
     (props.data.latestEvents && (
       (props.data.latestEvents.announcements && props.data.latestEvents.announcements.length > 0) ||
@@ -149,10 +129,21 @@ const getImportanceText = (importance: string) => {
 const formatDate = (d: any) => {
   try {
     const date = new Date(d)
+    // 检查日期是否有效
+    if (isNaN(date.getTime())) {
+      return String(d)
+    }
+    
+    // 获取完整的日期和时间信息
     const y = date.getFullYear()
     const m = String(date.getMonth() + 1).padStart(2, '0')
     const day = String(date.getDate()).padStart(2, '0')
-    return `${y}-${m}-${day}`
+    const hours = String(date.getHours()).padStart(2, '0')
+    const minutes = String(date.getMinutes()).padStart(2, '0')
+    const seconds = String(date.getSeconds()).padStart(2, '0')
+    
+    // 返回完整的时间格式 YYYY-MM-DD HH:mm:ss
+    return `${y}-${m}-${day} ${hours}:${minutes}:${seconds}`
   } catch (e) {
     return String(d)
   }
@@ -160,38 +151,15 @@ const formatDate = (d: any) => {
 </script>
 
 <style scoped>
-.debug-info {
-  background-color: #ffeeee;
-  border: 1px solid #ffcccc;
-  border-radius: 4px;
-  padding: 10px;
-  margin-bottom: 15px;
-}
-
-.debug-info h4 {
-  margin-top: 0;
-  color: #d00;
-}
-
-.debug-info pre {
-  background-color: #fff8f8;
-  padding: 8px;
-  border-radius: 4px;
-  overflow-x: auto;
-  font-size: 12px;
-  max-height: 200px;
-  overflow-y: auto;
-}
-
 .latest-reminder-card {
-  border-radius: 12px;
+  border-radius: 16px;
   border: none;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
   background: linear-gradient(145deg, #ffffff, #f8f9fa);
   position: relative;
   overflow: hidden;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .latest-reminder-card::before {
@@ -200,187 +168,194 @@ const formatDate = (d: any) => {
   top: 0;
   left: 0;
   right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #f56c6c, #e6a23c);
-  border-radius: 12px 12px 0 0;
+  height: 5px;
+  background: linear-gradient(90deg, #1a7f37, #0969da, #6b7280);
+  background-size: 200% 200%;
+  animation: gradientShift 3s ease infinite;
+  border-radius: 16px 16px 0 0;
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 .latest-reminder-card:hover {
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
-  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  transform: translateY(-4px);
 }
 
 .card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 24px;
-  background: linear-gradient(90deg, #fef0f0, #fdf6ec);
-  border-bottom: 1px solid #f0f2f5;
+  padding: 24px;
+  background: linear-gradient(90deg, #f8f9fa, #f1f3f4, #e9ecef);
+  border-bottom: 1px solid #e9ecef;
 }
 
 .header-left {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
 }
 
 .icon-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  background: linear-gradient(135deg, #f56c6c, #e6a23c);
-  border-radius: 12px;
-  box-shadow: 0 4px 8px rgba(245, 108, 108, 0.2);
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, #1a7f37, #0969da);
+  border-radius: 16px;
+  box-shadow: 0 6px 12px rgba(25, 118, 210, 0.25);
 }
 
 .header-icon {
-  font-size: 24px;
+  font-size: 28px;
   color: white;
 }
 
 .header-content {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .header-title {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
-  color: #303133;
+  color: #1a1a1a;
   margin: 0;
   line-height: 1.3;
+  letter-spacing: 0.5px;
 }
 
 .header-subtitle {
-  font-size: 14px;
-  color: #909399;
-  font-weight: 400;
+  font-size: 15px;
+  color: #666666;
+  font-weight: 500;
   line-height: 1.4;
 }
 
 .header-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 
 .importance-tag,
 .date-tag {
-  border-radius: 20px;
-  padding: 4px 12px;
-  font-weight: 500;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  border-radius: 24px;
+  padding: 6px 16px;
+  font-weight: 600;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.08);
+  letter-spacing: 0.5px;
+  border: none;
 }
 
 .card-content {
-  padding: 24px;
-}
-
-.reminder-sections {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  padding: 28px;
 }
 
 .reminder-section {
   background: #ffffff;
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 0;
-  border: 1px solid #e4e7ed;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  border: 1px solid #e9ecef;
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
   overflow: hidden;
+  margin-bottom: 28px;
+  position: relative;
+}
+
+.reminder-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #1a7f37, #0969da);
+}
+
+.reminder-section:last-child {
+  margin-bottom: 0;
 }
 
 .reminder-section:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  border-color: #dcdfe6;
-}
-
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px;
-  background: linear-gradient(90deg, #f5f7fa, #f0f2f5);
-}
-
-.section-header-content {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.section-icon {
-  font-size: 18px;
-  color: #409eff;
-  background: #ecf5ff;
-  padding: 6px;
-  border-radius: 6px;
-}
-
-.section-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-  margin: 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  transform: translateY(-3px);
+  border-color: #dee2e6;
 }
 
 .section-content {
-  padding: 20px;
-  color: #606266;
+  padding: 0;
+  color: #495057;
   line-height: 1.7;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .empty-state {
   text-align: center;
-  padding: 60px 20px;
-  background: #fafbfc;
-  border-radius: 12px;
-  border: 1px dashed #e4e7ed;
+  padding: 70px 24px;
+  background: linear-gradient(135deg, #f8f9fa, #f1f3f4);
+  border-radius: 16px;
+  border: 1px dashed #e9ecef;
+  transition: all 0.3s ease;
+}
+
+.empty-state:hover {
+  background: linear-gradient(135deg, #f1f3f4, #e9ecef);
+  transform: scale(1.01);
 }
 
 .empty-content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
 }
 
 .empty-graphic {
-  width: 80px;
-  height: 80px;
+  width: 90px;
+  height: 90px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #f0f2f5, #e4e7ed);
+  background: linear-gradient(135deg, #e9ecef, #dee2e6);
   border-radius: 50%;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
 }
 
 .empty-icon {
-  font-size: 36px;
-  color: #c0c4cc;
+  font-size: 40px;
+  color: #868e96;
 }
 
 .empty-title {
-  font-size: 20px;
-  color: #303133;
+  font-size: 22px;
+  color: #1a1a1a;
   margin: 0;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.5px;
 }
 
 .empty-description {
-  color: #909399;
+  color: #666666;
   margin: 0;
-  font-size: 15px;
-  max-width: 300px;
-  line-height: 1.5;
+  font-size: 16px;
+  max-width: 320px;
+  line-height: 1.6;
 }
 
 /* 响应式调整 */
@@ -388,8 +363,8 @@ const formatDate = (d: any) => {
   .card-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
-    padding: 16px 20px;
+    gap: 20px;
+    padding: 20px;
   }
   
   .header-right {
@@ -397,49 +372,56 @@ const formatDate = (d: any) => {
   }
   
   .header-title {
-    font-size: 18px;
-  }
-  
-  .header-subtitle {
-    font-size: 13px;
-  }
-  
-  .icon-wrapper {
-    width: 40px;
-    height: 40px;
-  }
-  
-  .header-icon {
     font-size: 20px;
   }
   
-  .reminder-sections {
-    gap: 20px;
+  .header-subtitle {
+    font-size: 14px;
   }
   
-  .section-header {
-    padding: 14px 16px;
+  .icon-wrapper {
+    width: 48px;
+    height: 48px;
   }
   
-  .section-title {
-    font-size: 15px;
+  .header-icon {
+    font-size: 24px;
   }
   
-  .section-content {
-    padding: 16px;
+  .importance-tag,
+  .date-tag {
+    padding: 4px 12px;
     font-size: 13px;
   }
   
+  .card-content {
+    padding: 20px;
+  }
+  
+  .section-content {
+    padding: 0;
+    font-size: 14px;
+  }
+  
   .empty-state {
-    padding: 40px 16px;
+    padding: 50px 20px;
   }
   
   .empty-title {
-    font-size: 18px;
+    font-size: 20px;
   }
   
   .empty-description {
-    font-size: 14px;
+    font-size: 15px;
+  }
+  
+  .empty-graphic {
+    width: 70px;
+    height: 70px;
+  }
+  
+  .empty-icon {
+    font-size: 32px;
   }
 }
 </style>

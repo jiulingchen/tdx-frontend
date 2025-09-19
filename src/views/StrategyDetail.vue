@@ -4,13 +4,9 @@ import { useRoute } from 'vue-router'
 import { strategyModuleApi as strategyApi } from '../modules/strategy'
 import type { StrategyInfo, StrategySignal } from '../modules/strategy/strategy'
 import DynamicParamsForm from '../components/DynamicParamsForm.vue'
-import { use } from 'echarts/core'
-import { CanvasRenderer } from 'echarts/renderers'
-import { LineChart, BarChart } from 'echarts/charts'
-import { GridComponent, TooltipComponent, DataZoomComponent, LegendComponent } from 'echarts/components'
-use([CanvasRenderer, LineChart, BarChart, GridComponent, TooltipComponent, DataZoomComponent, LegendComponent])
-import * as echarts from 'echarts/core'
+import echarts from '../utils/echarts'
 import { sanitizeFilename } from '../utils/security'
+import { useECharts } from '../composables/useECharts'
 
 const route = useRoute()
 const name = computed(() => String(route.params.name || ''))
@@ -26,8 +22,8 @@ const validateErrors = ref<string[]>([])
 // charts
 const timelineRef = ref<HTMLDivElement | null>(null)
 const distRef = ref<HTMLDivElement | null>(null)
-let timelineChart: echarts.ECharts | null = null
-let distChart: echarts.ECharts | null = null
+const timelineChart = useECharts(timelineRef)
+const distChart = useECharts(distRef)
 
 onMounted(async () => {
   loading.value = true
@@ -131,8 +127,7 @@ function renderCharts() {
   }
   const days = Array.from(byDay.keys()).sort()
   const counts = days.map(d => byDay.get(d) || 0)
-  if (timelineRef.value && !timelineChart) timelineChart = echarts.init(timelineRef.value)
-  timelineChart?.setOption({
+  timelineChart.value?.setOption({
     animation: false,
     tooltip: { trigger: 'axis' },
     xAxis: { type: 'category', data: days },
@@ -151,8 +146,7 @@ function renderCharts() {
     hist[idx]++
   }
   const labels = edges.slice(0, -1).map((e, i) => `${(e*100).toFixed(0)}-${(edges[i+1]*100).toFixed(0)}%`)
-  if (distRef.value && !distChart) distChart = echarts.init(distRef.value)
-  distChart?.setOption({
+  distChart.value?.setOption({
     animation: false,
     tooltip: { trigger: 'axis' },
     xAxis: { type: 'category', data: labels },
@@ -160,21 +154,6 @@ function renderCharts() {
     series: [{ type: 'line', data: hist, name: '置信度直方', smooth: true, showSymbol: false }],
   })
 }
-
-function resize() {
-  timelineChart?.resize()
-  distChart?.resize()
-}
-
-onMounted(() => {
-  window.addEventListener('resize', resize)
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', resize)
-  if (timelineChart) { timelineChart.dispose(); timelineChart = null }
-  if (distChart) { distChart.dispose(); distChart = null }
-})
 
 watch(signals, () => { renderCharts() })
 </script>

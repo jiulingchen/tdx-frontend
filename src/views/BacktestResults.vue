@@ -2,15 +2,15 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useBacktestStore } from '../stores/backtest'
 import { ElCard, ElRow, ElCol, ElDivider } from 'element-plus'
-import * as echarts from 'echarts'
+import echarts from '../utils/echarts'
 
 const store = useBacktestStore()
 const chartRef = ref<HTMLElement | null>(null)
-const chart = ref<echarts.ECharts | null>(null)
+const chart = ref<echarts.EChartsType | null>(null)
 const ddRef = ref<HTMLElement | null>(null)
-const ddChart = ref<echarts.ECharts | null>(null)
+const ddChart = ref<echarts.EChartsType | null>(null)
 const distRef = ref<HTMLElement | null>(null)
-const distChart = ref<echarts.ECharts | null>(null)
+const distChart = ref<echarts.EChartsType | null>(null)
 
 const res = computed(() => store.result)
 const dates = computed(() => res.value?.equity.map(e => e.t) || [])

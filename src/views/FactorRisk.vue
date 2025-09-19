@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, onBeforeUnmount } from 'vue'
-import * as echarts from 'echarts'
+import echarts from '../utils/echarts'
 
 interface HeatCell { row: string; col: string; value: number }
 
@@ -10,7 +10,7 @@ const heatmap = ref<HeatCell[]>([])
 const icSeries = ref<Array<{ t: string; ic: number }>>([])
 const corr = ref<number[][]>([])
 const varChart = ref<HTMLDivElement | null>(null)
-let varChartInstance: echarts.ECharts | null = null
+let varChartInstance: echarts.EChartsType | null = null
 
 const gen = () => {
   heatmap.value = []

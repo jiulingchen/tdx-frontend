@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import * as echarts from 'echarts'
+import echarts from '../utils/echarts'
 
 interface IntegrityMetric { key: string; value: number }
 interface LogItem { time: string; level: 'INFO'|'WARN'|'ERROR'; message: string; source?: string }

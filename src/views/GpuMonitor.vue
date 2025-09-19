@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import * as echarts from 'echarts'
+import echarts from '../utils/echarts'
 
 interface Gpu { id: string; name: string; util: number; mem: number; temp: number }
 interface Node { id: string; host: string; status: 'online'|'offline'; gpus: Gpu[]; queueLen: number; cpu: number; ram: number }
@@ -11,9 +11,9 @@ const tasks = ref<Task[]>([])
 const overviewChart = ref<HTMLDivElement | null>(null)
 const gpuTrendChart = ref<HTMLDivElement | null>(null)
 const queueChart = ref<HTMLDivElement | null>(null)
-let overviewChartInstance: echarts.ECharts | null = null
-let gpuTrendChartInstance: echarts.ECharts | null = null
-let queueChartInstance: echarts.ECharts | null = null
+let overviewChartInstance: echarts.EChartsType | null = null
+let gpuTrendChartInstance: echarts.EChartsType | null = null
+let queueChartInstance: echarts.EChartsType | null = null
 
 function genMock() {
   nodes.value = Array.from({ length: 4 }).map((_, i) => ({

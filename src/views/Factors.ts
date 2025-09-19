@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import * as echarts from 'echarts'
+import echarts from '../utils/echarts'
 import { factorModuleApi as factorApi } from '@/modules/factor'
 
 export function useFactors() {
