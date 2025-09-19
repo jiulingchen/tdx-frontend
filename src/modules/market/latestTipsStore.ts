@@ -56,6 +56,10 @@ export const useLatestTipsStore = defineStore('latestTips', {
             content = response.data.items[0].content || '';
           } else if (response.data.content) {
             content = response.data.content;
+          } else if (typeof response.data === 'string') {
+            content = response.data;
+          } else {
+            content = JSON.stringify(response.data);
           }
         } else if (response.items && response.items.length > 0) {
           content = response.items[0].content || '';
@@ -68,6 +72,10 @@ export const useLatestTipsStore = defineStore('latestTips', {
         } else if (response.content) {
           // 如果响应直接包含content字段
           content = response.content;
+        } else if (typeof response === 'string') {
+          content = response;
+        } else {
+          content = JSON.stringify(response);
         }
         
         // 清理内容中的特殊字符

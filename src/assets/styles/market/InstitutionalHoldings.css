@@ -1,0 +1,478 @@
+.institutional-holdings-card {
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.3s ease;
+}
+
+.institutional-holdings-card:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  background: linear-gradient(120deg, #f8f9ff, #f0f4ff);
+  border-bottom: 1px solid #e6ebf5;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-icon {
+  font-size: 28px;
+  color: #409eff;
+  background: rgba(64, 158, 255, 0.1);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.header-content .header-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #2d3d50;
+  letter-spacing: 0.5px;
+}
+
+.header-content .header-subtitle {
+  font-size: 14px;
+  color: #6b7b8f;
+  margin-top: 4px;
+}
+
+.header-right {
+  display: flex;
+  gap: 12px;
+}
+
+.importance-tag,
+.date-tag {
+  height: 24px;
+  line-height: 22px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.importance-tag {
+  background: linear-gradient(120deg, #ff6b6b, #ff8e8e);
+  border: none;
+  color: white;
+}
+
+.card-content {
+  padding: 24px;
+  background-color: #ffffff;
+}
+
+.holdings-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.holdings-section {
+  border: 1px solid #e6ebf5;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition: all 0.3s ease;
+  background: #ffffff;
+}
+
+.holdings-section:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  padding: 16px 20px;
+  background: linear-gradient(120deg, #f8faff, #f0f7ff);
+  border-bottom: 1px solid #e6ebf5;
+}
+
+.section-icon {
+  margin-right: 12px;
+  font-size: 20px;
+  color: #409eff;
+  background: rgba(64, 158, 255, 0.1);
+  border-radius: 6px;
+  padding: 6px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #2d3d50;
+}
+
+.section-content {
+  padding: 20px;
+}
+
+/* 表格样式 */
+.table-wrapper {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid #e6ebf5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.holdings-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.holdings-table th,
+.holdings-table td {
+  padding: 16px 20px;
+  text-align: left;
+  border-bottom: 1px solid #f0f4f9;
+}
+
+.holdings-table th {
+  background: linear-gradient(180deg, #f8fbff, #f0f6ff);
+  font-weight: 600;
+  color: #4a5a70;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 13px;
+}
+
+.holdings-table th:first-child {
+  border-top-left-radius: 12px;
+}
+
+.holdings-table th:last-child {
+  border-top-right-radius: 12px;
+}
+
+.holdings-table th.th-num {
+  text-align: right;
+}
+
+.holdings-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.holdings-table tbody tr:hover {
+  background-color: #f8fbff;
+  transition: background-color 0.2s ease;
+}
+
+.holdings-table td.kcol {
+  font-weight: 700;
+  color: #2d3d50;
+  white-space: nowrap;
+  position: sticky;
+  left: 0;
+  background: inherit;
+  z-index: 5;
+  border-right: 1px solid #f0f4f9;
+  font-size: 15px;
+}
+
+.holdings-table td.num {
+  text-align: right;
+  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+  font-weight: 500;
+}
+
+.holdings-table td.num-up {
+  color: #f56c6c;
+  font-weight: 700;
+}
+
+.holdings-table td.num-down {
+  color: #67c23a;
+  font-weight: 700;
+}
+
+.holdings-table td.cell-increase {
+  color: #f56c6c;
+  font-weight: 600;
+}
+
+.holdings-table td.cell-decrease {
+  color: #67c23a;
+  font-weight: 600;
+}
+
+.holdings-table td.cell-new {
+  color: #409eff;
+  font-weight: 600;
+}
+
+.holdings-table td.cell-exit {
+  color: #909399;
+  font-weight: 600;
+}
+
+/* 增强表格质感的细节 */
+.holdings-table th::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d9e4f5, transparent);
+}
+
+.holdings-table tr:not(:last-child) td {
+  box-shadow: 0 1px 0 #f0f4f9;
+}
+
+.holdings-table td:first-child {
+  padding-left: 24px;
+}
+
+.holdings-table td:last-child {
+  padding-right: 24px;
+}
+
+/* 数值变化动画效果 */
+@keyframes highlightIncrease {
+  0% { background-color: rgba(245, 108, 108, 0.1); }
+  100% { background-color: transparent; }
+}
+
+@keyframes highlightDecrease {
+  0% { background-color: rgba(103, 194, 58, 0.1); }
+  100% { background-color: transparent; }
+}
+
+.holdings-table td.num-up.animate {
+  animation: highlightIncrease 1s ease;
+}
+
+.holdings-table td.num-down.animate {
+  animation: highlightDecrease 1s ease;
+}
+
+/* 表格响应式优化 */
+@media (max-width: 768px) {
+  .holdings-table th,
+  .holdings-table td {
+    padding: 12px 16px;
+  }
+  
+  .holdings-table td:first-child {
+    padding-left: 16px;
+  }
+  
+  .holdings-table td:last-child {
+    padding-right: 16px;
+  }
+}
+
+/* 摘要网格 */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background: linear-gradient(120deg, #f8fbff, #f0f7ff);
+  border-radius: 10px;
+  border: 1px solid #e6ebf5;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  transition: all 0.3s ease;
+}
+
+.summary-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.summary-label {
+  font-size: 14px;
+  color: #6b7b8f;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.summary-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #2d3d50;
+}
+
+.summary-value.value-positive {
+  color: #f56c6c;
+}
+
+.summary-value.value-negative {
+  color: #67c23a;
+}
+
+.summary-value.value-neutral {
+  color: #2d3d50;
+}
+
+/* 趋势列表 */
+.trend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.trend-item {
+  padding: 18px;
+  border: 1px solid #e6ebf5;
+  border-radius: 10px;
+  background: #fafcff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  transition: all 0.3s ease;
+}
+
+.trend-item:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.trend-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.trend-period {
+  font-weight: 700;
+  color: #2d3d50;
+  font-size: 16px;
+}
+
+.trend-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.trend-detail {
+  font-size: 13px;
+  color: #6b7b8f;
+  background: linear-gradient(120deg, #f0f6ff, #e6f0ff);
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-weight: 500;
+  border: 1px solid #d9e4f5;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+  padding: 32px;
+  background: linear-gradient(120deg, #f8faff, #f0f7ff);
+  border-radius: 12px;
+  border: 1px dashed #d9e4f5;
+}
+
+.empty-content {
+  text-align: center;
+  max-width: 400px;
+}
+
+.empty-icon {
+  font-size: 64px;
+  color: #c0cde0;
+  margin-bottom: 20px;
+}
+
+.empty-title {
+  margin: 0 0 12px;
+  font-size: 20px;
+  color: #4a5a70;
+  font-weight: 600;
+}
+
+.empty-description {
+  margin: 0;
+  font-size: 16px;
+  color: #6b7b8f;
+  line-height: 1.6;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .card-header {
+    padding: 16px 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .header-content .header-title {
+    font-size: 18px;
+  }
+  
+  .header-right {
+    align-self: flex-end;
+  }
+  
+  .card-content {
+    padding: 16px;
+  }
+  
+  .holdings-sections {
+    gap: 24px;
+  }
+  
+  .section-header {
+    padding: 14px 16px;
+  }
+  
+  .section-title {
+    font-size: 16px;
+  }
+  
+  .section-content {
+    padding: 16px;
+  }
+  
+  .summary-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  
+  .summary-item {
+    padding: 16px;
+  }
+  
+  .summary-value {
+    font-size: 18px;
+  }
+  
+  .trend-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

@@ -14,12 +14,15 @@ InstitutionalHoldings 是一个独立的组件模块，专门用于展示"机构
 ## 组件结构
 ```
 InstitutionalHoldings/
-├── InstitutionalHoldings.vue    # 主组件
-├── index.ts                     # 导出文件
-└── README.md                    # 说明文档
+├── InstitutionalHoldings.vue              # 主组件（需要传入数据）
+├── StandaloneInstitutionalHoldings.vue    # 独立组件（内置模拟数据）
+├── index.ts                               # 导出文件
+└── README.md                              # 说明文档
 ```
 
 ## 使用方法
+
+### 方法一：使用主组件（需要传入数据）
 ```vue
 <template>
   <InstitutionalHoldings 
@@ -52,6 +55,17 @@ const holdingsData = {
     }
   ]
 }
+</script>
+```
+
+### 方法二：使用独立组件（内置模拟数据）
+```vue
+<template>
+  <StandaloneInstitutionalHoldings />
+</template>
+
+<script setup>
+import { StandaloneInstitutionalHoldings } from '@/components/Market/InstitutionalHoldings'
 </script>
 ```
 
@@ -91,3 +105,24 @@ interface HoldingsData {
 ## 依赖
 - Element Plus UI 组件库
 - Vue 3 Composition API
+
+## 数据解析器
+
+组件配套有专门的数据解析器，位于 `src/modules/market/institutionalHoldingsParser.ts`，可以将原始文本数据解析为组件所需的数据结构。
+
+解析器支持以下功能：
+- 解析包含报告日期、机构数量、累计持有股数等信息的文本数据
+- 构建摘要信息，如机构数量变化、最新持仓比例等
+- 生成趋势信息，显示不同时期的持股变化情况
+- 提供模拟数据支持，确保在没有真实数据时也能显示示例
+
+使用示例：
+```typescript
+import { parseInstitutionalHoldings } from '@/modules/market/institutionalHoldingsParser'
+
+const content = `报告日期                  2025-06-30    2025-03-31    2024-12-31
+机构数量(家)                    1670          1199          1680
+累计持有(股)                9.4747亿      9.5294亿      9.5972亿`
+
+const parsedData = parseInstitutionalHoldings(content)
+```

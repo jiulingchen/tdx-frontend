@@ -5,9 +5,10 @@
 
 import { parseLatestReminder } from './latestReminderParser'
 import { parseLatestReminderText } from './latestReminderTextParser'
-import type { InstitutionalHoldingsData } from '../components/Market/InstitutionalHoldings/InstitutionalHoldings.vue'
-import type { ConceptSectorsData } from '../components/Market/ConceptSectors/ConceptSectors.vue'
-import type { RiskWarningData } from '../components/Market/RiskWarning/RiskWarning.vue'
+import { parseInstitutionalHoldings as parseInstitutionalHoldingsData } from './institutionalHoldingsParser'
+import type { InstitutionalHoldingsData } from '../../components/Market/InstitutionalHoldings/InstitutionalHoldings.vue'
+import type { ConceptSectorsData } from '../../components/Market/ConceptSectors/ConceptSectors.vue'
+import type { RiskWarningData } from '../../components/Market/RiskWarning/RiskWarning.vue'
 
 // 定义LatestReminderData类型
 interface LatestReminderData {
@@ -91,7 +92,23 @@ function parseInstitutionalHoldings(rawData: any): InstitutionalHoldingsData | n
       result.trends = rawData.trends
     }
 
-    return result
+    // 如果没有任何数据，尝试从原始内容中解析
+    if (!result.headers?.length && !result.rows?.length && rawData.originalContent) {
+      const parsed = parseInstitutionalHoldingsData(rawData.originalContent);
+      if (parsed && (parsed.headers?.length || parsed.rows?.length)) {
+        return parsed;
+      }
+    }
+
+    // 如果没有任何数据，尝试从content字段中解析
+    if (!result.headers?.length && !result.rows?.length && rawData.content) {
+      const parsed = parseInstitutionalHoldingsData(rawData.content);
+      if (parsed && (parsed.headers?.length || parsed.rows?.length)) {
+        return parsed;
+      }
+    }
+
+    return result.headers?.length || result.rows?.length ? result : null
   } catch (error) {
     console.error('解析机构持股变化数据失败:', error)
     return null
@@ -243,6 +260,19 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
             result.latestReminder.data = convertedData;
           }
           
+          // 尝试从原始内容中解析机构持股数据
+          const parsedInstitutionalHoldings = parseInstitutionalHoldingsData(apiResponse.content);
+          if (parsedInstitutionalHoldings && 
+              (parsedInstitutionalHoldings.headers?.length || parsedInstitutionalHoldings.rows?.length)) {
+            result.institutionalHoldings = {
+              data: parsedInstitutionalHoldings,
+              importance: 'high',
+              date: '',
+              source: '',
+              originalContent: apiResponse.content
+            };
+          }
+          
           return result;
         }
       } else {
@@ -263,6 +293,19 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
           source: '',
           originalContent: contentData
         };
+        
+        // 尝试从原始内容中解析机构持股数据
+        const parsedInstitutionalHoldings = parseInstitutionalHoldingsData(contentData);
+        if (parsedInstitutionalHoldings && 
+            (parsedInstitutionalHoldings.headers?.length || parsedInstitutionalHoldings.rows?.length)) {
+          result.institutionalHoldings = {
+            data: parsedInstitutionalHoldings,
+            importance: 'high',
+            date: '',
+            source: '',
+            originalContent: contentData
+          };
+        }
         return result;
       }
     }
@@ -290,7 +333,15 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
     }
 
     // 解析机构持股变化数据
-    const holdingsKeys = ['institutionalHoldings', 'institutional_holdings', 'institutionalHolding'];
+    const holdingsKeys = [
+      'institutionalHoldings', 
+      'institutional_holdings', 
+      'institutionalHolding',
+      'holdingsChange',
+      'holdings_Change',
+      'majorHolders',
+      'shareholders'
+    ];
     for (const key of holdingsKeys) {
       if (contentData[key]) {
         const holdingsData = contentData[key];
@@ -358,6 +409,20 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
           source: '',
           originalContent: typeof contentData === 'string' ? contentData : JSON.stringify(contentData, null, 2)
         };
+        
+        // 尝试从原始内容中解析机构持股数据
+        const contentStr = typeof contentData === 'string' ? contentData : JSON.stringify(contentData, null, 2);
+        const parsedInstitutionalHoldings = parseInstitutionalHoldingsData(contentStr);
+        if (parsedInstitutionalHoldings && 
+            (parsedInstitutionalHoldings.headers?.length || parsedInstitutionalHoldings.rows?.length)) {
+          result.institutionalHoldings = {
+            data: parsedInstitutionalHoldings,
+            importance: 'high',
+            date: '',
+            source: '',
+            originalContent: contentStr
+          };
+        }
       }
     }
 
@@ -367,13 +432,30 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
     console.error('解析最新提示数据失败:', error);
     // 即使解析失败，也尝试将原始数据作为最新提醒显示
     try {
+      // 尝试从原始响应中解析机构持股数据
+      const contentStr = typeof apiResponse === 'string' ? apiResponse : JSON.stringify(apiResponse, null, 2);
+      const parsedInstitutionalHoldings = parseInstitutionalHoldingsData(contentStr);
+      
+      if (parsedInstitutionalHoldings && 
+          (parsedInstitutionalHoldings.headers?.length || parsedInstitutionalHoldings.rows?.length)) {
+        return {
+          institutionalHoldings: {
+            data: parsedInstitutionalHoldings,
+            importance: 'high',
+            date: '',
+            source: '',
+            originalContent: contentStr
+          }
+        };
+      }
+      
       return {
         latestReminder: {
           data: null,
           importance: 'medium',
           date: '',
           source: '',
-          originalContent: typeof apiResponse === 'string' ? apiResponse : JSON.stringify(apiResponse, null, 2)
+          originalContent: contentStr
         }
       };
     } catch (e) {

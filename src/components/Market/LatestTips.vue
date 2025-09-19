@@ -117,7 +117,15 @@
       <el-tab-pane label="机构持股" name="institutionalHoldings">
         <div class="institutional-holdings-content">
           <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="机构持股数据待实现" />
+          <InstitutionalHoldings 
+            :data="institutionalHoldingsData"
+            :importance="institutionalHoldingsImportance"
+            :date="institutionalHoldingsDate"
+            :source="institutionalHoldingsSource"
+            :original-content="institutionalHoldingsOriginal"
+            v-if="!loading"
+          />
+          <el-empty v-if="!institutionalHoldingsData && !loading" description="暂无机构持股数据" />
         </div>
       </el-tab-pane>
       
@@ -226,7 +234,7 @@ const { basicInfo, refresh: refreshCompanyProfile } = useCompanyProfile(props)
 const latestTipsStore = useLatestTipsStore()
 
 // 状态管理
-const activeTab = ref('latest-tips')
+const activeTab = ref('latestTips')
 const activeCollapseItems = ref<number[]>([])
 const loading = ref(false)
 
@@ -264,7 +272,15 @@ const latestReminderOriginal = computed(() => {
 // 机构持股变化数据
 const institutionalHoldingsData = computed(() => {
   const tips = getCurrentTips.value
-  return tips?.institutionalHoldings?.data || null
+  // 如果有解析后的数据则使用，否则尝试使用原始内容
+  if (tips?.institutionalHoldings?.data) {
+    return tips.institutionalHoldings.data
+  }
+  // 如果有原始内容，尝试解析
+  if (tips?.institutionalHoldings?.originalContent) {
+    return { rawContent: tips.institutionalHoldings.originalContent }
+  }
+  return null
 })
 
 const institutionalHoldingsImportance = computed(() => {
@@ -363,7 +379,8 @@ const hasInstitutionalHoldings = computed(() => {
     data.headers ||
     data.rows ||
     data.summary ||
-    data.trends
+    data.trends ||
+    data.rawContent
   ))
 })
 
@@ -420,7 +437,7 @@ const refresh = () => {
 
 // 处理标签页切换
 const handleTabChange = (tabName: string) => {
-  if (tabName === 'latest-tips') {
+  if (tabName === 'latestTips' || tabName === 'institutionalHoldings') {
     fetchLatestTips()
   }
 }
@@ -428,7 +445,7 @@ const handleTabChange = (tabName: string) => {
 // 监听股票代码和市场变化
 watch(() => [props.symbol, props.market], ([newSymbol, newMarket], [oldSymbol, oldMarket]) => {
   if (newSymbol !== oldSymbol || newMarket !== oldMarket) {
-    if (activeTab.value === 'latest-tips' && props.symbol && props.market) {
+    if ((activeTab.value === 'latestTips' || activeTab.value === 'institutionalHoldings') && props.symbol && props.market) {
       fetchLatestTips()
     }
     if (props.symbol && props.market) {
@@ -439,7 +456,7 @@ watch(() => [props.symbol, props.market], ([newSymbol, newMarket], [oldSymbol, o
 
 // 组件挂载时获取数据
 onMounted(() => {
-  if (activeTab.value === 'latest-tips' && props.symbol && props.market) {
+  if ((activeTab.value === 'latestTips' || activeTab.value === 'institutionalHoldings') && props.symbol && props.market) {
     fetchLatestTips()
   }
   if (props.symbol && props.market) {
