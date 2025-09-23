@@ -1,0 +1,189 @@
+.latest-tip-section {
+  background: #ffffff;
+  border: 1px solid #e1e5e9;
+  border-radius: 18px;
+  padding: 30px;
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.latest-tip-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: linear-gradient(90deg, #0969da, #1a7f37, #6b7280);
+  border-radius: 18px 18px 0 0;
+}
+
+.latest-tip-section:hover {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+  transform: translateY(-5px);
+  border-color: #d1d7dd;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0 0 24px 0;
+  padding: 0 0 18px 0;
+  position: relative;
+  color: #1a1a1a;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 4px;
+  background: linear-gradient(90deg, #0969da, #1a7f37);
+  border-radius: 3px;
+}
+
+.table-container {
+  overflow-x: auto;
+  border-radius: 16px;
+  border: 1px solid #e9ecef;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  background: linear-gradient(to bottom, #fafbff, #f8f9fa);
+}
+
+.earnings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  min-width: 500px;
+}
+
+.earnings-table thead th {
+  background: linear-gradient(145deg, #0969da, #1a7f37);
+  color: #ffffff;
+  font-weight: 600;
+  padding: 18px 22px;
+  text-align: left;
+  border-bottom: none;
+  letter-spacing: 0.3px;
+  position: relative;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.earnings-table thead th.th-num {
+  text-align: right;
+}
+
+.earnings-table thead th:first-child {
+  border-top-left-radius: 16px;
+}
+
+.earnings-table thead th:last-child {
+  border-top-right-radius: 16px;
+}
+
+.earnings-table tbody td {
+  padding: 18px 22px;
+  border-bottom: 1px solid #f1f3f4;
+  color: #495057;
+  transition: all 0.3s ease;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+}
+
+.earnings-table tbody td.kcol {
+  font-weight: 700;
+  color: #1a1a1a;
+  background-color: rgba(9, 105, 218, 0.03);
+}
+
+.earnings-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.earnings-table tbody tr:nth-child(odd) {
+  background: #ffffff;
+}
+
+.earnings-table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.earnings-table tbody tr:hover {
+  background: linear-gradient(to right, #e7f3ff, #f0f8ff);
+  transform: scale(1.005);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  z-index: 1;
+}
+
+.earnings-table tbody tr:hover td.kcol {
+  font-weight: 800;
+  background-color: rgba(9, 105, 218, 0.08);
+}
+
+.earnings-table .num-up {
+  color: #1a7f37;
+  font-weight: 800;
+}
+
+.earnings-table .num-down {
+  color: #a61d24;
+  font-weight: 800;
+}
+
+.table-footer {
+  margin-top: 20px;
+  text-align: right;
+}
+
+.data-info {
+  font-size: 14px;
+  color: #6c757d;
+  padding: 10px 16px;
+  background: linear-gradient(145deg, #f8f9fa, #ffffff);
+  border-radius: 12px;
+  display: inline-block;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+  font-weight: 500;
+  border: 1px solid #e9ecef;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .latest-tip-section {
+    padding: 24px 20px;
+    border-radius: 16px;
+  }
+  
+  .section-title {
+    font-size: 20px;
+    margin: 0 0 20px 0;
+    padding: 0 0 16px 0;
+  }
+  
+  .section-title::after {
+    width: 40px;
+    height: 3px;
+  }
+  
+  .earnings-table thead th,
+  .earnings-table tbody td {
+    padding: 16px 18px;
+    font-size: 14px;
+  }
+  
+  .table-container {
+    border-radius: 14px;
+  }
+  
+  .data-info {
+    font-size: 13px;
+    padding: 8px 14px;
+  }
+}

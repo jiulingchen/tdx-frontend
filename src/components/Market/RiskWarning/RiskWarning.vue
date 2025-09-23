@@ -1,5 +1,5 @@
 <script setup>
-import { useRiskWarning } from '../scripts/RiskWarning.js'
+import { useRiskWarning } from '../scripts/RiskWarning'
 import { Warning, List, TrendCharts, DataAnalysis } from '@element-plus/icons-vue'
 
 const props = defineProps({
@@ -16,7 +16,7 @@ const props = defineProps({
 const {
   // 响应式数据
   isOriginalOpen,
-  
+
   // 计算属性
   parsedData,
   riskCategories,
@@ -24,7 +24,7 @@ const {
   indicatorHeaders,
   riskSummary,
   hasAnyData,
-  
+
   // 方法
   getImportanceType,
   getImportanceText,
@@ -44,8 +44,8 @@ const {
 <template>
   <div class="risk-warning-container">
     <!-- 风险预警卡片 -->
-    <el-card 
-      v-if="hasAnyData" 
+    <el-card
+      v-if="hasAnyData"
       class="risk-warning-card"
       :class="{ 'has-data': hasAnyData }"
     >
@@ -59,7 +59,7 @@ const {
             </div>
           </div>
           <div class="header-right">
-            <el-tag 
+            <el-tag
               :type="getImportanceType(importance)"
               size="small"
               effect="dark"
@@ -69,7 +69,7 @@ const {
           </div>
         </div>
       </template>
-      
+
       <div class="card-content">
         <div class="risk-sections">
           <!-- 风险分类 -->
@@ -153,7 +153,7 @@ const {
     </el-card>
 
     <!-- 空状态 -->
-    <el-card 
+    <el-card
       v-else
       class="risk-warning-card"
     >
@@ -166,7 +166,7 @@ const {
             </div>
           </div>
           <div class="header-right">
-            <el-tag 
+            <el-tag
               :type="getImportanceType(importance)"
               size="small"
               effect="dark"
@@ -176,7 +176,7 @@ const {
           </div>
         </div>
       </template>
-      
+
       <div class="card-content">
         <div class="empty-state">
           <div class="empty-content">

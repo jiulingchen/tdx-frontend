@@ -223,12 +223,6 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '因子中心' },
   },
   {
-    path: '/table-demo',
-    name: 'table-demo',
-    component: () => import('../views/TableDemo.vue'),
-    meta: { title: '通用表格演示' },
-  },
-  {
     path: '/backtest',
     name: 'backtest-config',
     component: () => import('../views/BacktestConfig.vue'),
@@ -245,24 +239,6 @@ const routes: RouteRecordRaw[] = [
     name: 'portfolio-optimization',
     component: () => import('../views/PortfolioOptimization.vue'),
     meta: { title: '组合优化', requiresAuth: true },
-  },
-  {
-    path: '/concept-sectors-demo',
-    name: 'concept-sectors-demo',
-    component: () => import('../views/ConceptSectorsDemo.vue'),
-    meta: { title: '概念板块组件演示' },
-  },
-  {
-    path: "/concept-sectors-test",
-    name: "concept-sectors-test",
-    component: () => import("../views/ConceptSectorsTest.vue"),
-    meta: { title: "概念板块组件测试" },
-  },
-  {
-    path: "/concept-sectors-debug",
-    name: "concept-sectors-debug",
-    component: () => import("../views/ConceptSectorsDebug.vue"),
-    meta: { title: "概念板块组件调试" },
   },
 ]
 
@@ -281,7 +257,7 @@ setupI18nGuards(router)
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
   if (!auth.accessToken) auth.loadFromStorage()
-  
+
   if (to.meta?.requiresAuth && !auth.isAuthenticated) {
     return { path: '/settings', query: { redirect: to.fullPath } }
   }
