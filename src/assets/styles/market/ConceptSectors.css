@@ -1,0 +1,412 @@
+/* 概念板块组件样式 - 确保组件独立性 */
+.concept-sectors-card {
+  /* 组件根容器样式 */
+  border-radius: 8px;
+  border: 1px solid #e4e7ed;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease;
+  background: #ffffff;
+  margin-bottom: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.concept-sectors-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* 卡片头部样式 */
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0f2f5;
+  background: #fafbfc;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px; /* 增加图标和标题之间的间距 */
+}
+
+.header-icon {
+  font-size: 24px; /* 增大图标尺寸 */
+  color: #d97706;
+  background: #fff7e6;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+.header-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.header-title {
+  font-size: 18px; /* 增大标题字体大小 */
+  font-weight: 600;
+  color: #303133;
+  margin: 0;
+}
+
+.header-subtitle {
+  font-size: 14px;
+  color: #909399;
+  font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.importance-tag,
+.date-tag {
+  font-size: 12px;
+  height: 24px;
+  line-height: 22px;
+  border-radius: 12px;
+  padding: 0 12px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  letter-spacing: 0.5px;
+  border: none;
+  backdrop-filter: blur(10px);
+}
+
+.importance-tag {
+  background: linear-gradient(135deg, #fef5f5, #ffffff);
+  color: #f5222d;
+  border: 1px solid rgba(245, 34, 45, 0.2);
+}
+
+.date-tag {
+  background: linear-gradient(135deg, #f0f8ff, #ffffff);
+  color: #0969da;
+  border: 1px solid rgba(9, 105, 218, 0.2);
+}
+
+/* 卡片内容样式 */
+.card-content {
+  padding: 20px;
+}
+
+.concept-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.concept-section {
+  background: #fafbfc;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #f0f2f5;
+  transition: all 0.3s ease;
+}
+
+.concept-section:hover {
+  background: #f5f7fa;
+  border-color: #e4e7ed;
+}
+
+/* 章节头部样式 */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+.section-icon {
+  font-size: 16px;
+  color: #d97706;
+  margin-right: 8px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  margin: 0;
+  flex: 1;
+}
+
+/* 概念列表样式 */
+.concept-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.concept-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.concept-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.concept-name-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.concept-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.concept-code,
+.concept-importance {
+  font-size: 12px;
+  height: 24px;
+  line-height: 22px;
+  border-radius: 12px;
+  padding: 0 12px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  letter-spacing: 0.5px;
+  border: none;
+  backdrop-filter: blur(10px);
+}
+
+.concept-code {
+  background: linear-gradient(135deg, #f0f8ff, #ffffff);
+  color: #0969da;
+  border: 1px solid rgba(9, 105, 218, 0.2);
+}
+
+.concept-importance {
+  background: linear-gradient(135deg, #fef5f5, #ffffff);
+  color: #f5222d;
+  border: 1px solid rgba(245, 34, 45, 0.2);
+}
+
+.concept-category {
+  font-size: 14px;
+  color: #909399;
+}
+
+.concept-description {
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.6;
+}
+
+/* 摘要网格样式 */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+}
+
+.summary-label {
+  font-size: 13px;
+  color: #606266;
+}
+
+.summary-value {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.value-positive { color: #1a7f37; }
+.value-negative { color: #a61d24; }
+.value-neutral { color: #303133; }
+
+/* 热门概念标签样式 */
+.concept-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.concept-tag {
+  position: relative;
+  padding-right: 20px;
+}
+
+.concept-change {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* 趋势列表样式 */
+.trend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.trend-item {
+  padding: 10px 12px;
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+}
+
+.trend-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.trend-concept {
+  font-weight: 600;
+  color: #303133;
+  font-size: 13px;
+}
+
+.trend-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trend-detail {
+  font-size: 12px;
+  color: #606266;
+  padding: 2px 6px;
+  background: #f0f2f5;
+  border-radius: 4px;
+}
+
+/* 原文内容样式 */
+.original-content {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  padding: 16px;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #495057;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+/* 空状态样式 */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.empty-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.empty-icon {
+  font-size: 48px;
+  color: #c0c4cc;
+}
+
+.empty-title {
+  font-size: 16px;
+  color: #909399;
+  margin: 0;
+  font-weight: 500;
+}
+
+.empty-description {
+  color: #c0c4cc;
+  margin: 0;
+  font-size: 14px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .concept-sectors-card .card-header {
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  
+  .concept-sectors-card .header-right {
+    align-self: flex-end;
+  }
+  
+  .concept-sectors-card .concept-sections {
+    gap: 16px;
+  }
+  
+  .concept-sectors-card .concept-section {
+    padding: 12px;
+  }
+  
+  .concept-sectors-card .section-title {
+    font-size: 13px;
+  }
+  
+  .concept-sectors-card .concept-name-header {
+    width: 150px;
+    min-width: 150px;
+  }
+  
+  .concept-sectors-card .concept-name-cell,
+  .concept-sectors-card .concept-desc-cell {
+    padding: 8px 12px;
+  }
+  
+  .concept-sectors-card .concept-name {
+    font-size: 13px;
+  }
+  
+  .concept-sectors-card .concept-description {
+    font-size: 12px;
+  }
+  
+  .concept-sectors-card .concept-item {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .concept-sectors-card .concept-name-header {
+    width: 120px;
+    min-width: 120px;
+  }
+  
+  .concept-sectors-card .concept-name-cell,
+  .concept-sectors-card .concept-desc-cell {
+    padding: 6px 8px;
+  }
+  
+  .concept-sectors-card .concept-name {
+    font-size: 12px;
+  }
+  
+  .concept-sectors-card .concept-description {
+    font-size: 11px;
+  }
+}

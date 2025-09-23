@@ -44,7 +44,9 @@ export const useLatestTipsStore = defineStore('latestTips', {
 
       try {
         // 使用marketApi获取最新提示数据
+        console.log('API 调用开始:', { symbol, market })
         const response = await marketApi.getLatestTips(symbol, market)
+        console.log('API 响应原始数据:', response)
         
         // 处理响应数据
         let content = '';
@@ -90,9 +92,12 @@ export const useLatestTipsStore = defineStore('latestTips', {
         }
         
         // 解析清理后的内容
+        console.log('开始解析内容:', content)
         const parsedData = parseLatestTips({ content });
+        console.log('解析后的数据:', parsedData)
         
         this.latestTips[symbol] = parsedData;
+        console.log('数据已保存到 store:', this.latestTips[symbol])
         
         // 清除错误
         this.errors.latestTips = null

@@ -31,7 +31,7 @@
   border-color: rgba(64, 158, 255, 0.4);
 }
 
-.card-header {
+.real-time-quote-card .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -92,7 +92,7 @@
   gap: 16px;
 }
 
-.refresh-btn {
+.real-time-quote-card .refresh-btn {
   font-weight: 600;
   letter-spacing: 0.5px;
   border-radius: 10px;
@@ -100,7 +100,7 @@
   transition: all 0.3s ease;
 }
 
-.refresh-btn:hover {
+.real-time-quote-card .refresh-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
 }
@@ -150,7 +150,7 @@
   align-content: center;
 }
 
-.detail-row {
+.real-time-quote-card .detail-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -162,21 +162,21 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-.detail-row:hover {
+.real-time-quote-card .detail-row:hover {
   background: linear-gradient(135deg, rgba(64, 158, 255, 0.15), rgba(54, 217, 255, 0.15));
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   border-color: rgba(64, 158, 255, 0.4);
 }
 
-.label {
+.real-time-quote-card .label {
   font-size: 15px;
   font-weight: 600;
   color: #909399;
   width: 120px;
 }
 
-.value {
+.real-time-quote-card .value {
   font-size: 16px;
   font-weight: 700;
   color: #303133;
@@ -219,7 +219,7 @@
   font-weight: 600;
 }
 
-.loading-state, .error-state, .no-data {
+.real-time-quote-card .loading-state, .real-time-quote-card .error-state, .real-time-quote-card .no-data {
   padding: 40px 0;
   display: flex;
   align-items: center;
@@ -239,11 +239,11 @@
   100% { transform: scale(1); }
 }
 
-.price-up {
+.real-time-quote-card .price-up {
   animation: price-up 0.5s ease;
 }
 
-.price-down {
+.real-time-quote-card .price-down {
   animation: price-down 0.5s ease;
 }
 

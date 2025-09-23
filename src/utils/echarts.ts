@@ -28,7 +28,7 @@ function safeUse(component: any, name: string) {
       registeredComponents.add(name);
     } catch (e) {
       // 忽略重复注册的错误
-      if (process.env.NODE_ENV !== 'production') {
+      if (import.meta.env.DEV) {
         console.warn(`ECharts component ${name} registration failed:`, e);
       }
     }

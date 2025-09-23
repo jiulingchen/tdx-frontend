@@ -285,7 +285,7 @@ export const useCompanyProfile = (props: Props) => {
     if (info.issueVolume && info.issueVolume !== '-') {
       const match = info.issueVolume.match(/([\d.]+)/)
       if (match) {
-        volumeNumber = parseFloat(match[1])
+        volumeNumber = parseFloat(match[1] || "0")
         // 根据单位调整数值
         if (info.issueVolume.includes('亿')) {
           volumeNumber *= 100000000

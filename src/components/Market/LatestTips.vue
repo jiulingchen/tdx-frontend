@@ -213,7 +213,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, computed } from 'vue'
+import { ref, watch, onMounted, computed, nextTick } from 'vue'
 import CompanyProfileSection from './CompanyProfileSection.vue'
 import LatestReminder from './LatestReminder/LatestReminder.vue'
 import InstitutionalHoldings from './InstitutionalHoldings/InstitutionalHoldings.vue'
@@ -221,6 +221,9 @@ import ConceptSectors from './ConceptSectors/ConceptSectors.vue'
 import RiskWarning from './RiskWarning/RiskWarning.vue'
 import { useLatestTipsStore } from '@/modules/market/latestTipsStore'
 import { useCompanyProfile } from '../CompanyProfile'
+
+// 环境变量
+const isDev = import.meta.env.DEV
 
 const props = defineProps<{
   symbol?: string
@@ -240,7 +243,28 @@ const loading = ref(false)
 
 // 从 store 中获取当前股票的最新提示数据
 const getCurrentTips = computed(() => {
-  return props.symbol ? latestTipsStore.getLatestTips(props.symbol) : null
+  console.log('getCurrentTips 计算:', {
+    symbol: props.symbol,
+    storeData: latestTipsStore.latestTips,
+    hasSymbol: !!props.symbol
+  })
+  
+  if (props.symbol) {
+    const result = latestTipsStore.getLatestTips(props.symbol)
+    console.log('使用 symbol 获取数据:', result)
+    return result
+  }
+  
+  // 如果没有 symbol，尝试使用默认测试数据
+  const defaultSymbol = '000001'
+  const defaultData = latestTipsStore.getLatestTips(defaultSymbol)
+  console.log('使用默认 symbol 获取数据:', defaultData)
+  if (defaultData) {
+    return defaultData
+  }
+  
+  console.log('没有找到任何数据')
+  return null
 })
 
 // 最新提醒数据
@@ -306,7 +330,44 @@ const institutionalHoldingsOriginal = computed(() => {
 // 概念板块数据
 const conceptSectorsData = computed(() => {
   const tips = getCurrentTips.value
-  return tips?.conceptSectors?.data || null
+  console.log('conceptSectorsData 计算:', {
+    tips,
+    conceptSectors: tips?.conceptSectors,
+    hasData: !!tips?.conceptSectors?.data,
+    hasOriginalContent: !!tips?.conceptSectors?.originalContent
+  })
+  
+  // 优先使用解析后的结构化数据
+  if (tips?.conceptSectors?.data) {
+    console.log('使用解析后的数据:', tips.conceptSectors.data)
+    return tips.conceptSectors.data
+  }
+  
+  // 其次尝试使用原始内容
+  if (tips?.conceptSectors?.originalContent) {
+    console.log('使用原始内容数据:', tips.conceptSectors.originalContent)
+    return {
+      rawContent: tips.conceptSectors.originalContent
+    }
+  }
+  
+  // 最后尝试从最新提醒的原始内容中提取概念板块信息
+  const latestReminderContent = getCurrentTips.value?.latestReminder?.originalContent || ''
+  if (latestReminderContent) {
+    console.log('尝试从最新提醒原始内容中提取概念板块数据')
+    // 使用更精确的正则表达式匹配概念板块部分
+    const conceptSectionMatch = latestReminderContent.match(/3\.?概念板块[\s\S]*?(?:4\.?风险提示|$)/i)
+    if (conceptSectionMatch) {
+      const conceptSection = conceptSectionMatch[0].trim()
+      console.log('成功提取概念板块内容:', conceptSection)
+      return {
+        rawContent: conceptSection
+      }
+    }
+  }
+  
+  console.log('未找到有效的概念板块数据')
+  return null
 })
 
 const conceptSectorsImportance = computed(() => {
@@ -326,7 +387,43 @@ const conceptSectorsSource = computed(() => {
 
 const conceptSectorsOriginal = computed(() => {
   const tips = getCurrentTips.value
-  return tips?.conceptSectors?.originalContent || ''
+  let originalContent = tips?.conceptSectors?.originalContent || ''
+  
+  // 如果没有 originalContent 但有 data.rawContent，使用 rawContent
+  if (!originalContent && tips?.conceptSectors?.data?.rawContent) {
+    originalContent = tips.conceptSectors.data.rawContent
+    console.log('使用 data.rawContent 作为 originalContent')
+  }
+  
+  // 如果仍然没有内容，尝试从最新提醒的原始内容中提取概念板块部分
+  if (!originalContent) {
+    const latestTipsOriginalContent = getCurrentTips.value?.latestReminder?.originalContent || ''
+    if (latestTipsOriginalContent && latestTipsOriginalContent.includes('3.概念板块')) {
+      console.log('从最新提示原始内容中提取概念板块数据')
+      // 提取概念板块部分，包括"3.概念板块"标题直到"4.风险提示"或文件结尾
+      // 改进正则表达式，确保捕获完整的概念板块内容
+      const conceptSectionMatch = latestTipsOriginalContent.match(/3\.概念板块\s*[\r\n]+([\s\S]*?)(?=\d+\.|\s*$)/i)
+      if (conceptSectionMatch) {
+        // 包含标题和内容
+        originalContent = '3.概念板块\n' + conceptSectionMatch[1]
+        console.log('提取的概念板块内容:', originalContent)
+      } else {
+        // 备用方案：直接匹配从"3.概念板块"到"4.风险提示"的内容
+        const fallbackMatch = latestTipsOriginalContent.match(/3\.概念板块[\s\S]*?(?=4\.风险提示|$)/i)
+        if (fallbackMatch) {
+          originalContent = fallbackMatch[0]
+          console.log('备用方案提取的概念板块内容:', originalContent)
+        }
+      }
+    }
+  }
+  
+  console.log('conceptSectorsOriginal 计算:', {
+    tips,
+    originalContent,
+    hasOriginalContent: !!originalContent
+  })
+  return originalContent
 })
 
 // 风险提示数据
@@ -386,13 +483,15 @@ const hasInstitutionalHoldings = computed(() => {
 
 const hasConceptSectors = computed(() => {
   const data = conceptSectorsData.value
+  const original = conceptSectorsOriginal.value
   return !!(data && (
     data.headers ||
     data.rows ||
     data.summary ||
     data.hotConcepts ||
-    data.trends
-  ))
+    data.trends ||
+    data.rawContent
+  )) || !!(original && original.trim())
 })
 
 const hasRiskWarning = computed(() => {
@@ -415,11 +514,20 @@ const hasStructuredTips = computed(() => {
 
 // 获取最新提示数据
 const fetchLatestTips = async () => {
-  if (!props.symbol || !props.market) return
+  console.log('fetchLatestTips 被调用', {
+    symbol: props.symbol,
+    market: props.market
+  })
+  
+  if (!props.symbol || !props.market) {
+    console.log('跳过获取数据，缺少 symbol 或 market')
+    return
+  }
   
   try {
     loading.value = true
     await latestTipsStore.fetchLatestTips(props.symbol, props.market)
+    console.log('API 数据获取成功')
   } catch (error) {
     console.error('获取最新提示数据失败:', error)
   } finally {
@@ -456,9 +564,23 @@ watch(() => [props.symbol, props.market], ([newSymbol, newMarket], [oldSymbol, o
 
 // 组件挂载时获取数据
 onMounted(() => {
+  console.log('LatestTips 组件已挂载', {
+    symbol: props.symbol,
+    market: props.market,
+    activeTab: activeTab.value
+  })
+  
   if ((activeTab.value === 'latestTips' || activeTab.value === 'institutionalHoldings') && props.symbol && props.market) {
+    console.log('开始获取最新提示数据')
     fetchLatestTips()
+  } else {
+    console.log('跳过获取数据，原因:', {
+      activeTab: activeTab.value,
+      symbol: props.symbol,
+      market: props.market
+    })
   }
+  
   if (props.symbol && props.market) {
     refreshCompanyProfile()
   }

@@ -246,6 +246,24 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/PortfolioOptimization.vue'),
     meta: { title: '组合优化', requiresAuth: true },
   },
+  {
+    path: '/concept-sectors-demo',
+    name: 'concept-sectors-demo',
+    component: () => import('../views/ConceptSectorsDemo.vue'),
+    meta: { title: '概念板块组件演示' },
+  },
+  {
+    path: "/concept-sectors-test",
+    name: "concept-sectors-test",
+    component: () => import("../views/ConceptSectorsTest.vue"),
+    meta: { title: "概念板块组件测试" },
+  },
+  {
+    path: "/concept-sectors-debug",
+    name: "concept-sectors-debug",
+    component: () => import("../views/ConceptSectorsDebug.vue"),
+    meta: { title: "概念板块组件调试" },
+  },
 ]
 
 export const router = createRouter({
@@ -269,3 +287,4 @@ router.beforeEach(async (to) => {
   }
   return true
 })
+

@@ -10,16 +10,6 @@
         
       </div>
       <div class="refresh-controls" v-if="showRefreshControls">
-        <el-button 
-          size="small" 
-          :icon="Refresh" 
-          @click="refreshQuote"
-          :loading="loading"
-          :disabled="loading"
-          class="refresh-btn"
-        >
-          刷新
-        </el-button>
         <el-switch
           v-model="autoRefresh"
           active-text="自动"

@@ -1,10 +1,10 @@
 .latest-tip-section {
   background: #ffffff;
-  border: 1px solid #e9ecef;
-  border-radius: 16px;
-  padding: 24px;
+  border: 1px solid #e1e5e9;
+  border-radius: 18px;
+  padding: 30px;
   transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
   position: relative;
   overflow: hidden;
 }
@@ -15,89 +15,168 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 4px;
-  background: linear-gradient(90deg, #1a7f37, #0969da);
+  height: 5px;
+  background: linear-gradient(90deg, #0969da, #1a7f37, #6b7280);
+  border-radius: 18px 18px 0 0;
 }
 
 .latest-tip-section:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-  transform: translateY(-3px);
-  border-color: #dee2e6;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+  transform: translateY(-5px);
+  border-color: #d1d7dd;
 }
 
 .section-title {
-  font-size: 20px;
-  font-weight: 700;
-  margin: 0 0 20px 0;
-  padding: 0 0 16px 0;
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0 0 24px 0;
+  padding: 0 0 18px 0;
   position: relative;
   color: #1a1a1a;
   letter-spacing: 0.5px;
+  text-align: center;
 }
 
 .section-title::after {
   content: '';
   position: absolute;
   bottom: 0;
-  left: 0;
-  width: 40px;
-  height: 3px;
-  background: linear-gradient(90deg, #1a7f37, #0969da);
-  border-radius: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 4px;
+  background: linear-gradient(90deg, #0969da, #1a7f37);
+  border-radius: 3px;
 }
 
 .events-container {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
 }
 
 .event-category {
-  background: linear-gradient(145deg, #f8f9fa, #ffffff);
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
   border: 1px solid #e9ecef;
-  border-radius: 12px;
+  border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.event-category::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #0969da, #1a7f37);
+}
+
+.event-category:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  transform: translateY(-3px);
 }
 
 .event-category-header {
   display: flex;
   align-items: center;
-  padding: 16px 20px;
-  font-weight: 600;
+  padding: 20px 24px;
+  font-weight: 700;
   border-bottom: 1px solid #e9ecef;
   background: #ffffff;
+  position: relative;
 }
 
 .event-category-icon {
-  font-size: 20px;
-  margin-right: 12px;
+  font-size: 24px;
+  margin-right: 16px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(9, 105, 218, 0.1);
+}
+
+.announcement-header .event-category-icon {
+  background: rgba(9, 105, 218, 0.1);
+  color: #0969da;
+}
+
+.report-header .event-category-icon {
+  background: rgba(230, 119, 0, 0.1);
+  color: #e67700;
+}
+
+.dividend-header .event-category-icon {
+  background: rgba(26, 127, 55, 0.1);
+  color: #1a7f37;
+}
+
+.special-header .event-category-icon {
+  background: rgba(156, 39, 176, 0.1);
+  color: #9c27b0;
 }
 
 .event-category-title {
-  font-size: 17px;
+  font-size: 19px;
   margin: 0;
   color: #1a1a1a;
   flex: 1;
 }
 
 .event-count-badge {
-  background: #e7f3ff;
+  background: linear-gradient(135deg, #e7f3ff, #ffffff);
   color: #0969da;
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(9, 105, 218, 0.2);
 }
 
 .event-list {
-  padding: 16px 20px;
+  padding: 20px 24px;
 }
 
 .event-item {
-  padding: 14px 0;
+  padding: 16px 0;
   border-bottom: 1px solid #f1f3f4;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
+  position: relative;
+  padding-left: 20px;
+}
+
+.event-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #0969da;
+}
+
+.announcement-item::before {
+  background: #0969da;
+}
+
+.report-item::before {
+  background: #e67700;
+}
+
+.dividend-item::before {
+  background: #1a7f37;
+}
+
+.special-item::before {
+  background: #9c27b0;
 }
 
 .event-item:last-child {
@@ -105,41 +184,43 @@
 }
 
 .event-item:hover {
-  background: #e7f3ff;
-  border-radius: 8px;
-  padding-left: 12px;
-  padding-right: 12px;
+  background: linear-gradient(90deg, rgba(231, 243, 255, 0.5), #ffffff);
+  border-radius: 10px;
+  padding-left: 24px;
+  padding-right: 16px;
+  transform: translateX(2px);
 }
 
 .event-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .event-date {
-  font-size: 13px;
+  font-size: 14px;
   color: #6c757d;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .event-title {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   color: #1a1a1a;
-  margin: 0 0 6px 0;
+  margin: 0 0 8px 0;
 }
 
 .event-content-text {
-  font-size: 14px;
+  font-size: 15px;
   color: #495057;
-  line-height: 1.5;
+  line-height: 1.6;
   margin: 0;
+  font-weight: 500;
 }
 
 .event-content-text strong {
-  font-weight: 600;
+  font-weight: 700;
   color: #1a1a1a;
 }
 
@@ -166,26 +247,51 @@
 /* 响应式调整 */
 @media (max-width: 768px) {
   .latest-tip-section {
-    padding: 20px;
-  }
-  
-  .event-category-header {
-    padding: 14px 16px;
-  }
-  
-  .event-list {
-    padding: 14px 16px;
-  }
-  
-  .event-item {
-    padding: 12px 0;
+    padding: 24px 20px;
+    border-radius: 16px;
   }
   
   .section-title {
-    font-size: 18px;
+    font-size: 20px;
+    margin: 0 0 20px 0;
+    padding: 0 0 16px 0;
+  }
+  
+  .section-title::after {
+    width: 40px;
+    height: 3px;
+  }
+  
+  .event-category-header {
+    padding: 16px 20px;
   }
   
   .event-category-title {
-    font-size: 16px;
+    font-size: 17px;
+  }
+  
+  .event-count-badge {
+    padding: 5px 12px;
+    font-size: 13px;
+  }
+  
+  .event-list {
+    padding: 16px 20px;
+  }
+  
+  .event-item {
+    padding: 14px 0;
+  }
+  
+  .event-content-text {
+    font-size: 14px;
+  }
+  
+  .event-title {
+    font-size: 15px;
+  }
+  
+  .event-date {
+    font-size: 13px;
   }
 }

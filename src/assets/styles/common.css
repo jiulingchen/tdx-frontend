@@ -1,32 +1,32 @@
 /* 通用样式类 - 减少重复代码 */
 
 /* 页面布局 */
-.page {
+.app.page {
   padding: 16px;
 }
 
-.page-content {
+.app.page-content {
   padding: 16px 20px;
 }
 
 /* 卡片样式 */
-.card-padding {
+.app.card-padding {
   padding: 16px;
 }
 
-.card-content {
+.app.card-content {
   padding: 16px 20px;
 }
 
 /* 空状态 */
-.empty-state {
+.app.empty-state {
   padding: 16px;
   color: var(--text-secondary);
   text-align: center;
 }
 
 /* 详情容器 */
-.detail-container {
+.app.detail-container {
   border: 1px solid var(--border-light);
   border-radius: var(--border-radius-large);
   padding: 16px;

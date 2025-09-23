@@ -1,8 +1,9 @@
-import KeyIndicatorsTable from '../KeyIndicatorsTable.vue'
+// ComplexTable 组件逻辑
+import KeyIndicatorsTable from '../KeyIndicatorsTable'
 import MetricsSummary from '../MetricsSummary.vue'
 import LatestEvents from '../LatestEvents.vue'
 import EarningsPerShare from '../EarningsPerShare.vue'
-import LatestRatings from '../LatestRatings.vue'
+import LatestRatings from '../LatestRatings'
 
 export default {
   name: 'ComplexTable',
@@ -16,7 +17,12 @@ export default {
   props: {
     data: {
       type: Object,
-      required: true
+      default: () => ({})
+    }
+  },
+  data() {
+    return {
+      // 组件数据
     }
   },
   computed: {
@@ -31,15 +37,24 @@ export default {
     },
     
     earningsTables() {
-      return this.data.additionalTables?.filter(t => t.type === 'earnings') || [];
+      if (!this.data || !this.data.additionalTables) {
+        return [];
+      }
+      return this.data.additionalTables.filter(t => t.type === 'earnings') || [];
     },
     
     ratingsTables() {
-      return this.data.additionalTables?.filter(t => t.type === 'ratings') || [];
+      if (!this.data || !this.data.additionalTables) {
+        return [];
+      }
+      return this.data.additionalTables.filter(t => t.type === 'ratings') || [];
     },
     
     otherTables() {
-      return this.data.additionalTables?.filter(t => t.type !== 'earnings' && t.type !== 'ratings') || [];
+      if (!this.data || !this.data.additionalTables) {
+        return [];
+      }
+      return this.data.additionalTables.filter(t => t.type !== 'earnings' && t.type !== 'ratings') || [];
     }
   },
   methods: {
@@ -65,5 +80,8 @@ export default {
           return '';
       }
     }
+  },
+  mounted() {
+    // 组件挂载后的逻辑
   }
 }

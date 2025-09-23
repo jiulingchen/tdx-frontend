@@ -15,7 +15,7 @@ import type { ParsedProfile } from './companyProfile'
 function extractSection(content: string, startPattern: string, endPattern: string): string {
   const re = new RegExp(`${startPattern}\\s*\n([\\s\\S]*?)(?=\\n${endPattern}|$)`, 'm')
   const match = content.match(re)
-  return match ? match[1].trim() : ''
+  return match?.[1]?.trim() || ''
 }
 
 export function parseCompanyProfileContent(content: string): ParsedProfile {

@@ -178,23 +178,23 @@
   border-color: rgba(64, 158, 255, 0.3);
 }
 
-.label {
+.monitor-item-card .label {
   font-size: 13px;
   font-weight: 600;
   color: #909399;
 }
 
-.value {
+.monitor-item-card .value {
   font-size: 15px;
   font-weight: 700;
   color: #303133;
 }
 
-.value.high {
+.monitor-item-card .value.high {
   color: #ef5350;
 }
 
-.value.low {
+.monitor-item-card .value.low {
   color: #26a69a;
 }
 
@@ -286,11 +286,11 @@
     padding: 10px;
   }
   
-  .label {
+  .monitor-item-card .label {
     font-size: 12px;
   }
   
-  .value {
+  .monitor-item-card .value {
     font-size: 14px;
   }
   
@@ -360,11 +360,11 @@
     padding: 8px;
   }
   
-  .label {
+  .monitor-item-card .label {
     font-size: 11px;
   }
   
-  .value {
+  .monitor-item-card .value {
     font-size: 13px;
   }
   

@@ -1,6 +1,6 @@
 .dyn-form { display: flex; flex-direction: column; gap: 10px; }
 .row { display: grid; grid-template-columns: 160px 1fr; gap: 10px; align-items: center; }
-.label { font-weight: 600; }
+.dyn-form .label { font-weight: 600; }
 .req { color: #d33; margin-left: 4px; }
 .control input[type="text"], .control input[type="number"], .control select { width: 100%; padding: 6px 8px; border: 1px solid #ddd; border-radius: 6px; }
 .desc { color: #888; font-size: 12px; margin-top: 4px; }

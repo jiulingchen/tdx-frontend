@@ -201,7 +201,7 @@
   transform: translateY(-4px);
 }
 
-.card-header {
+.market-page .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -210,13 +210,13 @@
   margin-bottom: 20px;
 }
 
-.header-left {
+.market-page .header-left {
   display: flex;
   align-items: center;
   gap: 16px;
 }
 
-.header-icon {
+.market-page .header-icon {
   font-size: 22px;
   color: #409eff;
   background: rgba(64, 158, 255, 0.1);
@@ -230,38 +230,38 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-.header-text {
+.market-page .header-text {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.header-title {
+.market-page .header-title {
   font-size: 20px;
   font-weight: 800;
   color: #2c3e50;
   letter-spacing: 0.5px;
 }
 
-.header-subtitle {
+.market-page .header-subtitle {
   font-size: 14px;
   color: #909399;
   font-weight: 500;
 }
 
-.market-tag {
+.market-page .market-tag {
   font-weight: 600;
   letter-spacing: 0.5px;
 }
 
-.market-grid {
+.market-page .market-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
   gap: 28px;
 }
 
 /* 回到顶部按钮 */
-.back-top {
+.market-page .back-top {
   position: fixed;
   bottom: 40px;
   right: 40px;
@@ -278,42 +278,42 @@
   z-index: 1000;
 }
 
-.back-top:hover {
+.market-page .back-top:hover {
   transform: translateY(-6px) scale(1.1);
   box-shadow: 0 12px 24px rgba(64, 158, 255, 0.6);
 }
 
-.back-top:active {
+.market-page .back-top:active {
   transform: translateY(-2px);
 }
 
-.back-top-icon {
+.market-page .back-top-icon {
   font-size: 24px;
   color: white;
 }
 
 /* 动画 */
-.slide-fade-enter-active {
+.market-page .slide-fade-enter-active {
   transition: all 0.4s ease;
 }
 
-.slide-fade-leave-active {
+.market-page .slide-fade-leave-active {
   transition: all 0.4s cubic-bezier(1, 0.5, 0.8, 1);
 }
 
-.slide-fade-enter-from,
-.slide-fade-leave-to {
+.market-page .slide-fade-enter-from,
+.market-page .slide-fade-leave-to {
   transform: translateX(20px);
   opacity: 0;
 }
 
-.fade-enter-active,
-.fade-leave-active {
+.market-page .fade-enter-active,
+.market-page .fade-leave-active {
   transition: opacity 0.5s ease;
 }
 
-.fade-enter-from,
-.fade-leave-to {
+.market-page .fade-enter-from,
+.market-page .fade-leave-to {
   opacity: 0;
 }
 

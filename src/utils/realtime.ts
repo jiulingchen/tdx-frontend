@@ -75,6 +75,10 @@ export class Poller {
       clearTimeout(this.timer)
       this.timer = null
     }
+    if (this.onVisibilityChange) {
+      document.removeEventListener('visibilitychange', this.onVisibilityChange)
+      this.onVisibilityChange = undefined
+    }
   }
 
   dispose() {

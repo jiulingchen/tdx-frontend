@@ -17,6 +17,7 @@
   width: 100%;
   height: 4px;
   background: linear-gradient(90deg, #1a7f37, #0969da);
+  border-radius: 2px 2px 0 0;
 }
 
 .latest-tip-section:hover {
@@ -50,6 +51,8 @@
   overflow-x: auto;
   border-radius: 12px;
   border: 1px solid #e9ecef;
+  background: linear-gradient(to bottom, #fafbff, #f8f9fa);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.03);
 }
 
 .indicators-table {
@@ -60,15 +63,15 @@
 }
 
 .indicators-table thead th {
-  background: linear-gradient(145deg, #f8f9fa, #e9ecef);
-  color: #1a1a1a;
-  font-weight: 700;
-  padding: 16px 20px;
+  background: linear-gradient(145deg, #0969da, #1a7f37);
+  color: #ffffff;
+  font-weight: 600;
+  padding: 18px 20px;
   text-align: left;
-  border-bottom: 1px solid #dee2e6;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  border-bottom: none;
   letter-spacing: 0.3px;
   position: relative;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 .indicators-table thead th.th-num {
@@ -89,11 +92,13 @@
   color: #495057;
   transition: all 0.2s ease;
   font-variant-numeric: tabular-nums;
+  position: relative;
 }
 
 .indicators-table tbody td.kcol {
   font-weight: 600;
   color: #1a1a1a;
+  background-color: rgba(9, 105, 218, 0.03);
 }
 
 .indicators-table tbody tr:last-child td {
@@ -101,20 +106,23 @@
 }
 
 .indicators-table tbody tr:nth-child(odd) {
-  background: #f8f9fa;
-}
-
-.indicators-table tbody tr:nth-child(even) {
   background: #ffffff;
 }
 
+.indicators-table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
 .indicators-table tbody tr:hover {
-  background: #e7f3ff;
+  background: linear-gradient(to right, #e7f3ff, #f0f8ff);
   transform: scale(1.005);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  z-index: 1;
 }
 
 .indicators-table tbody tr:hover td.kcol {
   font-weight: 700;
+  background-color: rgba(9, 105, 218, 0.08);
 }
 
 .indicators-table .num-up {

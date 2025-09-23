@@ -1,18 +1,24 @@
+// KeyIndicatorsTable 组件逻辑
 export default {
+  name: 'KeyIndicatorsTable',
   props: {
     data: {
       type: Object,
-      required: true
+      default: () => ({})
     }
   },
-  methods: {
-    isNumeric(value) {
-      return !isNaN(value) && value !== '';
-    },
-    classifyNumeric(value) {
-      if (value > 0) return 'num-up';
-      if (value < 0) return 'num-down';
-      return '';
+  data() {
+    return {
+      // 组件数据
     }
+  },
+  computed: {
+    // 计算属性
+  },
+  methods: {
+    // 方法
+  },
+  mounted() {
+    // 组件挂载后的逻辑
   }
 }

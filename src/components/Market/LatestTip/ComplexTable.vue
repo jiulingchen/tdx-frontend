@@ -1,216 +1,457 @@
-.latest-tip-container {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
-.section-title {
-  margin: 0 0 16px;
-  font-weight: 700;
-  font-size: 18px;
-  color: #1a1a1a;
-  padding-bottom: 12px;
-  position: relative;
-  letter-spacing: 0.5px;
-}
-
-.section-title::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 50px;
-  height: 4px;
-  background: linear-gradient(90deg, #1a7f37, #0969da);
-  border-radius: 2px;
-}
-
-.latest-tip-section {
-  background: #ffffff;
-  border: 1px solid #e9ecef;
-  border-radius: 16px;
-  padding: 24px;
-  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-  position: relative;
-  overflow: hidden;
-}
-
-.latest-tip-section::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 4px;
-  background: linear-gradient(90deg, #1a7f37, #0969da);
-}
-
-.latest-tip-section:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-  transform: translateY(-3px);
-  border-color: #dee2e6;
-}
-
-.latest-tip-section .section-title {
-  font-size: 20px;
-  font-weight: 700;
-  margin: 0 0 20px 0;
-  padding: 0 0 16px 0;
-  color: #1a1a1a;
-}
-
-.latest-tip-section .section-title::after {
-  width: 40px;
-  height: 3px;
-  background: linear-gradient(90deg, #1a7f37, #0969da);
-}
-
-.empty-state {
-  text-align: center;
-  padding: 48px 0;
-  color: #666666;
-  background: linear-gradient(135deg, #f8f9fa, #f1f3f4);
-  border-radius: 16px;
-  margin: 16px 0;
-}
-
-/* 响应式调整 */
-@media (max-width: 768px) {
-  .latest-tip-container {
-    gap: 24px;
-  }
-  
-  .latest-tip-section {
-    padding: 20px;
-  }
-  
-  .latest-tip-section .complex-table thead th,
-  .latest-tip-section .complex-table tbody td {
-    padding: 12px 14px;
-    font-size: 14px;
-  }
-  
-  .section-title {
-    font-size: 16px;
-  }
-  
-  .latest-tip-section .section-title {
-    font-size: 18px;
-  }
-}
-import KeyIndicatorsTable from './KeyIndicatorsTable.vue'
-import MetricsSummary from './MetricsSummary.vue'
-import LatestEvents from './LatestEvents.vue'
-import EarningsPerShare from './EarningsPerShare.vue'
-import LatestRatings from './LatestRatings.vue'
-
-export default {
-  name: 'ComplexTable',
-  components: {
-    KeyIndicatorsTable,
-    MetricsSummary,
-    LatestEvents,
-    EarningsPerShare,
-    LatestRatings
-  },
-  props: {
-    data: {
-      type: Object,
-      required: true
-    }
-  },
-  computed: {
-    hasLatestEvents() {
-      const events = this.data.latestEvents;
-      if (!events) return false;
-      
-      return (events.announcements?.length || 
-              events.reports?.length || 
-              events.dividends?.length || 
-              events.specials?.length) > 0;
-    },
-    
-    earningsTables() {
-      return this.data.additionalTables?.filter(t => t.type === 'earnings') || [];
-    },
-    
-    ratingsTables() {
-      return this.data.additionalTables?.filter(t => t.type === 'ratings') || [];
-    },
-    
-    otherTables() {
-      return this.data.additionalTables?.filter(t => t.type !== 'earnings' && t.type !== 'ratings') || [];
-    }
-  },
-  methods: {
-    isNumeric(value) {
-      return !isNaN(value) && value !== '';
-    },
-    classifyNumeric(value) {
-      if (value > 0) return 'num-up';
-      if (value < 0) return 'num-down';
-      return '';
-    },
-    getRatingClass(rating) {
-      switch (rating) {
-        case '买入':
-          return 'rating-buy';
-        case '增持':
-          return 'rating-add';
-        case '中性':
-          return 'rating-neutral';
-        case '卖出':
-          return 'rating-sell';
-        default:
-          return '';
-      }
-    }
-  }
-}
 <template>
-  <div class="latest-tip-container" v-if="data">
+  <div class="complex-table-container" v-if="data">
     <!-- 主要指标表格 -->
-    <KeyIndicatorsTable 
-      v-if="data.indicatorsTable && data.indicatorsTable.headers?.length && data.indicatorsTable.rows?.length"
-      :data="data.indicatorsTable"
-    />
+    <div v-if="data.indicatorsTable" class="indicators-section">
+      <h4 class="section-title">主要指标</h4>
+      <div class="table-wrapper">
+        <table class="complex-table">
+          <thead>
+            <tr>
+              <th v-for="(header, i) in data.indicatorsTable.headers" :key="i" :class="{ 'th-num': i > 0 }">{{ header }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(row, r) in data.indicatorsTable.rows" :key="r">
+              <td v-for="(cell, c) in row" :key="c" :class="[ c === 0 ? 'kcol' : '', isNumeric(cell) ? classifyNumeric(cell) : '' ]">
+                {{ row[c] || cell }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
 
     <!-- 关键指标摘要 -->
-    <MetricsSummary 
-      v-if="data.metricsSummary?.length" 
-      :data="data.metricsSummary"
-    />
+    <div v-if="data.metricsSummary && data.metricsSummary.length" class="metrics-section">
+      <h4 class="section-title">关键指标摘要</h4>
+      <div class="metrics-grid">
+        <div v-for="(line, i) in data.metricsSummary" :key="i" class="metric-line">
+          <span v-for="(part, idx) in splitMetricParts(line)" :key="idx" :class="part.type">{{ part.text }}</span>
+        </div>
+      </div>
+    </div>
 
     <!-- 最新事项 -->
-    <LatestEvents 
-      v-if="hasLatestEvents"
-      :data="data.latestEvents"
-    />
+    <div v-if="data.latestEvents" class="events-section">
+      <h4 class="section-title">最新事项</h4>
+      <div class="events-table">
+        <table class="complex-table">
+          <tbody>
+            <tr v-if="data.latestEvents.announcements && data.latestEvents.announcements.length">
+              <td class="event-type">📢 最新公告</td>
+              <td class="event-content">
+                <div v-for="(item, i) in data.latestEvents.announcements" :key="i" class="event-item">{{ item }}</div>
+              </td>
+            </tr>
+            <tr v-if="data.latestEvents.reports && data.latestEvents.reports.length">
+              <td class="event-type">📰 最新报道</td>
+              <td class="event-content">
+                <div v-for="(item, i) in data.latestEvents.reports" :key="i" class="event-item">{{ item }}</div>
+              </td>
+            </tr>
+            <tr v-if="data.latestEvents.dividends && data.latestEvents.dividends.length">
+              <td class="event-type">💰 分红扩股</td>
+              <td class="event-content">
+                <div v-for="(item, i) in data.latestEvents.dividends" :key="i" class="event-item">{{ item }}</div>
+              </td>
+            </tr>
+            <tr v-if="data.latestEvents.specials && data.latestEvents.specials.length">
+              <td class="event-type">⚠️ 特别提醒</td>
+              <td class="event-content">
+                <div v-for="(item, i) in data.latestEvents.specials" :key="i" class="event-item">{{ item }}</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
 
     <!-- 附加表格（近五年每股收益对比、最新评级等） -->
-    <template v-if="data.additionalTables?.length">
-      <EarningsPerShare 
-        v-for="(table, index) in earningsTables"
-        :key="`earnings-${index}`"
-        :data="table"
-      />
-      
-      <LatestRatings 
-        v-for="(table, index) in ratingsTables"
-        :key="`ratings-${index}`"
-        :data="table"
-      />
-      
-      <KeyIndicatorsTable
-        v-for="(table, index) in otherTables"
-        :key="`other-${index}`"
-        :data="table"
-      />
-    </template>
+    <div v-if="data.additionalTables && data.additionalTables.length" class="additional-tables-section">
+      <div v-for="(table, index) in data.additionalTables" :key="index" class="additional-table">
+        <h4 class="section-title">{{ table.title }}</h4>
+        <div class="table-wrapper">
+          <table class="complex-table" :class="table.type">
+            <thead>
+              <tr>
+                <th v-for="(header, i) in table.headers" :key="i" :class="{ 'th-num': i > 0 && table.type !== 'ratings' }">{{ header }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, r) in table.rows" :key="r">
+                <td v-for="(cell, c) in row" :key="c" :class="[ 
+                  c === 0 ? 'kcol' : '', 
+                  isNumeric(cell) ? classifyNumeric(cell) : '',
+                  table.type === 'ratings' && c === 3 ? getRatingClass(cell) : ''
+                ]">
+                  {{ row[c] || cell }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
-<script src="./ComplexTable/index.js"></script>
+<script setup lang="ts">
+import KeyIndicatorsTable from './KeyIndicatorsTable'
+import MetricsSummary from './MetricsSummary.vue'
+import LatestEvents from './LatestEvents.vue'
+import EarningsPerShare from './EarningsPerShare.vue'
+import LatestRatings from './LatestRatings'
 
-<style scoped src="./ComplexTable/index.css"></style>
+interface LatestTipData {
+  indicatorsTable?: {
+    title?: string
+    headers: string[]
+    rows: any[]
+  }
+  metricsSummary?: string[]
+  latestEvents?: {
+    announcements?: string[]
+    reports?: string[]
+    dividends?: string[]
+    specials?: string[]
+  }
+  additionalTables?: Array<{
+    title: string
+    type: string
+    headers: string[]
+    rows: any[]
+  }>
+}
+
+const props = defineProps<{ data?: LatestTipData }>()
+
+// 数值分类（正负颜色）
+const isNumeric = (val: unknown) => {
+  if (val == null) return false
+  const s = String(val).trim()
+  return /^[-+]?\d[\d,]*(\.\d+)?(%|亿|万|元)?$/.test(s)
+}
+
+const classifyNumeric = (val: unknown) => {
+  const s = String(val).trim()
+  if (/^\-/.test(s)) return 'num num-down'
+  if (/^\+/.test(s)) return 'num num-up'
+  return 'num'
+}
+
+// 评级颜色分类
+const getRatingClass = (rating: string) => {
+  const r = String(rating).trim()
+  if (r.includes('买入')) return 'rating-buy'
+  if (r.includes('增持')) return 'rating-add'
+  if (r.includes('中性')) return 'rating-neutral'
+  if (r.includes('减持') || r.includes('卖出')) return 'rating-sell'
+  return ''
+}
+
+// 指标摘要解析
+const splitMetricParts = (line: string) => {
+  const parts: { text: string; type: string }[] = []
+  const regex = /([-+]?\d[\d,.]*\d|[-+]?\d)(%|亿|万|元)?/g
+  let lastIndex = 0
+  let m: RegExpExecArray | null
+
+  while ((m = regex.exec(line))) {
+    if (m.index > lastIndex) parts.push({ text: line.slice(lastIndex, m.index), type: 'txt' })
+    const raw = m[0]
+    const isNeg = /^-/.test(raw) || /降|减少|下降/.test(line.slice(Math.max(0, m.index - 8), m.index + 8))
+    const isPos = /^\+/.test(raw) || /增|增长|上升/.test(line.slice(Math.max(0, m.index - 8), m.index + 8))
+    let cls = 'num'
+    if (isNeg) cls = 'num-down'
+    else if (isPos) cls = 'num-up'
+    parts.push({ text: raw, type: cls })
+    lastIndex = regex.lastIndex
+  }
+  if (lastIndex < line.length) parts.push({ text: line.slice(lastIndex), type: 'txt' })
+  return parts
+}
+</script>
+
+<style scoped>
+.complex-table-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-title {
+  margin: 0 0 12px;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--el-text-color-primary);
+  border-bottom: 2px solid var(--el-color-primary);
+  padding-bottom: 6px;
+}
+
+/* 主要指标表格 */
+.indicators-section .table-wrapper {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+}
+
+.indicators-section .complex-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--el-fill-color-blank);
+}
+
+.indicators-section .complex-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--el-fill-color-lighter);
+  color: var(--el-text-color-regular);
+  font-weight: 600;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  border-right: 1px solid var(--el-border-color-lighter);
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.indicators-section .complex-table thead th:first-child,
+.indicators-section .complex-table tbody td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: var(--el-bg-color);
+  box-shadow: 1px 0 0 0 var(--el-border-color-lighter);
+}
+
+.indicators-section .complex-table th:first-child,
+.indicators-section .complex-table td:first-child {
+  width: 30%;
+  min-width: 160px;
+}
+
+.indicators-section .complex-table thead th:not(:first-child),
+.indicators-section .complex-table tbody td:not(:first-child) {
+  width: calc(70% / 6);
+}
+
+.indicators-section .complex-table tbody td {
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  border-right: 1px solid var(--el-border-color-lighter);
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.indicators-section .complex-table tbody tr:nth-child(odd) {
+  background: var(--el-fill-color);
+}
+
+.indicators-section .complex-table tbody tr:hover {
+  background: var(--el-fill-color-lighter);
+}
+
+/* 关键指标摘要 */
+.metrics-section {
+  background: var(--el-fill-color-blank);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.metric-line {
+  padding: 10px 12px;
+  background: var(--el-fill-color);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 6px;
+  color: var(--el-text-color-primary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.metric-line .num {
+  font-weight: 700;
+  color: var(--el-text-color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-line .num-up {
+  font-weight: 800;
+  color: #1a7f37;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-line .num-down {
+  font-weight: 800;
+  color: #a61d24;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-line .txt {
+  opacity: 0.85;
+}
+
+/* 最新事项 */
+.events-section {
+  background: var(--el-fill-color-blank);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.events-table .complex-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: transparent;
+}
+
+.events-table .complex-table tbody tr {
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.events-table .complex-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.event-type {
+  width: 120px;
+  padding: 12px 16px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+  background: var(--el-fill-color);
+  border-right: 1px solid var(--el-border-color-lighter);
+  vertical-align: top;
+}
+
+.event-content {
+  padding: 12px 16px;
+  color: var(--el-text-color-regular);
+  line-height: 1.6;
+}
+
+.event-item {
+  margin-bottom: 6px;
+  padding: 4px 8px;
+  background: var(--el-fill-color-lighter);
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.event-item:last-child {
+  margin-bottom: 0;
+}
+
+/* 附加表格 */
+.additional-tables-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.additional-table .table-wrapper {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+}
+
+.additional-table .complex-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--el-fill-color-blank);
+}
+
+.additional-table .complex-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--el-fill-color-lighter);
+  color: var(--el-text-color-regular);
+  font-weight: 600;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  border-right: 1px solid var(--el-border-color-lighter);
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.additional-table .complex-table tbody td {
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  border-right: 1px solid var(--el-border-color-lighter);
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.additional-table .complex-table tbody tr:nth-child(odd) {
+  background: var(--el-fill-color);
+}
+
+.additional-table .complex-table tbody tr:hover {
+  background: var(--el-fill-color-lighter);
+}
+
+/* 评级表格特殊样式 */
+.additional-table .complex-table.ratings th:first-child,
+.additional-table .complex-table.ratings td:first-child {
+  width: 15%;
+}
+
+.additional-table .complex-table.ratings th:nth-child(2),
+.additional-table .complex-table.ratings td:nth-child(2) {
+  width: 20%;
+}
+
+.additional-table .complex-table.ratings th:nth-child(3),
+.additional-table .complex-table.ratings td:nth-child(3) {
+  width: 25%;
+}
+
+.additional-table .complex-table.ratings th:nth-child(4),
+.additional-table .complex-table.ratings td:nth-child(4) {
+  width: 15%;
+}
+
+.additional-table .complex-table.ratings th:nth-child(5),
+.additional-table .complex-table.ratings td:nth-child(5) {
+  width: 25%;
+}
+
+/* 评级颜色 */
+.rating-buy { color: #1a7f37; font-weight: 700; }
+.rating-add { color: #0969da; font-weight: 700; }
+.rating-neutral { color: #6b7280; font-weight: 700; }
+.rating-sell { color: #a61d24; font-weight: 700; }
+
+/* 通用样式 */
+.kcol {
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.num, .th-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.num-up {
+  color: #1a7f37;
+  font-weight: 700;
+}
+
+.num-down {
+  color: #a61d24;
+  font-weight: 700;
+}
+</style>
