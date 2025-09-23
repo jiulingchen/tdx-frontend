@@ -1,42 +1,86 @@
 import { ref, computed, watch } from 'vue'
 import { parseRiskWarning } from '@/modules/market/riskWarningParser'
 
-// 默认示例数据
-const DEFAULT_EXAMPLE_DATA = "【4.风险提示】\r\n【监管问询】\r\n暂无数据\r\n\r\n【违规稽查】\r\n暂无数据\r\n\r\n【特别处理】\r\n暂无数据\r\n"
-
 export function useRiskWarning(props) {
-  // 状态管理
-  const isOriginalOpen = ref(false)
+  // 添加调试日志
+  console.log('useRiskWarning 接收的 props:', props)
+  
+  // 状态管理 - 已移除与原始内容相关的状态
 
   // 计算属性
   const parsedData = computed(() => {
     // 如果有传入的data且包含内容，直接使用
     if (props.data && Object.keys(props.data).length > 0) {
-      return props.data
+      console.log('使用传入的 props.data:', props.data)
+      // 检查props.data是否已经包含了正确的风险分类和提醒
+      if (props.data.categories && props.data.categories.length > 0) {
+        return props.data
+      }
+      
+      // 如果props.data没有正确的分类，尝试从content或rawContent中解析
+      const contentToParse = props.data.rawContent || props.data.content
+      if (contentToParse) {
+        const parsed = parseRiskWarning(contentToParse)
+        console.log('从props.data内容解析结果:', parsed)
+        return parsed
+      }
     }
 
-    // 否则尝试解析原始内容
-    if (props.originalContent) {
-      return parseRiskWarning(props.originalContent)
-    }
-
-    // 如果都没有，使用默认示例数据
-    return parseRiskWarning(DEFAULT_EXAMPLE_DATA)
+    // 如果都没有可用数据，返回null
+    console.log('没有可用的数据进行解析')
+    return null
+  })
+  
+  const riskContent = computed(() => {
+    const content = parsedData.value?.content || props.data?.content
+    console.log('riskContent:', content)
+    return content
+  })
+  
+  const riskCategories = computed(() => {
+    const categories = parsedData.value?.categories || props.data?.categories || []
+    console.log('riskCategories:', categories)
+    return categories
+  })
+  
+  const riskIndicators = computed(() => {
+    const indicators = parsedData.value?.indicators?.rows || props.data?.indicators?.rows || []
+    console.log('riskIndicators:', indicators)
+    return indicators
+  })
+  
+  const indicatorHeaders = computed(() => {
+    const headers = parsedData.value?.indicators?.headers || props.data?.indicators?.headers || []
+    console.log('indicatorHeaders:', headers)
+    return headers
+  })
+  
+  const riskSummary = computed(() => {
+    const summary = parsedData.value?.summary || props.data?.summary || []
+    console.log('riskSummary:', summary)
+    return summary
+  })
+  
+  const riskReminders = computed(() => {
+    const reminders = parsedData.value?.reminders || props.data?.reminders || []
+    console.log('riskReminders:', reminders)
+    return reminders
   })
 
-  const riskContent = computed(() => parsedData.value?.content || props.data?.content)
-  const riskCategories = computed(() => parsedData.value?.categories || props.data?.categories || [])
-  const riskIndicators = computed(() => parsedData.value?.indicators?.rows || props.data?.indicators?.rows || [])
-  const indicatorHeaders = computed(() => parsedData.value?.indicators?.headers || props.data?.indicators?.headers || [])
-  const riskSummary = computed(() => parsedData.value?.summary || props.data?.summary || [])
-  const riskReminders = computed(() => parsedData.value?.reminders || props.data?.reminders || [])
-
   const hasAnyData = computed(() => {
-    return riskContent.value ||
-           riskCategories.value.length > 0 ||
-           riskIndicators.value.length > 0 ||
-           riskSummary.value.length > 0 ||
-           riskReminders.value.length > 0
+    const hasData = riskContent.value ||
+           (riskCategories.value && riskCategories.value.length > 0) ||
+           (riskIndicators.value && riskIndicators.value.length > 0) ||
+           (riskSummary.value && riskSummary.value.length > 0) ||
+           (riskReminders.value && riskReminders.value.length > 0)
+    console.log('hasAnyData:', hasData, {
+      riskContent: riskContent.value,
+      riskCategories: riskCategories.value?.length,
+      riskIndicators: riskIndicators.value?.length,
+      riskSummary: riskSummary.value?.length,
+      riskReminders: riskReminders.value?.length
+    })
+    return hasData
   })
 
   // 重要性展示辅助
@@ -85,7 +129,14 @@ export function useRiskWarning(props) {
 
   // 风险分类类型
   const getCategoryType = (type) => {
-    return type || 'other'
+    const map = {
+      'financial': '',
+      'operational': 'success',
+      'market': 'warning',
+      'regulatory': 'danger',
+      'other': 'info'
+    }
+    return map[type] || 'danger'
   }
 
   // 风险等级类型
@@ -142,14 +193,10 @@ export function useRiskWarning(props) {
     return 'value-neutral'
   }
 
-  // 原文折叠开关
-  const toggleOriginal = () => {
-    isOriginalOpen.value = !isOriginalOpen.value
-  }
+  // 原文折叠功能已移除
 
   return {
-    // 响应式数据
-    isOriginalOpen,
+    // 响应式数据 - 已移除 isOriginalOpen
     
     // 计算属性
     parsedData,

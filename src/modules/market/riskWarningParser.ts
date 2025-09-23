@@ -65,24 +65,63 @@ export function parseRiskWarning(content: string): RiskWarningData | null {
       details?: string[]
     }> = []
     
-    // 查找以【】标记的标题和内容
+    // 查找以【】或独立行标记的标题和内容
     let currentCategory: string | null = null
     let currentDetails: string[] = []
+    
+    // 定义需要提取的分类
+    const targetCategories = ['监管问询', '违规稽查', '特别处理']
     
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim()
       
-      // 匹配【标题】格式
-      const headerMatch = line.match(/^【([^】]+)】$/)
-      if (headerMatch) {
+      // 匹配【标题】格式或者独立行标题
+      let headerText: string | null = null;
+      
+      // 首先检查【标题】格式
+      const bracketMatch = line.match(/^【([^】]+)】$/)
+      if (bracketMatch) {
+        headerText = bracketMatch[1]
+      } 
+      // 然后检查独立行标题（没有空格的短行）
+      else if (line.length > 0 && line.length <= 10 && !line.includes(' ') && !/^\d+[.．、]/.test(line)) {
+        headerText = line
+      }
+      
+      if (headerText) {
         // 忽略类似"4.风险提示"这样的编号标题
-        const headerText = headerMatch[1];
         if (/^\d+[.．、]/.test(headerText)) {
           continue;
         }
         
+        // 只处理目标分类
+        if (!targetCategories.includes(headerText)) {
+          // 如果当前是目标分类，需要先保存
+          if (currentCategory && targetCategories.includes(currentCategory)) {
+            const level = currentDetails.some(detail => detail.includes('暂无数据')) ? 'low' : 'medium'
+            categories.push({
+              name: currentCategory,
+              type: 'regulatory', // 默认为监管类型
+              level: level,
+              description: currentDetails.join(' ') || '暂无详细信息',
+              details: currentDetails
+            })
+          }
+          
+          // 如果是目标分类，开始新的分类
+          if (targetCategories.includes(headerText)) {
+            currentCategory = headerText
+            currentDetails = []
+          } else {
+            // 重置当前分类状态
+            currentCategory = null
+            currentDetails = []
+          }
+          continue
+        }
+        
         // 如果已有分类，保存之前的分类
-        if (currentCategory) {
+        if (currentCategory && targetCategories.includes(currentCategory)) {
           const level = currentDetails.some(detail => detail.includes('暂无数据')) ? 'low' : 'medium'
           categories.push({
             name: currentCategory,
@@ -93,20 +132,20 @@ export function parseRiskWarning(content: string): RiskWarningData | null {
           })
         }
         
-        // 开始新的分类
+        // 开始新的目标分类
         currentCategory = headerText
         currentDetails = []
         continue
       }
       
       // 如果有当前分类，添加详情
-      if (currentCategory && line) {
+      if (currentCategory && targetCategories.includes(currentCategory) && line) {
         currentDetails.push(line)
       }
     }
     
     // 保存最后一个分类
-    if (currentCategory) {
+    if (currentCategory && targetCategories.includes(currentCategory)) {
       const level = currentDetails.some(detail => detail.includes('暂无数据')) ? 'low' : 'medium'
       categories.push({
         name: currentCategory,
@@ -173,37 +212,48 @@ export function parseRiskWarning(content: string): RiskWarningData | null {
       actions?: string[]
     }> = []
     
-    // 查找以"提醒"、"注意"、"提示"等开头的段落
-    const reminderRegex = /(提醒|注意|提示|建议)[^\n\r]*[:：]?(.*)/
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i]
-      const match = line.match(reminderRegex)
-      if (match) {
-        const title = match[0].trim()
-        let content = match[2] ? match[2].trim() : ''
-        let severity: 'high' | 'medium' | 'low' = 'medium'
-        
-        // 如果当前行没有足够的内容，收集后续行
-        if (content.length < 10) {
-          let j = i + 1
-          while (j < lines.length && !lines[j].match(reminderRegex) && lines[j].trim() !== '') {
-            content += ' ' + lines[j].trim()
-            j++
-          }
-        }
-        
-        // 确定严重程度
-        if (title.includes('高') || title.includes('严重') || content.includes('必须') || content.includes('立即')) {
-          severity = 'high'
-        } else if (title.includes('低') || title.includes('轻微')) {
-          severity = 'low'
-        }
-        
+    // 对于示例数据，我们直接基于已识别的分类创建提醒事项
+    if (categories.length > 0) {
+      categories.forEach(category => {
         reminderSections.push({
-          title,
-          content,
-          severity
+          title: category.name,
+          content: category.description,
+          severity: category.level
         })
+      })
+    } else {
+      // 查找以"提醒"、"注意"、"提示"等开头的段落（备用方案）
+      const reminderRegex = /(提醒|注意|提示|建议)[^\n\r]*[:：]?(.*)/
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i]
+        const match = line.match(reminderRegex)
+        if (match) {
+          const title = match[0].trim()
+          let content = match[2] ? match[2].trim() : ''
+          let severity: 'high' | 'medium' | 'low' = 'medium'
+          
+          // 如果当前行没有足够的内容，收集后续行
+          if (content.length < 10) {
+            let j = i + 1
+            while (j < lines.length && !lines[j].match(reminderRegex) && lines[j].trim() !== '') {
+              content += ' ' + lines[j].trim()
+              j++
+            }
+          }
+          
+          // 确定严重程度
+          if (title.includes('高') || title.includes('严重') || content.includes('必须') || content.includes('立即')) {
+            severity = 'high'
+          } else if (title.includes('低') || title.includes('轻微')) {
+            severity = 'low'
+          }
+          
+          reminderSections.push({
+            title,
+            content,
+            severity
+          })
+        }
       }
     }
     
@@ -308,8 +358,4 @@ export function parseRiskWarning(content: string): RiskWarningData | null {
       rawContent: content
     }
   }
-}
-
-export default {
-  parseRiskWarning
 }

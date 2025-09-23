@@ -1,30 +1,37 @@
-<script setup>
+<script setup lang="ts">
 import { useRiskWarning } from '../scripts/RiskWarning'
-import { Warning, List, TrendCharts, DataAnalysis } from '@element-plus/icons-vue'
+import { Warning, List, TrendCharts, DataAnalysis, Bell } from '@element-plus/icons-vue'
 
-const props = defineProps({
-  data: Object,
-  importance: {
-    type: String,
-    default: 'high'
-  },
-  date: String,
-  source: String,
-  originalContent: String
+interface RiskWarningProps {
+  data?: object | null
+  importance?: string
+  date?: string
+  source?: string
+  originalContent?: string
+}
+
+const props = withDefaults(defineProps<RiskWarningProps>(), {
+  data: null,
+  importance: 'high',
+  date: '',
+  source: '',
+  originalContent: ''
 })
 
-const {
-  // 响应式数据
-  isOriginalOpen,
+// 添加调试日志
+console.log('RiskWarning 组件接收到的 props:', props)
 
+const {
   // 计算属性
   parsedData,
+  riskContent,
   riskCategories,
   riskIndicators,
   indicatorHeaders,
   riskSummary,
+  riskReminders,
   hasAnyData,
-
+  
   // 方法
   getImportanceType,
   getImportanceText,
@@ -36,9 +43,17 @@ const {
   isNumeric,
   classifyNumeric,
   getRiskCellClass,
-  getValueClass,
-  toggleOriginal
+  getValueClass
 } = useRiskWarning(props)
+
+// 添加调试日志
+console.log('RiskWarning 组件计算属性:', {
+  parsedData: parsedData.value,
+  riskContent: riskContent.value,
+  riskCategories: riskCategories.value,
+  riskReminders: riskReminders.value,
+  hasAnyData: hasAnyData.value
+})
 </script>
 
 <template>
@@ -151,8 +166,7 @@ const {
         </div>
       </div>
     </el-card>
-
-    <!-- 空状态 -->
+    
     <el-card
       v-else
       class="risk-warning-card"

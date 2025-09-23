@@ -221,6 +221,7 @@ import ConceptSectors from './ConceptSectors/ConceptSectors.vue'
 import RiskWarning from './RiskWarning/RiskWarning.vue'
 import { useLatestTipsStore } from '@/modules/market/latestTipsStore'
 import { useCompanyProfile } from '../CompanyProfile'
+import { parseRiskWarning } from '@/modules/market/riskWarningParser'
 
 // 环境变量
 const isDev = import.meta.env.DEV
@@ -429,7 +430,21 @@ const conceptSectorsOriginal = computed(() => {
 // 风险提示数据
 const riskWarningData = computed(() => {
   const tips = getCurrentTips.value
-  return tips?.riskWarning?.data || null
+  console.log('riskWarningData 计算:', tips?.riskWarning)
+  // 如果有解析后的数据则使用，否则尝试使用原始内容
+  if (tips?.riskWarning?.data && Object.keys(tips?.riskWarning?.data).length > 0) {
+    console.log('使用已解析的数据:', tips.riskWarning.data)
+    return tips.riskWarning.data
+  }
+  // 如果有原始内容，尝试解析
+  if (riskWarningOriginal.value) {
+    console.log('尝试解析原始内容:', riskWarningOriginal.value)
+    const parsed = parseRiskWarning(riskWarningOriginal.value)
+    console.log('解析结果:', parsed)
+    return parsed
+  }
+  console.log('没有可用的数据')
+  return null
 })
 
 const riskWarningImportance = computed(() => {
@@ -449,7 +464,36 @@ const riskWarningSource = computed(() => {
 
 const riskWarningOriginal = computed(() => {
   const tips = getCurrentTips.value
-  return tips?.riskWarning?.originalContent || ''
+  let originalContent = tips?.riskWarning?.originalContent || ''
+  
+  // 如果没有 originalContent 但有 data.rawContent，使用 rawContent
+  if (!originalContent && tips?.riskWarning?.data?.rawContent) {
+    originalContent = tips.riskWarning.data.rawContent
+  }
+  
+  // 如果仍然没有内容，尝试从最新提醒的原始内容中提取风险提示部分
+  if (!originalContent) {
+    const latestTipsOriginalContent = getCurrentTips.value?.latestReminder?.originalContent || ''
+    console.log('从最新提醒中提取风险提示部分，原始内容:', latestTipsOriginalContent)
+    if (latestTipsOriginalContent && latestTipsOriginalContent.includes('4.风险提示')) {
+      // 提取风险提示部分，从"4.风险提示"开始直到特定分隔符
+      const riskWarningSectionMatch = latestTipsOriginalContent.match(/4\.风险提示[\s\S]*?(?=\s*─────────────────────────────────────────────────────────────|\s*免责条款|\s*$)/i)
+      if (riskWarningSectionMatch) {
+        originalContent = riskWarningSectionMatch[0]
+        console.log('匹配到的风险提示内容:', originalContent)
+      } else {
+        // 备用方案：直接匹配从"4.风险提示"到文件结尾的内容
+        const fallbackMatch = latestTipsOriginalContent.match(/4\.风险提示[\s\S]*?$/i)
+        if (fallbackMatch) {
+          originalContent = fallbackMatch[0]
+          console.log('备用方案匹配到的风险提示内容:', originalContent)
+        }
+      }
+    }
+  }
+  
+  console.log('风险预警原始内容:', originalContent)
+  return originalContent
 })
 
 // 其他提示数据（非结构化）
