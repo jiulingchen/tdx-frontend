@@ -1,7 +1,7 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
-import { 
-  TrendCharts, 
+import {
+  TrendCharts,
   Close,
   CaretTop,
   Search,
@@ -75,15 +75,14 @@ export const useMarket = () => {
       // 更新查询符号和市场
       querySymbol.value = symbol
       queryMarket.value = market
-      
+
       // 获取报价数据
       const quote = await marketApi.getQuote(symbol, market)
       currentQuote.value = quote
-      
+
       // 获取K线数据
       await fetchKlineData(symbol, market, kCategory.value, 'none')
     } catch (error) {
-      // console.error('查询失败:', error)
       currentQuote.value = null
     }
   }
@@ -105,7 +104,6 @@ export const useMarket = () => {
         console.warn(`获取到的K线数据为空: symbol=${symbol}, market=${market}, category=${category}`)
       }
     } catch (error) {
-      // console.error('获取K线数据失败:', error)
       klineBars.value = []
       // 可以考虑添加用户友好的错误提示
       // 例如: ElMessage.error('获取K线数据失败，请稍后重试')
@@ -136,7 +134,6 @@ export const useMarket = () => {
       const data = await marketApi.getMarketOverview()
       overview.value = data
     } catch (error) {
-      // console.error('获取市场概览失败:', error)
     }
   }
 
@@ -150,16 +147,15 @@ export const useMarket = () => {
       )
       stockListItems.value = data.data
       stockListTotal.value = data.total
-      
+
       // 如果没有数据，显示提示信息
       if (data.total === 0) {
         console.warn(`未找到${listMarket.value === 'SH' ? '沪市' : '深市'}的股票数据`)
       }
     } catch (error) {
-      // console.error('获取股票列表失败:', error)
       stockListItems.value = []
       stockListTotal.value = 0
-      
+
       // 显示用户友好的错误信息
       // 这里可以考虑使用 Element Plus 的消息提示组件
       // 例如: ElMessage.error('获取股票列表失败，请稍后重试')
@@ -188,23 +184,22 @@ export const useMarket = () => {
   const handleStockListSearch = async (keyword: string) => {
     stockListKeyword.value = keyword
     stockListPage.value = 1
-    
+
     // 如果有搜索关键词，执行搜索；否则获取全部列表
     if (keyword.trim()) {
       try {
         stockListLoading.value = true
         // 使用支持搜索的分页API
         const searchResults = await marketApi.getStockListPaged(
-          listMarket.value, 
-          stockListPage.value, 
-          stockListPageSize.value, 
+          listMarket.value,
+          stockListPage.value,
+          stockListPageSize.value,
           keyword.trim()
         )
-        
+
         stockListItems.value = searchResults.data
         stockListTotal.value = searchResults.total
       } catch (error) {
-        // console.error('搜索股票列表失败:', error)
         stockListItems.value = []
         stockListTotal.value = 0
       } finally {
@@ -226,7 +221,7 @@ export const useMarket = () => {
     // 设置当前查询的股票
     querySymbol.value = stock.symbol
     queryMarket.value = stock.market
-    
+
     // 获取报价数据
     handleQuery(stock.symbol, stock.market)
   }
@@ -260,7 +255,7 @@ export const useMarket = () => {
     klineBars,
     listMarket,
     kCategory,
-    
+
     // 方法
     goBack,
     clearQuery,

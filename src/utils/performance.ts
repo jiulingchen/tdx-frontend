@@ -25,7 +25,6 @@ export class PerformanceMonitor {
 
     // Log in development
     if (import.meta.env.MODE === 'development') {
-      // console.log(`📊 Metric: ${name} = ${value}`)
     }
   }
 
@@ -166,7 +165,6 @@ export class PerformanceMonitor {
         longTaskObserver.observe({ entryTypes: ['longtask'] })
         this.observers.set('longtask', longTaskObserver)
       } catch (error) {
-        // console.warn('Failed to observe long tasks:', error)
       }
     }
   }
@@ -197,4 +195,4 @@ export const trackNavigation = (from: string, to: string, duration: number) =>
   performanceMonitor.trackNavigation(from, to, duration)
 
 export const startMeasure = (name: string) =>
-  performanceMonitor.startMeasure(name) 
+  performanceMonitor.startMeasure(name)

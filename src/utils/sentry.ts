@@ -35,10 +35,9 @@ const defaultSentryConfig: SentryConfig = {
 // Initialize Sentry
 export const initSentry = (app: App, config: Partial<SentryConfig> = {}) => {
   const finalConfig = { ...defaultSentryConfig, ...config }
-  
+
   // Only initialize if DSN is provided
   if (!finalConfig.dsn) {
-    // console.warn('Sentry DSN not provided, skipping initialization')
     return
   }
 
@@ -51,24 +50,24 @@ export const initSentry = (app: App, config: Partial<SentryConfig> = {}) => {
       debug: finalConfig.debug,
       tracesSampleRate: finalConfig.tracesSampleRate,
       integrations: finalConfig.integrations,
-      
+
       // Customize error reporting
       beforeSend: (event, hint) => {
         // Filter out certain errors
         if (shouldFilterError(event, hint)) {
           return null
         }
-        
+
         // Add environment context
         event.tags = {
           ...event.tags,
           environment: finalConfig.environment,
           version: finalConfig.release
         }
-        
+
         return event
       },
-      
+
       // Customize breadcrumbs
       beforeBreadcrumb: (breadcrumb) => {
         // Filter out sensitive information
@@ -81,24 +80,22 @@ export const initSentry = (app: App, config: Partial<SentryConfig> = {}) => {
             delete headers.cookie
           }
         }
-        
+
         return breadcrumb
       }
     })
-    
+
     // Initialize performance monitoring
     if (finalConfig.enablePerformanceMonitoring) {
       initPerformanceMonitoring()
     }
-    
+
     // Initialize Web Vitals tracking
     if (finalConfig.enableWebVitals) {
       initWebVitalsTracking()
     }
-    
-    // console.log('✅ Sentry initialized successfully')
+
   } catch (error) {
-    // console.error('❌ Failed to initialize Sentry:', error)
   }
 }
 
@@ -183,7 +180,6 @@ const initWebVitalsTracking = () => {
       })
       clsObserver.observe({ entryTypes: ['layout-shift'] })
     } catch (error) {
-      // console.warn('Failed to initialize Web Vitals tracking:', error)
     }
   }
 }
@@ -201,13 +197,13 @@ const shouldFilterError = (event: any, hint: any): boolean => {
         'ERR_NETWORK',
         'ERR_INTERNET_DISCONNECTED'
       ]
-      
+
       if (filteredMessages.some(msg => error.message.includes(msg))) {
         return true
       }
     }
   }
-  
+
   // Filter out certain error types
   if (event.exception && event.exception.values) {
     for (const exception of event.exception.values) {
@@ -215,14 +211,14 @@ const shouldFilterError = (event: any, hint: any): boolean => {
       if (exception.type === 'ValidationError') {
         return true
       }
-      
+
       // Filter out user cancellation errors
       if (exception.value && exception.value.includes('canceled')) {
         return true
       }
     }
   }
-  
+
   return false
 }
 
@@ -238,10 +234,9 @@ const isSentryInitialized = (): boolean => {
 // Capture error with context
 export const captureError = (error: Error, context?: Record<string, any>) => {
   if (!isSentryInitialized()) {
-    // console.warn('Sentry not initialized, cannot capture error')
     return
   }
-  
+
   try {
     Sentry.captureException(error, {
       contexts: {
@@ -258,17 +253,15 @@ export const captureError = (error: Error, context?: Record<string, any>) => {
       }
     })
   } catch (sentryError) {
-    // console.error('Failed to capture error in Sentry:', sentryError)
   }
 }
 
 // Capture message with level
 export const captureMessage = (message: string, level: Sentry.SeverityLevel = 'info', context?: Record<string, any>) => {
   if (!isSentryInitialized()) {
-    // console.warn('Sentry not initialized, cannot capture message')
     return
   }
-  
+
   try {
     Sentry.captureMessage(message, {
       level,
@@ -285,7 +278,6 @@ export const captureMessage = (message: string, level: Sentry.SeverityLevel = 'i
       }
     })
   } catch (sentryError) {
-    // console.error('Failed to capture message in Sentry:', sentryError)
   }
 }
 
@@ -294,7 +286,7 @@ export const setUserContext = (userId: string, username?: string, email?: string
   if (!isSentryInitialized()) {
     return
   }
-  
+
   try {
     Sentry.setUser({
       id: userId,
@@ -302,7 +294,6 @@ export const setUserContext = (userId: string, username?: string, email?: string
       email
     })
   } catch (error) {
-    // console.error('Failed to set user context in Sentry:', error)
   }
 }
 
@@ -311,11 +302,10 @@ export const clearUserContext = () => {
   if (!isSentryInitialized()) {
     return
   }
-  
+
   try {
     Sentry.setUser(null)
   } catch (error) {
-    // console.error('Failed to clear user context in Sentry:', error)
   }
 }
 
@@ -324,7 +314,7 @@ export const addBreadcrumb = (category: string, message: string, data?: Record<s
   if (!isSentryInitialized()) {
     return
   }
-  
+
   try {
     Sentry.addBreadcrumb({
       category,
@@ -334,7 +324,6 @@ export const addBreadcrumb = (category: string, message: string, data?: Record<s
       timestamp: Date.now() / 1000
     })
   } catch (error) {
-    // console.error('Failed to add breadcrumb in Sentry:', error)
   }
 }
 
@@ -343,11 +332,10 @@ export const setTag = (key: string, value: string) => {
   if (!isSentryInitialized()) {
     return
   }
-  
+
   try {
     Sentry.setTag(key, value)
   } catch (error) {
-    // console.error('Failed to set tag:', error)
   }
 }
 
@@ -355,16 +343,15 @@ export const setContext = (name: string, context: Record<string, any>) => {
   if (!isSentryInitialized()) {
     return
   }
-  
+
   try {
     Sentry.setContext(name, context)
   } catch (error) {
-    // console.error('Failed to set context:', error)
   }
 }
 
 // Export Sentry instance for direct access
-export { Sentry } 
+export { Sentry }
 
 // Sentry工具函数
 // This file is deprecated. Please use the new modular Sentry utilities in src/utils/sentry/

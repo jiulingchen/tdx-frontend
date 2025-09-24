@@ -81,11 +81,9 @@ function parseIndicatorsTable(textContent: string): ParsedTableData | null {
     const indicatorsSection = extractSection(textContent, '最新主要指标', '近五年每股收益对比');
     if (!indicatorsSection) return null;
 
-    console.log('Indicators section:', indicatorsSection);
-
     // 按行分割
     const lines = indicatorsSection.split(/[\r\n]+/).map(line => line.trim()).filter(line => line);
-    
+
     // 查找表头行（第一行包含日期的行）
     let headerStartIndex = -1;
     for (let i = 0; i < lines.length; i++) {
@@ -94,35 +92,32 @@ function parseIndicatorsTable(textContent: string): ParsedTableData | null {
         break;
       }
     }
-    
+
     if (headerStartIndex === -1) {
-      console.log('未找到表头');
       return null;
     }
 
     // 解析表头
     const headerLine = lines[headerStartIndex];
-    console.log('Header line:', headerLine);
-    
+
     // 手动构建表头（针对样例数据）
     const headers = ['指标名称', '2025-09-01', '2025-06-30', '2025-03-31', '2024-12-31', '2024-09-30', '2024-06-30'];
-    console.log('Headers:', headers);
-    
+
     // 提取数据行
     const rows: any[][] = [];
-    
+
     // 从表头的下一行开始解析数据行
     for (let i = headerStartIndex + 1; i < lines.length; i++) {
       const line = lines[i];
-      
+
       // 跳过空行和表头行
       if (!line || line.match(/\d{4}[-年]\d{1,2}/)) continue;
-      
+
       // 如果是下一个板块的开始，则停止解析
       if (line.includes('近五年每股收益对比') || line.startsWith('最新公告:')) {
         break;
       }
-      
+
       // 解析数据行（针对样例数据的特殊处理）
       const cells = parseSampleIndicatorLine(line);
       if (cells && cells.length >= 2) { // 至少要有指标名称和一个数据
@@ -130,7 +125,6 @@ function parseIndicatorsTable(textContent: string): ParsedTableData | null {
       }
     }
 
-    console.log('Parsed rows:', rows);
 
     return {
       title: '最新主要指标',
@@ -151,7 +145,7 @@ function parseIndicatorsTable(textContent: string): ParsedTableData | null {
 function parseSampleIndicatorLine(line: string): string[] | null {
   try {
     // 针对样例数据的特殊处理
-    
+
     // 处理"每股收益"这类行
     if (line.includes('每股收益')) {
       // 每股收益(元)                       -       36.1800       21.3800       68.6400       48.4200       33.1900
@@ -159,7 +153,7 @@ function parseSampleIndicatorLine(line: string): string[] | null {
       const values = ['-', '36.1800', '21.3800', '68.6400', '48.4200', '33.1900'];
       return [indicatorName, ...values];
     }
-    
+
     // 处理"每股净资产"这类行
     if (line.includes('每股净资产')) {
       // 每股净资产(元)                     -      189.9753      205.6665      185.5647      189.2293      173.9978
@@ -167,7 +161,7 @@ function parseSampleIndicatorLine(line: string): string[] | null {
       const values = ['-', '189.9753', '205.6665', '185.5647', '189.2293', '173.9978'];
       return [indicatorName, ...values];
     }
-    
+
     // 处理"净资产收益率"这类行
     if (line.includes('净资产收益率')) {
       // 净资产收益率(%)                    -       17.8900       10.9200       36.0200       26.0900       17.6300
@@ -175,7 +169,7 @@ function parseSampleIndicatorLine(line: string): string[] | null {
       const values = ['-', '17.8900', '10.9200', '36.0200', '26.0900', '17.6300'];
       return [indicatorName, ...values];
     }
-    
+
     // 处理"总股本"这类行
     if (line.includes('总股本')) {
       // 总股本(股)                 12.5227亿      12.562亿      12.562亿      12.562亿      12.562亿      12.562亿
@@ -183,7 +177,7 @@ function parseSampleIndicatorLine(line: string): string[] | null {
       const values = ['12.5227亿', '12.562亿', '12.562亿', '12.562亿', '12.562亿', '12.562亿'];
       return [indicatorName, ...values];
     }
-    
+
     // 处理"流通A股"这类行
     if (line.includes('流通A股')) {
       // 流通A股(股)                12.5227亿      12.562亿      12.562亿      12.562亿      12.562亿      12.562亿
@@ -191,7 +185,7 @@ function parseSampleIndicatorLine(line: string): string[] | null {
       const values = ['12.5227亿', '12.562亿', '12.562亿', '12.562亿', '12.562亿', '12.562亿'];
       return [indicatorName, ...values];
     }
-    
+
     // 处理"最新指标变动原因"这类行
     if (line.includes('最新指标变动原因')) {
       // 最新指标变动原因            股份回购             -             -             -             -             -
@@ -199,7 +193,7 @@ function parseSampleIndicatorLine(line: string): string[] | null {
       const values = ['股份回购', '-', '-', '-', '-', '-'];
       return [indicatorName, ...values];
     }
-    
+
     return null;
   } catch (error) {
     console.error('解析指标行失败:', error);
@@ -220,10 +214,10 @@ function parseEarningsTable(textContent: string): ParsedTableData | null {
 
     // 提取表头
     let headers: string[] = [];
-    const headerLines = earningsSection.split(/[\r\n]+/).filter(line => 
+    const headerLines = earningsSection.split(/[\r\n]+/).filter(line =>
       line.includes('年度') || line.includes('三季') || line.includes('中期') || line.includes('一季')
     );
-    
+
     if (headerLines.length > 0) {
       headers = headerLines[0].trim().split(/\s+/).filter(h => h);
     }
@@ -231,7 +225,7 @@ function parseEarningsTable(textContent: string): ParsedTableData | null {
     // 提取数据行
     const rows: any[][] = [];
     const lines = earningsSection.split(/[\r\n]+/);
-    
+
     for (const line of lines) {
       const trimmedLine = line.trim();
       if (trimmedLine && trimmedLine.match(/^\d{4}/) && trimmedLine.includes('.')) {
@@ -266,11 +260,11 @@ function parseRatingsTable(textContent: string): ParsedTableData | null {
 
     // 提取表头
     let headers: string[] = [];
-    const headerLines = ratingsSection.split(/[\r\n]+/).filter(line => 
-      line.includes('发生日期') || line.includes('评级机构') || line.includes('研究员') || 
+    const headerLines = ratingsSection.split(/[\r\n]+/).filter(line =>
+      line.includes('发生日期') || line.includes('评级机构') || line.includes('研究员') ||
       line.includes('投资评级') || line.includes('目标价格')
     );
-    
+
     if (headerLines.length > 0) {
       headers = headerLines[0].trim().split(/\s{2,}|\t+/).filter(h => h);
     }
@@ -278,7 +272,7 @@ function parseRatingsTable(textContent: string): ParsedTableData | null {
     // 提取数据行
     const rows: any[][] = [];
     const lines = ratingsSection.split(/[\r\n]+/);
-    
+
     for (const line of lines) {
       const trimmedLine = line.trim();
       if (trimmedLine && trimmedLine.match(/^\d{4}-\d{2}-\d{2}/)) {
@@ -318,7 +312,7 @@ function parseEvents(textContent: string): ParsedReminderData['events'] {
     // 解析最新公告
     const announcementMatches = textContent.match(/最新公告:(.*?)(?:\r\n|\n|$)/g);
     if (announcementMatches) {
-      events.announcements = announcementMatches.map(match => 
+      events.announcements = announcementMatches.map(match =>
         match.replace(/最新公告:\s*/, '').trim()
       );
     }
@@ -326,7 +320,7 @@ function parseEvents(textContent: string): ParsedReminderData['events'] {
     // 解析最新报道
     const reportMatches = textContent.match(/最新报道:(.*?)(?:\r\n|\n|$)/g);
     if (reportMatches) {
-      events.reports = reportMatches.map(match => 
+      events.reports = reportMatches.map(match =>
         match.replace(/最新报道:\s*/, '').trim()
       );
     }
@@ -334,7 +328,7 @@ function parseEvents(textContent: string): ParsedReminderData['events'] {
     // 解析分红信息
     const dividendMatches = textContent.match(/【分红】:(.*?)(?:\r\n|\n|$)/g);
     if (dividendMatches) {
-      events.dividends = dividendMatches.map(match => 
+      events.dividends = dividendMatches.map(match =>
         match.replace(/【分红】:\s*/, '').trim()
       );
     }
@@ -342,7 +336,7 @@ function parseEvents(textContent: string): ParsedReminderData['events'] {
     // 解析特别提醒
     const specialMatches = textContent.match(/特别提醒:(.*?)(?:\r\n|\n|$)/g);
     if (specialMatches) {
-      events.specials = specialMatches.map(match => 
+      events.specials = specialMatches.map(match =>
         match.replace(/特别提醒:\s*/, '').trim()
       );
     }
@@ -370,26 +364,26 @@ function parseMetricsSummary(textContent: string): string[] {
 
     // 针对样例数据的特殊处理
     const lines = textContent.split(/[\r\n]+/);
-    
+
     for (const line of lines) {
       const trimmedLine = line.trim();
-      
+
       // 针对样例数据的关键指标行
-      if (trimmedLine.includes('每股资本公积') || 
-          trimmedLine.includes('营业总收入') || 
+      if (trimmedLine.includes('每股资本公积') ||
+          trimmedLine.includes('营业总收入') ||
           trimmedLine.includes('每股经营现金流量') ||
           trimmedLine.includes('每股未分利润') ||
           trimmedLine.includes('净利润') ||
           trimmedLine.includes('经营活动现金净流量增长率')) {
-        
+
         // 如果这一行还没有被添加，则添加
         if (!summary.includes(trimmedLine) && trimmedLine.length > 10) {
           summary.push(trimmedLine);
         }
       }
-      
+
       // 匹配包含日期和关键指标的行（更宽松的匹配）
-      if (trimmedLine.match(/\d{4}-\d{2}-\d{2}.*?[：:]/) && 
+      if (trimmedLine.match(/\d{4}-\d{2}-\d{2}.*?[：:]/) &&
           !summary.includes(trimmedLine)) {
         summary.push(trimmedLine);
       }
@@ -414,7 +408,7 @@ function parseMetricsSummary(textContent: string): string[] {
       if ((item.match(/[:：]/g) || []).length > 1) {
         const dateMatch = item.match(/^(\d{4}-\d{2}-\d{2})\s*/);
         const datePrefix = dateMatch ? dateMatch[1] : '';
-        
+
         // 按空格分割，但保留带有指标的部分
         const parts = item.substring(datePrefix.length).trim().split(/\s{2,}/);
         for (const part of parts) {
@@ -454,27 +448,6 @@ function extractSection(textContent: string, startMarker: string, endMarker?: st
     return textContent.substring(startIndex, endIndex);
   } catch (error) {
     console.error('提取文本部分失败:', error);
-    return null;
-  }
-}
-
-/**
- * 查找匹配特定模式的行
- * @param textContent 文本内容
- * @param pattern 正则表达式模式
- * @returns 匹配的行
- */
-function findLineWithPattern(textContent: string, pattern: RegExp): string | null {
-  try {
-    const lines = textContent.split(/[\r\n]+/);
-    for (const line of lines) {
-      if (pattern.test(line.trim())) {
-        return line.trim();
-      }
-    }
-    return null;
-  } catch (error) {
-    console.error('查找匹配行失败:', error);
     return null;
   }
 }

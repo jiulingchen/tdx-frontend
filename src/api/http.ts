@@ -71,11 +71,11 @@ const retryConfig: RetryConfig = {
     if (error.code) {
       return isErrorRetryable(error.code)
     }
-    
+
     // Fallback to status-based logic
     return (
-      !error.status || 
-      (error.status >= 500 && error.status < 600) || 
+      !error.status ||
+      (error.status >= 500 && error.status < 600) ||
       error.status === 429 ||
       error.message.includes('Network Error')
     )
@@ -110,22 +110,22 @@ const requestInterceptor = (config: InternalAxiosRequestConfig) => {
   const configStore = useConfigStore()
   const i18nStore = useI18nStore()
   const auth = useAuthStore()
-  
+
   // Add pending request tracking
   addPending(config)
-  
+
   // Update base URL if needed (only if configStore has a valid URL)
   if (configStore.currentApiUrl && config.baseURL !== configStore.currentApiUrl) {
     config.baseURL = configStore.currentApiUrl
   }
-  
+
   // Add authentication headers
   const token = auth.accessToken || configStore.authToken
   if (token) {
     config.headers = config.headers || {}
     config.headers['Authorization'] = `Bearer ${token}`
   }
-  
+
   if (configStore.apiKey) {
     config.headers = config.headers || {}
     config.headers['X-API-Key'] = configStore.apiKey
@@ -137,14 +137,14 @@ const requestInterceptor = (config: InternalAxiosRequestConfig) => {
     config.headers = config.headers || {}
     config.headers['X-CSRF-Token'] = csrf
   }
-  
+
   // Add request ID for tracking
   config.headers = config.headers || {}
   config.headers['X-Request-ID'] = generateRequestId()
-  
+
   // Add language header
   config.headers['Accept-Language'] = i18nStore.currentLocale
-  
+
   // Add Sentry breadcrumb for request
   addBreadcrumb('http', `HTTP ${config.method?.toUpperCase()} ${config.url}`, {
     method: config.method,
@@ -152,29 +152,21 @@ const requestInterceptor = (config: InternalAxiosRequestConfig) => {
     baseURL: config.baseURL,
     timeout: config.timeout
   })
-  
+
   // Log request in development
   if (import.meta.env.DEV) {
-    // console.log('🚀 HTTP Request:', {
-    //   method: config.method?.toUpperCase(),
-    //   url: config.url,
-    //   baseURL: config.baseURL,
-    //   headers: config.headers,
-    //   params: config.params,
-    //   data: config.data
-    // })
   }
-  
+
   return config
 }
 
 // Enhanced response interceptor with error code mapping
 const responseInterceptor = (response: AxiosResponse<ApiResponse>) => {
   const i18nStore = useI18nStore()
-  
+
   // Remove pending request
   removePending(response.config)
-  
+
   // Add Sentry breadcrumb for successful response
   addBreadcrumb('http', `HTTP ${response.status} ${response.config.url}`, {
     status: response.status,
@@ -182,17 +174,11 @@ const responseInterceptor = (response: AxiosResponse<ApiResponse>) => {
     url: response.config.url,
     method: response.config.method
   })
-  
+
   // Log response in development
   if (import.meta.env.DEV) {
-    // console.log('✅ HTTP Response:', {
-    //   status: response.status,
-    //   statusText: response.statusText,
-    //   url: response.config.url,
-    //   data: response.data
-    // })
   }
-  
+
   // Handle business logic errors with enhanced error code mapping
   const { data } = response
   if (data && typeof data === 'object') {
@@ -209,7 +195,7 @@ const responseInterceptor = (response: AxiosResponse<ApiResponse>) => {
         userAction: errorInfo.userAction,
         retryable: errorInfo.retryable
       }
-      
+
       // Report business error to Sentry
       captureMessage(`Business Error: ${error.message}`, 'warning', {
         errorCode: error.code,
@@ -218,12 +204,11 @@ const responseInterceptor = (response: AxiosResponse<ApiResponse>) => {
         url: response.config.url,
         method: response.config.method
       })
-      
-      // console.warn('API business error:', error)
+
       return Promise.reject(error)
     }
   }
-  
+
   return response
 }
 
@@ -231,22 +216,22 @@ const responseInterceptor = (response: AxiosResponse<ApiResponse>) => {
 const errorInterceptor = async (error: AxiosError | any): Promise<never> => {
   const i18nStore = useI18nStore()
   const auth = useAuthStore()
-  
+
   // Remove pending request
   if (error.config) {
     removePending(error.config)
   }
-  
+
   // Handle cancellation
   if (axios.isCancel(error)) {
     return Promise.reject(error)
   }
-  
+
   // Extract error information safely
   const status = error.response?.status || 0
   const responseData = error.response?.data as any
   const businessCode = responseData?.code || error.code
-  
+
   // 401 refresh-and-retry
   if (status === 401 && !error.config?._retry) {
     error.config._retry = true
@@ -265,10 +250,10 @@ const errorInterceptor = async (error: AxiosError | any): Promise<never> => {
       }
     }
   }
-  
+
   // Get error information from error code mapping
   const errorInfo = getErrorInfo(businessCode)
-  
+
   // Create enhanced error object
   const safeMessage = redactSensitive(responseData?.message || error.message || '')
   const httpError: HttpError = {
@@ -282,10 +267,10 @@ const errorInterceptor = async (error: AxiosError | any): Promise<never> => {
     userAction: errorInfo.userAction,
     retryable: errorInfo.retryable
   }
-  
+
   // Determine if error is retryable using error code mapping
   httpError.retryable = retryConfig.retryCondition(httpError)
-  
+
   // Add Sentry breadcrumb for error
   addBreadcrumb('http', `HTTP Error ${status} ${error.config?.url}`, {
     status,
@@ -295,7 +280,7 @@ const errorInterceptor = async (error: AxiosError | any): Promise<never> => {
     category: errorInfo.category,
     severity: errorInfo.severity
   })
-  
+
   // Report error to Sentry
   captureError(error, {
     errorCode: businessCode,
@@ -306,66 +291,63 @@ const errorInterceptor = async (error: AxiosError | any): Promise<never> => {
     severity: errorInfo.severity,
     retryable: httpError.retryable
   })
-  
-  // Log error
-  // console.error('❌ HTTP Error:', httpError)
-  
+
   // Enhanced error handling with user-friendly messages and actions
   if (httpError.status === 401) {
     const configStore = useConfigStore()
     configStore.clearAuth()
     auth.clear()
-    
+
     const message = getUserFriendlyMessage(businessCode, '认证失败，请重新登录')
     ElMessage.error(message)
-    
+
     if (httpError.userAction) {
       ElMessage.info(`提示: ${httpError.userAction}`)
     }
   } else if (httpError.status === 403) {
     const message = getUserFriendlyMessage(businessCode, '权限不足')
     ElMessage.error(message)
-    
+
     if (httpError.userAction) {
       ElMessage.info(`提示: ${httpError.userAction}`)
     }
   } else if (httpError.status === 404) {
     const message = getUserFriendlyMessage(businessCode, '请求的资源不存在')
     ElMessage.error(message)
-    
+
     if (httpError.userAction) {
       ElMessage.info(`提示: ${httpError.userAction}`)
     }
   } else if (httpError.status === 429) {
     const message = getUserFriendlyMessage(businessCode, '请求过于频繁，请稍后重试')
     ElMessage.error(message)
-    
+
     if (httpError.userAction) {
       ElMessage.info(`提示: ${httpError.userAction}`)
     }
   } else if (httpError.status >= 500) {
     const message = getUserFriendlyMessage(businessCode, '服务器内部错误')
     ElMessage.error(message)
-    
+
     if (httpError.userAction) {
       ElMessage.info(`提示: ${httpError.userAction}`)
     }
   } else if (httpError.status === 0) {
     const message = getUserFriendlyMessage(businessCode, '网络连接失败，请检查网络设置')
     ElMessage.error(message)
-    
+
     if (httpError.userAction) {
       ElMessage.info(`提示: ${httpError.userAction}`)
     }
   } else {
     const message = getUserFriendlyMessage(businessCode, httpError.message)
     ElMessage.error(message)
-    
+
     if (httpError.userAction) {
       ElMessage.info(`提示: ${httpError.userAction}`)
     }
   }
-  
+
   return Promise.reject(httpError)
 }
 
@@ -390,8 +372,7 @@ export const requestWithRetry = async <T = any>(
     return response.data
   } catch (error: any) {
     if (error.retryable && retryCount < retryConfig.retries) {
-      // console.log(`🔄 Retrying request (${retryCount + 1}/${retryConfig.retries})`)
-      
+
       // Add Sentry breadcrumb for retry
       addBreadcrumb('http', `Retrying request (${retryCount + 1}/${retryConfig.retries})`, {
         url: config.url,
@@ -399,7 +380,7 @@ export const requestWithRetry = async <T = any>(
         retryCount: retryCount + 1,
         maxRetries: retryConfig.retries
       })
-      
+
       await new Promise(resolve => setTimeout(resolve, retryConfig.retryDelay * (retryCount + 1)))
       return requestWithRetry<T>(config, retryCount + 1)
     }

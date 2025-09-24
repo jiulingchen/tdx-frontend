@@ -25,10 +25,10 @@ export function usePriceMonitorSection() {
       if (saved) {
         const parsed = JSON.parse(saved)
         // 验证数据格式
-        if (Array.isArray(parsed) && parsed.every(item => 
-          typeof item === 'object' && 
-          item !== null && 
-          typeof item.symbol === 'string' && 
+        if (Array.isArray(parsed) && parsed.every(item =>
+          typeof item === 'object' &&
+          item !== null &&
+          typeof item.symbol === 'string' &&
           (item.market === 'SH' || item.market === 'SZ')
         )) {
           return parsed
@@ -36,7 +36,6 @@ export function usePriceMonitorSection() {
       }
       return []
     } catch (error) {
-      // console.error('加载监控列表失败:', error)
       ElMessage.error('加载监控列表失败')
       return []
     }
@@ -46,7 +45,6 @@ export function usePriceMonitorSection() {
     try {
       localStorage.setItem('tdx-monitored-symbols', JSON.stringify(symbols))
     } catch (error) {
-      // console.error('保存监控列表失败:', error)
       ElMessage.error('保存监控列表失败')
     }
   }
@@ -66,28 +64,28 @@ export function usePriceMonitorSection() {
       ElMessage.warning('请输入股票代码')
       return
     }
-    
+
     // 简单验证股票代码格式（支持6位数字或通过选择组件选择的股票）
     if (!/^[0-9]{6}$/.test(symbol) && symbol.length !== 6) {
       ElMessage.warning('股票代码格式不正确，请输入6位数字或通过搜索选择股票')
       return
     }
-    
+
     // 检查是否已存在
     if (monitoredSymbols.value.some((item: MonitoredSymbol) => item.symbol === symbol)) {
       ElMessage.warning('该标的已在监控列表中')
       return
     }
-    
+
     // 添加到列表
     const newItem: MonitoredSymbol = {
       symbol,
       market: newMarket.value
     }
-    
+
     monitoredSymbols.value.push(newItem)
     saveMonitoredSymbols(monitoredSymbols.value)
-    
+
     // 立即获取数据
     marketStore.fetchQuote(symbol, newMarket.value).then(() => {
       ElNotification({
@@ -99,11 +97,9 @@ export function usePriceMonitorSection() {
     }).catch(error => {
       // 检查是否是取消错误，如果是则忽略
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
-        // console.log('Quote request was canceled (this is normal):', symbol)
         return
       }
-      
-      // console.error('获取报价失败:', error)
+
       ElNotification({
         title: '添加提醒',
         message: `${symbol} 已添加到监控列表，但获取数据失败`,
@@ -111,7 +107,7 @@ export function usePriceMonitorSection() {
         duration: 5000
       })
     })
-    
+
     // 重置表单
     showAddForm.value = false
     newSymbol.value = ''
@@ -130,10 +126,10 @@ export function usePriceMonitorSection() {
       const removedItem = monitoredSymbols.value[index]
       monitoredSymbols.value.splice(index, 1)
       saveMonitoredSymbols(monitoredSymbols.value)
-      
+
       // 清除缓存
       marketStore.invalidateSymbol(symbol)
-      
+
       ElNotification({
         title: '移除成功',
         message: `已移除 ${symbol} 从监控列表`,
@@ -145,17 +141,17 @@ export function usePriceMonitorSection() {
 
   const refreshAll = async () => {
     if (refreshing.value || monitoredSymbols.value.length === 0) return
-    
+
     refreshing.value = true
     loading.value = true
-    
+
     try {
-      const promises = monitoredSymbols.value.map((item: MonitoredSymbol) => 
+      const promises = monitoredSymbols.value.map((item: MonitoredSymbol) =>
         marketStore.fetchQuote(item.symbol, item.market)
       )
-      
+
       await Promise.allSettled(promises)
-      
+
       ElNotification({
         title: '刷新完成',
         message: `已刷新 ${monitoredSymbols.value.length} 个监控标的`,
@@ -163,7 +159,6 @@ export function usePriceMonitorSection() {
         duration: 3000
       })
     } catch (error) {
-      // console.error('刷新失败:', error)
       ElNotification({
         title: '刷新失败',
         message: '部分监控标的刷新失败，请稍后重试',
@@ -186,35 +181,34 @@ export function usePriceMonitorSection() {
             if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
               return
             }
-            // console.error('Auto refresh quote error:', error)
           })
         })
       }
     }, 10000) // 10秒刷新一次
-    
+
     return interval
   }
 
   // 生命周期
   let refreshInterval: number | null = null
-  
+
   onMounted(() => {
     // 加载所有监控标的的数据
     if (monitoredSymbols.value.length > 0) {
       loading.value = true
-      const promises = monitoredSymbols.value.map((item: MonitoredSymbol) => 
+      const promises = monitoredSymbols.value.map((item: MonitoredSymbol) =>
         marketStore.fetchQuote(item.symbol, item.market)
       )
-      
+
       Promise.allSettled(promises).finally(() => {
         loading.value = false
       })
     }
-    
+
     // 启动自动刷新
     refreshInterval = startAutoRefresh() as unknown as number
   })
-  
+
   onUnmounted(() => {
     if (refreshInterval) {
       clearInterval(refreshInterval)
@@ -229,7 +223,7 @@ export function usePriceMonitorSection() {
     refreshing,
     loading,
     monitoredSymbols,
-    
+
     // 方法
     addSymbol,
     addSymbolToList,

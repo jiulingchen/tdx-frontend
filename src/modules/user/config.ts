@@ -118,7 +118,6 @@ export const useConfigStore = defineStore('config', () => {
         const config = JSON.parse(savedConfig)
         Object.assign(apiConfig.value, config)
       } catch (e) {
-        // console.warn('Failed to parse saved API config:', e)
       }
     }
   }
@@ -133,11 +132,11 @@ export const useConfigStore = defineStore('config', () => {
     currentEnvironment,
     apiKey,
     authToken,
-    
+
     // Computed
     currentApiUrl,
     isAuthenticated,
-    
+
     // Actions
     setEnvironment,
     setApiKey,

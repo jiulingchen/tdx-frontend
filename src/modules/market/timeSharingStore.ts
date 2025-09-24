@@ -61,7 +61,6 @@ export const useTimeSharingStore = defineStore('timeSharing', {
       } catch (error: any) {
         const errorMessage = error?.message || '获取分时数据失败'
         this.errors.timeSharing = errorMessage
-        // console.error('Failed to fetch time sharing:', error)
         throw error
       } finally {
         this.loading.timeSharing = false
@@ -77,12 +76,10 @@ export const useTimeSharingStore = defineStore('timeSharing', {
             // 成功获取数据，清除错误状态
             this.errors.timeSharing = null
           } catch (error: any) {
-            // console.error('Time sharing polling error:', error)
             // 设置错误信息，但不中断轮询
             this.errors.timeSharing = error?.message || '轮询获取分时数据失败'
             // 对于超时错误，增加重试间隔
             if (error?.message?.includes('timeout')) {
-              // console.warn(`Time sharing polling timeout for ${symbol}, will retry with longer interval`)
             }
           }
         },
@@ -95,11 +92,6 @@ export const useTimeSharingStore = defineStore('timeSharing', {
         }
       )
       timeSharingPoller.start()
-    },
-
-    stopPollingTimeSharing() {
-      timeSharingPoller?.dispose()
-      timeSharingPoller = null
     },
 
     // 缓存管理

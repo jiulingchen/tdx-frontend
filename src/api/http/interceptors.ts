@@ -61,14 +61,6 @@ export function requestInterceptor(config: InternalAxiosRequestConfig): Internal
 
   // 在开发环境中记录请求
   if (import.meta.env.DEV) {
-    // console.log('🚀 HTTP Request:', {
-    //   method: config.method?.toUpperCase(),
-    //   url: config.url,
-    //   baseURL: config.baseURL,
-    //   headers: config.headers,
-    //   params: config.params,
-    //   data: config.data
-    // })
   }
 
   return config
@@ -91,12 +83,6 @@ export function responseInterceptor(response: AxiosResponse<ApiResponse>): Axios
 
   // 在开发环境中记录响应
   if (import.meta.env.DEV) {
-    // console.log('✅ HTTP Response:', {
-    //   status: response.status,
-    //   statusText: response.statusText,
-    //   url: response.config.url,
-    //   data: response.data
-    // })
   }
 
   // 处理业务逻辑错误
@@ -125,7 +111,6 @@ export function responseInterceptor(response: AxiosResponse<ApiResponse>): Axios
         method: response.config.method
       })
 
-      // console.warn('API business error:', error)
       // 抛出错误而不是返回Promise.reject
       throw error
     }
@@ -212,8 +197,6 @@ export async function errorInterceptor(error: AxiosError | any): Promise<never> 
     retryable: httpError.retryable
   })
 
-  // 记录错误
-  // console.error('❌ HTTP Error:', httpError)
 
   // 增强的错误处理与用户友好的消息和操作
   if (httpError.status === 401) {

@@ -11,10 +11,10 @@ export interface MonitorItemCardProps {
 
 export const useMonitorItemCard = (props: MonitorItemCardProps) => {
   const marketStore = useQuoteStore()
-  
+
   // 组件唯一标识
   const componentId = `${props.symbol}-${props.market}-${Date.now()}`
-  
+
   // 响应式状态
   const loading = ref(false)
   const error = ref<string | null>(null)
@@ -38,11 +38,11 @@ export const useMonitorItemCard = (props: MonitorItemCardProps) => {
         displayName.value = quote.value.name
         return
       }
-      
+
       // 然后尝试从store中查找股票名称
       const stockList = marketStore.stockList
       let stock = stockList.find(s => s.symbol === props.symbol && s.market === props.market)
-      
+
       if (stock && stock.name) {
         displayName.value = stock.name
       } else {
@@ -57,21 +57,20 @@ export const useMonitorItemCard = (props: MonitorItemCardProps) => {
       if (!displayName.value) {
         displayName.value = props.symbol
       }
-      // console.warn('获取股票名称失败:', err)
     }
   }
 
   // 获取行情数据
   const fetchQuote = async () => {
     if (!props.symbol) return
-    
+
     loading.value = true
     error.value = null
-    
+
     try {
       const data = await marketStore.fetchQuote(props.symbol, props.market)
       quote.value = data
-      
+
       // 如果行情数据中有股票名称，更新显示名称
       if (data.name && data.name !== displayName.value) {
         displayName.value = data.name
@@ -133,7 +132,7 @@ export const useMonitorItemCard = (props: MonitorItemCardProps) => {
     if (!timestamp) return '--'
     try {
       const date = new Date(timestamp)
-      return date.toLocaleTimeString('zh-CN', { 
+      return date.toLocaleTimeString('zh-CN', {
         hour12: false,
         hour: '2-digit',
         minute: '2-digit',
@@ -146,7 +145,7 @@ export const useMonitorItemCard = (props: MonitorItemCardProps) => {
 
   // 自动刷新
   let refreshInterval: number | null = null
-  
+
   const startAutoRefresh = () => {
     const interval = props.autoRefreshInterval ?? 10000
     if (interval > 0) {
@@ -155,7 +154,7 @@ export const useMonitorItemCard = (props: MonitorItemCardProps) => {
       }, interval) as unknown as number
     }
   }
-  
+
   const stopAutoRefresh = () => {
     if (refreshInterval) {
       clearInterval(refreshInterval)
@@ -169,12 +168,12 @@ export const useMonitorItemCard = (props: MonitorItemCardProps) => {
     fetchQuote()
     startAutoRefresh()
   })
-  
+
   onUnmounted(() => {
     // 组件卸载时取消所有相关请求
     requestManager.cancelRequest(`quote:${props.symbol}:${props.market}`)
     requestManager.cancelRequest(`stock-list:${props.market || 'all'}:all`)
-    
+
     // 停止自动刷新
     stopAutoRefresh()
   })

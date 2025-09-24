@@ -1,8 +1,8 @@
 <template>
   <div class="concept-sectors-container">
     <!-- 概念板块卡片 -->
-    <el-card 
-      v-if="hasAnyData" 
+    <el-card
+      v-if="hasAnyData"
       class="concept-sectors-card"
       :class="{ 'has-data': hasAnyData }"
     >
@@ -16,7 +16,7 @@
             </div>
           </div>
           <div class="header-right">
-            <el-tag 
+            <el-tag
               :type="getImportanceTagType(importance)"
               size="small"
               effect="dark"
@@ -26,7 +26,7 @@
           </div>
         </div>
       </template>
-      
+
       <div class="card-content">
         <div class="concept-sections">
           <!-- 概念列表视图 -->
@@ -37,26 +37,26 @@
             </div>
             <div class="section-content">
               <div class="concept-list">
-                <div 
-                  v-for="(item, index) in tableData.items" 
+                <div
+                  v-for="(item, index) in tableData.items"
                   :key="index"
                   class="concept-item"
                 >
                   <div class="concept-item-header">
                     <div class="concept-name-section">
                       <span class="concept-name">{{ item.name }}</span>
-                      <el-tag 
-                        v-if="item.code" 
-                        size="small" 
-                        type="info" 
+                      <el-tag
+                        v-if="item.code"
+                        size="small"
+                        type="info"
                         class="concept-code"
                       >
                         {{ item.code }}
                       </el-tag>
-                      <el-tag 
-                        v-if="item.importance" 
-                        :type="getImportanceType(item.importance)" 
-                        size="small" 
+                      <el-tag
+                        v-if="item.importance"
+                        :type="getImportanceType(item.importance)"
+                        size="small"
                         class="concept-importance"
                       >
                         {{ getImportanceText(item.importance) }}
@@ -82,13 +82,13 @@
             </div>
             <div class="section-content">
               <div class="summary-grid">
-                <div 
-                  v-for="(item, index) in summaryData" 
+                <div
+                  v-for="(item, index) in summaryData"
                   :key="index"
                   class="summary-item"
                 >
                   <span class="summary-label">{{ item.label }}</span>
-                  <span 
+                  <span
                     class="summary-value"
                     :class="getSummaryValueClass(item.type)"
                   >
@@ -107,8 +107,8 @@
             </div>
             <div class="section-content">
               <div class="hot-concepts">
-                <el-tag 
-                  v-for="(concept, index) in hotConcepts" 
+                <el-tag
+                  v-for="(concept, index) in hotConcepts"
                   :key="index"
                   :type="getConceptType(concept.type)"
                   size="large"
@@ -129,14 +129,14 @@
             </div>
             <div class="section-content">
               <div class="trend-analysis">
-                <div 
-                  v-for="(item, index) in trendData" 
+                <div
+                  v-for="(item, index) in trendData"
                   :key="index"
                   class="trend-item"
                 >
                   <span class="trend-label">{{ item.label }}</span>
                   <div class="trend-bar">
-                    <div 
+                    <div
                       class="trend-fill"
                       :class="getTrendClass(item.value)"
                       :style="{ width: item.value + '%' }"
@@ -210,48 +210,36 @@ const trendData = computed(() => props.data?.trends || [])
 
 // 解析表格数据
 const tableData = computed((): ConceptTableData | null => {
-  console.log('ConceptSectors: tableData 计算开始:', {
-    originalContent: props.originalContent,
-    data: props.data,
-    hasRawContent: !!props.data?.rawContent
-  })
-  
+
   // 如果有原始内容，尝试解析
   if (props.originalContent && props.originalContent.trim()) {
-    console.log('ConceptSectors: 尝试解析 originalContent:', props.originalContent.substring(0, 100) + '...')
     const parsed = parseConceptTable(props.originalContent)
     if (parsed && parsed.items && parsed.items.length > 0) {
-      console.log('ConceptSectors: 从原始内容解析成功:', parsed)
       return parsed
     } else {
-      console.log('ConceptSectors: 原始内容解析失败，尝试其他方式')
     }
   }
-  
+
   // 如果有 rawContent，尝试解析
   if (props.data?.rawContent && props.data.rawContent.trim()) {
-    console.log('ConceptSectors: 尝试解析 rawContent:', props.data.rawContent.substring(0, 100) + '...')
     const parsed = parseConceptTable(props.data.rawContent)
     if (parsed && parsed.items && parsed.items.length > 0) {
-      console.log('ConceptSectors: 从 rawContent 解析成功:', parsed)
       return parsed
     } else {
-      console.log('ConceptSectors: rawContent 解析失败')
     }
   }
-  
+
   // 如果有表格数据，转换为新格式
   if (conceptData.value.length > 0 && tableHeaders.value.length > 0) {
-    console.log('ConceptSectors: 使用表格数据:', conceptData.value)
     const items = conceptData.value.map(row => {
       const name = row[0] || ''
       const description = row[1] || ''
-      
+
       // 提取概念代码
       const codeMatch = name.match(/\(([^)]+)\)/)
       const code = codeMatch ? codeMatch[1] : undefined
       const cleanName = name.replace(/\([^)]+\)/, '').trim()
-      
+
       return {
         name: cleanName,
         code,
@@ -260,17 +248,15 @@ const tableData = computed((): ConceptTableData | null => {
         category: getCategoryFromDescription(description)
       }
     })
-    
+
     const result = {
       items,
       total: items.length,
       categories: Array.from(new Set(items.map(item => item.category).filter(Boolean)))
     }
-    console.log('ConceptSectors: 表格数据转换结果:', result)
     return result
   }
-  
-  console.log('ConceptSectors: 没有找到有效数据')
+
   return null
 })
 
@@ -281,49 +267,36 @@ const hasAnyData = computed(() => {
   const hasTrendData = trendData.value && trendData.value.length > 0
   const hasOriginalContent = props.originalContent && props.originalContent.trim()
   const hasRawContent = props.data?.rawContent && props.data.rawContent.trim()
-  
+
   const result = hasTableData || hasSummaryData || hasHotConcepts || hasTrendData || hasOriginalContent || hasRawContent
-  
-  console.log('ConceptSectors: hasAnyData 检查:', {
-    hasTableData,
-    hasSummaryData,
-    hasHotConcepts,
-    hasTrendData,
-    hasOriginalContent,
-    hasRawContent,
-    result,
-    tableData: tableData.value,
-    originalContent: props.originalContent,
-    rawContent: props.data?.rawContent
-  })
-  
+
   return result
 })
 
 // 重要性展示辅助
 const getImportanceType = (importance: string) => {
-  const map: Record<string, string> = { 
-    high: 'danger', 
-    medium: 'warning', 
-    low: 'info' 
+  const map: Record<string, string> = {
+    high: 'danger',
+    medium: 'warning',
+    low: 'info'
   }
   return map[importance] || 'info'
 }
 
 const getImportanceTagType = (importance: string) => {
-  const map: Record<string, string> = { 
-    high: 'danger', 
-    medium: 'warning', 
-    low: 'info' 
+  const map: Record<string, string> = {
+    high: 'danger',
+    medium: 'warning',
+    low: 'info'
   }
   return map[importance] || 'info'
 }
 
 const getImportanceText = (importance: string) => {
-  const map: Record<string, string> = { 
-    high: '高优先级', 
-    medium: '中优先级', 
-    low: '低优先级' 
+  const map: Record<string, string> = {
+    high: '高优先级',
+    medium: '中优先级',
+    low: '低优先级'
   }
   return map[importance] || '中优先级'
 }
@@ -332,17 +305,17 @@ const getImportanceText = (importance: string) => {
 const getImportanceFromDescription = (description: string): 'high' | 'medium' | 'low' => {
   const highKeywords = ['重要', '核心', '关键', '主要', '首批', '领先']
   const lowKeywords = ['一般', '普通', '次要', '辅助']
-  
+
   const desc = description.toLowerCase()
-  
+
   if (highKeywords.some(keyword => desc.includes(keyword))) {
     return 'high'
   }
-  
+
   if (lowKeywords.some(keyword => desc.includes(keyword))) {
     return 'low'
   }
-  
+
   return 'medium'
 }
 
@@ -376,13 +349,13 @@ const getCategoryFromDescription = (description: string): string => {
     '传媒': '文化传媒',
     '娱乐': '文化传媒'
   }
-  
+
   for (const [keyword, category] of Object.entries(categoryMap)) {
     if (description.includes(keyword)) {
       return category
     }
   }
-  
+
   return '其他'
 }
 
@@ -414,48 +387,11 @@ const getTrendClass = (value: number) => {
   return 'trend-neutral'
 }
 
-// 格式化日期
-const formatDate = (date: string) => {
-  if (!date) return ''
-  try {
-    return new Date(date).toLocaleDateString('zh-CN')
-  } catch {
-    return date
-  }
-}
-
-// 切换原始内容显示
-const toggleOriginal = () => {
-  isOriginalOpen.value = !isOriginalOpen.value
-}
-
-// 切换表格视图
-const toggleTableView = () => {
-  isTableView.value = !isTableView.value
-}
-
-// 导出数据 - 已移除按钮，保留函数以防将来需要
-const handleExport = () => {
-  // TODO: 实现导出功能
-}
-
-// 解析原始内容
-const handleParseOriginal = () => {
-  console.log('ConceptSectors: 尝试解析原始内容:', props.originalContent)
-  // TODO: 实现解析功能
-}
-
 // 生命周期
 onMounted(() => {
-  console.log('概念板块组件已挂载', {
-    originalContent: props.originalContent,
-    data: props.data,
-    tableData: tableData.value
-  })
 })
 
 onUnmounted(() => {
-  console.log('概念板块组件已卸载')
 })
 </script>
 

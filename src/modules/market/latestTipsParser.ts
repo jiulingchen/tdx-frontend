@@ -217,23 +217,16 @@ function parseRiskWarning(rawData: any): RiskWarningData | null {
  * @returns 解析后的最新提示数据
  */
 export function parseLatestTips(apiResponse: any): LatestTipsData | null {
-  console.log('=== parseLatestTips 函数开始执行 ===');
-  console.log('Parsing latest tips data:', apiResponse);
-  console.log('API Response type:', typeof apiResponse);
-  console.log('API Response has content:', !!apiResponse?.content);
-  console.log('Content type:', typeof apiResponse?.content);
-  
   if (!apiResponse) {
-    console.log('API Response 为空，返回 null');
     return null;
   }
 
   try {
     const result: LatestTipsData = {}
-    
+
     // 处理原始内容
     let contentData = apiResponse;
-    
+
     // 如果有content字段且是字符串，尝试解析
     if (typeof apiResponse === 'object' && apiResponse.content) {
       if (typeof apiResponse.content === 'string') {
@@ -248,17 +241,17 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
             source: '',
             originalContent: apiResponse.content
           };
-          
+
           // 尝试解析文本内容
           const parsedTextData = parseLatestReminderText(apiResponse.content);
           if (parsedTextData) {
             // 转换文本解析结果为LatestReminderData格式
             const convertedData: LatestReminderData = {};
-            
+
             if (parsedTextData.indicatorsTable) {
               convertedData.indicatorsTable = parsedTextData.indicatorsTable;
             }
-            
+
             if (parsedTextData.earningsTable || parsedTextData.ratingsTable) {
               convertedData.additionalTables = [];
               if (parsedTextData.earningsTable) {
@@ -268,21 +261,21 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
                 convertedData.additionalTables.push(parsedTextData.ratingsTable);
               }
             }
-            
+
             if (parsedTextData.events) {
               convertedData.latestEvents = parsedTextData.events;
             }
-            
+
             if (parsedTextData.metricsSummary) {
               convertedData.metricsSummary = parsedTextData.metricsSummary;
             }
-            
+
             result.latestReminder.data = convertedData;
           }
-          
+
           // 尝试从原始内容中解析机构持股数据
           const parsedInstitutionalHoldings = parseInstitutionalHoldingsData(apiResponse.content);
-          if (parsedInstitutionalHoldings && 
+          if (parsedInstitutionalHoldings &&
               (parsedInstitutionalHoldings.headers?.length || parsedInstitutionalHoldings.rows?.length)) {
             result.institutionalHoldings = {
               data: parsedInstitutionalHoldings,
@@ -292,14 +285,14 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
               originalContent: apiResponse.content
             };
           }
-          
+
           return result;
         }
       } else {
         contentData = apiResponse.content;
       }
     }
-    
+
     // 确保contentData是对象
     if (typeof contentData === 'string') {
       try {
@@ -313,10 +306,10 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
           source: '',
           originalContent: contentData
         };
-        
+
         // 尝试从原始内容中解析机构持股数据
         const parsedInstitutionalHoldings = parseInstitutionalHoldingsData(contentData);
-        if (parsedInstitutionalHoldings && 
+        if (parsedInstitutionalHoldings &&
             (parsedInstitutionalHoldings.headers?.length || parsedInstitutionalHoldings.rows?.length)) {
           result.institutionalHoldings = {
             data: parsedInstitutionalHoldings,
@@ -329,12 +322,10 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
         return result;
       }
     }
-    
+
     if (!contentData || typeof contentData !== 'object') {
       contentData = {};
     }
-    
-    console.log('Content data for parsing:', contentData);
 
     // 解析最新提醒数据
     const reminderKeys = ['latestReminder', 'latest_tip', 'latestTip'];
@@ -354,8 +345,8 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
 
     // 解析机构持股变化数据
     const holdingsKeys = [
-      'institutionalHoldings', 
-      'institutional_holdings', 
+      'institutionalHoldings',
+      'institutional_holdings',
       'institutionalHolding',
       'holdingsChange',
       'holdings_Change',
@@ -377,25 +368,11 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
     }
 
     // 解析概念板块数据
-    console.log('=== 开始解析概念板块数据 ===');
-    console.log('contentData:', contentData);
-    console.log('contentData type:', typeof contentData);
-    console.log('apiResponse:', apiResponse);
-    console.log('apiResponse.content:', apiResponse?.content);
-    console.log('检查条件1 - !result.conceptSectors:', !result.conceptSectors);
-    console.log('检查条件2 - apiResponse:', !!apiResponse);
-    console.log('检查条件3 - apiResponse.content:', !!apiResponse?.content);
-    console.log('检查条件4 - typeof apiResponse.content:', typeof apiResponse?.content);
-    console.log('检查条件5 - contentData:', typeof contentData);
-    console.log('检查条件6 - contentData === string:', typeof contentData === 'string');
     const conceptsKeys = ['conceptSectors', 'concepts', 'conceptSector'];
     for (const key of conceptsKeys) {
-      console.log('检查概念板块键:', key, '值:', contentData[key]);
       if (contentData[key]) {
         const conceptsData = contentData[key];
-        console.log('找到概念板块数据:', conceptsData);
         const parsedConceptData = parseConceptSectors(conceptsData);
-        console.log('解析后的概念板块数据:', parsedConceptData);
         result.conceptSectors = {
           data: parsedConceptData,
           importance: conceptsData.importance || 'high',
@@ -403,21 +380,18 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
           source: conceptsData.source || '',
           originalContent: conceptsData.originalContent || conceptsData.content || ''
         };
-        console.log('最终概念板块结果:', result.conceptSectors);
         break;
       }
     }
-    
+
     // 如果没有找到概念板块数据，尝试从原始内容中解析
     if (!result.conceptSectors && contentData && typeof contentData === 'string') {
-      console.log('尝试从 contentData 中解析概念板块数据:', contentData);
-      
+
       // 提取概念板块部分
       const conceptSectorsMatch = contentData.match(/【3.概念板块】([\s\S]*?)(?=【4.风险提示】|$)/);
       if (conceptSectorsMatch) {
         const conceptSectorsContent = conceptSectorsMatch[1].trim();
-        console.log('提取的概念板块内容:', conceptSectorsContent);
-        
+
         if (conceptSectorsContent.includes('概念名称') && conceptSectorsContent.includes('概念解析')) {
           result.conceptSectors = {
             data: null,
@@ -426,18 +400,15 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
             source: '',
             originalContent: conceptSectorsContent
           };
-          console.log('从 contentData 创建概念板块数据:', result.conceptSectors);
         }
       }
     } else if (!result.conceptSectors && apiResponse && apiResponse.content && typeof apiResponse.content === 'string') {
-      console.log('尝试从原始内容中解析概念板块数据:', apiResponse.content);
-      
+
       // 提取概念板块部分
       const conceptSectorsMatch = apiResponse.content.match(/【3.概念板块】([\s\S]*?)(?=【4.风险提示】|$)/);
       if (conceptSectorsMatch) {
         const conceptSectorsContent = conceptSectorsMatch[1].trim();
-        console.log('提取的概念板块内容:', conceptSectorsContent);
-        
+
         if (conceptSectorsContent.includes('概念名称') && conceptSectorsContent.includes('概念解析')) {
           result.conceptSectors = {
             data: null,
@@ -446,7 +417,6 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
             source: '',
             originalContent: conceptSectorsContent
           };
-          console.log('从原始内容创建概念板块数据:', result.conceptSectors);
         }
       }
     }
@@ -473,13 +443,13 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
     } else if (contentData.content) {
       result.originalContent = contentData.content;
     }
-    
+
     // 如果没有任何结构化数据但有内容，将其作为最新提醒的原始内容
-    if (!result.latestReminder && 
-        !result.institutionalHoldings && 
-        !result.conceptSectors && 
+    if (!result.latestReminder &&
+        !result.institutionalHoldings &&
+        !result.conceptSectors &&
         !result.riskWarning) {
-      
+
       if (contentData && Object.keys(contentData).length > 0) {
         result.latestReminder = {
           data: null,
@@ -488,11 +458,11 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
           source: '',
           originalContent: typeof contentData === 'string' ? contentData : JSON.stringify(contentData, null, 2)
         };
-        
+
         // 尝试从原始内容中解析机构持股数据
         const contentStr = typeof contentData === 'string' ? contentData : JSON.stringify(contentData, null, 2);
         const parsedInstitutionalHoldings = parseInstitutionalHoldingsData(contentStr);
-        if (parsedInstitutionalHoldings && 
+        if (parsedInstitutionalHoldings &&
             (parsedInstitutionalHoldings.headers?.length || parsedInstitutionalHoldings.rows?.length)) {
           result.institutionalHoldings = {
             data: parsedInstitutionalHoldings,
@@ -505,7 +475,6 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
       }
     }
 
-    console.log('Parsed latest tips result:', result);
     return result;
   } catch (error) {
     console.error('解析最新提示数据失败:', error);
@@ -514,8 +483,8 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
       // 尝试从原始响应中解析机构持股数据
       const contentStr = typeof apiResponse === 'string' ? apiResponse : JSON.stringify(apiResponse, null, 2);
       const parsedInstitutionalHoldings = parseInstitutionalHoldingsData(contentStr);
-      
-      if (parsedInstitutionalHoldings && 
+
+      if (parsedInstitutionalHoldings &&
           (parsedInstitutionalHoldings.headers?.length || parsedInstitutionalHoldings.rows?.length)) {
         return {
           institutionalHoldings: {
@@ -527,7 +496,7 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
           }
         };
       }
-      
+
       return {
         latestReminder: {
           data: null,

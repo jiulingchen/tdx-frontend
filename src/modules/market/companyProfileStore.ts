@@ -56,7 +56,7 @@ export const useCompanyProfileStore = defineStore('companyProfile', {
 
         // 使用marketApi获取公司概况数据
         const response = await marketApi.getCompanyProfile(symbol, market)
-        
+
         // 处理响应数据
         let profileData = null;
         if (response && response.data) {
@@ -64,9 +64,9 @@ export const useCompanyProfileStore = defineStore('companyProfile', {
         } else if (response) {
           profileData = response;
         }
-        
+
         this.companyProfiles[symbol] = profileData
-        
+
         // 缓存30分钟
         // marketCache.set(cacheKey, profile, 1800000)
 
@@ -81,10 +81,9 @@ export const useCompanyProfileStore = defineStore('companyProfile', {
           // 不设置错误状态，直接返回
           return null
         }
-        
+
         const errorMessage = error?.message || '获取公司信息失败'
         this.errors.companyProfile = errorMessage
-        // console.error('Failed to fetch company profile:', error)
         throw error
       } finally {
         this.loading.companyProfile = false

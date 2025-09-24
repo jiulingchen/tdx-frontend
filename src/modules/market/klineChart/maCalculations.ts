@@ -6,7 +6,6 @@
 export const calculateMA = (data: any[], period: number): number[] => {
   // 在生产环境中减少日志输出
   if (import.meta.env.MODE === 'development') {
-    // console.log(`计算MA${period}:`, { dataLength: data.length, period });
   }
 
   const result: number[] = [];
@@ -14,7 +13,6 @@ export const calculateMA = (data: any[], period: number): number[] => {
   // 检查输入数据
   if (!data || data.length === 0 || period <= 0) {
     if (import.meta.env.MODE === 'development') {
-      // console.warn('MA计算失败: 无效的输入数据或周期', { data, period });
     }
     return result;
   }
@@ -45,7 +43,6 @@ export const calculateMA = (data: any[], period: number): number[] => {
       result[i] = sum / period;
       // 在开发环境中添加调试信息
       if (import.meta.env.MODE === 'development' && i < 5) {
-        // console.log(`MA${period}[${i}]: sum=${sum}, value=${result[i]}`);
       }
     } else {
       result[i] = NaN;
@@ -53,7 +50,6 @@ export const calculateMA = (data: any[], period: number): number[] => {
   }
 
   if (import.meta.env.MODE === 'development') {
-    // console.log(`MA${period}计算完成，结果长度:`, result.length);
   }
   return result;
 };

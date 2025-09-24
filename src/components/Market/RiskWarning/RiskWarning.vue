@@ -18,9 +18,6 @@ const props = withDefaults(defineProps<RiskWarningProps>(), {
   originalContent: ''
 })
 
-// 添加调试日志
-console.log('RiskWarning 组件接收到的 props:', props)
-
 const {
   // 计算属性
   parsedData,
@@ -31,7 +28,7 @@ const {
   riskSummary,
   riskReminders,
   hasAnyData,
-  
+
   // 方法
   getImportanceType,
   getImportanceText,
@@ -45,15 +42,6 @@ const {
   getRiskCellClass,
   getValueClass
 } = useRiskWarning(props)
-
-// 添加调试日志
-console.log('RiskWarning 组件计算属性:', {
-  parsedData: parsedData.value,
-  riskContent: riskContent.value,
-  riskCategories: riskCategories.value,
-  riskReminders: riskReminders.value,
-  hasAnyData: hasAnyData.value
-})
 </script>
 
 <template>
@@ -166,7 +154,7 @@ console.log('RiskWarning 组件计算属性:', {
         </div>
       </div>
     </el-card>
-    
+
     <el-card
       v-else
       class="risk-warning-card"

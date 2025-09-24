@@ -44,13 +44,11 @@ export const useLatestTipsStore = defineStore('latestTips', {
 
       try {
         // 使用marketApi获取最新提示数据
-        console.log('API 调用开始:', { symbol, market })
         const response = await marketApi.getLatestTips(symbol, market)
-        console.log('API 响应原始数据:', response)
-        
+
         // 处理响应数据
         let content = '';
-        
+
         // 检查不同的响应结构（专门针对LatestTips响应）
         if (response.data) {
           // 处理 { data: ... } 格式
@@ -79,7 +77,7 @@ export const useLatestTipsStore = defineStore('latestTips', {
         } else {
           content = JSON.stringify(response);
         }
-        
+
         // 清理内容中的特殊字符
         if (content) {
           // 移除内容中的特殊字符和乱码
@@ -90,15 +88,12 @@ export const useLatestTipsStore = defineStore('latestTips', {
             return String.fromCharCode(match.charCodeAt(0) - 0xFEE0);
           });
         }
-        
+
         // 解析清理后的内容
-        console.log('开始解析内容:', content)
         const parsedData = parseLatestTips({ content });
-        console.log('解析后的数据:', parsedData)
-        
+
         this.latestTips[symbol] = parsedData;
-        console.log('数据已保存到 store:', this.latestTips[symbol])
-        
+
         // 清除错误
         this.errors.latestTips = null
         return parsedData
@@ -106,11 +101,10 @@ export const useLatestTipsStore = defineStore('latestTips', {
         // 检查是否是取消的请求，如果是则不显示错误
         if (error?.code === 'ERR_CANCELED' || (error?.message && error.message.includes('canceled'))) {
           // 请求被取消是正常行为，不显示错误
-          console.debug('Request canceled (normal behavior):', error.message)
           // 不设置错误状态，直接返回
           return null
         }
-        
+
         const errorMessage = error?.message || '获取最新提示失败'
         this.errors.latestTips = errorMessage
         throw error

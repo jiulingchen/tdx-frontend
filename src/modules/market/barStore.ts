@@ -57,7 +57,6 @@ export const useBarStore = defineStore('bar', {
       } catch (error: any) {
         const errorMessage = error?.message || '获取K线数据失败'
         this.errors.bars = errorMessage
-        // console.error('Failed to fetch bars:', error)
         throw error
       } finally {
         this.loading.bars = false
@@ -82,7 +81,6 @@ export const useBarStore = defineStore('bar', {
       } catch (error: any) {
         const errorMessage = error?.message || '获取实时K线数据失败'
         this.errors.bars = errorMessage
-        // console.error('Failed to fetch realtime bars:', error)
         throw error
       } finally {
         this.loading.bars = false
@@ -97,7 +95,6 @@ export const useBarStore = defineStore('bar', {
             await this.fetchRealtimeBars(symbol, market, period, limit, adjust)
             this.errors.bars = null
           } catch (error: any) {
-            // console.error('Realtime bars polling error:', error)
             this.errors.bars = error?.message || '轮询获取实时K线失败'
           }
         },
@@ -134,7 +131,6 @@ export const useBarStore = defineStore('bar', {
       } catch (error: any) {
         const errorMessage = error?.message || '获取多市场K线数据失败'
         this.errors.bars = errorMessage
-        // console.error('Failed to fetch multi-market OHLCV:', error)
         throw error
       } finally {
         this.loading.bars = false
@@ -150,12 +146,10 @@ export const useBarStore = defineStore('bar', {
             // 成功获取数据，清除错误状态
             this.errors.bars = null
           } catch (error: any) {
-            // console.error('Bars polling error:', error)
             // 设置错误信息，但不中断轮询
             this.errors.bars = error?.message || '轮询获取K线数据失败'
             // 对于超时错误，增加重试间隔
             if (error?.message?.includes('timeout')) {
-              // console.warn(`Bars polling timeout for ${symbol}, will retry with longer interval`)
             }
           }
         },

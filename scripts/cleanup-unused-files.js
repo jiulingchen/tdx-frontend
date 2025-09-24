@@ -19,7 +19,6 @@ const dirsToDelete = [
   'src/types/README.md'
 ];
 
-console.log('开始清理未使用的文件...');
 
 // 删除文件
 filesToDelete.forEach(file => {
@@ -27,12 +26,10 @@ filesToDelete.forEach(file => {
   if (existsSync(fullPath)) {
     try {
       unlinkSync(fullPath);
-      console.log(`已删除文件: ${file}`);
     } catch (error) {
       console.error(`删除文件失败 ${file}:`, error.message);
     }
   } else {
-    console.log(`文件不存在: ${file}`);
   }
 });
 
@@ -42,13 +39,9 @@ dirsToDelete.forEach(dir => {
   if (existsSync(fullPath)) {
     try {
       rmSync(fullPath, { recursive: true, force: true });
-      console.log(`已删除目录: ${dir}`);
     } catch (error) {
       console.error(`删除目录失败 ${dir}:`, error.message);
     }
   } else {
-    console.log(`目录不存在: ${dir}`);
   }
 });
-
-console.log('清理完成!');

@@ -10,23 +10,23 @@ const views = [
   { name: 'FactorDatabase', key: 'modules.factor_database', icon: '🗃️' },
   { name: 'FactorQuality', key: 'modules.factor_quality', icon: '\ud83d\udcca' },
   { name: 'PerformanceMonitor', key: 'modules.performance', icon: '\ud83d\udcc8' },
-  
+
   // 智能分析层
   { name: 'FactorSelection', key: 'modules.factor_selection', icon: '\ud83c\udfaf' },
   { name: 'AdaptiveModel', key: 'modules.adaptive_model', icon: '\ud83d\udd04' },
   { name: 'IntelligentDiscovery', key: 'modules.intelligent_discovery', icon: '\ud83e\udde0' },
-  
+
   // 策略执行层
   { name: 'FactorSignal', key: 'modules.factor_signal', icon: '\ud83d\udce1' },
   { name: 'FactorPortfolioStrategy', key: 'modules.factor_portfolio_strategy', icon: '\ud83d\udcbc' },
   { name: 'MultiFactorOptimizer', key: 'modules.multi_factor_optimizer', icon: '⚡' },
-  
+
   // 风险管理层
   { name: 'FactorCorrelation', key: 'modules.factor_correlation', icon: '\ud83d\udd17' },
   { name: 'PerformanceAttribution', key: 'modules.performance_attribution', icon: '\ud83d\udcca' },
   { name: 'FactorRiskParity', key: 'modules.factor_risk_parity', icon: '⚖️' },
   { name: 'CrossMarketArbitrage', key: 'modules.cross_market_arbitrage', icon: '\ud83c\udf10' },
-  
+
   // 系统支撑层
   { name: 'StreamingService', key: 'modules.streaming', icon: '\ud83d\udcab' },
   { name: 'MultiMarketAdapter', key: 'modules.multi_market', icon: '\ud83c\udf0d' },
@@ -146,9 +146,7 @@ const viewsDir = path.join(__dirname, '../src/views');
 views.forEach(view => {
   const content = template(view.name, view.key, view.icon);
   const filePath = path.join(viewsDir, `${view.name}.vue`);
-  
+
   fs.writeFileSync(filePath, content);
-  console.log(`Created ${view.name}.vue`);
 });
 
-console.log('All view files generated successfully!');

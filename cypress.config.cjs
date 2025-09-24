@@ -21,10 +21,9 @@ module.exports = defineConfig({
       // 可以在这里添加自定义的Cypress插件
       on('task', {
         log(message) {
-          console.log(message)
           return null
         }
       })
     }
   },
-}) 
+})

@@ -16,7 +16,7 @@ export interface ThemeConfig {
 export const useThemeStore = defineStore('theme', () => {
   // Current theme
   const currentTheme = ref<Theme>('auto')
-  
+
   // Custom theme colors
   const customColors = ref<ThemeConfig>({
     primary: '#409eff',
@@ -85,7 +85,7 @@ export const useThemeStore = defineStore('theme', () => {
     Object.entries(themeVariables.value).forEach(([key, value]) => {
       root.style.setProperty(key, value)
     })
-    
+
     // Add/remove dark class for global styling
     if (isDark.value) {
       document.body.classList.add('dark')
@@ -111,7 +111,6 @@ export const useThemeStore = defineStore('theme', () => {
         const colors = JSON.parse(savedColors)
         Object.assign(customColors.value, colors)
       } catch (e) {
-        // console.warn('Failed to parse saved custom colors:', e)
       }
     }
   }
@@ -136,12 +135,12 @@ export const useThemeStore = defineStore('theme', () => {
     currentTheme,
     customColors,
     themes,
-    
+
     // Computed
     effectiveTheme,
     isDark,
     themeVariables,
-    
+
     // Actions
     setTheme,
     toggleTheme,
@@ -149,4 +148,4 @@ export const useThemeStore = defineStore('theme', () => {
     updateCustomColors,
     loadFromStorage
   }
-}) 
+})

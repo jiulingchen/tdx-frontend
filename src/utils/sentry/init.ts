@@ -80,7 +80,6 @@ export const initSentry = (app: App, config: Partial<SentryConfig> = {}) => {
       initWebVitalsTracking()
     }
 
-    console.log('✅ Sentry initialized successfully')
   } catch (error) {
     console.error('❌ Failed to initialize Sentry:', error)
   }

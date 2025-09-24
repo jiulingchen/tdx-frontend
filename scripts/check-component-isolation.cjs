@@ -14,10 +14,10 @@ class ComponentIsolationChecker {
   // 扫描组件文件
   scanComponents(dir) {
     const files = fs.readdirSync(dir, { withFileTypes: true });
-    
+
     files.forEach(file => {
       const fullPath = path.join(dir, file.name);
-      
+
       if (file.isDirectory()) {
         this.scanComponents(fullPath);
       } else if (file.name.endsWith('.vue') || file.name.endsWith('.ts')) {
@@ -30,13 +30,13 @@ class ComponentIsolationChecker {
   checkCSSConflicts() {
     const cssDir = path.join(process.cwd(), 'src/assets/styles');
     this.scanCSSFiles(cssDir);
-    
+
     const classUsage = new Map();
-    
+
     this.cssFiles.forEach(file => {
       const content = fs.readFileSync(file, 'utf8');
       const classes = content.match(/\.([a-zA-Z][a-zA-Z0-9_-]*)\s*{/g) || [];
-      
+
       classes.forEach(classDef => {
         const className = classDef.replace(/\.([a-zA-Z][a-zA-Z0-9_-]*)\s*{/, '$1');
         // 只检查顶级类名（不包含空格的选择器）
@@ -48,7 +48,7 @@ class ComponentIsolationChecker {
         }
       });
     });
-    
+
     // 检查冲突
     classUsage.forEach((files, className) => {
       if (files.length > 1 && this.isGenericClass(className)) {
@@ -67,10 +67,10 @@ class ComponentIsolationChecker {
       if (file.endsWith('.vue')) {
         const content = fs.readFileSync(file, 'utf8');
         const imports = content.match(/import\s+.*?from\s+['"]([^'"]+)['"]/g) || [];
-        
+
         imports.forEach(importStatement => {
           const importPath = importStatement.match(/from\s+['"]([^'"]+)['"]/)[1];
-          
+
           // 检查是否直接导入其他组件
           if (importPath.includes('../components/') || importPath.includes('./')) {
             this.issues.push({
@@ -88,7 +88,7 @@ class ComponentIsolationChecker {
   checkGlobalStateUsage() {
     this.componentFiles.forEach(file => {
       const content = fs.readFileSync(file, 'utf8');
-      
+
       // 检查Pinia store使用
       const storeUsage = content.match(/use\w+Store\(\)/g) || [];
       if (storeUsage.length > 0) {
@@ -104,12 +104,12 @@ class ComponentIsolationChecker {
   // 扫描CSS文件
   scanCSSFiles(dir) {
     if (!fs.existsSync(dir)) return;
-    
+
     const files = fs.readdirSync(dir, { withFileTypes: true });
-    
+
     files.forEach(file => {
       const fullPath = path.join(dir, file.name);
-      
+
       if (file.isDirectory()) {
         this.scanCSSFiles(fullPath);
       } else if (file.name.endsWith('.css')) {
@@ -125,56 +125,45 @@ class ComponentIsolationChecker {
       'form', 'label', 'value', 'container', 'wrapper', 'section', 'item',
       'list', 'grid', 'row', 'col', 'text', 'icon', 'image', 'link'
     ];
-    
+
     return genericClasses.includes(className);
   }
 
   // 运行检查
   run() {
-    console.log('🔍 Checking component isolation...\n');
-    
+
     this.scanComponents(path.join(process.cwd(), 'src/components'));
     this.scanComponents(path.join(process.cwd(), 'src/views'));
-    
+
     this.checkCSSConflicts();
     this.checkComponentDependencies();
     this.checkGlobalStateUsage();
-    
+
     this.report();
   }
 
   // 生成报告
   report() {
-    console.log('📊 Component Isolation Report\n');
-    console.log(`Found ${this.issues.length} issues:\n`);
-    
+
     const grouped = this.issues.reduce((acc, issue) => {
       if (!acc[issue.type]) acc[issue.type] = [];
       acc[issue.type].push(issue);
       return acc;
     }, {});
-    
+
     Object.entries(grouped).forEach(([type, issues]) => {
-      console.log(`\n${type}:`);
       issues.forEach(issue => {
         const icon = issue.severity === 'WARNING' ? '⚠️' : 'ℹ️';
-        console.log(`  ${icon} ${issue.message}`);
       });
     });
-    
+
     const warningCount = this.issues.filter(i => i.severity === 'WARNING').length;
     const infoCount = this.issues.filter(i => i.severity === 'INFO').length;
-    
-    console.log(`\n📈 Summary:`);
-    console.log(`  Warnings: ${warningCount}`);
-    console.log(`  Info: ${infoCount}`);
-    console.log(`  Total: ${this.issues.length}`);
-    
+
+
     if (warningCount > 0) {
-      console.log('\n❌ Some issues need attention!');
       process.exit(1);
     } else {
-      console.log('\n✅ All checks passed!');
     }
   }
 }

@@ -48,11 +48,9 @@ async function initializeApp() {
   try {
     // 等待i18n初始化完成
     await initLocale()
-    // console.log('✅ i18n initialized successfully')
-    
+
     // Mount the app
     app.mount('#app')
-    // console.log('✅ App mounted successfully')
   } catch (error) {
     console.error('❌ Failed to initialize app:', error)
   }

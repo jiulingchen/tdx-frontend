@@ -46,11 +46,10 @@ export const useLatestTips = (props: LatestTipsProps) => {
 
   const fetchLatestTips = async () => {
     if (!props.symbol || !props.market) return
-    
+
     loading.value = true
     try {
       const resp: any = await marketApi.getLatestTips(props.symbol, props.market)
-      console.log('API Response:', resp)
 
       // 重置所有数据
       latestReminderData.value = null
@@ -60,10 +59,8 @@ export const useLatestTips = (props: LatestTipsProps) => {
 
       // 智能解析最新提醒数据
       const lr = resp?.latestReminder || resp?.latest_tip || resp?.latestReminder || null
-      console.log('Latest Reminder raw data:', lr)
       if (lr) {
         const parsedData = smartParseLatestReminder(lr)
-        console.log('Parsed Latest Reminder data:', parsedData)
         if (parsedData) {
           latestReminderData.value = parsedData
           latestReminderImportance.value = lr?.importance ?? 'high'
@@ -75,7 +72,6 @@ export const useLatestTips = (props: LatestTipsProps) => {
 
       // 解析机构持股数据
       const ih = resp?.institutionalHoldings || resp?.institution_holdings || resp?.institutionalHoldings || null
-      console.log('Institutional Holdings raw data:', ih)
       if (ih) {
         institutionalHoldingsData.value = ih?.data ?? ih
         institutionalHoldingsImportance.value = ih?.importance ?? 'high'
@@ -86,7 +82,6 @@ export const useLatestTips = (props: LatestTipsProps) => {
 
       // 解析概念板块数据
       const cs = resp?.conceptSectors || resp?.concepts || resp?.conceptSectors || null
-      console.log('Concept Sectors raw data:', cs)
       if (cs) {
         conceptSectorsData.value = cs?.data ?? cs
         conceptSectorsImportance.value = cs?.importance ?? 'high'
@@ -97,7 +92,6 @@ export const useLatestTips = (props: LatestTipsProps) => {
 
       // 解析风险提示数据
       const rw = resp?.riskWarning || resp?.risk || resp?.riskWarning || null
-      console.log('Risk Warning raw data:', rw)
       if (rw) {
         riskWarningData.value = rw?.data ?? rw
         riskWarningImportance.value = rw?.importance ?? 'high'
@@ -138,7 +132,6 @@ export const useLatestTips = (props: LatestTipsProps) => {
       )) ||
       (data.additionalTables && data.additionalTables.length > 0)
     )
-    console.log('Latest Reminder data validation:', { data, isValid })
     return isValid
   }
 
@@ -176,7 +169,6 @@ export const useLatestTips = (props: LatestTipsProps) => {
   // 计算属性 - 使用更严格的检查
   const hasLatestReminder = computed(() => {
     const result = hasValidLatestReminderData(latestReminderData.value)
-    console.log('hasLatestReminder computed:', result, latestReminderData.value)
     return result
   })
   const hasInstitutionalHoldings = computed(() => hasValidInstitutionalHoldingsData(institutionalHoldingsData.value))

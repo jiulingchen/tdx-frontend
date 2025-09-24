@@ -245,26 +245,24 @@ i18n.global.mergeLocaleMessage('en-US', { ...enNav, ...enModules })
 // 按路由分片加载翻译资源
 export async function loadRouteMessages(routeName: string, locale: 'zh-CN' | 'en-US' = 'zh-CN') {
   const packKey = `${routeName}:${locale}`
-  
+
   // 如果已经加载过，直接返回
   if (loadedRoutePacks.has(packKey)) {
     return
   }
-  
+
   try {
     // 动态导入路由特定的翻译文件
     const module = await import(`./locales/${locale}/${routeName}.json`)
     const messages = module.default || module
-    
+
     // 合并到全局 i18n 实例
     i18n.global.mergeLocaleMessage(locale, messages)
-    
+
     // 标记为已加载
     loadedRoutePacks.add(packKey)
-    
-    // console.log(`✅ Loaded route messages for ${routeName} (${locale})`)
+
   } catch (error) {
-    // console.warn(`⚠️ Failed to load route messages for ${routeName} (${locale}):`, error)
   }
 }
 
@@ -279,7 +277,7 @@ export async function setLocale(locale: 'zh-CN' | 'en-US') {
   i18n.global.locale.value = locale
   document.documentElement.lang = locale
   localStorage.setItem('tdx-locale', locale)
-  
+
   // 重新加载已加载的路由包
   const currentLocale = getLocale()
   const reloadPromises = Array.from(loadedRoutePacks)
@@ -288,7 +286,7 @@ export async function setLocale(locale: 'zh-CN' | 'en-US') {
       const routeName = packKey.split(':')[0]
       return loadRouteMessages(routeName, locale)
     })
-  
+
   await Promise.allSettled(reloadPromises)
 }
 
