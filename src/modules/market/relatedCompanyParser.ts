@@ -1,5 +1,5 @@
 // 关联公司信息解析器
-import type { RelatedCompany } from './companyProfile'
+import type {RelatedCompany} from './companyProfile'
 
 function isBorderLine(ln: string): boolean {
   return /[┌┬┐├┼┤└┴┘─]+/.test(ln)
@@ -23,14 +23,14 @@ export function extractRelatedSection(content: string): string {
   const re = /【[^】]*关联企业[^】]*】([\s\S]*?)(?=【|\Z)/m
   const m = content.match(re)
   if (m) return m[1].trim()
-  
+
   // 兜底：使用indexOf
   const index = content.indexOf('【4.关联企业】')
   if (index >= 0) {
     const after = content.substring(index + '【4.关联企业】'.length)
     return after.trim()
   }
-  
+
   return ''
 }
 

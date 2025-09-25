@@ -1,5 +1,5 @@
 // HTTP错误代码定义
-import type { ErrorCodeInfo } from './types'
+import type {ErrorCodeInfo} from './types'
 
 // HTTP相关错误代码
 export const HTTP_ERROR_CODES: Record<string | number, ErrorCodeInfo> = {

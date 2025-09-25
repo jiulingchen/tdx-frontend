@@ -1,7 +1,7 @@
-import { ref, onMounted, onUnmounted, watch, computed } from 'vue'
-import { useQuoteStore } from './quoteStore'
-import type { Quote } from './market'
-import { requestManager } from '../../utils/requestManager'
+import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
+import {useQuoteStore} from './quoteStore'
+import type {Quote} from './market'
+import {requestManager} from '../../utils/requestManager'
 
 export interface MonitorItemCardProps {
   symbol: string

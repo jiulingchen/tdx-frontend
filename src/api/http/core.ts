@@ -1,6 +1,5 @@
 // HTTP客户端核心逻辑
-import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios'
-import { useConfigStore } from '../../stores/config'
+import axios, {type AxiosInstance, type AxiosRequestConfig} from 'axios'
 
 // 创建axios实例的配置
 interface HttpClientConfig {

@@ -12,10 +12,10 @@
           </div>
         </div>
         <div class="header-actions" v-if="parsedCompanies.length > 0">
-          <el-button 
-            size="small" 
-            type="primary" 
-            plain 
+          <el-button
+            size="small"
+            type="primary"
+            plain
             @click="resetFilters"
             class="action-btn"
           >
@@ -25,7 +25,7 @@
         </div>
       </div>
     </template>
-    
+
     <div class="card-content">
       <!-- 搜索和筛选区域 -->
       <div class="controls-section" v-if="parsedCompanies.length > 0">
@@ -43,10 +43,10 @@
             </el-input>
           </div>
           <div class="filter-group">
-            <el-select 
-              v-model="selectedRelationType" 
-              placeholder="关联关系" 
-              clearable 
+            <el-select
+              v-model="selectedRelationType"
+              placeholder="关联关系"
+              clearable
               class="filter-select"
             >
               <el-option label="全部" value="" />
@@ -75,8 +75,8 @@
 
       <!-- 数据表格 -->
       <div v-else class="table-container">
-        <el-table 
-          :data="filteredPaginatedCompanies" 
+        <el-table
+          :data="filteredPaginatedCompanies"
           class="data-table"
           :header-cell-style="headerCellStyle"
           :row-style="rowStyle"
@@ -88,7 +88,7 @@
               </div>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="name" label="关联方名称" min-width="200" show-overflow-tooltip>
             <template #default="{ row }">
               <div class="company-cell">
@@ -102,11 +102,11 @@
               </div>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="relationship" label="关联关系" width="140" align="center">
             <template #default="{ row }">
-              <el-tag 
-                :type="getTagType(row.relationship)" 
+              <el-tag
+                :type="getTagType(row.relationship)"
                 class="relation-tag"
                 size="small"
               >
@@ -114,7 +114,7 @@
               </el-tag>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="ownership" label="持股比例" width="100" align="center">
             <template #default="{ row }">
               <div class="ownership-cell">
@@ -123,7 +123,7 @@
               </div>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="investBegin" label="期初投资" width="120" align="right">
             <template #default="{ row }">
               <div class="money-cell">
@@ -132,7 +132,7 @@
               </div>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="investEnd" label="期末投资" width="120" align="right">
             <template #default="{ row }">
               <div class="money-cell">
@@ -141,7 +141,7 @@
               </div>
             </template>
           </el-table-column>
-          
+
           <el-table-column prop="business" label="主营业务" min-width="250" show-overflow-tooltip>
             <template #default="{ row }">
               <div class="business-cell">
@@ -150,7 +150,7 @@
             </template>
           </el-table-column>
         </el-table>
-        
+
         <!-- 分页器 -->
         <div class="pagination-section" v-if="filteredCompanies.length > pageSize">
           <div class="pagination-info">
@@ -173,13 +173,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { 
-  OfficeBuilding,
-  Search, 
-  Refresh
-} from '@element-plus/icons-vue'
-import type { RelatedCompany } from '../../../modules/market/companyProfile'
+import {computed, ref} from 'vue'
+import {OfficeBuilding, Refresh, Search} from '@element-plus/icons-vue'
+import type {RelatedCompany} from '../../../modules/market/companyProfile'
 
 interface Props {
   companies?: RelatedCompany[]
@@ -228,23 +224,23 @@ const parsedCompanies = computed(() => {
 // 筛选后的数据
 const filteredCompanies = computed(() => {
   let filtered = [...parsedCompanies.value]
-  
+
   // 搜索筛选
   if (searchKeyword.value) {
     const keyword = searchKeyword.value.toLowerCase()
-    filtered = filtered.filter(company => 
+    filtered = filtered.filter(company =>
       company.name.toLowerCase().includes(keyword) ||
       (company.business || "").toLowerCase().includes(keyword)
     )
   }
-  
+
   // 关联关系筛选
   if (selectedRelationType.value) {
-    filtered = filtered.filter(company => 
+    filtered = filtered.filter(company =>
       company.relationship.includes(selectedRelationType.value)
     )
   }
-  
+
   return filtered
 })
 
@@ -665,41 +661,41 @@ const getCompanyType = (name: string): string => {
     gap: 12px;
     align-items: flex-start;
   }
-  
+
   .header-left {
     width: 100%;
   }
-  
+
   .controls-row {
     flex-direction: column;
     gap: 12px;
     align-items: stretch;
   }
-  
+
   .search-group {
     max-width: 100%;
   }
-  
+
   .pagination-section {
     flex-direction: column;
     gap: 12px;
     align-items: center;
   }
-  
+
   .data-table :deep(.el-table__body tr) {
     height: auto;
   }
-  
+
   .data-table :deep(.el-table td) {
     padding: 8px 4px;
   }
-  
+
   .company-cell {
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
   }
-  
+
   .company-avatar {
     width: 28px;
     height: 28px;

@@ -1,4 +1,4 @@
-import { ref, shallowRef } from 'vue'
+import {ref, shallowRef} from 'vue'
 
 export interface UseFetchOptions<TReq = any> {
   immediate?: boolean

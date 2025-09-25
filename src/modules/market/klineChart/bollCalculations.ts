@@ -2,7 +2,7 @@
  * BOLL指标计算工具函数
  */
 
-import { calculateMA } from './maCalculations';
+import {calculateMA} from './maCalculations';
 
 // 计算布林带
 export const calculateBOLL = (data: any[], period: number, multiplier: number): { upper: number[], middle: number[], lower: number[] } => {

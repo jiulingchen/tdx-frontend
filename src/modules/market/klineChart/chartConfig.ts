@@ -2,7 +2,7 @@
  * K线图配置生成器
  */
 
-import { formatTooltipContent, formatDateLabel, formatTooltipTime } from './dataFormatting';
+import {formatDateLabel, formatTooltipContent, formatTooltipTime} from './dataFormatting';
 
 interface ChartProps {
   symbol?: string;

@@ -1,8 +1,7 @@
-import { ref, onMounted, onUnmounted } from 'vue'
-import { Plus, Delete } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
-import { useQuoteStore } from '@/stores'
-import type { MonitoredSymbol } from './PriceMonitor.types'
+import {onMounted, onUnmounted, ref} from 'vue'
+import {ElMessage} from 'element-plus'
+import {useQuoteStore} from '@/stores'
+import type {MonitoredSymbol} from './PriceMonitor.types'
 
 export const usePriceMonitor = () => {
   const marketStore = useQuoteStore()
@@ -43,30 +42,30 @@ export const usePriceMonitor = () => {
   const addSymbolToList = () => {
     const symbol = newSymbol.value.trim().toUpperCase()
     if (!symbol) return
-    
+
     // 检查是否已存在
     if (monitoredSymbols.value.some((item: MonitoredSymbol) => item.symbol === symbol)) {
       ElMessage.warning('该标的已在监控列表中')
       return
     }
-    
+
     // 添加到列表
     const newItem: MonitoredSymbol = {
       symbol,
       market: newMarket.value
     }
-    
+
     monitoredSymbols.value.push(newItem)
     saveMonitoredSymbols(monitoredSymbols.value)
-    
+
     // 立即获取数据
     marketStore.fetchQuote(symbol, newMarket.value)
-    
+
     // 重置表单
     showAddForm.value = false
     newSymbol.value = ''
     newMarket.value = 'SZ'
-    
+
     ElMessage.success(`已添加 ${symbol} 到监控列表`)
   }
 
@@ -81,23 +80,23 @@ export const usePriceMonitor = () => {
     if (index > -1) {
       monitoredSymbols.value.splice(index, 1)
       saveMonitoredSymbols(monitoredSymbols.value)
-      
+
       // 清除缓存
       marketStore.invalidateSymbol(symbol)
-      
+
       ElMessage.success(`已移除 ${symbol} 从监控列表`)
     }
   }
 
   const refreshAll = async () => {
     if (refreshing.value) return
-    
+
     refreshing.value = true
     try {
-      const promises = monitoredSymbols.value.map((item: MonitoredSymbol) => 
+      const promises = monitoredSymbols.value.map((item: MonitoredSymbol) =>
         marketStore.fetchQuote(item.symbol, item.market)
       )
-      
+
       await Promise.allSettled(promises)
       ElMessage.success('刷新完成')
     } catch (error) {
@@ -114,23 +113,23 @@ export const usePriceMonitor = () => {
         marketStore.fetchQuote(item.symbol, item.market)
       })
     }, 10000) // 10秒刷新一次
-    
+
     return interval
   }
 
   // 生命周期
   let refreshInterval: number | null = null
-  
+
   onMounted(() => {
     // 加载所有监控标的的数据
     monitoredSymbols.value.forEach((item: MonitoredSymbol) => {
       marketStore.fetchQuote(item.symbol, item.market)
     })
-    
+
     // 启动自动刷新
     refreshInterval = startAutoRefresh() as unknown as number
   })
-  
+
   onUnmounted(() => {
     if (refreshInterval) {
       clearInterval(refreshInterval)
@@ -144,7 +143,7 @@ export const usePriceMonitor = () => {
     newMarket,
     refreshing,
     monitoredSymbols,
-    
+
     // 方法
     addSymbol,
     addSymbolToList,

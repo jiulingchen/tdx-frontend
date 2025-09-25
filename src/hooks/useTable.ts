@@ -1,4 +1,4 @@
-import { reactive, ref, watch } from 'vue'
+import {reactive, ref, watch} from 'vue'
 
 export interface TableState {
   page: number

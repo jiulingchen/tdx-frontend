@@ -1,9 +1,8 @@
 // 实时报价状态管理
-import { defineStore } from 'pinia'
-import { marketApi, type Quote, type StockItem } from '../market'
-import { marketCache } from '../../utils/cache'
-import { Poller } from '../../utils/realtime'
-import { requestWithRetry } from '../../api'
+import {defineStore} from 'pinia'
+import {marketApi, type Quote, type StockItem} from '../market'
+import {marketCache} from '../../utils/cache'
+import {Poller} from '../../utils/realtime'
 
 export interface QuoteState {
   // 实时行情数据

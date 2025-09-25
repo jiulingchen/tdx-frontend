@@ -1,9 +1,9 @@
-import { ref, reactive } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { useI18n } from 'vue-i18n'
-import { useConfigStore } from '../config'
-import { useThemeStore } from '../theme'
-import { useI18nStore } from '../i18n'
+import {reactive, ref} from 'vue'
+import {ElMessage, ElMessageBox} from 'element-plus'
+import {useI18n} from 'vue-i18n'
+import {useConfigStore} from '../config'
+import {useThemeStore} from '../theme'
+import {useI18nStore} from '../i18n'
 
 export function useSettings() {
   const { t } = useI18n()
@@ -58,15 +58,15 @@ export function useSettings() {
         timeout: apiForm.timeout,
         retries: apiForm.retries
       })
-      
+
       if (apiForm.apiKey) {
         configStore.setApiKey(apiForm.apiKey)
       }
-      
+
       if (apiForm.token) {
         configStore.setAuthToken(apiForm.token)
       }
-      
+
       ElMessage.success('API配置已保存')
     } catch (error) {
       ElMessage.error('保存失败：' + error)
@@ -115,7 +115,7 @@ export function useSettings() {
         cancelButtonText: '取消',
         type: 'warning'
       })
-      
+
       configStore.clearAuth()
       apiForm.apiKey = ''
       apiForm.token = ''

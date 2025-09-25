@@ -2,9 +2,9 @@
 // 解决strategyApi命名冲突问题
 
 // 明确导入并重命名以避免冲突
-import { strategyApi as strategyModuleApi } from './strategy'
-import { strategyApi as strategyApiModule } from './strategyApi'
-import type { StrategyApi } from './strategyApi'
+import {strategyApi as strategyModuleApi} from './strategy'
+import type {StrategyApi} from './strategyApi'
+import {strategyApi as strategyApiModule} from './strategyApi'
 
 // 明确导出以解决命名冲突
 export { strategyModuleApi, strategyApiModule }

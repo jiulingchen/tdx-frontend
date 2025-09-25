@@ -3,9 +3,8 @@
  */
 
 import * as echarts from 'echarts';
-import { detectGaps } from './gapDetection';
-import { formatTooltipContent } from './dataFormatting';
-import { createChartOptions } from './chartConfig';
+import {detectGaps} from './gapDetection';
+import {createChartOptions} from './chartConfig';
 
 interface GapData {
   startIndex: number;

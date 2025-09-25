@@ -23,13 +23,13 @@
         </div>
       </div>
     </template>
-    
+
     <StockTable
       :items="items"
       :loading="loading"
       @view-details="viewStockDetails"
     />
-    
+
     <Pagination
       :page="page"
       :page-size="pageSize"
@@ -41,12 +41,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useStockListSection } from '../../modules/market/StockListSection'
+import {useStockListSection} from '../../modules/market/StockListSection'
 import '@/assets/styles/market/StockListSection.css'
-import { 
-  DataBoard
-} from '@element-plus/icons-vue'
+import {DataBoard} from '@element-plus/icons-vue'
 import MarketSelector from './StockListSection/MarketSelector.vue'
 import StockSearch from './StockListSection/StockSearch.vue'
 import RefreshButton from './StockListSection/RefreshButton.vue'
@@ -171,7 +168,7 @@ const {
     align-items: flex-start;
     gap: 12px;
   }
-  
+
   .count-tag {
     font-size: 12px;
   }

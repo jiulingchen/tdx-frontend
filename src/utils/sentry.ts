@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/vue'
-import { BrowserTracing } from '@sentry/tracing'
-import type { App } from 'vue'
+import {BrowserTracing} from '@sentry/tracing'
+import type {App} from 'vue'
 
 // Sentry configuration interface
 export interface SentryConfig {

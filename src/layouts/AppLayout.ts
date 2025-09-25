@@ -1,9 +1,6 @@
-import { computed, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useThemeStore } from '@/stores'
-import { useI18nStore } from '@/stores'
-import Breadcrumbs from '../components/Breadcrumbs.vue?raw'
-import LayeredNavigation from '../components/LayeredNavigation.vue?raw'
+import {computed, onMounted} from 'vue'
+import {useRoute, useRouter} from 'vue-router'
+import {useI18nStore, useThemeStore} from '@/stores'
 
 export const useAppLayout = () => {
   const route = useRoute()

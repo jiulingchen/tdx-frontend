@@ -1,8 +1,8 @@
-import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { useI18nStore } from '../modules/user/i18n'
-import { useAuthStore } from '../modules/user/auth'
-import { navigationStructure } from '../config/navigation'
+import {onMounted, ref} from 'vue'
+import {useRoute} from 'vue-router'
+import {useI18nStore} from '../modules/user/i18n'
+import {useAuthStore} from '../modules/user/auth'
+import {navigationStructure} from '../config/navigation'
 
 export function useLayeredNavigation() {
   const route = useRoute()
@@ -36,31 +36,31 @@ export function useLayeredNavigation() {
       toolbox: '🔧',
       model: '🔬',
       system: '⚙️',
-      
+
       // 因子计算层
       factor_database: '🗃️',
       factor_quality: '📊',
       factor_risk: '⚠️',
       performance: '📈',
-      
+
       // 智能分析层
       ml_discovery: '🤖',
       factor_selection: '🎯',
       adaptive_model: '🔄',
       intelligent_discovery: '🧠',
-      
+
       // 策略执行层
       strategy: '📋',
       factor_signal: '📡',
       factor_portfolio_strategy: '💼',
       multi_factor_optimizer: '⚡',
-      
+
       // 风险管理层
       factor_correlation: '🔗',
       performance_attribution: '📊',
       factor_risk_parity: '⚖️',
       cross_market_arbitrage: '💱',
-      
+
       // 系统支撑层
       gpu_accelerator: '🚀',
       streaming: '💫',
@@ -69,7 +69,7 @@ export function useLayeredNavigation() {
       factor_microstructure: '🔬',
       factor_time_series_forecast: '📈'
     }
-    
+
     return iconMap[key] || '📄'
   }
 

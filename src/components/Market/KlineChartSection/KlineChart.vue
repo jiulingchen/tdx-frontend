@@ -1,8 +1,8 @@
 <template>
   <div class="kline-chart-container">
     <!-- 始终渲染包含klineRef的div元素，通过条件控制显示内容 -->
-    <div 
-      ref="klineRefElement" 
+    <div
+      ref="klineRefElement"
       class="kline-chart-wrapper"
     >
       <div v-if="props.bars && props.bars.length > 0" class="kline-chart" />
@@ -14,8 +14,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
-import { useKlineChartSection } from '@/modules/market/KlineChartSection'
+import {nextTick, onMounted, onUnmounted, ref, watch} from 'vue'
+import {useKlineChartSection} from '@/modules/market/KlineChartSection'
 
 const props = defineProps<{
   symbol?: string

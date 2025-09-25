@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import {onMounted} from 'vue'
 
 onMounted(() => {
   // 页面初始化逻辑

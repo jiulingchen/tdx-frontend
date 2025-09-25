@@ -5,9 +5,9 @@
         <span class="preview-title">K线图组件预览</span>
       </template>
     </el-page-header>
-    
+
     <div class="preview-content">
-      <KlineChartSection 
+      <KlineChartSection
         :symbol="symbol"
         :name="stockName"
         :k-category="kCategory"
@@ -19,9 +19,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { TrendCharts } from '@element-plus/icons-vue'
+import {onMounted, ref} from 'vue'
+import {useRouter} from 'vue-router'
 import KlineChartSection from '../components/Market/KlineChartSection.vue'
 
 const router = useRouter()
@@ -36,17 +35,17 @@ const generateMockBars = () => {
   const bars = []
   const basePrice = 15.0
   const now = new Date()
-  
+
   for (let i = 30; i >= 0; i--) {
     const date = new Date(now)
     date.setDate(date.getDate() - i)
-    
+
     const open = basePrice + (Math.random() - 0.5) * 2
     const close = open + (Math.random() - 0.5) * 2
     const high = Math.max(open, close) + Math.random() * 1.5
     const low = Math.min(open, close) - Math.random() * 1.5
     const volume = Math.floor(Math.random() * 1000000) + 500000
-    
+
     bars.push({
       time: date.toISOString().split('T')[0],
       open: parseFloat(open.toFixed(2)),
@@ -56,7 +55,7 @@ const generateMockBars = () => {
       volume: volume
     })
   }
-  
+
   return bars
 }
 

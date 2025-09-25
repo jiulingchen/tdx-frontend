@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import {onBeforeUnmount, onMounted, ref} from 'vue'
 import echarts from '../utils/echarts'
 
 interface IntegrityMetric { key: string; value: number }
@@ -33,19 +33,19 @@ function genMock() {
   ]
   missingRate.value = 1.234
   duplicateRate.value = 0.21
-  
+
   const info = Math.floor(200 + Math.random()*50)
   const warn = Math.floor(40 + Math.random()*20)
   const error = Math.floor(10 + Math.random()*10)
   logStats.value = { INFO: info, WARN: warn, ERROR: error }
-  
+
   logs.value = Array.from({ length: 30 }).map((_, i) => ({
     time: new Date(Date.now() - i*60000).toISOString(),
     level: (['INFO','WARN','ERROR'] as const)[Math.floor(Math.random()*3)],
     message: `示例日志 ${i+1}: 处理任务 ${Math.floor(Math.random()*1000)}`,
     source: ['factor_engine', 'data_provider', 'strategy_runner', 'backtest_engine'][Math.floor(Math.random()*4)]
   }))
-  
+
   // Generate 30 days of data quality metrics
   dataQuality.value = Array.from({ length: 30 }, (_, i) => {
     const date = new Date(Date.now() - (29-i)*86400000).toISOString().slice(0, 10)
@@ -55,7 +55,7 @@ function genMock() {
     const invalid = Math.floor(Math.random()*800)
     return { date, missing, duplicate, invalid, total }
   })
-  
+
   // Generate error trend data
   errorTrend.value = Array.from({ length: 24 }, (_, i) => {
     const date = `${Math.floor(i/2)}:${(i%2)*30}`
@@ -63,7 +63,7 @@ function genMock() {
     const level = ['ERROR', 'WARN'][Math.floor(Math.random()*2)]
     return { date, count, level }
   })
-  
+
   renderCharts()
 }
 
@@ -74,7 +74,7 @@ function renderCharts() {
   const missingData = dataQuality.value.map(d => (d.missing / d.total * 100).toFixed(2))
   const duplicateData = dataQuality.value.map(d => (d.duplicate / d.total * 100).toFixed(2))
   const invalidData = dataQuality.value.map(d => (d.invalid / d.total * 100).toFixed(2))
-  
+
   qualityChartInstance?.setOption({
     animation: false,
     tooltip: { trigger: 'axis' },
@@ -94,7 +94,7 @@ function renderCharts() {
   const errorData = errorTrend.value.filter(t => t.level === 'ERROR').map(t => t.count)
   const warnData = errorTrend.value.filter(t => t.level === 'WARN').map(t => t.count)
   const timeLabels = errorTrend.value.map(t => t.date)
-  
+
   trendChartInstance?.setOption({
     animation: false,
     tooltip: { trigger: 'axis' },
@@ -113,7 +113,7 @@ function renderCharts() {
     if (log.source) acc[log.source] = (acc[log.source] || 0) + 1
     return acc
   }, {} as Record<string, number>)
-  
+
   sourceChartInstance?.setOption({
     animation: false,
     tooltip: { trigger: 'item' },
@@ -142,7 +142,7 @@ function resize() {
   sourceChartInstance?.resize()
 }
 
-onMounted(() => { 
+onMounted(() => {
   genMock()
   window.addEventListener('resize', resize)
 })
@@ -208,12 +208,12 @@ onBeforeUnmount(() => {
         <h3>数据质量趋势</h3>
         <div ref="qualityChart" class="chart"></div>
       </div>
-      
+
       <div class="card">
         <h3>错误趋势分析</h3>
         <div ref="trendChart" class="chart"></div>
       </div>
-      
+
       <div class="card">
         <h3>错误来源分布</h3>
         <div ref="sourceChart" class="chart"></div>
@@ -253,4 +253,4 @@ onBeforeUnmount(() => {
 .bar.dup { background: #a78bfa; }
 .legend { display: flex; gap: 8px; margin-bottom: 8px; }
 .chart { width: 100%; height: 220px; }
-</style> 
+</style>

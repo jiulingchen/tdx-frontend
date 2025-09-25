@@ -1,4 +1,4 @@
-import { computed, reactive, watch, toRaw } from 'vue'
+import {computed, reactive, toRaw, watch} from 'vue'
 
 interface FieldSchema {
   name: string
@@ -10,7 +10,7 @@ interface FieldSchema {
 }
 
 export function useDynamicParamsForm(
-  props: { params?: Record<string, FieldSchema>; modelValue?: Record<string, any> }, 
+  props: { params?: Record<string, FieldSchema>; modelValue?: Record<string, any> },
   emit: (event: 'update:modelValue' | 'submit' | 'change', ...args: any[]) => void
 ) {
   const fields = computed<[string, FieldSchema][]>(() => Object.entries(props.params || {}))
@@ -103,4 +103,4 @@ export function useDynamicParamsForm(
     validate,
     onSubmit
   }
-} 
+}

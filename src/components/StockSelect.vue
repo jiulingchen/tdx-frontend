@@ -22,10 +22,10 @@
 </template>
 
 <script setup lang="ts">
-// 使用命名导入方式导入defaultProps和useStockSelect
-import { defaultProps, useStockSelect } from './StockSelect.ts'
 // 使用类型导入方式导入Props和Emits
-import type { Props, Emits } from './StockSelect.ts'
+import type {Emits, Props} from './StockSelect.ts'
+// 使用命名导入方式导入defaultProps和useStockSelect
+import {defaultProps, useStockSelect} from './StockSelect.ts'
 import '@/assets/styles/components/StockSelect.css'
 
 const props = withDefaults(defineProps<Props>(), defaultProps)

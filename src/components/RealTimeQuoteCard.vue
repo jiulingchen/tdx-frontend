@@ -7,7 +7,7 @@
           <span v-if="displayName" class="stock-name-inline">{{ displayName }}</span>
           <span class="market" :class="market">{{ market }}</span>
         </div>
-        
+
       </div>
       <div class="refresh-controls" v-if="showRefreshControls">
         <el-switch
@@ -90,11 +90,10 @@
 
 <script setup lang="ts">
 // 直接导入Refresh图标组件
-import { Refresh } from '@element-plus/icons-vue'
+import type {RealTimeQuoteCardProps} from './RealTimeQuoteCard.ts'
 // 使用默认导入方式导入模块
 import realTimeQuoteCardModule from './RealTimeQuoteCard.ts'
 import '@/assets/styles/components/RealTimeQuoteCard.css'
-import type { RealTimeQuoteCardProps } from './RealTimeQuoteCard.ts'
 
 // 从默认导出的模块中解构出需要的函数
 const { useRealTimeQuoteCard } = realTimeQuoteCardModule

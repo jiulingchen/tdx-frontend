@@ -2,11 +2,11 @@
   <div class="data-table">
     <div class="toolbar">
       <slot name="filters">
-        <el-input 
-          v-model="keyword" 
-          :placeholder="t('table.keyword')" 
-          clearable 
-          style="width: 220px;" 
+        <el-input
+          v-model="keyword"
+          :placeholder="t('table.keyword')"
+          clearable
+          style="width: 220px;"
         />
       </slot>
       <el-dropdown class="ml8">
@@ -25,12 +25,12 @@
       <el-button class="ml8" @click="exportCsv">{{ t('table.exportCsv') }}</el-button>
     </div>
     <el-table :data="pagedData" border style="width: 100%">
-      <el-table-column 
-        v-for="col in visibleColumns" 
-        :key="col.key" 
-        :prop="col.key" 
-        :label="col.title" 
-        :width="col.width" 
+      <el-table-column
+        v-for="col in visibleColumns"
+        :key="col.key"
+        :prop="col.key"
+        :label="col.title"
+        :width="col.width"
       />
     </el-table>
     <div class="pager">
@@ -53,8 +53,8 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps } from 'vue'
-import { useDataTable, type TableColumn } from './DataTable.ts'
+import {defineProps} from 'vue'
+import {type TableColumn, useDataTable} from './DataTable.ts'
 import '@/assets/styles/components/DataTable.css'
 
 const props = defineProps<{

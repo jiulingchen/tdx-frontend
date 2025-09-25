@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { existsSync, readdirSync, unlinkSync, rmSync, readFileSync, writeFileSync } from 'fs';
-import { join } from 'path';
+import {existsSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync} from 'fs';
+import {join} from 'path';
 
 
 // 清理未使用的文件

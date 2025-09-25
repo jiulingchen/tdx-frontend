@@ -3,12 +3,12 @@
  * 解析API返回的"最新提示"数据，分别提取最新提醒、机构持股变化、概念板块、风险提示等信息
  */
 
-import { parseLatestReminder } from './latestReminderParser'
-import { parseLatestReminderText } from './latestReminderTextParser'
-import { parseInstitutionalHoldings as parseInstitutionalHoldingsData } from './institutionalHoldingsParser'
-import type { InstitutionalHoldingsData } from '../../components/Market/InstitutionalHoldings/InstitutionalHoldings.vue'
-import type { ConceptSectorsData } from '../../components/Market/ConceptSectors/ConceptSectors.vue'
-import type { RiskWarningData } from '../../components/Market/RiskWarning/RiskWarning.vue'
+import {parseLatestReminder} from './latestReminderParser'
+import {parseLatestReminderText} from './latestReminderTextParser'
+import {parseInstitutionalHoldings as parseInstitutionalHoldingsData} from './institutionalHoldingsParser'
+import type {InstitutionalHoldingsData} from '../../components/Market/InstitutionalHoldings/InstitutionalHoldings.vue'
+import type {ConceptSectorsData} from '../../components/Market/ConceptSectors/ConceptSectors.vue'
+import type {RiskWarningData} from '../../components/Market/RiskWarning/RiskWarning.vue'
 
 // 定义LatestReminderData类型
 interface LatestReminderData {

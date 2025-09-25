@@ -88,7 +88,7 @@
 }
 
 .metric-tile.has-change::before {
-  background: linear-gradient(90deg, #0969da, #1a7f37);
+  /*background: linear-gradient(90deg, #0969da, #1a7f37);*/
 }
 
 .metric-tile.is-dividend::before {
@@ -96,7 +96,7 @@
 }
 
 .metric-tile--price::before {
-  background: linear-gradient(90deg, #0969da, #1a7f37);
+  /*background: linear-gradient(90deg, #0969da, #1a7f37);*/
 }
 
 .metric-tile--market-cap::before {
@@ -247,23 +247,23 @@
     grid-template-columns: 1fr;
     gap: 16px;
   }
-  
+
   .metric-tile {
     padding: 16px;
   }
-  
+
   .metric-value {
     font-size: 24px;
   }
-  
+
   .section-title {
     font-size: 18px;
   }
-  
+
   .latest-tip-section {
     padding: 20px;
   }
-  
+
   .dividend-amount {
     font-size: 18px;
   }

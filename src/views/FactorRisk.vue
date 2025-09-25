@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, onBeforeUnmount } from 'vue'
+import {onBeforeUnmount, onMounted, ref} from 'vue'
 import echarts from '../utils/echarts'
 
 interface HeatCell { row: string; col: string; value: number }
@@ -34,7 +34,7 @@ const gen = () => {
 function renderVaR() {
   if (!varChart.value) return
   if (!varChartInstance) varChartInstance = echarts.init(varChart.value)
-  
+
   // Generate mock returns for VaR calculation
   const returns = Array.from({ length: 252 }, () => (Math.random() - 0.5) * 0.1)
   const sorted = returns.sort((a, b) => a - b)
@@ -42,7 +42,7 @@ function renderVaR() {
   const var99 = sorted[Math.floor(0.01 * returns.length)]
   const cvar95 = sorted.slice(0, Math.floor(0.05 * returns.length)).reduce((s, v) => s + v, 0) / Math.floor(0.05 * returns.length)
   const cvar99 = sorted.slice(0, Math.floor(0.01 * returns.length)).reduce((s, v) => s + v, 0) / Math.floor(0.01 * returns.length)
-  
+
   varChartInstance.setOption({
     animation: false,
     tooltip: { trigger: 'axis' },
@@ -99,7 +99,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="page">
     <h2>因子暴露与风控指标</h2>
-    
+
     <div class="metrics">
       <div class="m-item">
         <div class="k">最大回撤</div>
@@ -189,4 +189,4 @@ onBeforeUnmount(() => {
 .table { width: 100%; border-collapse: collapse; }
 .table th, .table td { border: 1px solid #eee; padding: 6px 8px; text-align: center; }
 .val.diag { background: #f8fafc; font-weight: 600; }
-</style> 
+</style>

@@ -1,10 +1,10 @@
 .latest-tip-section {
-  background: #ffffff;
-  border: 1px solid #e1e5e9;
-  border-radius: 18px;
-  padding: 30px;
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
+  border: none;
+  border-radius: 26px;
+  padding: 42px;
   transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.09);
   position: relative;
   overflow: hidden;
 }
@@ -15,22 +15,21 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 5px;
-  background: linear-gradient(90deg, #0969da, #1a7f37, #6b7280);
-  border-radius: 18px 18px 0 0;
+  height: 8px;
+  background: linear-gradient(90deg, #0969da, #1a7f37, #6b7280, #9c27b0, #d9480f);
+  border-radius: 26px 26px 0 0;
 }
 
 .latest-tip-section:hover {
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
-  transform: translateY(-5px);
-  border-color: #d1d7dd;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+  transform: translateY(-8px);
 }
 
 .section-title {
-  font-size: 22px;
+  font-size: 32px;
   font-weight: 800;
-  margin: 0 0 24px 0;
-  padding: 0 0 18px 0;
+  margin: 0 0 40px 0;
+  padding: 0 0 26px 0;
   position: relative;
   color: #1a1a1a;
   letter-spacing: 0.5px;
@@ -43,37 +42,39 @@
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 50px;
-  height: 4px;
+  width: 75px;
+  height: 6px;
   background: linear-gradient(90deg, #0969da, #1a7f37);
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 .table-container {
   overflow-x: auto;
-  border-radius: 16px;
-  border: 1px solid #e9ecef;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-  background: linear-gradient(to bottom, #fafbff, #f8f9fa);
+  border-radius: 22px;
+  border: none;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.09);
+  background: linear-gradient(to bottom, #ffffff, #fafbff);
+  padding: 8px;
 }
 
 .earnings-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 15px;
-  min-width: 500px;
+  font-size: 17px;
+  min-width: 650px;
 }
 
 .earnings-table thead th {
-  background: linear-gradient(145deg, #0969da, #1a7f37);
+  background: linear-gradient(135deg, #0969da, #1a7f37);
   color: #ffffff;
-  font-weight: 600;
-  padding: 18px 22px;
+  font-weight: 700;
+  padding: 26px 30px;
   text-align: left;
-  border-bottom: none;
-  letter-spacing: 0.3px;
+  border: none;
+  letter-spacing: 0.5px;
   position: relative;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
 }
 
 .earnings-table thead th.th-num {
@@ -81,30 +82,32 @@
 }
 
 .earnings-table thead th:first-child {
-  border-top-left-radius: 16px;
+  border-top-left-radius: 20px;
 }
 
 .earnings-table thead th:last-child {
-  border-top-right-radius: 16px;
+  border-top-right-radius: 20px;
 }
 
 .earnings-table tbody td {
-  padding: 18px 22px;
+  padding: 24px 30px;
   border-bottom: 1px solid #f1f3f4;
   color: #495057;
   transition: all 0.3s ease;
   font-variant-numeric: tabular-nums;
   position: relative;
+  font-weight: 500;
 }
 
 .earnings-table tbody td.kcol {
-  font-weight: 700;
+  font-weight: 800;
   color: #1a1a1a;
-  background-color: rgba(9, 105, 218, 0.03);
+  background: linear-gradient(to right, rgba(9, 105, 218, 0.06), transparent);
 }
 
 .earnings-table tbody tr:last-child td {
   border-bottom: none;
+  border-radius: 0 0 20px 20px;
 }
 
 .earnings-table tbody tr:nth-child(odd) {
@@ -117,14 +120,15 @@
 
 .earnings-table tbody tr:hover {
   background: linear-gradient(to right, #e7f3ff, #f0f8ff);
-  transform: scale(1.005);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  z-index: 1;
+  transform: scale(1.015);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  z-index: 2;
+  border-radius: 14px;
 }
 
 .earnings-table tbody tr:hover td.kcol {
   font-weight: 800;
-  background-color: rgba(9, 105, 218, 0.08);
+  background: linear-gradient(to right, rgba(9, 105, 218, 0.12), transparent);
 }
 
 .earnings-table .num-up {
@@ -138,52 +142,64 @@
 }
 
 .table-footer {
-  margin-top: 20px;
+  margin-top: 28px;
   text-align: right;
 }
 
 .data-info {
-  font-size: 14px;
+  font-size: 16px;
   color: #6c757d;
-  padding: 10px 16px;
+  padding: 14px 22px;
   background: linear-gradient(145deg, #f8f9fa, #ffffff);
-  border-radius: 12px;
+  border-radius: 16px;
   display: inline-block;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
-  font-weight: 500;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.09);
+  font-weight: 600;
   border: 1px solid #e9ecef;
 }
 
 /* 响应式调整 */
 @media (max-width: 768px) {
   .latest-tip-section {
-    padding: 24px 20px;
-    border-radius: 16px;
+    padding: 32px 22px;
+    border-radius: 20px;
   }
-  
+
   .section-title {
-    font-size: 20px;
-    margin: 0 0 20px 0;
-    padding: 0 0 16px 0;
+    font-size: 26px;
+    margin: 0 0 30px 0;
+    padding: 0 0 20px 0;
   }
-  
+
   .section-title::after {
-    width: 40px;
-    height: 3px;
+    width: 60px;
+    height: 5px;
   }
-  
-  .earnings-table thead th,
+
+  .earnings-table {
+    font-size: 15px;
+    min-width: 500px;
+  }
+
+  .earnings-table thead th {
+    padding: 22px 24px;
+  }
+
   .earnings-table tbody td {
-    padding: 16px 18px;
-    font-size: 14px;
+    padding: 20px 24px;
   }
-  
+
   .table-container {
-    border-radius: 14px;
+    border-radius: 18px;
+    padding: 6px;
+  }
+
+  .data-info {
+    font-size: 15px;
+    padding: 12px 20px;
   }
   
-  .data-info {
-    font-size: 13px;
-    padding: 8px 14px;
+  .latest-tip-section::before {
+    height: 6px;
   }
 }

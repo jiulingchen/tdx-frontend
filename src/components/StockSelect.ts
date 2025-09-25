@@ -1,4 +1,4 @@
-import { ref, watch, onUnmounted } from 'vue'
+import {onUnmounted, ref, watch} from 'vue'
 import http from '../api/http'
 
 // 将 Props 接口改为类型别名
@@ -59,7 +59,7 @@ export const useStockSelect = (props: Props, emit: (e: any, ...args: any[]) => v
       if (props.limit !== undefined) {
         params.limit = props.limit
       }
-      
+
       const res = await http.get('/api/market/list', { params })
       const items = normalizeItems(res.data)
       // 前端模糊过滤：代码或名称包含

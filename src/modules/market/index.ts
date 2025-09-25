@@ -1,9 +1,8 @@
-import { extractRelatedSection } from './relatedCompanyParser'
-import { parseBasic } from './basicInfoParser'
-import { parseBusiness } from './businessInfoParser'
-import { parseIpo, parseIpoIsolated } from './ipoInfoParser'
-import { parseRelated } from './relatedCompanyParser'
-import type { ParsedProfile } from './companyProfile'
+import {extractRelatedSection, parseRelated} from './relatedCompanyParser'
+import {parseBasic} from './basicInfoParser'
+import {parseBusiness} from './businessInfoParser'
+import {parseIpoIsolated} from './ipoInfoParser'
+import type {ParsedProfile} from './companyProfile'
 
 /**
  * 从文本内容中提取指定区间的部分
@@ -51,42 +50,42 @@ export function parseCompanyProfileContent(content: string): ParsedProfile {
     // 基本信息
     listDate: '',
     onlineIssueDate: '',
-    
+
     // 价格信息
     firstOpen: '',
     firstClose: '',
     issuePrice: '',
     faceValue: '',
-    
+
     // 发行信息
     method: '',
     issueVolume: '',
     issueVolumeUnit: '',
     issueVolumeAbs: '',
-    
+
     // 资金信息
     totalMv: '',
     issueFee: '',
     netProceeds: '',
-    
+
     // 股东信息
     oldShareholderVolume: '',
     oldShareholderRatio: '',
-    
+
     // 中签率信息
     secondaryMarketRate: '',
-    
+
     // 认购信息
     onlineOversubscription: '',
     offlineOversubscription: '',
     offlineValidVolume: '',
     paidUpShares: '',
     abandonedShares: '',
-    
+
     // 市盈率信息
     dilutedPe: '',
     weightedPe: '',
-    
+
     // 机构信息
     underwriter: '',
     sponsor: ''
@@ -113,7 +112,7 @@ export function parseCompanyProfileContent(content: string): ParsedProfile {
   const basic = parseBasic(sec1)
   // 优先使用【3.经营与简介】片段；若为空，回退到【1.基本资料】或全文
   let business = parseBusiness(sec3)
-  
+
   if (!(business.scope || business.main || business.intro || business.history)) {
     business = parseBusiness(sec1)
   }

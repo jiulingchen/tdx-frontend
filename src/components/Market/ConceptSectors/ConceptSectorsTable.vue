@@ -3,16 +3,16 @@
     <div class="table-header">
       <h3 class="table-title">概念板块数据</h3>
       <div class="table-actions">
-        <el-button 
-          v-if="showExport" 
-          size="small" 
+        <el-button
+          v-if="showExport"
+          size="small"
           @click="exportData"
           :icon="Download"
         >
           导出
         </el-button>
-        <el-button 
-          size="small" 
+        <el-button
+          size="small"
           @click="refreshData"
           :loading="loading"
           :icon="Refresh"
@@ -21,7 +21,7 @@
         </el-button>
       </div>
     </div>
-    
+
     <div class="table-container">
       <div class="table-wrapper">
         <table class="concept-table">
@@ -32,18 +32,18 @@
             </tr>
           </thead>
           <tbody>
-            <tr 
-              v-for="(item, index) in conceptData" 
+            <tr
+              v-for="(item, index) in conceptData"
               :key="index"
               class="concept-row"
             >
               <td class="concept-name-cell">
                 <div class="concept-name-content">
                   <span class="concept-name">{{ item.name }}</span>
-                  <el-tag 
-                    v-if="item.code" 
-                    size="small" 
-                    type="info" 
+                  <el-tag
+                    v-if="item.code"
+                    size="small"
+                    type="info"
                     class="concept-code"
                   >
                     {{ item.code }}
@@ -60,7 +60,7 @@
         </table>
       </div>
     </div>
-    
+
     <!-- 空状态 -->
     <div v-if="!conceptData || conceptData.length === 0" class="empty-state">
       <el-icon class="empty-icon"><PriceTag /></el-icon>
@@ -71,9 +71,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { PriceTag, Download, Refresh } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
+import {computed, onMounted, onUnmounted, ref} from 'vue'
+import {Download, PriceTag, Refresh} from '@element-plus/icons-vue'
+import {ElMessage} from 'element-plus'
 
 interface ConceptItem {
   name: string
@@ -106,7 +106,7 @@ const conceptData = computed(() => {
   if (props.data && props.data.length > 0) {
     return props.data
   }
-  
+
   // 如果没有传入数据，返回空数组而不是示例数据
   return []
 })
@@ -141,12 +141,12 @@ const generateCSV = () => {
     item.importance || '',
     item.category || ''
   ])
-  
+
   const csvContent = [
     headers.join(','),
     ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
   ].join('\n')
-  
+
   return '\uFEFF' + csvContent // 添加BOM以支持中文
 }
 
@@ -348,25 +348,25 @@ onUnmounted(() => {
     gap: 12px;
     align-items: flex-start;
   }
-  
+
   .table-actions {
     align-self: flex-end;
   }
-  
+
   .concept-name-header {
     width: 150px;
     min-width: 150px;
   }
-  
+
   .concept-name-cell,
   .concept-desc-cell {
     padding: 8px 12px;
   }
-  
+
   .concept-name {
     font-size: 13px;
   }
-  
+
   .concept-desc-content {
     font-size: 12px;
   }
@@ -377,16 +377,16 @@ onUnmounted(() => {
     width: 120px;
     min-width: 120px;
   }
-  
+
   .concept-name-cell,
   .concept-desc-cell {
     padding: 6px 8px;
   }
-  
+
   .concept-name {
     font-size: 12px;
   }
-  
+
   .concept-desc-content {
     font-size: 11px;
   }

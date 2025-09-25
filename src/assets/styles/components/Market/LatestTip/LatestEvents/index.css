@@ -45,7 +45,7 @@
   transform: translateX(-50%);
   width: 50px;
   height: 4px;
-  background: linear-gradient(90deg, #0969da, #1a7f37);
+  /*background: linear-gradient(90deg, #0969da, #1a7f37);*/
   border-radius: 3px;
 }
 
@@ -72,7 +72,7 @@
   left: 0;
   width: 100%;
   height: 3px;
-  background: linear-gradient(90deg, #0969da, #1a7f37);
+  /*background: linear-gradient(90deg, #0969da, #1a7f37);*/
 }
 
 .event-category:hover {
@@ -250,47 +250,47 @@
     padding: 24px 20px;
     border-radius: 16px;
   }
-  
+
   .section-title {
     font-size: 20px;
     margin: 0 0 20px 0;
     padding: 0 0 16px 0;
   }
-  
+
   .section-title::after {
     width: 40px;
     height: 3px;
   }
-  
+
   .event-category-header {
     padding: 16px 20px;
   }
-  
+
   .event-category-title {
     font-size: 17px;
   }
-  
+
   .event-count-badge {
     padding: 5px 12px;
     font-size: 13px;
   }
-  
+
   .event-list {
     padding: 16px 20px;
   }
-  
+
   .event-item {
     padding: 14px 0;
   }
-  
+
   .event-content-text {
     font-size: 14px;
   }
-  
+
   .event-title {
     font-size: 15px;
   }
-  
+
   .event-date {
     font-size: 13px;
   }

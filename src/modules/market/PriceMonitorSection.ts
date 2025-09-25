@@ -1,7 +1,6 @@
-import { ref, onMounted, onUnmounted } from 'vue'
-import { Plus, Delete } from '@element-plus/icons-vue'
-import { ElMessage, ElNotification } from 'element-plus'
-import { useQuoteStore } from '@/stores'
+import {onMounted, onUnmounted, ref} from 'vue'
+import {ElMessage, ElNotification} from 'element-plus'
+import {useQuoteStore} from '@/stores'
 
 export interface MonitoredSymbol {
   symbol: string

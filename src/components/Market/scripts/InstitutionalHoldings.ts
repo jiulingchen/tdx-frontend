@@ -1,5 +1,5 @@
-import { computed } from 'vue'
-import { parseInstitutionalHoldings } from '@/modules/market/institutionalHoldingsParser'
+import {computed} from 'vue'
+import {parseInstitutionalHoldings} from '@/modules/market/institutionalHoldingsParser'
 
 interface HoldingsData {
   headers?: string[]
@@ -32,17 +32,17 @@ export const useInstitutionalHoldings = (props: InstitutionalHoldingsProps) => {
     if (!props.data) {
       return []
     }
-    
+
     // 如果是直接的数组格式
     if (Array.isArray(props.data) && props.data.length > 0) {
       return props.data
     }
-    
+
     // 如果是包含rows属性的对象格式
     if (props.data.rows) {
       return props.data.rows
     }
-    
+
     // 如果有原始内容，尝试解析
     if (props.data.rawContent) {
       const parsed = parseInstitutionalHoldings(props.data.rawContent)
@@ -50,7 +50,7 @@ export const useInstitutionalHoldings = (props: InstitutionalHoldingsProps) => {
         return parsed.rows || []
       }
     }
-    
+
     // 默认返回空数组
     return []
   })
@@ -60,12 +60,12 @@ export const useInstitutionalHoldings = (props: InstitutionalHoldingsProps) => {
     if (!props.data) {
       return []
     }
-    
+
     // 如果是包含headers属性的对象格式
     if (props.data.headers) {
       return props.data.headers
     }
-    
+
     // 如果有原始内容，尝试解析
     if (props.data.rawContent) {
       const parsed = parseInstitutionalHoldings(props.data.rawContent)
@@ -73,7 +73,7 @@ export const useInstitutionalHoldings = (props: InstitutionalHoldingsProps) => {
         return parsed.headers
       }
     }
-    
+
     // 默认返回空数组
     return []
   })
@@ -83,12 +83,12 @@ export const useInstitutionalHoldings = (props: InstitutionalHoldingsProps) => {
     if (!props.data) {
       return []
     }
-    
+
     // 如果是包含summary属性的对象格式
     if (props.data.summary) {
       return props.data.summary
     }
-    
+
     // 如果有原始内容，尝试解析
     if (props.data.rawContent) {
       const parsed = parseInstitutionalHoldings(props.data.rawContent)
@@ -96,7 +96,7 @@ export const useInstitutionalHoldings = (props: InstitutionalHoldingsProps) => {
         return parsed.summary
       }
     }
-    
+
     // 默认返回空数组
     return []
   })
@@ -106,12 +106,12 @@ export const useInstitutionalHoldings = (props: InstitutionalHoldingsProps) => {
     if (!props.data) {
       return []
     }
-    
+
     // 如果是包含trends属性的对象格式
     if (props.data.trends) {
       return props.data.trends
     }
-    
+
     // 如果有原始内容，尝试解析
     if (props.data.rawContent) {
       const parsed = parseInstitutionalHoldings(props.data.rawContent)
@@ -119,32 +119,32 @@ export const useInstitutionalHoldings = (props: InstitutionalHoldingsProps) => {
         return parsed.trends
       }
     }
-    
+
     // 默认返回空数组
     return []
   })
 
   const hasAnyData = computed(() => {
-    return (holdingsData.value && holdingsData.value.length > 0) || 
-           (summaryData.value && summaryData.value.length > 0) || 
+    return (holdingsData.value && holdingsData.value.length > 0) ||
+           (summaryData.value && summaryData.value.length > 0) ||
            (trendData.value && trendData.value.length > 0)
   })
 
   // 重要性展示辅助
   const getImportanceType = (importance: string) => {
-    const map: Record<string, string> = { 
-      high: 'danger', 
-      medium: 'warning', 
-      low: 'info' 
+    const map: Record<string, string> = {
+      high: 'danger',
+      medium: 'warning',
+      low: 'info'
     }
     return map[importance] || 'info'
   }
 
   const getImportanceText = (importance: string) => {
-    const map: Record<string, string> = { 
-      high: '高优先级', 
-      medium: '中优先级', 
-      low: '低优先级' 
+    const map: Record<string, string> = {
+      high: '高优先级',
+      medium: '中优先级',
+      low: '低优先级'
     }
     return map[importance] || '中优先级'
   }
@@ -152,17 +152,17 @@ export const useInstitutionalHoldings = (props: InstitutionalHoldingsProps) => {
   // 日期格式化
   const formatDate = (d: any) => {
     if (!d) return ''
-    
+
     try {
       const date = new Date(d)
       if (isNaN(date.getTime())) return String(d)
-      
+
       const y = date.getFullYear()
       const m = String(date.getMonth() + 1).padStart(2, '0')
       const day = String(date.getDate()).padStart(2, '0')
       return `${y}-${m}-${day}`
-    } catch (e) { 
-      return String(d) 
+    } catch (e) {
+      return String(d)
     }
   }
 
@@ -209,7 +209,7 @@ export const useInstitutionalHoldings = (props: InstitutionalHoldingsProps) => {
   // 格式化单元格数据
   const formatCellData = (cell: any) => {
     if (cell == null) return ''
-    
+
     // 如果是数字类型，进行格式化
     if (isNumeric(cell)) {
       const s = String(cell).trim()
@@ -217,11 +217,11 @@ export const useInstitutionalHoldings = (props: InstitutionalHoldingsProps) => {
       if (s.includes('亿') || s.includes('万') || s.includes('%')) {
         return s
       }
-      
+
       // 处理纯数字
       const num = parseFloat(s.replace(/[^\d.-]/g, ''))
       if (isNaN(num)) return s
-      
+
       // 添加千位分隔符
       if (Number.isInteger(num)) {
         return num.toLocaleString()
@@ -229,7 +229,7 @@ export const useInstitutionalHoldings = (props: InstitutionalHoldingsProps) => {
         return num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })
       }
     }
-    
+
     return cell
   }
 
@@ -246,7 +246,7 @@ export const useInstitutionalHoldings = (props: InstitutionalHoldingsProps) => {
     summaryData,
     trendData,
     hasAnyData,
-    
+
     // 方法
     getImportanceType,
     getImportanceText,

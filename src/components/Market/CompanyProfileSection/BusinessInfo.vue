@@ -11,7 +11,7 @@
         </div>
       </div>
     </template>
-    
+
     <div class="card-content">
       <div class="business-sections">
         <!-- 经营范围 -->
@@ -72,14 +72,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { 
-  OfficeBuilding, 
-  Briefcase, 
-  TrendCharts, 
-  Document, 
-  Clock 
-} from '@element-plus/icons-vue'
+import {computed} from 'vue'
+import {Briefcase, Clock, Document, OfficeBuilding, TrendCharts} from '@element-plus/icons-vue'
 import BusinessScope from './BusinessScope.vue'
 import MainBusiness from './MainBusiness.vue'
 import CompanyIntro from './CompanyIntro.vue'
@@ -95,9 +89,9 @@ const props = defineProps<{
 }>()
 
 const hasAnyData = computed(() => {
-  return props.businessInfo.scope || 
-         props.businessInfo.main || 
-         props.businessInfo.intro || 
+  return props.businessInfo.scope ||
+         props.businessInfo.main ||
+         props.businessInfo.intro ||
          props.businessInfo.history
 })
 </script>
@@ -281,23 +275,23 @@ const hasAnyData = computed(() => {
     gap: 8px;
     align-items: flex-start;
   }
-  
+
   .business-sections {
     gap: 16px;
   }
-  
+
   .business-section {
     padding: 12px;
   }
-  
+
   .section-title {
     font-size: 13px;
   }
-  
+
   .section-content {
     font-size: 13px;
   }
-  
+
   :deep(.business-scope .content p),
   :deep(.main-business .content p),
   :deep(.company-intro .content p),

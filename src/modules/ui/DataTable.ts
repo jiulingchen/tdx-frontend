@@ -1,5 +1,5 @@
-import { computed, reactive, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import {computed, reactive, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
 
 export interface TableColumn {
   key: string
@@ -62,4 +62,4 @@ export function useDataTable(props: { rows: Record<string, any>[]; columns: Tabl
     pagedData,
     exportCsv
   }
-} 
+}

@@ -1,7 +1,7 @@
 // Sentry错误捕获
 import * as Sentry from '@sentry/vue'
-import { isSentryInitialized } from './init'
-import type { ErrorContext } from './types'
+import {isSentryInitialized} from './init'
+import type {ErrorContext} from './types'
 
 // 捕获错误并附加上下文
 export const captureError = (error: Error, context?: ErrorContext) => {

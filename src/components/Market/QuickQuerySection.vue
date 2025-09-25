@@ -12,7 +12,7 @@
         </el-button>
       </div>
     </template>
-    
+
     <div class="query-container">
       <div class="query-form">
         <div class="form-row">
@@ -22,7 +22,7 @@
               @change="onMarketChange"
             />
           </div>
-          
+
           <div class="form-item flex-1">
             <StockSearchInput
               v-model="localQuerySymbol"
@@ -32,7 +32,7 @@
               @change="onSymbolChange"
             />
           </div>
-          
+
           <div class="form-item">
             <QueryButton
               :loading="loading"
@@ -43,7 +43,7 @@
           </div>
         </div>
       </div>
-      
+
       <!-- 快捷操作 -->
       <QuickActions @quick-select="setQuickQuery" />
     </div>
@@ -51,13 +51,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useQuickQuerySection } from '@/modules/market/QuickQuerySection'
+import {computed} from 'vue'
+import {useQuickQuerySection} from '@/modules/market/QuickQuerySection'
 import '@/assets/styles/market/QuickQuerySection.css'
-import { 
-  Search, 
-  Refresh
-} from '@element-plus/icons-vue'
+import {Refresh, Search} from '@element-plus/icons-vue'
 import MarketSelector from './QuickQuerySection/MarketSelector.vue'
 import StockSearchInput from './QuickQuerySection/StockSearchInput.vue'
 import QueryButton from './QuickQuerySection/QueryButton.vue'
@@ -96,17 +93,17 @@ const {
 const isQueryValid = computed(() => {
   const symbol = localQuerySymbol.value.trim()
   if (!symbol) return false
-  
+
   // 如果是6位数字，认为是股票代码
   if (/^[0-9]{6}$/.test(symbol)) {
     return true
   }
-  
+
   // 如果是股票名称（至少2个字符）
   if (symbol.length >= 2) {
     return true
   }
-  
+
   return false
 })
 </script>

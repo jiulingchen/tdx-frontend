@@ -1,4 +1,5 @@
-import { createPinia } from 'pinia'
+import {createPinia} from 'pinia'
+
 export const pinia = createPinia()
 
 // 从模块目录导入

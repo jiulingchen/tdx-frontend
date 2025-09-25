@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+import {defineStore} from 'pinia'
 
 export interface BacktestConfigPayload {
   date_range: { start: string; end: string }

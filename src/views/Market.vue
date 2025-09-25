@@ -24,10 +24,10 @@
         </template>
       </el-page-header>
           </div>
-          
+
     <div class="market-content">
       <!-- 快速查询区域 -->
-      <QuickQuerySection 
+      <QuickQuerySection
         v-model:symbol="querySymbol"
         v-model:market="queryMarket"
         @query="handleQuery"
@@ -53,8 +53,8 @@
             </el-button>
           </div>
         </template>
-        <RealTimeQuoteCard 
-            v-if="currentQuote" 
+        <RealTimeQuoteCard
+            v-if="currentQuote"
           :symbol="currentQuote.symbol"
           :market="currentQuote.market"
           :auto-refresh-interval="5000"
@@ -64,7 +64,7 @@
 
       <!-- K线图展示 -->
       <transition name="slide-fade">
-        <KlineChartSection 
+        <KlineChartSection
           v-if="currentQuote"
           :symbol="currentQuote.symbol"
           :name="currentQuote.name"
@@ -80,13 +80,13 @@
 
       <div class="market-grid">
       <!-- 市场概览 -->
-        <MarketOverviewSection 
+        <MarketOverviewSection
           :overview="overview"
           @refresh="refreshOverview"
         />
 
         <!-- 股票列表 -->
-        <StockListSection 
+        <StockListSection
           v-model:listMarket="listMarket"
           :loading="stockListLoading"
           :items="stockListItems"
@@ -104,8 +104,8 @@
         </div>
 
       <!-- 最新提示与公司信息 -->
-      <LatestTips 
-        :symbol="querySymbol" 
+      <LatestTips
+        :symbol="querySymbol"
         :market="queryMarket"
       />
     </div>
@@ -120,17 +120,15 @@
 </template>
 
 <script setup lang="ts">
-import { TrendCharts, Close, CaretTop } from '@element-plus/icons-vue'
+import {CaretTop, Close, TrendCharts} from '@element-plus/icons-vue'
 import QuickQuerySection from '../components/Market/QuickQuerySection.vue'
 import KlineChartSection from '../components/Market/KlineChartSection.vue'
 import PriceMonitorSection from '../components/Market/PriceMonitorSection.vue'
 import MarketOverviewSection from '../components/Market/MarketOverviewSection.vue'
 import StockListSection from '../components/Market/StockListSection.vue'
-import CompanyProfileSection from '../components/Market/CompanyProfileSection.vue'
 import LatestTips from '../components/Market/LatestTips.vue'
-import LatestTipsCollapse from '../components/Market/LatestTipsCollapse.vue'
 import RealTimeQuoteCard from '../components/RealTimeQuoteCard.vue'
-import { useMarket } from '@/modules/market'
+import {useMarket} from '@/modules/market'
 import '@/assets/styles/views/Market.css'
 
 // 使用组合式函数
@@ -151,7 +149,7 @@ const {
   klineBars,
   listMarket,
   kCategory,
-  
+
   // 方法
   goBack,
   clearQuery,

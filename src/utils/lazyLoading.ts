@@ -1,5 +1,5 @@
 // Lazy loading utilities for performance optimization
-import type { App } from 'vue'
+import type {App} from 'vue'
 
 // Lazy load Element Plus components
 export const lazyLoadElementPlus = async () => {
@@ -24,14 +24,14 @@ export const lazyLoadEChartsCore = async () => {
   const { use } = await import('echarts/core')
   const { CanvasRenderer } = await import('echarts/renderers')
   const { LineChart, BarChart, CandlestickChart } = await import('echarts/charts')
-  const { 
-    GridComponent, 
-    TooltipComponent, 
-    DataZoomComponent, 
+  const {
+    GridComponent,
+    TooltipComponent,
+    DataZoomComponent,
     LegendComponent,
     TitleComponent
   } = await import('echarts/components')
-  
+
   use([
     CanvasRenderer,
     LineChart,
@@ -43,7 +43,7 @@ export const lazyLoadEChartsCore = async () => {
     LegendComponent,
     TitleComponent
   ])
-  
+
   const echarts = await import('echarts/core')
   return echarts
 }
@@ -53,7 +53,7 @@ export const registerElementPlusComponents = (app: App) => {
   // Only register components that are actually used
   const components = [
     'ElContainer',
-    'ElAside', 
+    'ElAside',
     'ElHeader',
     'ElMain',
     'ElButton',
@@ -84,7 +84,7 @@ export const registerElementPlusComponents = (app: App) => {
     'ElMessageBox',
     'ElNotification'
   ]
-  
+
   // Register components dynamically
   components.forEach(async (componentName) => {
     try {

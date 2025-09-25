@@ -1,8 +1,8 @@
 <template>
   <div class="market-selector">
     <label class="form-label">选择市场</label>
-    <el-select 
-      v-model="localQueryMarket" 
+    <el-select
+      v-model="localQueryMarket"
       class="market-select"
       placeholder="选择市场"
       @change="onMarketChange"
@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import {ref, watch} from 'vue'
 
 const props = defineProps<{
   modelValue?: 'SH' | 'SZ'
@@ -80,7 +80,7 @@ const onMarketChange = (value: string) => {
   .market-selector {
     min-width: auto;
   }
-  
+
   .form-label {
     font-size: 13px;
   }

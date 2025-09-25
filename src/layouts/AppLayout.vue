@@ -7,7 +7,7 @@
       </div>
       <LayeredNavigation />
     </el-aside>
-    
+
     <el-container>
       <el-header class="app-header">
         <Breadcrumbs />
@@ -24,26 +24,26 @@
               </el-dropdown-menu>
             </template>
           </el-dropdown>
-          
-          <el-switch 
-            v-model="themeStore.isDark" 
+
+          <el-switch
+            v-model="themeStore.isDark"
             class="theme-switch"
-            active-text="暗黑" 
-            inactive-text="明亮" 
-            @change="toggleTheme" 
+            active-text="暗黑"
+            inactive-text="明亮"
+            @change="toggleTheme"
           />
-          
-          <el-button 
-            class="settings-btn" 
-            size="small" 
-            type="primary" 
+
+          <el-button
+            class="settings-btn"
+            size="small"
+            type="primary"
             @click="$router.push('/settings')"
           >
             <el-icon><Setting /></el-icon>
           </el-button>
         </div>
       </el-header>
-      
+
       <el-main class="app-main">
         <router-view />
       </el-main>
@@ -52,13 +52,9 @@
 </template>
 
 <script setup lang="ts">
-import { useAppLayout } from './AppLayout'
+import {useAppLayout} from './AppLayout'
 import '@/assets/styles/layouts/AppLayout.css'
-import { 
-  DataBoard, 
-  ArrowDown, 
-  Setting 
-} from '@element-plus/icons-vue'
+import {ArrowDown, DataBoard, Setting} from '@element-plus/icons-vue'
 import Breadcrumbs from '../components/Breadcrumbs.vue'
 import LayeredNavigation from '../components/LayeredNavigation.vue'
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import {ref} from 'vue'
+import {ElMessage} from 'element-plus'
 
 const active = ref('swagger')
 const swaggerUrl = `${location.protocol}//${location.hostname}:8000/docs`
@@ -144,7 +144,7 @@ checkSwaggerStatus()
 <template>
   <div class="page">
     <h2>📚 文档中心</h2>
-    
+
     <el-tabs v-model="active" type="border-card">
       <el-tab-pane label="🔍 Swagger API" name="swagger">
         <div class="swagger-section">
@@ -160,11 +160,11 @@ checkSwaggerStatus()
               <el-button size="small" type="primary" @click="openSwaggerInNewWindow">新窗口打开</el-button>
             </div>
           </div>
-          
+
           <div v-if="swaggerStatus === 'available'" class="iframe-wrap">
             <iframe :src="swaggerUrl" title="Swagger UI" frameborder="0"></iframe>
           </div>
-          
+
           <div v-else-if="swaggerStatus === 'error'" class="error-message">
             <el-alert
               title="Swagger 服务不可用"
@@ -175,7 +175,7 @@ checkSwaggerStatus()
           </div>
         </div>
       </el-tab-pane>
-      
+
       <el-tab-pane label="📖 使用手册" name="manual">
         <div class="manual-content">
           <div v-for="section in guideSections" :key="section.title" class="guide-section">
@@ -186,7 +186,7 @@ checkSwaggerStatus()
           </div>
         </div>
       </el-tab-pane>
-      
+
       <el-tab-pane label="🔌 插件开发指南" name="plugin">
         <div class="plugin-content">
           <div v-for="section in pluginSections" :key="section.title" class="plugin-section">
@@ -205,7 +205,7 @@ checkSwaggerStatus()
           </div>
         </div>
       </el-tab-pane>
-      
+
       <el-tab-pane label="💡 API 示例" name="examples">
         <div class="examples-content">
           <h3>常用接口示例</h3>
@@ -233,90 +233,90 @@ checkSwaggerStatus()
 <style scoped>
 .page { padding: 16px; }
 .swagger-section { margin-bottom: 16px; }
-.swagger-header { 
-  display: flex; 
-  justify-content: space-between; 
-  align-items: center; 
-  margin-bottom: 12px; 
-  padding: 12px; 
-  background: #f8fafc; 
-  border-radius: 8px; 
+.swagger-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 8px;
 }
 .status { display: flex; align-items: center; gap: 12px; }
 .url { font-family: monospace; color: #64748b; }
 .actions { display: flex; gap: 8px; }
-.iframe-wrap { 
-  height: calc(100vh - 280px); 
-  border: 1px solid #e5e7eb; 
-  border-radius: 10px; 
-  overflow: hidden; 
-  background: #fff; 
+.iframe-wrap {
+  height: calc(100vh - 280px);
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
 }
 .iframe-wrap iframe { width: 100%; height: 100%; }
 .error-message { margin: 20px 0; }
 .manual-content, .plugin-content, .examples-content { padding: 8px 4px; line-height: 1.8; }
 .guide-section, .plugin-section { margin-bottom: 24px; }
-.guide-section h3, .plugin-section h3 { 
-  margin: 16px 0 12px; 
-  color: #1e293b; 
-  border-bottom: 2px solid #e2e8f0; 
-  padding-bottom: 8px; 
+.guide-section h3, .plugin-section h3 {
+  margin: 16px 0 12px;
+  color: #1e293b;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 8px;
 }
 .guide-section h4, .plugin-section h4 { margin: 12px 0 8px; color: #475569; }
 .guide-section ul, .plugin-section ol { margin: 8px 0; padding-left: 20px; }
 .guide-section li, .plugin-section li { margin: 4px 0; }
-.code-example { 
-  background: #1e293b; 
-  color: #e2e8f0; 
-  padding: 16px; 
-  border-radius: 8px; 
-  margin: 12px 0; 
-  position: relative; 
+.code-example {
+  background: #1e293b;
+  color: #e2e8f0;
+  padding: 16px;
+  border-radius: 8px;
+  margin: 12px 0;
+  position: relative;
 }
 .code-example pre { margin: 0; white-space: pre-wrap; }
-.code-example button { 
-  position: absolute; 
-  top: 8px; 
-  right: 8px; 
-  background: #475569; 
-  border: none; 
-  color: white; 
+.code-example button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #475569;
+  border: none;
+  color: white;
 }
-.examples-grid { 
-  display: grid; 
-  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); 
-  gap: 16px; 
-  margin-top: 16px; 
+.examples-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
 }
-.example-card { 
-  border: 1px solid #e2e8f0; 
-  border-radius: 8px; 
-  padding: 16px; 
-  background: #f8fafc; 
+.example-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 16px;
+  background: #f8fafc;
 }
-.example-header { 
-  display: flex; 
-  align-items: center; 
-  gap: 12px; 
-  margin-bottom: 8px; 
+.example-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
 }
 .example-name { font-weight: 600; color: #1e293b; }
-.example-endpoint { 
-  font-family: monospace; 
-  background: #e2e8f0; 
-  padding: 4px 8px; 
-  border-radius: 4px; 
-  margin-bottom: 8px; 
-  color: #475569; 
+.example-endpoint {
+  font-family: monospace;
+  background: #e2e8f0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  color: #475569;
 }
 .example-description { color: #64748b; margin-bottom: 12px; }
 .example-params { margin-bottom: 12px; }
-.example-params pre { 
-  background: #f1f5f9; 
-  padding: 8px; 
-  border-radius: 4px; 
-  font-size: 12px; 
-  margin-top: 4px; 
-  overflow-x: auto; 
+.example-params pre {
+  background: #f1f5f9;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  margin-top: 4px;
+  overflow-x: auto;
 }
-</style> 
+</style>

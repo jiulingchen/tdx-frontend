@@ -1,5 +1,5 @@
-import { defineStore } from 'pinia'
-import { monitorApi } from './monitorApi'
+import {defineStore} from 'pinia'
+import {monitorApi} from './monitorApi'
 
 export interface MonitorState {
   metrics: any

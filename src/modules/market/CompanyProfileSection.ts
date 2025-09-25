@@ -1,5 +1,3 @@
-import CompanyProfile from '../../components/CompanyProfile.vue'
-
 export interface Props {
   symbol?: string
   market?: 'SH' | 'SZ'

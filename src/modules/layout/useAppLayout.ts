@@ -1,6 +1,6 @@
-import { computed, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useThemeStore, useI18nStore } from '@/stores'
+import {computed, onMounted} from 'vue'
+import {useRoute, useRouter} from 'vue-router'
+import {useI18nStore, useThemeStore} from '@/stores'
 
 export const useAppLayout = () => {
   const route = useRoute()
@@ -29,4 +29,4 @@ export const useAppLayout = () => {
     toggleTheme,
     changeLanguage
   }
-} 
+}

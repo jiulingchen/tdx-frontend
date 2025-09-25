@@ -1,10 +1,10 @@
 .latest-tip-section {
-  background: #ffffff;
-  border: 1px solid #e9ecef;
-  border-radius: 16px;
-  padding: 24px;
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
+  border: none;
+  border-radius: 26px;
+  padding: 42px;
   transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.09);
   position: relative;
   overflow: hidden;
 }
@@ -15,54 +15,57 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 4px;
-  background: linear-gradient(90deg, #1a7f37, #0969da);
+  height: 8px;
+  background: linear-gradient(90deg, #0969da, #1a7f37, #6b7280, #9c27b0, #d9480f);
+  border-radius: 26px 26px 0 0;
 }
 
 .latest-tip-section:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-  transform: translateY(-3px);
-  border-color: #dee2e6;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+  transform: translateY(-8px);
 }
 
 .section-title {
-  font-size: 20px;
-  font-weight: 700;
-  margin: 0 0 20px 0;
-  padding: 0 0 16px 0;
+  font-size: 32px;
+  font-weight: 800;
+  margin: 0 0 40px 0;
+  padding: 0 0 26px 0;
   position: relative;
   color: #1a1a1a;
   letter-spacing: 0.5px;
+  text-align: center;
 }
 
 .section-title::after {
   content: '';
   position: absolute;
   bottom: 0;
-  left: 0;
-  width: 40px;
-  height: 3px;
-  background: linear-gradient(90deg, #1a7f37, #0969da);
-  border-radius: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 75px;
+  height: 6px;
+  background: linear-gradient(90deg, #0969da, #1a7f37);
+  border-radius: 4px;
 }
 
 .ratings-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 15px;
-  min-width: 600px;
+  font-size: 17px;
+  min-width: 650px;
 }
 
 .ratings-table thead th {
-  background: linear-gradient(145deg, #f8f9fa, #e9ecef);
-  color: #1a1a1a;
+  background: linear-gradient(135deg, #0969da, #1a7f37);
+  color: #ffffff;
   font-weight: 700;
-  padding: 16px 20px;
+  padding: 26px 30px;
   text-align: left;
-  border-bottom: 1px solid #dee2e6;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-  letter-spacing: 0.3px;
+  border: none;
+  letter-spacing: 0.5px;
   position: relative;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
 }
 
 .ratings-table thead th.th-num {
@@ -70,24 +73,27 @@
 }
 
 .ratings-table thead th:first-child {
-  border-top-left-radius: 12px;
+  border-top-left-radius: 20px;
 }
 
 .ratings-table thead th:last-child {
-  border-top-right-radius: 12px;
+  border-top-right-radius: 20px;
 }
 
 .ratings-table tbody td {
-  padding: 16px 20px;
+  padding: 24px 30px;
   border-bottom: 1px solid #f1f3f4;
   color: #495057;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
   font-variant-numeric: tabular-nums;
+  position: relative;
+  font-weight: 500;
 }
 
 .ratings-table tbody td.kcol {
-  font-weight: 600;
+  font-weight: 800;
   color: #1a1a1a;
+  background: linear-gradient(to right, rgba(9, 105, 218, 0.06), transparent);
 }
 
 .ratings-table tbody tr:last-child td {
@@ -95,65 +101,100 @@
 }
 
 .ratings-table tbody tr:nth-child(odd) {
-  background: #f8f9fa;
-}
-
-.ratings-table tbody tr:nth-child(even) {
   background: #ffffff;
 }
 
+.ratings-table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
 .ratings-table tbody tr:hover {
-  background: #e7f3ff;
-  transform: scale(1.005);
+  background: linear-gradient(to right, #e7f3ff, #f0f8ff);
+  transform: scale(1.015);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  z-index: 2;
+  border-radius: 14px;
 }
 
 .ratings-table tbody tr:hover td.kcol {
-  font-weight: 700;
+  font-weight: 800;
+  background: linear-gradient(to right, rgba(9, 105, 218, 0.12), transparent);
 }
 
 .ratings-table .num-up {
   color: #1a7f37;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .ratings-table .num-down {
   color: #a61d24;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .ratings-table .rating-buy {
   color: #1a7f37;
-  font-weight: 700;
+  font-weight: 800;
+  background-color: rgba(26, 127, 55, 0.15);
+  padding: 4px 8px;
+  border-radius: 6px;
 }
 
 .ratings-table .rating-add {
-  color: #0d8a6a;
-  font-weight: 700;
+  color: #0969da;
+  font-weight: 800;
+  background-color: rgba(9, 105, 218, 0.15);
+  padding: 4px 8px;
+  border-radius: 6px;
 }
 
 .ratings-table .rating-neutral {
-  color: #0969da;
-  font-weight: 700;
+  color: #6b7280;
+  font-weight: 800;
+  background-color: rgba(107, 114, 128, 0.15);
+  padding: 4px 8px;
+  border-radius: 6px;
 }
 
 .ratings-table .rating-sell {
   color: #a61d24;
-  font-weight: 700;
+  font-weight: 800;
+  background-color: rgba(166, 29, 36, 0.15);
+  padding: 4px 8px;
+  border-radius: 6px;
 }
 
 /* 响应式调整 */
 @media (max-width: 768px) {
   .latest-tip-section {
-    padding: 20px;
+    padding: 32px 22px;
+    border-radius: 20px;
   }
-  
-  .ratings-table thead th,
-  .ratings-table tbody td {
-    padding: 14px 16px;
-    font-size: 14px;
-  }
-  
+
   .section-title {
-    font-size: 18px;
+    font-size: 26px;
+    margin: 0 0 30px 0;
+    padding: 0 0 20px 0;
+  }
+
+  .section-title::after {
+    width: 60px;
+    height: 5px;
+  }
+
+  .ratings-table {
+    font-size: 15px;
+    min-width: 500px;
+  }
+
+  .ratings-table thead th {
+    padding: 22px 24px;
+  }
+
+  .ratings-table tbody td {
+    padding: 20px 24px;
+  }
+  
+  .latest-tip-section::before {
+    height: 6px;
   }
 }

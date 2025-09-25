@@ -7,8 +7,8 @@
     </el-button>
     <template #dropdown>
       <el-dropdown-menu>
-        <el-dropdown-item 
-          v-for="locale in availableLocales" 
+        <el-dropdown-item
+          v-for="locale in availableLocales"
           :key="locale.value"
           :command="locale.value"
           :class="{ 'is-active': currentLocale === locale.value }"
@@ -22,8 +22,8 @@
 </template>
 
 <script setup lang="ts">
-import { useLanguageSwitcher } from './LanguageSwitcher.ts'
-import { Setting, ArrowDown, Check } from '@element-plus/icons-vue'
+import {useLanguageSwitcher} from './LanguageSwitcher.ts'
+import {ArrowDown, Check, Setting} from '@element-plus/icons-vue'
 
 // 使用组合式函数
 const {
@@ -58,4 +58,4 @@ const {
   align-items: center;
   gap: 8px;
 }
-</style> 
+</style>

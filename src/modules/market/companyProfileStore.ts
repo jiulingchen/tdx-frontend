@@ -1,7 +1,7 @@
 // 公司基本信息状态管理
-import { defineStore } from 'pinia'
-import { marketCache } from '../../utils/cache'
-import { marketApi } from './marketApi'
+import {defineStore} from 'pinia'
+import {marketCache} from '../../utils/cache'
+import {marketApi} from './marketApi'
 
 export interface CompanyProfileState {
   // 公司信息

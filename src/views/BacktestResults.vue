@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { useBacktestStore } from '../stores/backtest'
-import { ElCard, ElRow, ElCol, ElDivider } from 'element-plus'
+import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
+import {useBacktestStore} from '../stores/backtest'
 import echarts from '../utils/echarts'
 
 const store = useBacktestStore()
@@ -114,4 +113,4 @@ onBeforeUnmount(() => {
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; }
 .card { border: 1px solid #eee; border-radius: 10px; padding: 12px; background: var(--el-bg-color, #fff); }
 .chart { width: 100%; height: 220px; }
-</style> 
+</style>

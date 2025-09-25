@@ -11,7 +11,7 @@
         </div>
       </div>
     </template>
-    
+
     <div class="card-content">
       <div class="info-sections">
         <!-- 公司基本信息 -->
@@ -157,9 +157,9 @@
               <div class="info-item" v-if="basicInfo.website">
                 <div class="info-label">公司网址</div>
                 <div class="info-value">
-                  <el-link 
-                    :href="formatUrl(basicInfo.website)" 
-                    target="_blank" 
+                  <el-link
+                    :href="formatUrl(basicInfo.website)"
+                    target="_blank"
                     type="primary"
                     class="website-link"
                   >
@@ -213,16 +213,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { 
-  Document, 
-  OfficeBuilding, 
-  TrendCharts, 
-  Clock, 
-  User, 
-  Phone, 
-  Location 
-} from '@element-plus/icons-vue'
+import {computed} from 'vue'
+import {Clock, Document, Location, OfficeBuilding, Phone, TrendCharts, User} from '@element-plus/icons-vue'
 
 const props = defineProps<{
   basicInfo: {
@@ -254,9 +246,9 @@ const props = defineProps<{
 }>()
 
 const hasAnyData = computed(() => {
-  return props.basicInfo.companyName || 
-         props.basicInfo.englishName || 
-         props.basicInfo.shortName || 
+  return props.basicInfo.companyName ||
+         props.basicInfo.englishName ||
+         props.basicInfo.shortName ||
          props.basicInfo.code ||
          props.basicInfo.industry ||
          props.basicInfo.listDate ||
@@ -517,32 +509,32 @@ const hasAnyData = computed(() => {
     gap: 8px;
     align-items: flex-start;
   }
-  
+
   .info-sections {
     gap: 16px;
   }
-  
+
   .info-section {
     padding: 12px;
   }
-  
+
   .info-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
-  
+
   .info-item {
     padding: 10px;
   }
-  
+
   .section-title {
     font-size: 13px;
   }
-  
+
   .info-value {
     font-size: 13px;
   }
-  
+
   .company-name {
     font-size: 15px;
   }

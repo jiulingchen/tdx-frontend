@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref, computed, onBeforeUnmount, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { strategyModuleApi as strategyApi } from '../modules/strategy'
-import type { StrategyInfo, StrategySignal } from '../modules/strategy/strategy'
+import {computed, onMounted, ref, watch} from 'vue'
+import {useRoute} from 'vue-router'
+import {strategyModuleApi as strategyApi} from '../modules/strategy'
+import type {StrategyInfo, StrategySignal} from '../modules/strategy/strategy'
 import DynamicParamsForm from '../components/DynamicParamsForm.vue'
-import echarts from '../utils/echarts'
-import { sanitizeFilename } from '../utils/security'
-import { useECharts } from '../composables/useECharts'
+import {sanitizeFilename} from '../utils/security'
+import {useECharts} from '../composables/useECharts'
 
 const route = useRoute()
 const name = computed(() => String(route.params.name || ''))
@@ -250,4 +249,4 @@ watch(signals, () => { renderCharts() })
 .charts { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin: 8px 0; }
 .chart { width: 100%; height: 280px; }
 .chart.small { height: 220px; }
-</style> 
+</style>

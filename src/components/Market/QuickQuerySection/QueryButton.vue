@@ -1,8 +1,8 @@
 <template>
   <div class="query-button-container">
     <label class="form-label">&nbsp;</label>
-    <el-button 
-      type="primary" 
+    <el-button
+      type="primary"
       size="large"
       @click="handleClick"
       :loading="loading"
@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import { Search } from '@element-plus/icons-vue'
+import {Search} from '@element-plus/icons-vue'
 
 const props = withDefaults(defineProps<{
   loading?: boolean

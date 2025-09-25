@@ -1,6 +1,6 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import { useAuthStore } from '../modules/user/auth'
-import { setupI18nGuards } from './guards'
+import {createRouter, createWebHistory, type RouteRecordRaw} from 'vue-router'
+import {useAuthStore} from '../modules/user/auth'
+import {setupI18nGuards} from './guards'
 
 const routes: RouteRecordRaw[] = [
   // 特殊页面

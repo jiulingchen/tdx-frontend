@@ -5,16 +5,16 @@
       <p>暂无监控标的</p>
       <el-button type="primary" @click="onAddSymbol">添加第一个监控标的</el-button>
     </div>
-    
+
     <div v-else class="symbols-grid">
-      <div 
-        v-for="item in monitoredSymbols" 
-        :key="item.symbol" 
+      <div
+        v-for="item in monitoredSymbols"
+        :key="item.symbol"
         class="symbol-item"
       >
-        <MonitorItemCard 
-          :symbol="item.symbol" 
-          :market="item.market" 
+        <MonitorItemCard
+          :symbol="item.symbol"
+          :market="item.market"
           :auto-refresh-interval="autoRefreshInterval"
           @remove="onRemoveSymbol"
         />
@@ -24,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-import { DataLine } from '@element-plus/icons-vue'
+import {DataLine} from '@element-plus/icons-vue'
 import MonitorItemCard from '../MonitorItemCard.vue'
 
 interface MonitoredSymbol {
@@ -90,7 +90,7 @@ const onRemoveSymbol = (symbol: string) => {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-  
+
   .monitor-list {
     margin-top: 16px;
   }

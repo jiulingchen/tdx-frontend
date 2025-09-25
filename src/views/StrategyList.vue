@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useStrategyList } from './StrategyList.ts'
+import {useStrategyList} from './StrategyList.ts'
 import '@/assets/styles/views/StrategyList.css'
-import type { StrategyInfo } from '../modules/strategy/strategy'
+import type {StrategyInfo} from '../modules/strategy/strategy'
 
 // 使用组合式函数
 const {
@@ -416,35 +416,35 @@ const {
   .strategy-page {
     padding: 20px;
   }
-  
+
   .toolbar {
     padding: 20px;
     flex-direction: column;
     align-items: flex-start;
   }
-  
+
   .search {
     width: 100%;
     margin-bottom: 16px;
   }
-  
+
   .filters {
     width: 100%;
     justify-content: space-between;
   }
-  
+
   .card {
     padding: 20px;
   }
-  
+
   .card-header h3 {
     font-size: 18px;
   }
-  
+
   .desc {
     font-size: 14px;
   }
-  
+
   .meta {
     font-size: 12px;
   }
@@ -454,55 +454,55 @@ const {
   .strategy-page {
     padding: 16px;
   }
-  
+
   .toolbar {
     padding: 16px;
     gap: 16px;
   }
-  
+
   .filters {
     flex-wrap: wrap;
   }
-  
+
   .card {
     padding: 16px;
     margin-bottom: 20px;
   }
-  
+
   .card-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
   }
-  
+
   .card-header h3 {
     font-size: 17px;
   }
-  
+
   .desc {
     font-size: 13px;
     min-height: 38px;
   }
-  
+
   .meta {
     gap: 12px;
   }
-  
+
   .tags {
     gap: 6px;
     margin-bottom: 12px;
   }
-  
+
   .tag {
     padding: 3px 10px;
     font-size: 11px;
   }
-  
+
   .detail-link {
     padding: 8px 16px;
     font-size: 14px;
   }
-  
+
   .empty {
     padding: 40px 20px;
     font-size: 16px;
@@ -513,69 +513,69 @@ const {
   .strategy-page {
     padding: 12px;
   }
-  
+
   .toolbar {
     padding: 12px;
   }
-  
+
   .filters {
     gap: 10px;
   }
-  
+
   .refresh-btn {
     padding: 8px 16px;
     font-size: 14px;
   }
-  
+
   .card {
     padding: 12px;
     margin-bottom: 16px;
   }
-  
+
   .card-header h3 {
     font-size: 16px;
   }
-  
+
   .chip {
     padding: 3px 10px;
     font-size: 11px;
   }
-  
+
   .desc {
     font-size: 12px;
     min-height: 34px;
   }
-  
+
   .meta {
     font-size: 11px;
     gap: 8px;
   }
-  
+
   .tags {
     gap: 5px;
     margin-bottom: 10px;
   }
-  
+
   .tag {
     padding: 2px 8px;
     font-size: 10px;
   }
-  
+
   .params,
   .examples {
     padding: 12px;
   }
-  
+
   .params summary,
   .examples summary {
     font-size: 14px;
   }
-  
+
   .detail-link {
     padding: 6px 12px;
     font-size: 13px;
   }
-  
+
   .empty {
     padding: 30px 16px;
     font-size: 14px;

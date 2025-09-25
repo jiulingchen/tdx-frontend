@@ -9,7 +9,7 @@
         <RefreshButton @click="handleRefresh" />
       </div>
     </template>
-    
+
     <div class="overview-grid">
       <OverviewItem
         type="sz"
@@ -17,21 +17,21 @@
         :value="overview.szCount || 0"
         description="深圳证券交易所"
       />
-      
+
       <OverviewItem
         type="sh"
         title="沪市股票"
         :value="overview.shCount || 0"
         description="上海证券交易所"
       />
-      
+
       <OverviewItem
         type="volume"
         title="今日成交"
         :value="formatVolume(overview.totalVolume || 0)"
         description="总成交量"
       />
-      
+
       <OverviewItem
         type="amount"
         title="成交金额"
@@ -43,11 +43,9 @@
 </template>
 
 <script setup lang="ts">
-import { useMarketOverviewSection } from '../../modules/market/MarketOverviewSection'
+import {useMarketOverviewSection} from '../../modules/market/MarketOverviewSection'
 import '@/assets/styles/market/MarketOverviewSection.css'
-import { 
-  DataBoard
-} from '@element-plus/icons-vue'
+import {DataBoard} from '@element-plus/icons-vue'
 import OverviewItem from './MarketOverviewSection/OverviewItem.vue'
 import RefreshButton from './MarketOverviewSection/RefreshButton.vue'
 

@@ -13,7 +13,7 @@
         </div>
       </div>
     </template>
-    
+
     <div class="card-content">
       <div class="ipo-sections">
         <!-- 基本信息 -->
@@ -184,16 +184,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { 
-  TrendCharts, 
-  Calendar, 
-  Money, 
-  Wallet, 
-  User, 
-  OfficeBuilding 
-} from '@element-plus/icons-vue'
-import type { IpoInfo } from '../../../modules/market/companyProfile'
+import {computed} from 'vue'
+import {Calendar, Money, OfficeBuilding, TrendCharts, User, Wallet} from '@element-plus/icons-vue'
+import type {IpoInfo} from '../../../modules/market/companyProfile'
 
 const props = defineProps<{
   ipoInfo: IpoInfo
@@ -201,24 +194,24 @@ const props = defineProps<{
 
 // 计算是否有数据
 const hasAnyData = computed(() => {
-  return props.ipoInfo.listDate || 
-         props.ipoInfo.issueVolume || 
-         props.ipoInfo.issuePrice || 
+  return props.ipoInfo.listDate ||
+         props.ipoInfo.issueVolume ||
+         props.ipoInfo.issuePrice ||
          props.ipoInfo.totalMv ||
          props.ipoInfo.underwriter
 })
 
 const hasSubscriptionData = computed(() => {
-  return props.ipoInfo.onlineOversubscription || 
-         props.ipoInfo.offlineOversubscription || 
+  return props.ipoInfo.onlineOversubscription ||
+         props.ipoInfo.offlineOversubscription ||
          props.ipoInfo.offlineValidVolume ||
          props.ipoInfo.paidUpShares ||
          props.ipoInfo.abandonedShares
 })
 
 const hasFirstDayData = computed(() => {
-  return props.ipoInfo.firstOpen || 
-         props.ipoInfo.firstClose || 
+  return props.ipoInfo.firstOpen ||
+         props.ipoInfo.firstClose ||
          props.ipoInfo.dilutedPe ||
          props.ipoInfo.weightedPe
 })
@@ -238,7 +231,7 @@ const formatMoney = (money: string): string => {
   if (!money) return '-'
   const num = parseFloat(money.replace(/[^\d.]/g, ''))
   if (isNaN(num)) return money
-  
+
   if (num >= 100000000) {
     return (num / 100000000).toFixed(2) + '亿'
   } else if (num >= 10000) {
@@ -451,24 +444,24 @@ const formatMoney = (money: string): string => {
     gap: 8px;
     align-items: flex-start;
   }
-  
+
   .ipo-sections {
     gap: 16px;
   }
-  
+
   .ipo-section {
     padding: 12px;
   }
-  
+
   .info-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
-  
+
   .section-title {
     font-size: 13px;
   }
-  
+
   .info-value {
     font-size: 13px;
   }

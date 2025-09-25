@@ -1,11 +1,3 @@
-import { 
-  DataBoard, 
-  Refresh, 
-  TrendCharts, 
-  DataAnalysis, 
-  Money 
-} from '@element-plus/icons-vue'
-
 export interface MarketOverview {
   szCount: number
   shCount: number

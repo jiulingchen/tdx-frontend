@@ -67,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import { useFactors } from './Factors.ts'
+import {useFactors} from './Factors.ts'
 import '@/assets/styles/views/Factors.css'
 import DynamicParamsForm from '../components/DynamicParamsForm.vue'
 
@@ -263,21 +263,21 @@ const {
   .factors-page {
     padding: 20px;
   }
-  
+
   .toolbar {
     flex-direction: column;
     align-items: flex-start;
   }
-  
+
   .actions {
     margin-left: 0;
     width: 100%;
   }
-  
+
   .section {
     padding: 20px;
   }
-  
+
   .section h4 {
     font-size: 17px;
   }
@@ -287,50 +287,50 @@ const {
   .factors-page {
     padding: 16px;
   }
-  
+
   .el-row {
     flex-direction: column;
   }
-  
+
   .el-col {
     width: 100%;
     margin-bottom: 20px;
   }
-  
+
   .factor-card,
   .detail-card {
     margin-bottom: 0;
   }
-  
+
   .toolbar {
     gap: 12px;
   }
-  
+
   .title {
     font-size: 18px;
   }
-  
+
   .actions {
     gap: 12px;
   }
-  
+
   .section {
     padding: 16px;
     margin-top: 20px;
   }
-  
+
   .section h4 {
     font-size: 16px;
   }
-  
+
   .chart {
     height: 250px;
   }
-  
+
   .metrics-descriptions :deep(.el-descriptions__table) {
     display: block;
   }
-  
+
   .metrics-descriptions :deep(.el-descriptions__body) {
     padding: 12px;
   }
@@ -340,47 +340,47 @@ const {
   .factors-page {
     padding: 12px;
   }
-  
+
   .toolbar {
     gap: 10px;
   }
-  
+
   .title {
     font-size: 17px;
   }
-  
+
   .actions {
     gap: 10px;
     flex-direction: column;
   }
-  
+
   .date-picker,
   .symbol-input {
     width: 100% !important;
   }
-  
+
   .preview-btn {
     width: 100%;
   }
-  
+
   .section {
     padding: 12px;
     margin-top: 16px;
   }
-  
+
   .section h4 {
     font-size: 15px;
   }
-  
+
   .chart {
     height: 200px;
   }
-  
+
   .empty {
     font-size: 16px;
     padding: 30px 0;
   }
-  
+
   .placeholder {
     font-size: 14px;
     padding: 20px;

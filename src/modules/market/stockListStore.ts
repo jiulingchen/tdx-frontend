@@ -1,8 +1,8 @@
 // 股票列表状态管理
-import { defineStore } from 'pinia'
-import { marketApi, type StockItem, type PaginatedResponse } from '../market'
-import { marketCache } from '../../utils/cache'
-import { requestWithRetry } from '../../api'
+import {defineStore} from 'pinia'
+import {marketApi, type PaginatedResponse, type StockItem} from '../market'
+import {marketCache} from '../../utils/cache'
+import {requestWithRetry} from '../../api'
 
 export interface StockListState {
   // 股票列表
@@ -88,7 +88,7 @@ export const useStockListStore = defineStore('stockList', {
       } catch (error: any) {
         const errorMessage = error?.message || '获取分页股票列表失败'
         this.errors.stockList = errorMessage
-        
+
         // 返回默认的分页结果，避免前端出错
         return {
           data: [],

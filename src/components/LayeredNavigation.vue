@@ -20,9 +20,9 @@
 
     <!-- 分层导航 -->
     <div class="nav-layers">
-      <div 
-        v-for="layer in navigationStructure" 
-        :key="layer.key" 
+      <div
+        v-for="layer in navigationStructure"
+        :key="layer.key"
         class="nav-layer"
       >
         <div class="layer-header" @click="toggleLayer(layer.key)">
@@ -32,12 +32,12 @@
             ▼
           </span>
         </div>
-        
+
         <el-collapse-transition>
           <div v-show="expandedLayers.includes(layer.key)" class="layer-items">
             <el-menu :default-active="route.path" class="app-menu" mode="vertical" :collapse="false" :unique-opened="false" router>
-              <el-menu-item 
-                v-for="item in layer.items" 
+              <el-menu-item
+                v-for="item in layer.items"
                 :key="item.key"
                 :index="item.path"
                 :disabled="item.requiresAuth && !authStore.isAuthenticated"
@@ -55,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import { useLayeredNavigation } from './LayeredNavigation.ts'
+import {useLayeredNavigation} from './LayeredNavigation.ts'
 import '@/assets/styles/components/LayeredNavigation.css'
 
 // 使用组合式函数

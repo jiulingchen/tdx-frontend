@@ -1,4 +1,4 @@
-import { computed, reactive, watch, toRaw } from 'vue'
+import {computed, reactive, toRaw, watch} from 'vue'
 
 interface FieldSchema {
   name: string
@@ -11,7 +11,7 @@ interface FieldSchema {
 
 // 更新 emit 函数的类型定义，使其兼容 Vue 的 emit 类型
 export function useDynamicParamsForm(
-  props: { params?: Record<string, FieldSchema>; modelValue?: Record<string, any> }, 
+  props: { params?: Record<string, FieldSchema>; modelValue?: Record<string, any> },
   emit: (event: 'update:modelValue' | 'submit' | 'change', ...args: any[]) => void
 ) {
   const fields = computed<[string, FieldSchema][]>(() => Object.entries(props.params || {}))

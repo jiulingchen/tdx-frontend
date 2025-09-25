@@ -1,9 +1,9 @@
 // HTTP客户端入口文件
-import { createHttpClient, recreateHttpClient, getHttpClient } from './core'
-import { requestInterceptor, responseInterceptor, errorInterceptor } from './interceptors'
-import { requestWithRetry } from './retry'
-import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
-import type { ApiResponse, HttpError } from './types'
+import {createHttpClient, getHttpClient, recreateHttpClient} from './core'
+import {errorInterceptor, requestInterceptor, responseInterceptor} from './interceptors'
+import {requestWithRetry} from './retry'
+import type {AxiosInstance, AxiosRequestConfig, AxiosResponse} from 'axios'
+import type {ApiResponse, HttpError} from './types'
 
 // 设置拦截器
 const setupInterceptors = (http: AxiosInstance) => {

@@ -23,8 +23,8 @@
     >
       <el-form label-width="80px" :model="formModel" ref="formRef">
         <el-form-item label="股票代码" prop="symbol" :rules="[{ required: true, message: '请输入股票代码', trigger: 'blur' }]">
-          <StockSelect 
-            v-model="formModel.symbol" 
+          <StockSelect
+            v-model="formModel.symbol"
             :market="formModel.market"
             placeholder="搜索股票代码/名称"
             @select="onStockSelect"
@@ -46,7 +46,7 @@
     </el-dialog>
 
     <!-- 监控列表 -->
-    <MonitorList 
+    <MonitorList
       :monitored-symbols="monitoredSymbols"
       :auto-refresh-interval="10000"
       @add-symbol="addSymbol"
@@ -56,13 +56,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { usePriceMonitorSection } from '../../modules/market/PriceMonitorSection'
+import {ref} from 'vue'
+import {usePriceMonitorSection} from '../../modules/market/PriceMonitorSection'
 import StockSelect from '../StockSelect.vue'
 import '@/assets/styles/market/PriceMonitorSection.css'
-import { 
-  Monitor
-} from '@element-plus/icons-vue'
+import {Monitor} from '@element-plus/icons-vue'
 import AddSymbolButton from './PriceMonitorSection/AddSymbolButton.vue'
 import RefreshAllButton from './PriceMonitorSection/RefreshAllButton.vue'
 import MonitorList from './PriceMonitorSection/MonitorList.vue'
@@ -75,7 +73,7 @@ const {
   newMarket,
   refreshing,
   monitoredSymbols,
-  
+
   // 方法
   addSymbol,
   addSymbolToList,

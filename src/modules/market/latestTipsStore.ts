@@ -1,7 +1,7 @@
 // 最新提示状态管理
-import { defineStore } from 'pinia'
-import { marketApi } from './marketApi'
-import { parseLatestTips } from './latestTipsParser'
+import {defineStore} from 'pinia'
+import {marketApi} from './marketApi'
+import {parseLatestTips} from './latestTipsParser'
 
 export interface LatestTipsState {
   // 最新提示数据

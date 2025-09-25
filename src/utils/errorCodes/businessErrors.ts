@@ -1,5 +1,5 @@
 // 业务错误代码定义
-import type { ErrorCodeInfo } from './types'
+import type {ErrorCodeInfo} from './types'
 
 // 业务相关错误代码
 export const BUSINESS_ERROR_CODES: Record<string | number, ErrorCodeInfo> = {

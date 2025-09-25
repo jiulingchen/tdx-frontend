@@ -1,18 +1,30 @@
 /* 风险预警组件样式 */
 
 .risk-warning-card {
-  /* 组件根容器样式 */
-  border-radius: 8px;
-  border: 1px solid #e4e7ed;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  transition: all 0.3s ease;
-  background: #ffffff;
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
+  position: relative;
+  overflow: hidden;
   margin-bottom: 20px;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.risk-warning-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #0969da, #1a7f37, #6b7280);
+  border-radius: 16px 16px 0 0;
 }
 
 .risk-warning-card:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  transform: translateY(-3px);
 }
 
 /* 卡片头部样式 */
@@ -20,9 +32,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
-  border-bottom: 1px solid #f0f2f5;
-  background: #fafbfc;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e6ebf5;
+  background: linear-gradient(120deg, #f8f9ff, #f0f7ff);
 }
 
 .header-left {
@@ -34,9 +46,9 @@
 .header-icon {
   font-size: 24px;
   color: #f5222d;
-  background: #fff5f5;
+  background: rgba(245, 34, 45, 0.1);
   padding: 8px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 .header-content {
@@ -46,53 +58,36 @@
 }
 
 .header-title {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
-  color: #303133;
+  color: #2d3d50;
   margin: 0;
+  letter-spacing: 0.5px;
 }
 
 .header-subtitle {
   font-size: 14px;
-  color: #909399;
+  color: #6b7b8f;
   font-weight: 400;
 }
 
 .header-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .importance-tag,
 .date-tag {
-  font-size: 12px;
   height: 24px;
   line-height: 22px;
   border-radius: 12px;
-  padding: 0 12px;
-  font-weight: 600;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-  letter-spacing: 0.5px;
-  border: none;
-  backdrop-filter: blur(10px);
-}
-
-.importance-tag {
-  background: linear-gradient(135deg, #fef5f5, #ffffff);
-  color: #f5222d;
-  border: 1px solid rgba(245, 34, 45, 0.2);
-}
-
-.date-tag {
-  background: linear-gradient(135deg, #f0f8ff, #ffffff);
-  color: #0969da;
-  border: 1px solid rgba(9, 105, 218, 0.2);
+  font-weight: 500;
 }
 
 /* 卡片内容样式 */
 .card-content {
-  padding: 20px;
+  padding: 24px;
 }
 
 .risk-sections {
@@ -102,39 +97,43 @@
 }
 
 .risk-section {
-  background: #fafbfc;
-  border-radius: 8px;
-  padding: 16px;
-  border: 1px solid #f0f2f5;
+  border: 1px solid #e6ebf5;
+  border-radius: 12px;
+  padding: 0;
   transition: all 0.3s ease;
+  background: #ffffff;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 }
 
 .risk-section:hover {
-  background: #f5f7fa;
-  border-color: #e4e7ed;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
 }
 
 /* 章节头部样式 */
 .section-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #e4e7ed;
+  padding: 16px 20px;
+  font-weight: 600;
+  border-bottom: 1px solid #e6ebf5;
+  background: linear-gradient(120deg, #f8faff, #f0f7ff);
 }
 
 .section-icon {
-  font-size: 16px;
+  font-size: 20px;
+  margin-right: 12px;
   color: #f5222d;
-  margin-right: 8px;
+  background: rgba(245, 34, 45, 0.1);
+  border-radius: 6px;
+  padding: 6px;
 }
 
 .section-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #303133;
+  font-size: 18px;
   margin: 0;
+  color: #2d3d50;
   flex: 1;
 }
 
@@ -154,6 +153,7 @@
   line-height: 1.6;
   color: #a61d24;
   font-weight: 500;
+  padding: 20px;
 }
 
 /* 风险分类 */
@@ -161,19 +161,34 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 16px;
+  padding: 20px;
 }
 
 .risk-category-item {
-  padding: 16px;
-  background: #ffffff;
-  border: 1px solid #e4e7ed;
-  border-radius: 6px;
-  transition: all 0.2s ease;
+  padding: 20px;
+  background: linear-gradient(120deg, #fff8f8, #fff0f0);
+  border: 1px solid #ffe3e3;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.risk-category-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #f5222d, #a61d24);
+  border-radius: 12px 12px 0 0;
 }
 
 .risk-category-item:hover {
   border-color: #f5222d;
-  box-shadow: 0 2px 8px rgba(245, 34, 45, 0.1);
+  box-shadow: 0 6px 16px rgba(245, 34, 45, 0.15);
+  transform: translateY(-3px);
 }
 
 .risk-category-item.risk-level-high {
@@ -191,78 +206,97 @@
 .risk-category-item .category-header {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .risk-category-item .category-icon {
-  font-size: 16px;
+  font-size: 20px;
+  color: #f5222d;
 }
 
 .risk-category-item .category-name {
   font-weight: 600;
-  color: #303133;
-  font-size: 14px;
+  color: #2d3d50;
+  font-size: 16px;
   flex: 1;
 }
 
 .risk-category-item .category-description {
-  color: #606266;
+  color: #6b7b8f;
   line-height: 1.6;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   font-weight: 400;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .risk-category-item .category-details {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-left: 16px;
+  gap: 8px;
+  padding-left: 20px;
 }
 
 .risk-category-item .detail-item {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
 }
 
 .risk-category-item .detail-icon {
   color: #f5222d;
   font-weight: bold;
   line-height: 1.6;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .risk-category-item .detail-text {
-  color: #606266;
+  color: #6b7b8f;
   line-height: 1.6;
   flex: 1;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* 风险指标表格 */
 .table-wrapper {
   overflow-x: auto;
-  border-radius: 6px;
-  border: 1px solid #e4e7ed;
-  background: #ffffff;
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  background: linear-gradient(to bottom, #ffffff, #fafbff);
+  padding: 6px;
 }
 
 .risk-indicators-table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-  min-width: 500px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 15px;
+  background-color: #ffffff;
+  border-radius: 10px;
+  overflow: hidden;
 }
 
 .risk-indicators-table thead th {
-  background: #f8f9fa;
-  color: #495057;
-  font-weight: 600;
+  background: linear-gradient(135deg, #0969da, #1a7f37);
+  color: #ffffff;
+  font-weight: 700;
   text-align: left;
-  padding: 12px 16px;
-  border-bottom: 2px solid #e4e7ed;
+  padding: 20px 24px;
+  border-bottom: none;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 14px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+.risk-indicators-table thead th:first-child {
+  border-top-left-radius: 10px;
+}
+
+.risk-indicators-table thead th:last-child {
+  border-top-right-radius: 10px;
 }
 
 .risk-indicators-table thead th.th-num {
@@ -270,55 +304,60 @@
 }
 
 .risk-indicators-table tbody td {
-  padding: 12px 16px;
-  border-bottom: 1px solid #f0f2f5;
-  color: #495057;
+  padding: 20px 24px;
+  border-bottom: 1px solid #f0f4f9;
+  color: #606266;
   transition: all 0.2s ease;
 }
 
 .risk-indicators-table tbody td.kcol {
-  font-weight: 600;
-  color: #303133;
-  background-color: rgba(245, 34, 45, 0.03);
+  font-weight: 700;
+  color: #2d3d50;
+  white-space: nowrap;
+  position: sticky;
+  left: 0;
+  background: linear-gradient(to right, rgba(245, 34, 45, 0.05), transparent);
+  z-index: 5;
+  font-size: 16px;
 }
 
 .risk-indicators-table tbody tr:last-child td {
   border-bottom: none;
 }
 
-.risk-indicators-table tbody tr:nth-child(even) {
-  background: #fafbfc;
-}
-
 .risk-indicators-table tbody tr:hover {
-  background: #f5f7fa;
+  background: linear-gradient(to right, #fdeeee, #f0f8ff);
+  transform: scale(1.005);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+  z-index: 1;
+  border-radius: 8px;
 }
 
 .risk-indicators-table .num-up {
   color: #1a7f37;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .risk-indicators-table .num-down {
   color: #a61d24;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .risk-indicators-table .cell-high-risk {
   color: #f5222d;
-  font-weight: 600;
+  font-weight: 700;
   background-color: rgba(245, 34, 45, 0.05);
 }
 
 .risk-indicators-table .cell-medium-risk {
   color: #fa8c16;
-  font-weight: 600;
+  font-weight: 700;
   background-color: rgba(250, 140, 22, 0.05);
 }
 
 .risk-indicators-table .cell-low-risk {
   color: #1a7f37;
-  font-weight: 600;
+  font-weight: 700;
   background-color: rgba(26, 127, 55, 0.05);
 }
 
@@ -326,34 +365,49 @@
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
+  gap: 16px;
+  padding: 20px;
 }
 
 .summary-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
-  background: #ffffff;
-  border: 1px solid #e4e7ed;
-  border-radius: 6px;
-  transition: all 0.2s ease;
+  padding: 16px 20px;
+  background: linear-gradient(120deg, #f8fbff, #f0f7ff);
+  border-radius: 12px;
+  border: 1px solid #d9e4f5;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.summary-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #0969da, #1a7f37);
+  border-radius: 12px 12px 0 0;
 }
 
 .summary-item:hover {
-  border-color: #e4e7ed;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
 
 .summary-label {
-  font-size: 13px;
-  color: #606266;
-  font-weight: 400;
+  font-size: 14px;
+  color: #6b7b8f;
+  font-weight: 500;
 }
 
 .summary-value {
-  font-weight: 600;
-  font-size: 13px;
+  font-weight: 700;
+  font-size: 16px;
+  color: #2d3d50;
 }
 
 .value-high-risk {
@@ -369,27 +423,42 @@
 }
 
 .value-neutral {
-  color: #495057;
+  color: #2d3d50;
 }
 
 /* 风险提醒 */
 .reminders-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 16px;
+  gap: 20px;
+  padding: 20px;
 }
 
 .reminder-item {
-  padding: 16px;
-  background: #ffffff;
-  border: 1px solid #e4e7ed;
-  border-radius: 6px;
-  transition: all 0.2s ease;
+  padding: 20px;
+  background: linear-gradient(120deg, #fff8f8, #fff0f0);
+  border: 1px solid #ffe3e3;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.reminder-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #f5222d, #a61d24);
+  border-radius: 12px 12px 0 0;
 }
 
 .reminder-item:hover {
   border-color: #f5222d;
-  box-shadow: 0 2px 8px rgba(245, 34, 45, 0.1);
+  box-shadow: 0 6px 16px rgba(245, 34, 45, 0.15);
+  transform: translateY(-3px);
 }
 
 .reminder-item.reminder-severity-high {
@@ -407,99 +476,111 @@
 .reminder-header {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .reminder-icon {
-  font-size: 16px;
+  font-size: 20px;
+  color: #f5222d;
 }
 
 .reminder-title {
   font-weight: 600;
-  color: #303133;
-  font-size: 14px;
+  color: #2d3d50;
+  font-size: 16px;
   flex: 1;
 }
 
 .reminder-content {
-  color: #606266;
+  color: #6b7b8f;
   line-height: 1.6;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   font-weight: 400;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .reminder-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .action-item {
-  font-size: 12px;
+  font-size: 13px;
   color: #0969da;
-  padding: 4px 12px;
+  padding: 6px 16px;
   background: linear-gradient(135deg, #f0f8ff, #ffffff);
-  border-radius: 16px;
+  border-radius: 20px;
   border: 1px solid rgba(9, 105, 218, 0.2);
   font-weight: 500;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.action-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
 }
 
 .original-content {
   background: #ffffff;
   border: 1px solid #e4e7ed;
-  padding: 16px;
-  border-radius: 6px;
+  padding: 20px;
+  border-radius: 12px;
   white-space: pre-wrap;
   font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   color: #495057;
   max-height: 300px;
   overflow-y: auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .empty-state {
-  text-align: center;
-  padding: 40px 20px;
-  background: #fafbfc;
-  border-radius: 8px;
-  border: 1px solid #f0f2f5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+  padding: 32px;
+  background: linear-gradient(120deg, #f8faff, #f0f7ff);
+  border-radius: 12px;
+  border: 1px dashed #d9e4f5;
 }
 
 .empty-content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
+  text-align: center;
 }
 
 .empty-icon {
-  font-size: 32px;
-  color: #909399;
+  font-size: 64px;
+  color: #c0cde0;
 }
 
 .empty-title {
-  color: #303133;
+  color: #4a5a70;
   margin: 0;
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 600;
 }
 
 .empty-description {
-  color: #909399;
+  color: #6b7b8f;
   margin: 0;
-  font-size: 13px;
-  max-width: 280px;
-  line-height: 1.5;
+  font-size: 16px;
+  max-width: 300px;
+  line-height: 1.6;
 }
 
 /* 通用样式 */
 .kcol {
-  font-weight: 600;
-  color: #303133;
+  font-weight: 700;
+  color: #2d3d50;
 }
 
 .num, .th-num {
@@ -510,165 +591,211 @@
 /* 响应式设计 */
 @media (max-width: 768px) {
   .risk-warning-card {
-    border-radius: 6px;
-    margin-bottom: 16px;
+    border-radius: 12px;
   }
-
+  
+  .risk-warning-card::before {
+    height: 3px;
+  }
+  
   .card-header {
-    padding: 14px 16px;
-    flex-direction: column;
-    align-items: flex-start;
+    padding: 16px 20px;
     gap: 12px;
   }
-
-  .header-right {
-    align-self: flex-end;
-  }
-
-  .header-title {
-    font-size: 15px;
-  }
-
-  .header-subtitle {
-    font-size: 11px;
-  }
-
+  
   .header-icon {
+    font-size: 20px;
     padding: 6px;
+  }
+  
+  .header-content {
+    gap: 2px;
+  }
+  
+  .header-title {
     font-size: 18px;
   }
-
+  
+  .header-subtitle {
+    font-size: 13px;
+  }
+  
+  .header-right {
+    gap: 8px;
+  }
+  
   .importance-tag,
   .date-tag {
-    padding: 0 10px;
-    font-size: 11px;
     height: 22px;
     line-height: 20px;
+    font-size: 12px;
   }
-
+  
   .card-content {
     padding: 16px;
   }
-
+  
   .risk-sections {
     gap: 16px;
   }
-
+  
   .risk-section {
-    padding: 14px;
+    border-radius: 10px;
   }
-
+  
   .section-header {
-    margin-bottom: 10px;
-    padding-bottom: 6px;
+    padding: 14px 16px;
   }
-
+  
+  .section-icon {
+    font-size: 18px;
+    padding: 5px;
+    margin-right: 10px;
+  }
+  
   .section-title {
-    font-size: 13px;
+    font-size: 16px;
   }
-
-  .section-content {
-    font-size: 13px;
-  }
-
+  
   .risk-categories {
     gap: 12px;
     grid-template-columns: 1fr;
+    padding: 16px;
   }
-
+  
   .risk-category-item {
-    padding: 14px;
+    padding: 16px;
   }
-
-  .category-header {
-    gap: 6px;
-    margin-bottom: 10px;
+  
+  .risk-category-item .category-header {
+    gap: 8px;
+    margin-bottom: 12px;
   }
-
-  .category-name {
-    font-size: 13px;
+  
+  .risk-category-item .category-icon {
+    font-size: 18px;
   }
-
-  .category-description {
-    font-size: 12px;
-    margin-bottom: 10px;
-  }
-
-  .category-details {
-    gap: 4px;
-    padding-left: 12px;
-  }
-
-  .detail-text {
-    font-size: 12px;
-  }
-
-  .risk-indicators-table thead th,
-  .risk-indicators-table tbody td {
-    padding: 10px 12px;
-    font-size: 13px;
-  }
-
-  .summary-grid {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .summary-item {
-    padding: 10px 12px;
-  }
-
-  .summary-label,
-  .summary-value {
-    font-size: 12px;
-  }
-
-  .reminders-list {
-    gap: 12px;
-    grid-template-columns: 1fr;
-  }
-
-  .reminder-item {
-    padding: 14px;
-  }
-
-  .reminder-header {
-    gap: 6px;
-    margin-bottom: 10px;
-  }
-
-  .reminder-title {
-    font-size: 13px;
-  }
-
-  .reminder-content {
-    font-size: 12px;
-    margin-bottom: 10px;
-  }
-
-  .reminder-actions {
-    gap: 6px;
-  }
-
-  .action-item {
-    font-size: 11px;
-    padding: 3px 10px;
-  }
-
-  .original-content {
-    padding: 14px;
-    font-size: 12px;
-  }
-
-  .empty-state {
-    padding: 30px 16px;
-  }
-
-  .empty-title {
+  
+  .risk-category-item .category-name {
     font-size: 15px;
   }
-
-  .empty-description {
+  
+  .risk-category-item .category-description {
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  
+  .risk-category-item .category-details {
+    gap: 6px;
+    padding-left: 16px;
+  }
+  
+  .risk-category-item .detail-item {
+    gap: 6px;
+  }
+  
+  .risk-category-item .detail-icon {
+    font-size: 14px;
+  }
+  
+  .risk-category-item .detail-text {
+    font-size: 13px;
+  }
+  
+  .table-wrapper {
+    border-radius: 10px;
+    padding: 4px;
+  }
+  
+  .risk-indicators-table {
+    font-size: 13px;
+    border-radius: 8px;
+  }
+  
+  .risk-indicators-table thead th,
+  .risk-indicators-table tbody td {
+    padding: 16px 20px;
+  }
+  
+  .risk-indicators-table tbody td.kcol {
+    font-size: 14px;
+  }
+  
+  .summary-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 16px;
+  }
+  
+  .summary-item {
+    padding: 14px 16px;
+  }
+  
+  .summary-label {
+    font-size: 13px;
+  }
+  
+  .summary-value {
+    font-size: 15px;
+  }
+  
+  .reminders-list {
+    gap: 16px;
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  
+  .reminder-item {
+    padding: 16px;
+  }
+  
+  .reminder-header {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  
+  .reminder-icon {
+    font-size: 18px;
+  }
+  
+  .reminder-title {
+    font-size: 15px;
+  }
+  
+  .reminder-content {
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  
+  .reminder-actions {
+    gap: 8px;
+  }
+  
+  .action-item {
     font-size: 12px;
+    padding: 5px 14px;
+  }
+  
+  .original-content {
+    padding: 16px;
+    font-size: 13px;
+  }
+  
+  .empty-state {
+    min-height: 250px;
+    padding: 24px;
+    border-radius: 10px;
+  }
+  
+  .empty-icon {
+    font-size: 48px;
+  }
+  
+  .empty-title {
+    font-size: 18px;
+  }
+  
+  .empty-description {
+    font-size: 14px;
   }
 }

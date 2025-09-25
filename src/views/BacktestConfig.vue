@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { useBacktestStore, type BacktestConfigPayload } from '../stores/backtest'
+import {ref} from 'vue'
+import {useRouter} from 'vue-router'
+import {type BacktestConfigPayload, useBacktestStore} from '../stores/backtest'
 
 const router = useRouter()
 const store = useBacktestStore()
@@ -90,4 +90,4 @@ const onSubmit = async () => {
 .table { width: 100%; border-collapse: collapse; margin-top: 8px; max-width: 720px; }
 .table th, .table td { border: 1px solid #eee; padding: 6px 8px; text-align: left; }
 .actions { margin-top: 12px; }
-</style> 
+</style>

@@ -19,8 +19,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import { Search } from '@element-plus/icons-vue'
+import {ref, watch} from 'vue'
+import {Search} from '@element-plus/icons-vue'
 
 const props = withDefaults(defineProps<{
   modelValue?: string
@@ -70,7 +70,7 @@ const onSearch = () => {
   .stock-search {
     width: 100%;
   }
-  
+
   .search-input {
     flex: 1;
   }

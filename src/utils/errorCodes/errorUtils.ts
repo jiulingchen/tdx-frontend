@@ -1,6 +1,6 @@
-import type { ErrorCodeInfo } from './types'
-import { HTTP_ERROR_CODES } from './httpErrors'
-import { BUSINESS_ERROR_CODES } from './businessErrors'
+import type {ErrorCodeInfo} from './types'
+import {HTTP_ERROR_CODES} from './httpErrors'
+import {BUSINESS_ERROR_CODES} from './businessErrors'
 
 // 获取错误信息
 export function getErrorInfo(code: string | number): ErrorCodeInfo {
@@ -8,12 +8,12 @@ export function getErrorInfo(code: string | number): ErrorCodeInfo {
   if (BUSINESS_ERROR_CODES[code]) {
     return BUSINESS_ERROR_CODES[code]
   }
-  
+
   // 然后查找HTTP错误代码
   if (HTTP_ERROR_CODES[code]) {
     return HTTP_ERROR_CODES[code]
   }
-  
+
   // 默认错误信息
   return {
     code,

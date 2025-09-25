@@ -1,7 +1,7 @@
-import { computed, ref, watch } from 'vue'
-import { useCompanyProfileStore } from '../modules/market/companyProfileStore'
-import { parseCompanyProfileContent, type ParsedProfile } from '../modules/market'
-import type { BasicInfo, BusinessInfo, IpoInfo, RelatedCompany } from '../modules/market/companyProfile'
+import {computed, ref} from 'vue'
+import {useCompanyProfileStore} from '../modules/market/companyProfileStore'
+import {parseCompanyProfileContent, type ParsedProfile} from '../modules/market'
+import type {BasicInfo, BusinessInfo, IpoInfo, RelatedCompany} from '../modules/market/companyProfile'
 
 export interface Props {
   symbol?: string
@@ -35,152 +35,152 @@ export const useCompanyProfile = (props: Props) => {
     const m = first.match(/◇\s*\S+\s+([^\s]+)\s/)
     return m ? m[1].trim() : ''
   })
-  
+
   // 添加公司名称的兜底逻辑
   const fallbackCompanyName = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/公司名称\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackEnglishName = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/英文名称\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackShortName = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/证券简称\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackIndustry = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/行业类别\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackRelatedIndices = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/相关指数\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackSecurityCategory = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/证券类别\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackFormerName = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/曾用简称\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackRelatedListing = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/关联上市\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackGeneralManager = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/总经理\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackSecuritiesRepresentative = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/证券事务代表\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackListDate = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/上市日期\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackFoundDate = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/成立日期\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackCapital = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/注册资本\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackLegal = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/法人代表\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackSecretary = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/公司董秘\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackPhone = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/联系电话\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackFax = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/传真\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackWebsite = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/公司网址\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackEmail = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/电子信箱\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackRegAddress = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/注册地址\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackOfficeAddress = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/办公地址\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackIpoMethod = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/发行方式\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackFaceValue = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/首发每股面值\(元\)\s*｜([^\r\n｜]+)/) || c.match(/每股面值\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackIssueVolume = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/首发发行量\(股\)\s*｜([^\r\n｜]+)/) || c.match(/发行量\s*｜([^\r\n｜]+)/)
     return m ? m[1].trim().replace(/\s+/g, ' ') : ''
   })
-  
+
   const fallbackIssuePrice = computed(() => {
     const c = profile.value?.content || ''
     const m = c.match(/首发每股发行价\(元\)\s*｜([^\r\n｜]+)/) || c.match(/每股发行价\s*｜([^\r\n｜]+)/)
@@ -235,42 +235,42 @@ export const useCompanyProfile = (props: Props) => {
       // 基本信息
       listDate: ipo.listDate || fallbackListDate.value || '',
       onlineIssueDate: ipo.onlineIssueDate || '',
-      
+
       // 价格信息
       firstOpen: ipo.firstOpen || '',
       firstClose: ipo.firstClose || '',
       issuePrice: ipo.issuePrice || fallbackIssuePrice.value || '',
       faceValue: ipo.faceValue || fallbackFaceValue.value || '',
-      
+
       // 发行信息
       method: ipo.method || fallbackIpoMethod.value || '',
       issueVolume: ipo.issueVolume || fallbackIssueVolume.value || '',
       issueVolumeUnit: ipo.issueVolumeUnit || '股',
       issueVolumeAbs: ipo.issueVolumeAbs || '',
-      
+
       // 资金信息
       totalMv: ipo.totalMv || '',
       issueFee: ipo.issueFee || '',
       netProceeds: ipo.netProceeds || '',
-      
+
       // 股东信息
       oldShareholderVolume: ipo.oldShareholderVolume || '',
       oldShareholderRatio: ipo.oldShareholderRatio || '',
-      
+
       // 中签率信息
       secondaryMarketRate: ipo.secondaryMarketRate || '',
-      
+
       // 认购信息
       onlineOversubscription: ipo.onlineOversubscription || '',
       offlineOversubscription: ipo.offlineOversubscription || '',
       offlineValidVolume: ipo.offlineValidVolume || '',
       paidUpShares: ipo.paidUpShares || '',
       abandonedShares: ipo.abandonedShares || '',
-      
+
       // 市盈率信息
       dilutedPe: ipo.dilutedPe || '',
       weightedPe: ipo.weightedPe || '',
-      
+
       // 机构信息
       underwriter: ipo.underwriter || '',
       sponsor: ipo.sponsor || ''
@@ -294,7 +294,7 @@ export const useCompanyProfile = (props: Props) => {
         }
       }
     }
-    
+
     // 计算总市值
     let totalMv = '-'
     if (info.issuePrice && info.issuePrice !== '-' && volumeNumber > 0) {
@@ -304,7 +304,7 @@ export const useCompanyProfile = (props: Props) => {
         totalMv = `${(mv / 100000000).toFixed(2)}亿`
       }
     }
-    
+
     return {
       issueVolume: info.issueVolume || '-',
       totalMv
@@ -322,35 +322,35 @@ export const useCompanyProfile = (props: Props) => {
     const lines = content.split(/\r\n|\n/)
     let startIndex = -1
     let endIndex = -1
-    
+
     for (let i = 0; i < lines.length; i++) {
       if (lines[i].includes('【4.关联企业】') || lines[i].includes('4.关联企业】')) {
         startIndex = i
         break
       }
     }
-    
+
     if (startIndex === -1) return ''
-    
+
     for (let i = startIndex + 1; i < lines.length; i++) {
       if (lines[i].match(/^【\d+\./) || lines[i].match(/^\d+\./)) {
         endIndex = i
         break
       }
     }
-    
+
     if (endIndex === -1) endIndex = lines.length
-    
+
     return lines.slice(startIndex, endIndex).join('\n')
   })
 
   // 刷新数据
   const refresh = async () => {
     if (!props.symbol) return
-    
+
     loading.value = true
     error.value = null
-    
+
     try {
       await store.fetchCompanyProfile(props.symbol, props.market)
     } catch (err) {

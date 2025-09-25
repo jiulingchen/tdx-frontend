@@ -1,9 +1,8 @@
 // K线数据状态管理
-import { defineStore } from 'pinia'
-import { marketApi, type Bar } from '../market'
-import { marketCache } from '../../utils/cache'
-import { Poller } from '../../utils/realtime'
-import { requestWithRetry } from '../../api'
+import {defineStore} from 'pinia'
+import {type Bar, marketApi} from '../market'
+import {marketCache} from '../../utils/cache'
+import {Poller} from '../../utils/realtime'
 
 export interface BarState {
   // K线数据

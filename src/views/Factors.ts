@@ -1,6 +1,6 @@
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {computed, ref} from 'vue'
 import echarts from '../utils/echarts'
-import { factorModuleApi as factorApi } from '@/modules/factor'
+import {factorModuleApi as factorApi} from '@/modules/factor'
 
 export function useFactors() {
   const keyword = ref('')
@@ -88,7 +88,7 @@ export function useFactors() {
         return d.toISOString().slice(0, 10)
       })
       renderEquity(dates, eq)
-      
+
       // 模拟指标
       metrics.value = {
         annReturn: Number((Math.random() * 50).toFixed(2)),

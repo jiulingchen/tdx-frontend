@@ -1,17 +1,30 @@
 /* 概念板块组件样式 - 确保组件独立性 */
 .concept-sectors-card {
   /* 组件根容器样式 */
-  border-radius: 8px;
-  border: 1px solid #e4e7ed;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  transition: all 0.3s ease;
-  background: #ffffff;
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
+  position: relative;
+  overflow: hidden;
   margin-bottom: 20px;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.concept-sectors-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #0969da, #1a7f37, #6b7280);
+  border-radius: 16px 16px 0 0;
 }
 
 .concept-sectors-card:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  transform: translateY(-3px);
 }
 
 /* 卡片头部样式 */
@@ -19,9 +32,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
-  border-bottom: 1px solid #f0f2f5;
-  background: #fafbfc;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e6ebf5;
+  background: linear-gradient(120deg, #f8f9ff, #f0f7ff);
 }
 
 .header-left {
@@ -33,9 +46,9 @@
 .header-icon {
   font-size: 24px; /* 增大图标尺寸 */
   color: #d97706;
-  background: #fff7e6;
+  background: rgba(217, 119, 6, 0.1);
   padding: 8px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 .header-content {
@@ -45,53 +58,36 @@
 }
 
 .header-title {
-  font-size: 18px; /* 增大标题字体大小 */
+  font-size: 20px;
   font-weight: 600;
-  color: #303133;
+  color: #2d3d50;
   margin: 0;
+  letter-spacing: 0.5px;
 }
 
 .header-subtitle {
   font-size: 14px;
-  color: #909399;
+  color: #6b7b8f;
   font-weight: 400;
 }
 
 .header-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .importance-tag,
 .date-tag {
-  font-size: 12px;
   height: 24px;
   line-height: 22px;
   border-radius: 12px;
-  padding: 0 12px;
-  font-weight: 600;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-  letter-spacing: 0.5px;
-  border: none;
-  backdrop-filter: blur(10px);
-}
-
-.importance-tag {
-  background: linear-gradient(135deg, #fef5f5, #ffffff);
-  color: #f5222d;
-  border: 1px solid rgba(245, 34, 45, 0.2);
-}
-
-.date-tag {
-  background: linear-gradient(135deg, #f0f8ff, #ffffff);
-  color: #0969da;
-  border: 1px solid rgba(9, 105, 218, 0.2);
+  font-weight: 500;
 }
 
 /* 卡片内容样式 */
 .card-content {
-  padding: 20px;
+  padding: 24px;
 }
 
 .concept-sections {
@@ -101,39 +97,43 @@
 }
 
 .concept-section {
-  background: #fafbfc;
-  border-radius: 8px;
-  padding: 16px;
-  border: 1px solid #f0f2f5;
+  border: 1px solid #e6ebf5;
+  border-radius: 12px;
+  padding: 0;
   transition: all 0.3s ease;
+  background: #ffffff;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 }
 
 .concept-section:hover {
-  background: #f5f7fa;
-  border-color: #e4e7ed;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
 }
 
 /* 章节头部样式 */
 .section-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #e4e7ed;
+  padding: 16px 20px;
+  font-weight: 600;
+  border-bottom: 1px solid #e6ebf5;
+  background: linear-gradient(120deg, #f8faff, #f0f7ff);
 }
 
 .section-icon {
-  font-size: 16px;
+  font-size: 20px;
+  margin-right: 12px;
   color: #d97706;
-  margin-right: 8px;
+  background: rgba(217, 119, 6, 0.1);
+  border-radius: 6px;
+  padding: 6px;
 }
 
 .section-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #303133;
+  font-size: 18px;
   margin: 0;
+  color: #2d3d50;
   flex: 1;
 }
 
@@ -142,12 +142,24 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding: 20px;
 }
 
 .concept-item {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 16px;
+  border-radius: 10px;
+  background: linear-gradient(120deg, #fafcff, #f0f7ff);
+  border: 1px solid #e6ebf5;
+  transition: all 0.3s ease;
+}
+
+.concept-item:hover {
+  background: linear-gradient(120deg, #f0f7ff, #e6f0ff);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 .concept-item-header {
@@ -170,16 +182,12 @@
 
 .concept-code,
 .concept-importance {
-  font-size: 12px;
   height: 24px;
   line-height: 22px;
   border-radius: 12px;
   padding: 0 12px;
-  font-weight: 600;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-  letter-spacing: 0.5px;
-  border: none;
-  backdrop-filter: blur(10px);
+  font-weight: 500;
+  font-size: 12px;
 }
 
 .concept-code {
@@ -205,208 +213,309 @@
   line-height: 1.6;
 }
 
+.concept-description .description-content {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
 /* 摘要网格样式 */
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 12px;
+  gap: 16px;
+  padding: 20px;
 }
 
 .summary-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 12px;
-  background: #f8f9fa;
-  border: 1px solid #e9ecef;
-  border-radius: 6px;
+  padding: 16px;
+  background: linear-gradient(120deg, #f8fbff, #f0f7ff);
+  border-radius: 12px;
+  border: 1px solid #d9e4f5;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.summary-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #0969da, #1a7f37);
+  border-radius: 12px 12px 0 0;
+}
+
+.summary-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
 
 .summary-label {
-  font-size: 13px;
-  color: #606266;
+  font-size: 14px;
+  color: #6b7b8f;
+  font-weight: 500;
 }
 
 .summary-value {
-  font-weight: 600;
-  font-size: 13px;
+  font-weight: 700;
+  font-size: 16px;
+  color: #2d3d50;
 }
 
-.value-positive { color: #1a7f37; }
-.value-negative { color: #a61d24; }
-.value-neutral { color: #303133; }
+.summary-positive {
+  color: #1a7f37;
+}
+
+.summary-negative {
+  color: #a61d24;
+}
+
+.summary-neutral {
+  color: #2d3d50;
+}
 
 /* 热门概念标签样式 */
-.concept-tags {
+.hot-concepts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 12px;
+  padding: 20px;
 }
 
 .concept-tag {
   position: relative;
-  padding-right: 20px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 500;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.concept-tag:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
 }
 
 .concept-change {
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 10px;
+  margin-left: 6px;
+  font-size: 12px;
   font-weight: 600;
 }
 
-/* 趋势列表样式 */
-.trend-list {
+/* 趋势分析样式 */
+.trend-analysis {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 16px;
+  padding: 20px;
 }
 
 .trend-item {
-  padding: 10px 12px;
-  background: #f8f9fa;
-  border: 1px solid #e9ecef;
-  border-radius: 6px;
-}
-
-.trend-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
-}
-
-.trend-concept {
-  font-weight: 600;
-  color: #303133;
-  font-size: 13px;
-}
-
-.trend-details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.trend-detail {
-  font-size: 12px;
-  color: #606266;
-  padding: 2px 6px;
-  background: #f0f2f5;
-  border-radius: 4px;
-}
-
-/* 原文内容样式 */
-.original-content {
-  background: #f8f9fa;
-  border: 1px solid #e9ecef;
-  padding: 16px;
-  border-radius: 6px;
-  white-space: pre-wrap;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #495057;
-  max-height: 300px;
-  overflow-y: auto;
-}
-
-/* 空状态样式 */
-.empty-state {
-  text-align: center;
-  padding: 60px 20px;
-}
-
-.empty-content {
-  display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 12px;
 }
 
-.empty-icon {
-  font-size: 48px;
-  color: #c0c4cc;
-}
-
-.empty-title {
-  font-size: 16px;
-  color: #909399;
-  margin: 0;
+.trend-label {
+  width: 100px;
+  font-size: 14px;
+  color: #606266;
   font-weight: 500;
 }
 
-.empty-description {
-  color: #c0c4cc;
-  margin: 0;
+.trend-bar {
+  flex: 1;
+  height: 8px;
+  background: #e6ebf5;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.trend-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.trend-positive {
+  background: linear-gradient(90deg, #67c23a, #1a7f37);
+}
+
+.trend-negative {
+  background: linear-gradient(90deg, #f56c6c, #a61d24);
+}
+
+.trend-neutral {
+  background: linear-gradient(90deg, #409eff, #0969da);
+}
+
+.trend-value {
+  width: 40px;
   font-size: 14px;
+  font-weight: 600;
+  color: #2d3d50;
+  text-align: right;
+}
+
+/* 空状态样式 */
+.empty-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+  padding: 32px;
+  background: linear-gradient(120deg, #f8faff, #f0f7ff);
+  border-radius: 12px;
+  border: 1px dashed #d9e4f5;
+}
+
+.empty-content {
+  text-align: center;
+  max-width: 400px;
+}
+
+.empty-icon {
+  font-size: 64px;
+  color: #c0cde0;
+  margin-bottom: 20px;
+}
+
+.empty-title {
+  margin: 0 0 12px;
+  font-size: 20px;
+  color: #4a5a70;
+  font-weight: 600;
+}
+
+.empty-description {
+  margin: 0;
+  font-size: 16px;
+  color: #6b7b8f;
+  line-height: 1.6;
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .concept-sectors-card .card-header {
-    flex-direction: column;
+  .concept-sectors-card {
+    border-radius: 12px;
+  }
+  
+  .concept-sectors-card::before {
+    height: 3px;
+  }
+  
+  .card-header {
+    padding: 16px 20px;
+    gap: 12px;
+  }
+  
+  .header-icon {
+    font-size: 20px;
+    padding: 6px;
+  }
+  
+  .header-content {
+    gap: 2px;
+  }
+  
+  .header-title {
+    font-size: 18px;
+  }
+  
+  .header-subtitle {
+    font-size: 13px;
+  }
+  
+  .header-right {
     gap: 8px;
-    align-items: flex-start;
   }
   
-  .concept-sectors-card .header-right {
-    align-self: flex-end;
-  }
-  
-  .concept-sectors-card .concept-sections {
-    gap: 16px;
-  }
-  
-  .concept-sectors-card .concept-section {
-    padding: 12px;
-  }
-  
-  .concept-sectors-card .section-title {
-    font-size: 13px;
-  }
-  
-  .concept-sectors-card .concept-name-header {
-    width: 150px;
-    min-width: 150px;
-  }
-  
-  .concept-sectors-card .concept-name-cell,
-  .concept-sectors-card .concept-desc-cell {
-    padding: 8px 12px;
-  }
-  
-  .concept-sectors-card .concept-name {
-    font-size: 13px;
-  }
-  
-  .concept-sectors-card .concept-description {
+  .importance-tag,
+  .date-tag {
+    height: 22px;
+    line-height: 20px;
     font-size: 12px;
   }
   
-  .concept-sectors-card .concept-item {
-    padding: 12px;
-  }
-}
-
-@media (max-width: 480px) {
-  .concept-sectors-card .concept-name-header {
-    width: 120px;
-    min-width: 120px;
+  .card-content {
+    padding: 16px;
   }
   
-  .concept-sectors-card .concept-name-cell,
-  .concept-sectors-card .concept-desc-cell {
-    padding: 6px 8px;
+  .section-header {
+    padding: 14px 16px;
   }
   
-  .concept-sectors-card .concept-name {
-    font-size: 12px;
+  .section-icon {
+    font-size: 18px;
+    padding: 5px;
+    margin-right: 10px;
   }
   
-  .concept-sectors-card .concept-description {
-    font-size: 11px;
+  .section-title {
+    font-size: 16px;
+  }
+  
+  .concept-list {
+    gap: 12px;
+    padding: 16px;
+  }
+  
+  .concept-item {
+    padding: 14px;
+  }
+  
+  .summary-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 16px;
+  }
+  
+  .summary-item {
+    padding: 14px;
+  }
+  
+  .hot-concepts {
+    gap: 10px;
+    padding: 16px;
+  }
+  
+  .trend-analysis {
+    gap: 12px;
+    padding: 16px;
+  }
+  
+  .trend-item {
+    gap: 10px;
+  }
+  
+  .trend-label {
+    width: 80px;
+    font-size: 13px;
+  }
+  
+  .empty-state {
+    min-height: 250px;
+    padding: 24px;
+    border-radius: 10px;
+  }
+  
+  .empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+  
+  .empty-title {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+  
+  .empty-description {
+    font-size: 14px;
   }
 }

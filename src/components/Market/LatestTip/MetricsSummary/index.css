@@ -1,10 +1,10 @@
 .latest-tip-section {
-  background: #ffffff;
-  border: 1px solid #e9ecef;
-  border-radius: 16px;
-  padding: 24px;
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
+  border: none;
+  border-radius: 24px;
+  padding: 40px;
   transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
   position: relative;
   overflow: hidden;
 }
@@ -15,56 +15,58 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 4px;
-  background: linear-gradient(90deg, #1a7f37, #0969da);
+  height: 8px;
+  background: linear-gradient(90deg, #0969da, #1a7f37, #6b7280, #9c27b0);
+  border-radius: 24px 24px 0 0;
 }
 
 .latest-tip-section:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-  transform: translateY(-3px);
-  border-color: #dee2e6;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  transform: translateY(-6px);
 }
 
 .section-title {
-  font-size: 20px;
-  font-weight: 700;
-  margin: 0 0 20px 0;
-  padding: 0 0 16px 0;
+  font-size: 30px;
+  font-weight: 800;
+  margin: 0 0 36px 0;
+  padding: 0 0 24px 0;
   position: relative;
   color: #1a1a1a;
   letter-spacing: 0.5px;
+  text-align: center;
 }
 
 .section-title::after {
   content: '';
   position: absolute;
   bottom: 0;
-  left: 0;
-  width: 40px;
-  height: 3px;
-  background: linear-gradient(90deg, #1a7f37, #0969da);
-  border-radius: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 70px;
+  height: 5px;
+  background: linear-gradient(90deg, #0969da, #1a7f37);
+  border-radius: 3px;
 }
 
 .metrics-container {
-  margin-top: 20px;
+  margin-top: 28px;
 }
 
 .metrics-masonry {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 28px;
   margin: 0;
   padding: 0;
 }
 
 .metric-tile {
-  background: linear-gradient(145deg, #f8f9fa, #ffffff);
-  border: 1px solid #e9ecef;
-  border-radius: 12px;
-  padding: 20px;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
+  border: none;
+  border-radius: 20px;
+  padding: 30px;
+  transition: all 0.4s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
   position: relative;
   overflow: hidden;
   display: flex;
@@ -72,8 +74,8 @@
 }
 
 .metric-tile:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  transform: translateY(-6px) scale(1.025);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.13);
   border-color: #dee2e6;
 }
 
@@ -83,8 +85,9 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 3px;
+  height: 6px;
   background: linear-gradient(90deg, #6c757d, #495057);
+  border-radius: 20px 20px 0 0;
 }
 
 .metric-tile.has-change::before {
@@ -115,45 +118,49 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 16px;
-  gap: 10px;
+  margin-bottom: 24px;
+  gap: 14px;
 }
 
 .metric-label {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
   color: #495057;
   flex: 1;
+  line-height: 1.4;
 }
 
 .metric-change-badge {
-  font-size: 13px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 7px 14px;
+  border-radius: 22px;
   background: #e9ecef;
   color: #495057;
   white-space: nowrap;
   flex-shrink: 0;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
 }
 
 .metric-change-badge.positive {
-  background: #d3f9d8;
+  background: linear-gradient(135deg, #d3f9d8, #a0efb6);
   color: #1a7f37;
 }
 
 .metric-change-badge.negative {
-  background: #ffe3e3;
+  background: linear-gradient(135deg, #ffe3e3, #f8b4b4);
   color: #a61d24;
 }
 
 .metric-value {
-  font-size: 28px;
+  font-size: 36px;
   font-weight: 800;
   color: #1a1a1a;
-  margin-bottom: 8px;
+  margin-bottom: 16px;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 .metric-value.value-positive {
@@ -165,19 +172,22 @@
 }
 
 .metric-description {
-  font-size: 14px;
+  font-size: 16px;
   color: #6c757d;
-  line-height: 1.5;
+  line-height: 1.7;
   flex: 1;
+  text-align: center;
+  padding-top: 16px;
+  border-top: 1px dashed #e9ecef;
 }
 
 .metric-description strong {
-  font-weight: 600;
+  font-weight: 700;
   color: #495057;
 }
 
 .dividend-metric-content {
-  margin-top: 8px;
+  margin-top: 16px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -186,50 +196,62 @@
 .dividend-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
   flex: 1;
 }
 
 .dividend-item {
-  padding: 16px;
-  background: rgba(255, 255, 255, 0.7);
-  border-radius: 10px;
-  border: 1px solid #e9ecef;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
-  transition: all 0.2s ease;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease;
+  position: relative;
 }
 
 .dividend-item:hover {
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
-  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+  transform: translateY(-4px);
+}
+
+.dividend-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #e67700, #d9480f);
+  border-radius: 16px 16px 0 0;
 }
 
 .dividend-amount {
-  font-size: 20px;
+  font-size: 26px;
   font-weight: 800;
   color: #e67700;
-  margin-bottom: 10px;
+  margin-bottom: 16px;
   text-align: center;
-  padding-bottom: 10px;
+  padding-bottom: 16px;
   border-bottom: 1px dashed #e9ecef;
 }
 
 .dividend-details {
-  font-size: 14px;
+  font-size: 16px;
   color: #6c757d;
-  line-height: 1.6;
+  line-height: 1.8;
 }
 
 .dividend-details div {
-  margin-bottom: 6px;
+  margin-bottom: 10px;
   display: flex;
   align-items: flex-start;
 }
 
 .dividend-details strong {
-  font-weight: 600;
+  font-weight: 700;
   color: #495057;
-  min-width: 90px;
+  min-width: 110px;
   display: inline-block;
 }
 
@@ -245,26 +267,56 @@
 @media (max-width: 768px) {
   .metrics-masonry {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 24px;
   }
   
   .metric-tile {
-    padding: 16px;
+    padding: 24px;
+    border-radius: 18px;
   }
   
   .metric-value {
-    font-size: 24px;
+    font-size: 30px;
+    margin-bottom: 14px;
   }
   
   .section-title {
-    font-size: 18px;
+    font-size: 26px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+  }
+  
+  .section-title::after {
+    width: 60px;
+    height: 4px;
   }
   
   .latest-tip-section {
-    padding: 20px;
+    padding: 30px 20px;
+    border-radius: 18px;
   }
   
   .dividend-amount {
-    font-size: 18px;
+    font-size: 22px;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+  }
+  
+  .metric-label {
+    font-size: 16px;
+  }
+  
+  .metric-description {
+    font-size: 15px;
+    padding-top: 14px;
+  }
+  
+  .dividend-details {
+    font-size: 15px;
+  }
+  
+  .dividend-item {
+    padding: 20px;
+    border-radius: 14px;
   }
 }

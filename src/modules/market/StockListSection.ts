@@ -1,9 +1,4 @@
-import { ref, watch } from 'vue'
-import { 
-  DataBoard,
-  Search,
-  Refresh
-} from '@element-plus/icons-vue'
+import {ref, watch} from 'vue'
 
 export interface StockItem {
   symbol: string

@@ -1,5 +1,5 @@
 import * as Sentry from '@sentry/vue'
-import { isSentryInitialized } from './init'
+import {isSentryInitialized} from './init'
 
 // 添加面包屑
 export const addBreadcrumb = (category: string, message: string, data?: Record<string, any>, level: Sentry.SeverityLevel = 'info') => {

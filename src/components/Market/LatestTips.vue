@@ -15,7 +15,10 @@
         <div class="tips-content">
           <el-skeleton v-if="loading" :rows="5" animated />
           <template v-else>
-            <div class="tips-modules">
+            <div v-if="!symbol" class="center">
+              <el-empty description="请选择股票代码" />
+            </div>
+            <div v-else class="tips-modules">
               <!-- 最新提醒 -->
               <LatestReminder
                 :data="latestReminderData"
@@ -617,36 +620,120 @@ onMounted(() => {
 }
 
 .latest-tips-card {
-  border-radius: 12px;
+  border-radius: 16px;
   border: none;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
+  position: relative;
+  overflow: hidden;
+}
+
+.latest-tips-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #0969da, #1a7f37, #6b7280);
+  border-radius: 16px 16px 0 0;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e6ebf5;
+  background: linear-gradient(120deg, #f8f9ff, #f0f7ff);
 }
 
 .card-header span {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
-  color: #303133;
+  color: #2d3d50;
+  letter-spacing: 0.5px;
 }
 
 .tips-modules {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
   margin-bottom: 20px;
 }
 
 .module-item {
-  margin-bottom: 16px;
+  margin-bottom: 20px;
+}
+
+.empty-placeholder {
+  text-align: center;
+  padding: 60px 20px;
+  font-size: 18px;
+  color: #909399;
+  background: #f5f7fa;
+  border-radius: 8px;
+  margin: 20px 0;
 }
 
 .empty-state {
   text-align: center;
   padding: 40px 0;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .latest-tips-card {
+    border-radius: 12px;
+  }
+  
+  .latest-tips-card::before {
+    height: 3px;
+  }
+  
+  .card-header {
+    padding: 16px 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .card-header span {
+    font-size: 18px;
+  }
+  
+  .tips-content,
+  .financial-analysis-content,
+  .capital-structure-content,
+  .shareholder-research-content,
+  .institutional-holdings-content,
+  .dividends-financing-content,
+  .executive-governance-content,
+  .fund-flows-content,
+  .capital-operations-content,
+  .hot-themes-content,
+  .company-announcements-content,
+  .company-reports-content,
+  .business-analysis-content,
+  .industry-analysis-content,
+  .research-reports-content {
+    padding: 16px;
+  }
+  
+  .tips-modules {
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  
+  .module-item {
+    margin-bottom: 16px;
+  }
+  
+  .empty-placeholder {
+    padding: 40px 16px;
+    font-size: 16px;
+    margin: 16px 0;
+  }
 }
 </style>

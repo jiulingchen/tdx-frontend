@@ -1,8 +1,8 @@
 <template>
   <div class="period-selector">
-    <el-tabs 
-      v-model="localKCategory" 
-      class="kline-tabs" 
+    <el-tabs
+      v-model="localKCategory"
+      class="kline-tabs"
       @tab-change="onCategoryChange"
     >
       <el-tab-pane label="1分" name="1m" />
@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import {ref, watch} from 'vue'
 
 const props = defineProps<{
   modelValue?: '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'

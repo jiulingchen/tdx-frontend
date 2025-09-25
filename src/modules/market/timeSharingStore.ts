@@ -1,8 +1,8 @@
 // 分时数据状态管理
-import { defineStore } from 'pinia'
-import { requestWithRetry } from '../../api'
-import { marketCache } from '../../utils/cache'
-import { Poller } from '../../utils/realtime'
+import {defineStore} from 'pinia'
+import {requestWithRetry} from '../../api'
+import {marketCache} from '../../utils/cache'
+import {Poller} from '../../utils/realtime'
 
 export interface TimeSharingState {
   // 分时数据

@@ -1,5 +1,5 @@
-import { ref, computed, watch } from 'vue'
-import { parseRiskWarning } from '@/modules/market/riskWarningParser'
+import {computed} from 'vue'
+import {parseRiskWarning} from '@/modules/market/riskWarningParser'
 
 export function useRiskWarning(props) {
   // 状态管理 - 已移除与原始内容相关的状态

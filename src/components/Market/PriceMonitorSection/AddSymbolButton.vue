@@ -6,7 +6,7 @@
 </template>
 
 <script setup lang="ts">
-import { Plus } from '@element-plus/icons-vue'
+import {Plus} from '@element-plus/icons-vue'
 
 const props = withDefaults(defineProps<{
   text?: string

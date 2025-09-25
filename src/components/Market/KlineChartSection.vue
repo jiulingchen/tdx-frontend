@@ -30,8 +30,8 @@
 </template>
 
 <script setup lang="ts">
-import { TrendCharts } from '@element-plus/icons-vue'
-import { useKlineChartSection } from '@/modules/market/KlineChartSection'
+import {TrendCharts} from '@element-plus/icons-vue'
+import {useKlineChartSection} from '@/modules/market/KlineChartSection'
 import '@/assets/styles/market/KlineChartSection.css'
 import PeriodSelector from './KlineChartSection/PeriodSelector.vue'
 import KlineChart from './KlineChartSection/KlineChart.vue'
@@ -166,7 +166,7 @@ const {
   .header-title {
     font-size: 18px;
   }
-  
+
   .header-icon {
     font-size: 20px;
     padding: 8px;
@@ -179,7 +179,7 @@ const {
   .header-title {
     font-size: 18px;
   }
-  
+
   .header-icon {
     font-size: 20px;
     padding: 8px;
@@ -192,11 +192,11 @@ const {
   .card-header {
     margin-bottom: 12px;
   }
-  
+
   .header-title {
     font-size: 18px;
   }
-  
+
   .header-icon {
     font-size: 20px;
     padding: 8px;
@@ -209,7 +209,7 @@ const {
   .header-title {
     font-size: 16px;
   }
-  
+
   .header-icon {
     font-size: 18px;
     padding: 6px;
@@ -218,22 +218,22 @@ const {
   }
 }
 
-.ind-menu { 
-  padding: 12px; 
-  max-width: 420px; 
+.ind-menu {
+  padding: 12px;
+  max-width: 420px;
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-.ind-section { 
-  padding: 8px 0; 
+.ind-section {
+  padding: 8px 0;
 }
 
-.ind-row { 
-  display: flex; 
-  align-items: center; 
-  gap: 12px; 
-  flex-wrap: wrap; 
+.ind-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
   padding: 6px 0;
 }
 

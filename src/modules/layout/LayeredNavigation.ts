@@ -1,8 +1,8 @@
-import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { useI18nStore } from '@/modules/user/i18n'
-import { useAuthStore } from '@/modules/user/auth'
-import { navigationStructure } from '@/config/navigation'
+import {onMounted, ref} from 'vue'
+import {useRoute} from 'vue-router'
+import {useI18nStore} from '@/modules/user/i18n'
+import {useAuthStore} from '@/modules/user/auth'
+import {navigationStructure} from '@/config/navigation'
 
 export function useLayeredNavigation() {
   const route = useRoute()
@@ -57,7 +57,7 @@ export function useLayeredNavigation() {
       factor_microstructure: '🔬',
       factor_time_series_forecast: '📈'
     }
-    
+
     return iconMap[key] || '📄'
   }
 
@@ -70,4 +70,4 @@ export function useLayeredNavigation() {
     toggleLayer,
     getItemIcon
   }
-} 
+}

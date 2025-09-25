@@ -3,15 +3,29 @@
 .latest-reminder-card {
   width: 100%;
   border: none;
-  border-radius: 12px;
+  border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  transition: box-shadow 0.3s ease;
-  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.latest-reminder-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #0969da, #1a7f37, #6b7280);
+  border-radius: 16px 16px 0 0;
 }
 
 .latest-reminder-card:hover {
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  transform: translateY(-3px);
 }
 
 .card-header {
@@ -82,12 +96,12 @@
 
 .reminder-section {
   border: 1px solid #e6ebf5;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
   transition: all 0.3s ease;
   background: #ffffff;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .reminder-section:hover {
@@ -99,7 +113,7 @@
   display: flex;
   align-items: center;
   padding: 16px 20px;
-  background: linear-gradient(120deg, #fff9f0, #fff4e6);
+  background: linear-gradient(120deg, #f8faff, #f0f7ff);
   border-bottom: 1px solid #e6ebf5;
 }
 
@@ -212,5 +226,13 @@
   
   .empty-description {
     font-size: 14px;
+  }
+  
+  .latest-reminder-card {
+    border-radius: 12px;
+  }
+  
+  .latest-reminder-card::before {
+    height: 3px;
   }
 }

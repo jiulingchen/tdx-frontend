@@ -1,8 +1,7 @@
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { Refresh } from '@element-plus/icons-vue'
-import { useQuoteStore } from '../modules/market/quoteStore'
-import { useStockListStore } from '../modules/market'
-import type { Quote } from '../modules/market'
+import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
+import {useQuoteStore} from '../modules/market/quoteStore'
+import type {Quote} from '../modules/market'
+import {useStockListStore} from '../modules/market'
 
 // 定义Props接口
 interface RealTimeQuoteCardProps {
@@ -53,7 +52,7 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
         stockName.value = quote.value.name
         return
       }
-      
+
       // 确保stockListStore.stockList是数组
       const stockList = Array.isArray(stockListStore.stockList) ? stockListStore.stockList : []
       const stock = stockList.find(item => item?.symbol === props.symbol)
@@ -78,7 +77,7 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
     if (!props.symbol || props.symbol.trim() === '') {
       return
     }
-    
+
     try {
       loading.value = true
       error.value = null
@@ -167,7 +166,7 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
     if (newPrice !== undefined && oldPrice !== undefined && newPrice !== oldPrice) {
       // 清除之前的动画类
       priceAnimationClass.value = ''
-      
+
       // 触发重新渲染以应用动画
       setTimeout(() => {
         priceAnimationClass.value = newPrice > oldPrice ? 'price-up' : 'price-down'

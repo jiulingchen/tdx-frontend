@@ -1,15 +1,14 @@
 // HTTP拦截器
-import type { InternalAxiosRequestConfig, AxiosResponse, AxiosError } from 'axios'
+import type {AxiosError, AxiosResponse, InternalAxiosRequestConfig} from 'axios'
 import axios from 'axios'
-import { ElMessage } from 'element-plus'
-import { useConfigStore } from '@/stores'
-import { useI18nStore } from '@/modules/user/i18n'
-import { getErrorInfo, getUserFriendlyMessage } from '../../utils/errorCodes'
-import { captureError, captureMessage, addBreadcrumb } from '../../utils/sentry'
-import { useAuthStore } from '@/stores'
-import { readCsrfToken, redactSensitive } from '../../utils/security'
-import { addPendingRequest, removePendingRequest, generateRequestId } from './core'
-import type { ApiResponse, HttpError } from './types'
+import {ElMessage} from 'element-plus'
+import {useAuthStore, useConfigStore} from '@/stores'
+import {useI18nStore} from '@/modules/user/i18n'
+import {getErrorInfo, getUserFriendlyMessage} from '../../utils/errorCodes'
+import {addBreadcrumb, captureError, captureMessage} from '../../utils/sentry'
+import {readCsrfToken, redactSensitive} from '../../utils/security'
+import {addPendingRequest, generateRequestId, removePendingRequest} from './core'
+import type {ApiResponse, HttpError} from './types'
 
 // 请求拦截器
 export function requestInterceptor(config: InternalAxiosRequestConfig): InternalAxiosRequestConfig {

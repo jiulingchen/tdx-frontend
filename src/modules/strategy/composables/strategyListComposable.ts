@@ -1,7 +1,7 @@
-import { onMounted, ref, computed } from 'vue'
-import { strategyModuleApi as strategyApi } from '../'
-import type { StrategyInfo } from '../strategy'
-import { ElMessage } from 'element-plus'
+import {computed, onMounted, ref} from 'vue'
+import {strategyModuleApi as strategyApi} from '../'
+import type {StrategyInfo} from '../strategy'
+import {ElMessage} from 'element-plus'
 
 export function useStrategyList() {
   const loading = ref(false)

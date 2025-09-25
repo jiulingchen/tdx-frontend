@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import {onBeforeUnmount, onMounted, ref} from 'vue'
 import echarts from '../utils/echarts'
 
 interface Gpu { id: string; name: string; util: number; mem: number; temp: number }
@@ -31,7 +31,7 @@ function genMock() {
     })),
     queueLen: Math.floor(Math.random()*15),
   }))
-  
+
   tasks.value = Array.from({ length: 25 }).map((_, i) => ({
     id: `task-${i+1}`,
     type: ['factor', 'backtest', 'optimization', 'analysis'][Math.floor(Math.random()*4)],
@@ -39,7 +39,7 @@ function genMock() {
     priority: Math.floor(Math.random()*5) + 1,
     duration: Math.floor(Math.random()*300) + 30,
   }))
-  
+
   renderCharts()
 }
 
@@ -49,7 +49,7 @@ function renderCharts() {
   const onlineNodes = nodes.value.filter(n => n.status === 'online').length
   const totalGpus = nodes.value.reduce((s, n) => s + n.gpus.length, 0)
   const avgUtil = nodes.value.reduce((s, n) => s + n.gpus.reduce((ss, g) => ss + g.util, 0), 0) / totalGpus
-  
+
   overviewChartInstance?.setOption({
     animation: false,
     tooltip: { trigger: 'item' },
@@ -79,7 +79,7 @@ function renderCharts() {
   const timePoints = Array.from({ length: 24 }, (_, i) => `${i}:00`)
   const gpuData = nodes.value.flatMap(n => n.gpus).map(g => g.util)
   const memData = nodes.value.flatMap(n => n.gpus).map(g => g.mem)
-  
+
   gpuTrendChartInstance?.setOption({
     animation: false,
     tooltip: { trigger: 'axis' },
@@ -96,7 +96,7 @@ function renderCharts() {
   if (queueChart.value && !queueChartInstance) queueChartInstance = echarts.init(queueChart.value)
   const statusCount = tasks.value.reduce((acc, t) => { acc[t.status] = (acc[t.status] || 0) + 1; return acc }, {} as Record<string, number>)
   const typeCount = tasks.value.reduce((acc, t) => { acc[t.type] = (acc[t.type] || 0) + 1; return acc }, {} as Record<string, number>)
-  
+
   queueChartInstance?.setOption({
     animation: false,
     tooltip: { trigger: 'item' },
@@ -125,7 +125,7 @@ function resize() {
   queueChartInstance?.resize()
 }
 
-onMounted(() => { 
+onMounted(() => {
   genMock()
   window.addEventListener('resize', resize)
 })
@@ -164,12 +164,12 @@ onBeforeUnmount(() => {
           </div>
         </div>
       </div>
-      
+
       <div class="card">
         <h3>GPU 趋势</h3>
         <div ref="gpuTrendChart" class="chart"></div>
       </div>
-      
+
       <div class="card">
         <h3>任务状态分布</h3>
         <div ref="queueChart" class="chart"></div>
@@ -182,7 +182,7 @@ onBeforeUnmount(() => {
           <div class="title">{{ n.id }} · {{ n.host }}</div>
           <el-tag :type="n.status==='online' ? 'success' : 'danger'">{{ n.status }}</el-tag>
         </div>
-        
+
         <div class="node-metrics">
           <div class="metric">
             <span>CPU: {{ n.cpu }}%</span>
@@ -193,7 +193,7 @@ onBeforeUnmount(() => {
             <div class="barwrap"><div class="bar ram" :style="{ width: `${n.ram}%` }"></div></div>
           </div>
         </div>
-        
+
         <div class="gpus">
           <div v-for="g in n.gpus" :key="g.id" class="gpu">
             <div class="row">
@@ -213,7 +213,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
         </div>
-        
+
         <div class="queue">
           <div class="q-title">任务队列：{{ n.queueLen }}</div>
           <div class="spark">
@@ -255,4 +255,4 @@ onBeforeUnmount(() => {
 .queue { margin-top: 8px; }
 .q-title { font-size: 12px; color: #666; margin-bottom: 4px; }
 .spark { height: 40px; }
-</style> 
+</style>

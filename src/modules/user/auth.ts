@@ -1,6 +1,6 @@
-import { defineStore } from 'pinia'
+import {defineStore} from 'pinia'
 import http from '../../api/http'
-import { useConfigStore } from './config'
+import {useConfigStore} from './config'
 
 interface AuthState {
   accessToken: string | null
@@ -85,4 +85,4 @@ export const useAuthStore = defineStore('auth', {
       }
     },
   }
-}) 
+})

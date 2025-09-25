@@ -1,21 +1,35 @@
 .institutional-holdings-card {
   width: 100%;
   border: none;
-  border-radius: 12px;
+  border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  transition: box-shadow 0.3s ease;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.08);
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  position: relative;
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
+}
+
+.institutional-holdings-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 6px;
+  background: linear-gradient(90deg, #0969da, #1a7f37, #6b7280);
+  border-radius: 24px 24px 0 0;
 }
 
 .institutional-holdings-card:hover {
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.12);
+  transform: translateY(-6px);
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 24px;
+  padding: 30px 36px;
   background: linear-gradient(120deg, #f8f9ff, #f0f4ff);
   border-bottom: 1px solid #e6ebf5;
 }
@@ -23,42 +37,45 @@
 .header-left {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
 }
 
 .header-icon {
   font-size: 28px;
   color: #409eff;
-  background: rgba(64, 158, 255, 0.1);
-  border-radius: 8px;
-  padding: 8px;
+  background: linear-gradient(135deg, rgba(64, 158, 255, 0.15), rgba(64, 158, 255, 0.05));
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 3px 8px rgba(64, 158, 255, 0.15);
 }
 
 .header-content .header-title {
   margin: 0;
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: 800;
   color: #2d3d50;
   letter-spacing: 0.5px;
 }
 
 .header-content .header-subtitle {
-  font-size: 14px;
+  font-size: 15px;
   color: #6b7b8f;
-  margin-top: 4px;
+  margin-top: 5px;
 }
 
 .header-right {
   display: flex;
-  gap: 12px;
+  gap: 14px;
 }
 
 .importance-tag,
 .date-tag {
-  height: 24px;
-  line-height: 22px;
-  border-radius: 12px;
-  font-weight: 500;
+  height: 28px;
+  line-height: 26px;
+  border-radius: 16px;
+  font-weight: 600;
+  font-size: 13px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 .importance-tag {
@@ -68,7 +85,7 @@
 }
 
 .card-content {
-  padding: 24px;
+  padding: 30px 36px;
   background-color: #ffffff;
 }
 
@@ -79,91 +96,108 @@
 }
 
 .holdings-section {
-  border: 1px solid #e6ebf5;
-  border-radius: 10px;
+  border: none;
+  border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-  transition: all 0.3s ease;
-  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+  transition: all 0.4s ease;
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
+  position: relative;
+}
+
+.holdings-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #0969da, #1a7f37);
+  border-radius: 20px 20px 0 0;
 }
 
 .holdings-section:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+  transform: translateY(-4px);
 }
 
 .section-header {
   display: flex;
   align-items: center;
-  padding: 16px 20px;
+  padding: 24px 28px;
   background: linear-gradient(120deg, #f8faff, #f0f7ff);
   border-bottom: 1px solid #e6ebf5;
 }
 
 .section-icon {
-  margin-right: 12px;
-  font-size: 20px;
+  margin-right: 14px;
+  font-size: 22px;
   color: #409eff;
-  background: rgba(64, 158, 255, 0.1);
-  border-radius: 6px;
-  padding: 6px;
+  background: linear-gradient(135deg, rgba(64, 158, 255, 0.15), rgba(64, 158, 255, 0.05));
+  border-radius: 8px;
+  padding: 8px;
+  box-shadow: 0 3px 6px rgba(64, 158, 255, 0.1);
 }
 
 .section-title {
   margin: 0;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 700;
   color: #2d3d50;
 }
 
 .section-content {
-  padding: 20px;
+  padding: 24px 28px;
 }
 
 /* 表格样式 */
 .table-wrapper {
   overflow-x: auto;
-  border-radius: 12px;
-  border: 1px solid #e6ebf5;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  background: linear-gradient(to bottom, #ffffff, #fafbff);
+  padding: 6px;
 }
 
 .holdings-table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 14px;
+  font-size: 15px;
   background-color: #ffffff;
-  border-radius: 12px;
+  border-radius: 14px;
   overflow: hidden;
 }
 
 .holdings-table th,
 .holdings-table td {
-  padding: 16px 20px;
+  padding: 20px 24px;
   text-align: left;
   border-bottom: 1px solid #f0f4f9;
 }
 
 .holdings-table th {
-  background: linear-gradient(180deg, #f8fbff, #f0f6ff);
-  font-weight: 600;
-  color: #4a5a70;
+  background: linear-gradient(135deg, #0969da, #1a7f37);
+  color: #ffffff;
+  font-weight: 700;
   white-space: nowrap;
   position: sticky;
   top: 0;
   z-index: 10;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  font-size: 13px;
+  font-size: 14px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
 }
 
 .holdings-table th:first-child {
-  border-top-left-radius: 12px;
+  border-top-left-radius: 14px;
 }
 
 .holdings-table th:last-child {
-  border-top-right-radius: 12px;
+  border-top-right-radius: 14px;
 }
 
 .holdings-table th.th-num {
@@ -175,8 +209,11 @@
 }
 
 .holdings-table tbody tr:hover {
-  background-color: #f8fbff;
-  transition: background-color 0.2s ease;
+  background: linear-gradient(to right, #e7f3ff, #f0f8ff);
+  transform: scale(1.005);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+  z-index: 1;
+  border-radius: 10px;
 }
 
 .holdings-table td.kcol {
@@ -185,10 +222,9 @@
   white-space: nowrap;
   position: sticky;
   left: 0;
-  background: inherit;
+  background: linear-gradient(to right, rgba(64, 158, 255, 0.05), transparent);
   z-index: 5;
-  border-right: 1px solid #f0f4f9;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .holdings-table td.num {
@@ -227,96 +263,51 @@
   font-weight: 600;
 }
 
-/* 增强表格质感的细节 */
-.holdings-table th::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #d9e4f5, transparent);
-}
-
-.holdings-table tr:not(:last-child) td {
-  box-shadow: 0 1px 0 #f0f4f9;
-}
-
-.holdings-table td:first-child {
-  padding-left: 24px;
-}
-
-.holdings-table td:last-child {
-  padding-right: 24px;
-}
-
-/* 数值变化动画效果 */
-@keyframes highlightIncrease {
-  0% { background-color: rgba(245, 108, 108, 0.1); }
-  100% { background-color: transparent; }
-}
-
-@keyframes highlightDecrease {
-  0% { background-color: rgba(103, 194, 58, 0.1); }
-  100% { background-color: transparent; }
-}
-
-.holdings-table td.num-up.animate {
-  animation: highlightIncrease 1s ease;
-}
-
-.holdings-table td.num-down.animate {
-  animation: highlightDecrease 1s ease;
-}
-
-/* 表格响应式优化 */
-@media (max-width: 768px) {
-  .holdings-table th,
-  .holdings-table td {
-    padding: 12px 16px;
-  }
-  
-  .holdings-table td:first-child {
-    padding-left: 16px;
-  }
-  
-  .holdings-table td:last-child {
-    padding-right: 16px;
-  }
-}
-
 /* 摘要网格 */
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
 }
 
 .summary-item {
   display: flex;
   flex-direction: column;
-  padding: 20px;
+  padding: 24px;
   background: linear-gradient(120deg, #f8fbff, #f0f7ff);
-  border-radius: 10px;
-  border: 1px solid #e6ebf5;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-  transition: all 0.3s ease;
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.summary-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #0969da, #1a7f37);
+  border-radius: 16px 16px 0 0;
 }
 
 .summary-item:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
 }
 
 .summary-label {
-  font-size: 14px;
+  font-size: 15px;
   color: #6b7b8f;
-  margin-bottom: 8px;
-  font-weight: 500;
+  margin-bottom: 10px;
+  font-weight: 600;
 }
 
 .summary-value {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   color: #2d3d50;
 }
@@ -337,28 +328,41 @@
 .trend-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .trend-item {
-  padding: 18px;
-  border: 1px solid #e6ebf5;
-  border-radius: 10px;
-  background: #fafcff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-  transition: all 0.3s ease;
+  padding: 22px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(120deg, #fafcff, #f0f7ff);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.trend-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #0969da, #1a7f37);
+  border-radius: 14px 14px 0 0;
 }
 
 .trend-item:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  transform: translateY(-3px);
 }
 
 .trend-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .trend-period {
@@ -370,17 +374,18 @@
 .trend-details {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
 }
 
 .trend-detail {
-  font-size: 13px;
+  font-size: 14px;
   color: #6b7b8f;
   background: linear-gradient(120deg, #f0f6ff, #e6f0ff);
-  padding: 8px 14px;
+  padding: 8px 16px;
   border-radius: 20px;
   font-weight: 500;
   border: 1px solid #d9e4f5;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
 }
 
 /* 空状态 */
@@ -391,7 +396,7 @@
   min-height: 300px;
   padding: 32px;
   background: linear-gradient(120deg, #f8faff, #f0f7ff);
-  border-radius: 12px;
+  border-radius: 20px;
   border: 1px dashed #d9e4f5;
 }
 
@@ -401,16 +406,16 @@
 }
 
 .empty-icon {
-  font-size: 64px;
+  font-size: 60px;
   color: #c0cde0;
   margin-bottom: 20px;
 }
 
 .empty-title {
   margin: 0 0 12px;
-  font-size: 20px;
+  font-size: 22px;
   color: #4a5a70;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .empty-description {
@@ -422,57 +427,150 @@
 
 /* 响应式设计 */
 @media (max-width: 768px) {
+  .institutional-holdings-card {
+    border-radius: 18px;
+  }
+  
   .card-header {
-    padding: 16px 20px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+    padding: 24px 20px;
+    gap: 14px;
   }
   
   .header-content .header-title {
-    font-size: 18px;
+    font-size: 20px;
+  }
+  
+  .header-icon {
+    font-size: 24px;
+    padding: 8px;
   }
   
   .header-right {
-    align-self: flex-end;
+    gap: 10px;
+  }
+  
+  .importance-tag,
+  .date-tag {
+    height: 24px;
+    line-height: 22px;
+    font-size: 12px;
+    border-radius: 14px;
   }
   
   .card-content {
-    padding: 16px;
+    padding: 24px 20px;
   }
   
   .holdings-sections {
     gap: 24px;
   }
   
+  .holdings-section {
+    border-radius: 16px;
+  }
+  
   .section-header {
-    padding: 14px 16px;
+    padding: 20px;
+  }
+  
+  .section-icon {
+    font-size: 20px;
+    padding: 6px;
+    margin-right: 12px;
   }
   
   .section-title {
-    font-size: 16px;
+    font-size: 18px;
   }
   
   .section-content {
-    padding: 16px;
+    padding: 20px;
+  }
+  
+  .table-wrapper {
+    border-radius: 14px;
+    padding: 4px;
+  }
+  
+  .holdings-table th,
+  .holdings-table td {
+    padding: 16px 20px;
+  }
+  
+  .holdings-table {
+    font-size: 13px;
+  }
+  
+  .holdings-table td.kcol {
+    font-size: 14px;
   }
   
   .summary-grid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 20px;
   }
   
   .summary-item {
-    padding: 16px;
+    padding: 20px;
+    border-radius: 14px;
+  }
+  
+  .summary-label {
+    font-size: 14px;
+    margin-bottom: 8px;
   }
   
   .summary-value {
-    font-size: 18px;
+    font-size: 20px;
+  }
+  
+  .trend-list {
+    gap: 16px;
+  }
+  
+  .trend-item {
+    padding: 18px;
+    border-radius: 12px;
   }
   
   .trend-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+    margin-bottom: 12px;
+  }
+  
+  .trend-period {
+    font-size: 15px;
+  }
+  
+  .trend-detail {
+    font-size: 13px;
+    padding: 6px 14px;
+  }
+  
+  .empty-state {
+    min-height: 240px;
+    padding: 24px;
+    border-radius: 16px;
+  }
+  
+  .empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+  
+  .empty-title {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+  
+  .empty-description {
+    font-size: 14px;
+  }
+  
+  .institutional-holdings-card::before {
+    height: 4px;
+  }
+  
+  .holdings-section::before {
+    height: 3px;
   }
 }

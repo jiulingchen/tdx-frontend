@@ -1,4 +1,4 @@
-import { addBreadcrumb, setTag, setContext } from './sentry'
+import {addBreadcrumb, setContext, setTag} from './sentry'
 
 // Performance monitoring utility
 export class PerformanceMonitor {

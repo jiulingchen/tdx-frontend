@@ -1,10 +1,9 @@
 // K线图表相关组合式函数
-import { ref, onMounted, onUnmounted } from 'vue'
+import {onMounted, onUnmounted, ref} from 'vue'
+import type {EChartsType} from 'echarts'
 import * as echarts from 'echarts'
-import type { EChartsType } from 'echarts'
-import { useBarStore } from '../stores'
-import { calculateSMA, calculateEMA, calculateBOLL, calculateMACD, calculateRSI } from '../utils/indicatorCalculations'
-import type { IndConfig, defaultInd } from '../modules/market/kline'
+import {useBarStore} from '../stores'
+import {calculateBOLL, calculateEMA, calculateMACD, calculateRSI, calculateSMA} from '../utils/indicatorCalculations'
 
 export function useKlineChart(symbol: string, market: 'SH' | 'SZ' = 'SZ') {
   const barStore = useBarStore()

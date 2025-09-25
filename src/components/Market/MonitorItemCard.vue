@@ -17,19 +17,19 @@
         </div>
       </div>
       <div class="card-actions">
-        <el-button 
-          size="small" 
-          :icon="Refresh" 
+        <el-button
+          size="small"
+          :icon="Refresh"
           @click="refreshQuote"
           :loading="loading"
           :disabled="loading"
           class="refresh-btn"
           circle
         />
-        <el-button 
-          class="remove-btn" 
-          type="danger" 
-          size="small" 
+        <el-button
+          class="remove-btn"
+          type="danger"
+          size="small"
           :icon="Delete"
           @click="handleRemove"
           circle
@@ -98,10 +98,10 @@
 </template>
 
 <script setup lang="ts">
-import { Refresh, Delete } from '@element-plus/icons-vue'
-import { useMonitorItemCard } from '../../modules/market/MonitorItemCard'
+import {Delete, Refresh} from '@element-plus/icons-vue'
+import type {MonitorItemCardProps} from '../../modules/market/MonitorItemCard'
+import {useMonitorItemCard} from '../../modules/market/MonitorItemCard'
 import '@/assets/styles/market/MonitorItemCard.css'
-import type { MonitorItemCardProps } from '../../modules/market/MonitorItemCard'
 
 interface Emit {
   (e: 'remove', symbol: string): void

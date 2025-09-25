@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import {computed} from 'vue'
 
 const props = defineProps<{
   businessInfo: {
@@ -19,7 +19,7 @@ const props = defineProps<{
 const displayHistory = computed(() => {
   const historyValue = props.businessInfo.history || '-'
   if (historyValue === '-') return historyValue
-  
+
   // 对历史介绍进行格式化处理：去掉多余空格，不换行
   return historyValue
     .replace(/\s+/g, ' ')  // 合并多个空格为单个空格
@@ -100,7 +100,7 @@ const displayHistory = computed(() => {
     padding: 12px;
     font-size: 13px;
   }
-  
+
   .content-text {
     padding-left: 8px;
   }

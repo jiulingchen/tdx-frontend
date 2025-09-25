@@ -1,9 +1,5 @@
-import { ref, watch } from 'vue'
-import { ElMessage } from 'element-plus'
-import { 
-  Search, 
-  Refresh
-} from '@element-plus/icons-vue'
+import {ref, watch} from 'vue'
+import {ElMessage} from 'element-plus'
 
 export interface Props {
   querySymbol?: string
@@ -41,17 +37,17 @@ export const useQuickQuerySection = (props: Props, emit: (e: any, ...args: any[]
   // 验证股票代码或名称
   const validateSymbol = (symbol: string): boolean => {
     if (!symbol) return false
-    
+
     // 如果是6位数字，认为是股票代码
     if (/^[0-9]{6}$/.test(symbol)) {
       return true
     }
-    
+
     // 如果是股票名称（至少2个字符）
     if (symbol.length >= 2) {
       return true
     }
-    
+
     return false
   }
 
@@ -66,7 +62,7 @@ export const useQuickQuerySection = (props: Props, emit: (e: any, ...args: any[]
       localQueryMarket.value = item.market
       emit('update:queryMarket', item.market)
     }
-    
+
     if (item && item.symbol) {
       localQuerySymbol.value = item.symbol
       emit('update:querySymbol', item.symbol)
@@ -81,13 +77,13 @@ export const useQuickQuerySection = (props: Props, emit: (e: any, ...args: any[]
       ElMessage.warning('请输入股票代码或名称进行搜索')
       return
     }
-    
+
     // 验证股票代码或名称
     if (!validateSymbol(symbol)) {
       ElMessage.warning('请输入有效的股票代码（6位数字）或股票名称（至少2个字符）')
       return
     }
-    
+
     emit('update:querySymbol', symbol)
     emit('query', symbol, localQueryMarket.value)
   }

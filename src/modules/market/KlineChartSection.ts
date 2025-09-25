@@ -1,8 +1,6 @@
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import {onBeforeUnmount, onMounted, ref, watch} from 'vue'
 import * as echarts from 'echarts'
-import { detectGaps, isMinuteLevel, isDayLevelOrAbove } from './klineChart/gapDetection'
-import { formatTooltipContent, formatDateLabel } from './klineChart/dataFormatting'
-import { renderKline } from './klineChart/chartRenderer'
+import {renderKline} from './klineChart/chartRenderer'
 
 interface Props {
   symbol?: string

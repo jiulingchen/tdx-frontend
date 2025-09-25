@@ -1,8 +1,8 @@
 // Sentry初始化
 import * as Sentry from '@sentry/vue'
-import { BrowserTracing } from '@sentry/tracing'
-import type { App } from 'vue'
-import type { SentryConfig } from './types'
+import {BrowserTracing} from '@sentry/tracing'
+import type {App} from 'vue'
+import type {SentryConfig} from './types'
 
 // 默认Sentry配置
 const defaultSentryConfig: SentryConfig = {

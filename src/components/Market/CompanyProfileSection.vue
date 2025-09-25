@@ -17,28 +17,28 @@
         </div>
 
         <!-- 基本资料 -->
-        <BasicInfo 
+        <BasicInfo
           :basic-info="basicInfo"
           :format-url="formatUrl"
         />
 
         <!-- 经营范围与简介 -->
-        <BusinessInfo 
+        <BusinessInfo
           :business-info="businessInfo"
         />
 
         <!-- 发行上市（关键字段） -->
-        <IpoInfo 
+        <IpoInfo
           :ipo-info="ipoInfo"
           :ipo-view="ipoView"
         />
 
         <!-- 关联企业 -->
-        <RelatedCompanies 
+        <RelatedCompanies
           :companies="companies"
           :related-section-preview="relatedSectionPreview"
           :raw-content="relatedSectionPreview"
-        />        
+        />
         <!-- 原始数据模块已移除 -->
       </div>
     </div>
@@ -46,10 +46,10 @@
 </template>
 
 <script setup lang="ts">
-// 使用命名导入方式导入defaultProps和useCompanyProfile
-import { defaultProps, useCompanyProfile } from '../../components/CompanyProfile'
 // 使用类型导入方式导入Props
-import type { Props } from '../../components/CompanyProfile'
+import type {Props} from '../../components/CompanyProfile'
+// 使用命名导入方式导入defaultProps和useCompanyProfile
+import {defaultProps, useCompanyProfile} from '../../components/CompanyProfile'
 import '@/assets/styles/market/CompanyProfileSection.css'
 import BasicInfo from './CompanyProfileSection/BasicInfo.vue'
 import BusinessInfo from './CompanyProfileSection/BusinessInfo.vue'
@@ -94,7 +94,6 @@ const {
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #409eff, #36D7B7);
   border-radius: 16px 16px 0 0;
 }
 

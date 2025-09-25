@@ -1,9 +1,9 @@
 <template>
   <div class="stock-search-input">
     <label class="form-label">股票代码/名称</label>
-    <StockSelect 
-      v-model="localQuerySymbol" 
-      :market="market" 
+    <StockSelect
+      v-model="localQuerySymbol"
+      :market="market"
       :placeholder="placeholder"
       class="stock-select"
       @select="onStockSelect"
@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import {ref, watch} from 'vue'
 import StockSelect from '../../StockSelect.vue'
 
 const props = withDefaults(defineProps<{

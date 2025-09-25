@@ -12,9 +12,9 @@
           <el-skeleton v-if="loading" :rows="5" animated />
           <el-empty v-else-if="!tipsData || tipsData.length === 0" description="暂无最新提示数据" />
           <div v-else class="tips-list">
-            <div 
-              v-for="(tip, index) in tipsData" 
-              :key="index" 
+            <div
+              v-for="(tip, index) in tipsData"
+              :key="index"
               class="tip-item"
             >
               <div class="tip-header">
@@ -28,15 +28,15 @@
           </div>
         </div>
       </el-collapse-item>
-      
+
       <!-- 公司概况 -->
       <el-collapse-item name="companyProfile" title="公司概况">
-        <CompanyProfileSection 
-          :symbol="symbol" 
+        <CompanyProfileSection
+          :symbol="symbol"
           :market="market"
         />
       </el-collapse-item>
-      
+
       <!-- 财务分析 -->
       <el-collapse-item name="financialAnalysis" title="财务分析">
         <div class="financial-analysis-content">
@@ -44,7 +44,7 @@
           <el-empty v-else description="财务分析数据待实现" />
         </div>
       </el-collapse-item>
-      
+
       <!-- 股本结构 -->
       <el-collapse-item name="capitalStructure" title="股本结构">
         <div class="capital-structure-content">
@@ -52,7 +52,7 @@
           <el-empty v-else description="股本结构数据待实现" />
         </div>
       </el-collapse-item>
-      
+
       <!-- 股东研究 -->
       <el-collapse-item name="shareholderResearch" title="股东研究">
         <div class="shareholder-research-content">
@@ -60,7 +60,7 @@
           <el-empty v-else description="股东研究数据待实现" />
         </div>
       </el-collapse-item>
-      
+
       <!-- 机构持股 -->
       <el-collapse-item name="institutionalHoldings" title="机构持股">
         <div class="institutional-holdings-content">
@@ -68,7 +68,7 @@
           <el-empty v-else description="机构持股数据待实现" />
         </div>
       </el-collapse-item>
-      
+
       <!-- 分红融资 -->
       <el-collapse-item name="dividendsFinancing" title="分红融资">
         <div class="dividends-financing-content">
@@ -76,7 +76,7 @@
           <el-empty v-else description="分红融资数据待实现" />
         </div>
       </el-collapse-item>
-      
+
       <!-- 高管治理 -->
       <el-collapse-item name="executiveGovernance" title="高管治理">
         <div class="executive-governance-content">
@@ -84,7 +84,7 @@
           <el-empty v-else description="高管治理数据待实现" />
         </div>
       </el-collapse-item>
-      
+
       <!-- 资金动向 -->
       <el-collapse-item name="fundFlows" title="资金动向">
         <div class="fund-flows-content">
@@ -92,7 +92,7 @@
           <el-empty v-else description="资金动向数据待实现" />
         </div>
       </el-collapse-item>
-      
+
       <!-- 资本运作 -->
       <el-collapse-item name="capitalOperations" title="资本运作">
         <div class="capital-operations-content">
@@ -100,7 +100,7 @@
           <el-empty v-else description="资本运作数据待实现" />
         </div>
       </el-collapse-item>
-      
+
       <!-- 热点题材 -->
       <el-collapse-item name="hotThemes" title="热点题材">
         <div class="hot-themes-content">
@@ -108,7 +108,7 @@
           <el-empty v-else description="热点题材数据待实现" />
         </div>
       </el-collapse-item>
-      
+
       <!-- 公司公告 -->
       <el-collapse-item name="companyAnnouncements" title="公司公告">
         <div class="company-announcements-content">
@@ -116,7 +116,7 @@
           <el-empty v-else description="公司公告数据待实现" />
         </div>
       </el-collapse-item>
-      
+
       <!-- 公司报道 -->
       <el-collapse-item name="companyReports" title="公司报道">
         <div class="company-reports-content">
@@ -124,7 +124,7 @@
           <el-empty v-else description="公司报道数据待实现" />
         </div>
       </el-collapse-item>
-      
+
       <!-- 经营分析 -->
       <el-collapse-item name="businessAnalysis" title="经营分析">
         <div class="business-analysis-content">
@@ -132,7 +132,7 @@
           <el-empty v-else description="经营分析数据待实现" />
         </div>
       </el-collapse-item>
-      
+
       <!-- 行业分析 -->
       <el-collapse-item name="industryAnalysis" title="行业分析">
         <div class="industry-analysis-content">
@@ -140,7 +140,7 @@
           <el-empty v-else description="行业分析数据待实现" />
         </div>
       </el-collapse-item>
-      
+
       <!-- 研报评级 -->
       <el-collapse-item name="researchReports" title="研报评级">
         <div class="research-reports-content">
@@ -153,9 +153,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue'
+import {onMounted, ref, watch} from 'vue'
 import CompanyProfileSection from './CompanyProfileSection.vue'
-import { marketApi } from '@/modules/market'
+import {marketApi} from '@/modules/market'
 
 const props = defineProps<{
   symbol?: string
@@ -170,7 +170,7 @@ const tipsData = ref<any[]>([])
 // 获取最新提示数据
 const fetchLatestTips = async () => {
   if (!props.symbol || !props.market) return
-  
+
   loading.value = true
   try {
     // 调用实际的API获取最新提示数据

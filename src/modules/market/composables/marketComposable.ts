@@ -1,25 +1,9 @@
-import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { useRouter } from 'vue-router'
-import {
-  TrendCharts,
-  Close,
-  CaretTop,
-  Search,
-  Refresh
-} from '@element-plus/icons-vue'
-import RealTimeQuoteCard from '../../../components/RealTimeQuoteCard.vue'
-import { useStockListStore } from '../index'
-import { marketApi } from '../index'
-import type { Quote } from '../index'
-import type { Bar } from '../index'
+import {onBeforeUnmount, onMounted, ref} from 'vue'
+import {useRouter} from 'vue-router'
+import type {Bar, Quote} from '../index'
+import {marketApi, useStockListStore} from '../index'
 
 // 新增的独立组件
-import QuickQuerySection from '../../../components/Market/QuickQuerySection.vue'
-import KlineChartSection from '../../../components/Market/KlineChartSection.vue'
-import PriceMonitorSection from '../../../components/Market/PriceMonitorSection.vue'
-import MarketOverviewSection from '../../../components/Market/MarketOverviewSection.vue'
-import StockListSection from '../../../components/Market/StockListSection.vue'
-import CompanyProfileSection from '../../../components/Market/CompanyProfileSection.vue'
 
 export const useMarket = () => {
   const router = useRouter()

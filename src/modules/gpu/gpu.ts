@@ -1,5 +1,5 @@
-import { defineStore } from 'pinia'
-import { gpuApi } from './gpuApi'
+import {defineStore} from 'pinia'
+import {gpuApi} from './gpuApi'
 
 export interface GpuState {
   status: any

@@ -1,5 +1,5 @@
-import { defineStore } from 'pinia'
-import { portfolioApi } from './portfolioApi'
+import {defineStore} from 'pinia'
+import {portfolioApi} from './portfolioApi'
 
 export interface PortfolioState {
   methods: string[]

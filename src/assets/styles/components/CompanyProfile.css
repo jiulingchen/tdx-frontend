@@ -135,17 +135,17 @@
   .center {
     padding: 28px 16px;
   }
-  
+
   .raw,
   .block-pre {
     padding: 16px;
     font-size: 13px;
   }
-  
+
   :deep(.el-descriptions__label) {
     width: 110px !important;
   }
-  
+
   .company-profile-card .label {
     width: 100px;
   }
@@ -157,35 +157,35 @@
     align-items: flex-start;
     gap: 12px;
   }
-  
+
   .center {
     padding: 24px 12px;
   }
-  
+
   .related-wrap {
     padding: 20px 12px;
   }
-  
+
   .company-profile-card .label {
     width: 90px;
     font-size: 14px;
   }
-  
+
   .raw,
   .block-pre {
     padding: 14px;
     font-size: 12px;
   }
-  
+
   :deep(.el-descriptions__title) {
     font-size: 16px;
   }
-  
+
   :deep(.el-descriptions__label) {
     width: 90px !important;
     font-size: 13px;
   }
-  
+
   :deep(.el-descriptions__content) {
     font-size: 13px;
   }

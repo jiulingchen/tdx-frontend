@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { usePortfolioOptimization } from '@/modules/portfolio'
+import {usePortfolioOptimization} from '@/modules/portfolio'
 import '@/assets/styles/views/PortfolioOptimization.css'
 
 // 使用组合式函数
@@ -15,7 +15,7 @@ const {
 <template>
   <div class="portfolio-page">
     <h2 class="page-title">组合优化展示</h2>
-    
+
     <div class="metrics">
       <div class="m-item">
         <div class="k">组合夏普</div>
@@ -47,7 +47,7 @@ const {
           </div>
         </div>
       </div>
-      
+
       <div class="card">
         <h3>多因子优化前沿</h3>
         <div ref="frontierChart" class="chart"></div>
@@ -305,37 +305,37 @@ const {
   .portfolio-page {
     padding: 20px;
   }
-  
+
   .page-title {
     font-size: 26px;
   }
-  
+
   .metrics {
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     gap: 20px;
   }
-  
+
   .m-item {
     padding: 20px;
   }
-  
+
   .m-item .v {
     font-size: 22px;
   }
-  
+
   .grid {
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 20px;
   }
-  
+
   .card {
     padding: 20px;
   }
-  
+
   .card h3 {
     font-size: 18px;
   }
-  
+
   .wrow {
     grid-template-columns: 120px 1fr 70px;
     gap: 12px;
@@ -346,55 +346,55 @@ const {
   .portfolio-page {
     padding: 16px;
   }
-  
+
   .page-title {
     font-size: 24px;
   }
-  
+
   .metrics {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 16px;
   }
-  
+
   .m-item {
     padding: 16px;
   }
-  
+
   .m-item .k {
     font-size: 13px;
   }
-  
+
   .m-item .v {
     font-size: 20px;
   }
-  
+
   .grid {
     grid-template-columns: 1fr;
     gap: 20px;
   }
-  
+
   .card {
     padding: 20px;
   }
-  
+
   .card h3 {
     font-size: 17px;
   }
-  
+
   .chart {
     height: 200px;
   }
-  
+
   .wrow {
     grid-template-columns: 100px 1fr 60px;
     gap: 10px;
   }
-  
+
   .label,
   .val {
     font-size: 13px;
   }
-  
+
   .table th,
   .table td {
     padding: 10px 12px;
@@ -406,58 +406,58 @@ const {
   .portfolio-page {
     padding: 12px;
   }
-  
+
   .page-title {
     font-size: 22px;
   }
-  
+
   .metrics {
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
     gap: 12px;
   }
-  
+
   .m-item {
     padding: 12px;
   }
-  
+
   .m-item .k {
     font-size: 12px;
   }
-  
+
   .m-item .v {
     font-size: 18px;
   }
-  
+
   .card {
     padding: 16px;
   }
-  
+
   .card h3 {
     font-size: 16px;
   }
-  
+
   .chart {
     height: 180px;
   }
-  
+
   .weights {
     gap: 12px;
   }
-  
+
   .wrow {
     grid-template-columns: 80px 1fr 50px;
     gap: 8px;
   }
-  
+
   .label,
   .val {
     font-size: 12px;
   }
-  
+
   .table {
     font-size: 12px;
   }
-  
+
   .table th,
   .table td {
     padding: 8px 10px;

@@ -1,8 +1,7 @@
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { Refresh } from '@element-plus/icons-vue'
-import { useQuoteStore } from '@/modules/market/quoteStore'
-import { useStockListStore } from '@/modules/market'
-import type { Quote } from '@/modules/market'
+import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
+import {useQuoteStore} from '@/modules/market/quoteStore'
+import type {Quote} from '@/modules/market'
+import {useStockListStore} from '@/modules/market'
 
 interface RealTimeQuoteCardProps {
   symbol?: string
@@ -67,7 +66,7 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
     if (!props.symbol || props.symbol.trim() === '') {
       return
     }
-    
+
     try {
       loading.value = true
       error.value = null
@@ -209,4 +208,4 @@ export default {
   defaultProps
 }
 
-export type { RealTimeQuoteCardProps } 
+export type { RealTimeQuoteCardProps }

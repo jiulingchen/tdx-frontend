@@ -1,20 +1,20 @@
 import * as echarts from 'echarts/core';
-import { CanvasRenderer } from 'echarts/renderers';
-import { LineChart, BarChart, PieChart, ScatterChart, RadarChart } from 'echarts/charts';
+import {CanvasRenderer} from 'echarts/renderers';
+import {BarChart, LineChart, PieChart, RadarChart, ScatterChart} from 'echarts/charts';
 import {
-  GridComponent,
-  PolarComponent,
-  GeoComponent,
-  TooltipComponent,
-  AxisPointerComponent,
-  LegendComponent,
-  DataZoomComponent,
-  VisualMapComponent,
-  TimelineComponent,
-  TitleComponent,
-  MarkPointComponent,
-  MarkLineComponent,
-  MarkAreaComponent
+    AxisPointerComponent,
+    DataZoomComponent,
+    GeoComponent,
+    GridComponent,
+    LegendComponent,
+    MarkAreaComponent,
+    MarkLineComponent,
+    MarkPointComponent,
+    PolarComponent,
+    TimelineComponent,
+    TitleComponent,
+    TooltipComponent,
+    VisualMapComponent
 } from 'echarts/components';
 
 // 检查是否已经注册过组件，避免重复注册

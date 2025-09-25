@@ -1,13 +1,13 @@
-import { defineStore } from "pinia";
-import { ref, computed } from "vue";
-import { useI18n } from "vue-i18n";
-import { 
-  loadRouteMessages, 
-  setLocale as setI18nLocale, 
-  getLocale, 
-  preloadRouteMessages, 
-  getLoadedRoutePacks, 
-  clearLoadedRoutePacks 
+import {defineStore} from "pinia";
+import {computed, ref} from "vue";
+import {useI18n} from "vue-i18n";
+import {
+    clearLoadedRoutePacks,
+    getLoadedRoutePacks,
+    getLocale,
+    loadRouteMessages,
+    preloadRouteMessages,
+    setLocale as setI18nLocale
 } from "@/i18n";
 
 type Locale = "zh-CN" | "en-US";
@@ -23,7 +23,7 @@ export const useI18nStore = defineStore("i18n", () => {
     try {
       isLoading.value = true;
       error.value = null;
-      
+
       await setI18nLocale(locale);
       currentLocale.value = locale;
     } catch (err) {
@@ -39,7 +39,7 @@ export const useI18nStore = defineStore("i18n", () => {
     try {
       isLoading.value = true;
       error.value = null;
-      
+
       await loadRouteMessages(routeName, currentLocale.value);
     } catch (err) {
       error.value = err instanceof Error ? err.message : 'Failed to load route messages';
@@ -54,7 +54,7 @@ export const useI18nStore = defineStore("i18n", () => {
     try {
       isLoading.value = true;
       error.value = null;
-      
+
       await preloadRouteMessages(routeNames, currentLocale.value);
     } catch (err) {
       error.value = err instanceof Error ? err.message : 'Failed to preload routes';
@@ -116,4 +116,4 @@ export const useI18nStore = defineStore("i18n", () => {
     initLocale,
     getTranslation
   };
-}); 
+});

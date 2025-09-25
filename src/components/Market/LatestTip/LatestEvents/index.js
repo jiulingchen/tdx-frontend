@@ -7,18 +7,26 @@ export default {
       default: () => ({})
     }
   },
-  data() {
-    return {
-      // 组件数据
-    }
-  },
-  computed: {
-    // 计算属性
-  },
   methods: {
-    // 方法
-  },
-  mounted() {
-    // 组件挂载后的逻辑
+    // 格式化事件内容，将纯文本转换为更结构化的显示
+    formatEventContent(content) {
+      if (!content) return '';
+      
+      // 如果内容包含日期格式，提取日期和内容
+      const dateRegex = /^(\d{4}[-/]\d{1,2}[-/]\d{1,2})\s*(.*)$/;
+      const match = content.match(dateRegex);
+      
+      if (match) {
+        return {
+          date: match[1],
+          content: match[2] || ''
+        };
+      }
+      
+      return {
+        date: '',
+        content: content
+      };
+    }
   }
 }

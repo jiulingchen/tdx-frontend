@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useSettings } from '@/modules/user/composables/settingsComposable'
+import {useSettings} from '@/modules/user/composables/settingsComposable'
 import '@/assets/styles/views/Settings.css'
 
 // 使用组合式函数
@@ -28,15 +28,15 @@ const {
 <template>
   <div class="settings-page">
     <h2 class="page-title">⚙️ 系统设置</h2>
-    
+
     <el-tabs v-model="activeTab" type="border-card" class="settings-tabs">
       <!-- General Settings -->
       <el-tab-pane label="🔧 常规设置" name="general">
         <div class="settings-section">
           <h3>环境配置</h3>
           <div class="environment-grid">
-            <div 
-              v-for="env in configStore.environments" 
+            <div
+              v-for="env in configStore.environments"
               :key="env.name"
               class="env-card"
               :class="{ active: selectedEnvironment === env.name }"
@@ -47,7 +47,7 @@ const {
               <code>{{ env.apiUrl }}</code>
             </div>
           </div>
-          
+
           <h3>语言设置</h3>
           <el-radio-group v-model="selectedLanguage" @change="changeLanguage" class="language-selector">
             <el-radio-button label="zh-CN">中文</el-radio-button>
@@ -55,7 +55,7 @@ const {
           </el-radio-group>
         </div>
       </el-tab-pane>
-      
+
       <!-- API Settings -->
       <el-tab-pane label="🔑 API 设置" name="api">
         <div class="settings-section">
@@ -63,23 +63,23 @@ const {
             <el-form-item label="基础URL" prop="baseUrl">
               <el-input v-model="apiForm.baseUrl" placeholder="https://api.example.com" />
             </el-form-item>
-            
+
             <el-form-item label="超时时间(ms)" prop="timeout">
               <el-input-number v-model="apiForm.timeout" :min="1000" :max="120000" :step="1000" />
             </el-form-item>
-            
+
             <el-form-item label="重试次数" prop="retries">
               <el-input-number v-model="apiForm.retries" :min="0" :max="10" />
             </el-form-item>
-            
+
             <el-form-item label="API Key">
               <el-input v-model="apiForm.apiKey" type="password" placeholder="输入API密钥" show-password />
             </el-form-item>
-            
+
             <el-form-item label="认证令牌">
               <el-input v-model="apiForm.token" type="password" placeholder="输入认证令牌" show-password />
             </el-form-item>
-            
+
             <el-form-item class="form-actions">
               <el-button type="primary" @click="saveApiConfig">保存配置</el-button>
               <el-button @click="testConnection">测试连接</el-button>
@@ -88,7 +88,7 @@ const {
           </el-form>
         </div>
       </el-tab-pane>
-      
+
       <!-- Appearance Settings -->
       <el-tab-pane label="🎨 外观设置" name="appearance">
         <div class="settings-section">
@@ -98,7 +98,7 @@ const {
             <el-radio-button label="dark">深色主题</el-radio-button>
             <el-radio-button label="auto">跟随系统</el-radio-button>
           </el-radio-group>
-          
+
           <h3>自定义颜色</h3>
           <div class="color-grid">
             <div class="color-item">
@@ -126,14 +126,14 @@ const {
               <el-color-picker v-model="customColors.text" />
             </div>
           </div>
-          
+
           <div class="color-actions">
             <el-button type="primary" @click="updateCustomColors">保存颜色</el-button>
             <el-button @click="resetCustomColors">重置颜色</el-button>
           </div>
         </div>
       </el-tab-pane>
-      
+
       <!-- About -->
       <el-tab-pane label="ℹ️ 关于" name="about">
         <div class="settings-section">
@@ -399,43 +399,43 @@ const {
   .settings-page {
     padding: 20px;
   }
-  
+
   .page-title {
     font-size: 26px;
   }
-  
+
   .settings-section {
     padding: 20px;
   }
-  
+
   .settings-section h3 {
     font-size: 18px;
   }
-  
+
   .environment-grid {
     grid-template-columns: 1fr;
     gap: 20px;
   }
-  
+
   .env-card {
     padding: 20px;
   }
-  
+
   .color-grid {
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 20px;
   }
-  
+
   .color-item {
     padding: 14px;
     gap: 12px;
   }
-  
+
   .info-grid {
     grid-template-columns: 1fr;
     gap: 20px;
   }
-  
+
   .info-item {
     padding: 16px;
   }
@@ -445,43 +445,43 @@ const {
   .settings-page {
     padding: 16px;
   }
-  
+
   .page-title {
     font-size: 24px;
   }
-  
+
   .settings-section {
     padding: 16px;
   }
-  
+
   .settings-section h3 {
     font-size: 17px;
   }
-  
+
   .env-card {
     padding: 16px;
   }
-  
+
   .env-card h4 {
     font-size: 16px;
   }
-  
+
   .color-grid {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-  
+
   .color-item {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
     padding: 12px;
   }
-  
+
   .form-actions {
     flex-direction: column;
   }
-  
+
   .form-actions .el-button {
     width: 100%;
   }

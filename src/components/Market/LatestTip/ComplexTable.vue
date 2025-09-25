@@ -79,8 +79,8 @@
             </thead>
             <tbody>
               <tr v-for="(row, r) in table.rows" :key="r">
-                <td v-for="(cell, c) in row" :key="c" :class="[ 
-                  c === 0 ? 'kcol' : '', 
+                <td v-for="(cell, c) in row" :key="c" :class="[
+                  c === 0 ? 'kcol' : '',
                   isNumeric(cell) ? classifyNumeric(cell) : '',
                   table.type === 'ratings' && c === 3 ? getRatingClass(cell) : ''
                 ]">
@@ -96,11 +96,6 @@
 </template>
 
 <script setup lang="ts">
-import KeyIndicatorsTable from './KeyIndicatorsTable'
-import MetricsSummary from './MetricsSummary.vue'
-import LatestEvents from './LatestEvents.vue'
-import EarningsPerShare from './EarningsPerShare.vue'
-import LatestRatings from './LatestRatings'
 
 interface LatestTipData {
   indicatorsTable?: {

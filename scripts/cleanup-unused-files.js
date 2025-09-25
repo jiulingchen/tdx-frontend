@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { existsSync, unlinkSync, rmSync } from 'fs';
-import { join } from 'path';
+import {existsSync, rmSync, unlinkSync} from 'fs';
+import {join} from 'path';
 
 // 要删除的文件列表
 const filesToDelete = [

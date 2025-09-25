@@ -1,4 +1,4 @@
-import type { NavigationStructure } from '../types/navigation'
+import type {NavigationStructure} from '../types/navigation'
 
 export const navigationStructure: NavigationStructure = [
   {

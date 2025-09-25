@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import {computed} from 'vue'
 
 const props = defineProps<{
   businessInfo: {
@@ -19,7 +19,7 @@ const props = defineProps<{
 const displayIntro = computed(() => {
   const introValue = props.businessInfo.intro || '-'
   if (introValue === '-') return introValue
-  
+
   // 对公司简介进行格式化处理：去掉多余空格，不换行
   return introValue
     .replace(/\s+/g, ' ')  // 合并多个空格为单个空格
@@ -100,7 +100,7 @@ const displayIntro = computed(() => {
     padding: 12px;
     font-size: 13px;
   }
-  
+
   .content-text {
     padding-left: 8px;
   }

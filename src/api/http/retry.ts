@@ -1,9 +1,9 @@
 // HTTP请求重试逻辑
-import { getHttpClient } from './core'
-import type { AxiosRequestConfig } from 'axios'
-import type { HttpError, RetryConfig } from './types'
-import { getErrorInfo, isErrorRetryable } from '../../utils/errorCodes'
-import { addBreadcrumb } from '../../utils/sentry'
+import {getHttpClient} from './core'
+import type {AxiosRequestConfig} from 'axios'
+import type {HttpError, RetryConfig} from './types'
+import {isErrorRetryable} from '../../utils/errorCodes'
+import {addBreadcrumb} from '../../utils/sentry'
 
 // 重试配置
 const retryConfig: RetryConfig = {

@@ -68,10 +68,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { Bell } from '@element-plus/icons-vue'
+import {computed} from 'vue'
+import {Bell} from '@element-plus/icons-vue'
 import ComplexTable from '../LatestTip/ComplexTable.vue'
-import type { LatestReminderData } from '@/modules/market/latestReminderParser'
+import type {LatestReminderData} from '@/modules/market/latestReminderParser'
 
 interface Props {
   data?: LatestReminderData
@@ -158,12 +158,12 @@ const formatDate = (d: any) => {
 .latest-reminder-card {
   border-radius: 16px;
   border: none;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   background: linear-gradient(145deg, #ffffff, #f8f9fa);
   position: relative;
   overflow: hidden;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .latest-reminder-card::before {
@@ -172,157 +172,133 @@ const formatDate = (d: any) => {
   top: 0;
   left: 0;
   right: 0;
-  height: 5px;
-  background: linear-gradient(90deg, #1a7f37, #0969da, #6b7280);
-  background-size: 200% 200%;
-  animation: gradientShift 3s ease infinite;
+  height: 4px;
+  background: linear-gradient(90deg, #0969da, #1a7f37, #6b7280);
   border-radius: 16px 16px 0 0;
 }
 
 .latest-reminder-card:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
   transform: translateY(-3px);
-  border-color: #dee2e6;
 }
 
 .card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24px;
-  border-bottom: 1px solid #e9ecef;
-  background: #ffffff;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e6ebf5;
+  background: linear-gradient(120deg, #f8f9ff, #f0f7ff);
 }
 
 .header-left {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
 }
 
 .icon-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
-  background: linear-gradient(135deg, #1a7f37, #0969da);
-  border-radius: 16px;
-  box-shadow: 0 6px 12px rgba(25, 118, 210, 0.25);
 }
 
 .header-icon {
-  font-size: 28px;
-  color: white;
+  font-size: 24px;
+  color: #e6a23c;
+  background: rgba(230, 162, 60, 0.1);
+  border-radius: 8px;
+  padding: 8px;
 }
 
 .header-content {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .header-title {
-  font-size: 22px;
-  font-weight: 700;
-  color: #1a1a1a;
+  font-size: 20px;
+  font-weight: 600;
+  color: #2d3d50;
   margin: 0;
-  line-height: 1.3;
   letter-spacing: 0.5px;
 }
 
 .header-subtitle {
-  font-size: 15px;
-  color: #666666;
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: 14px;
+  color: #6b7b8f;
+  font-weight: 400;
 }
 
 .header-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .importance-tag,
 .date-tag {
-  border-radius: 24px;
-  padding: 6px 16px;
-  font-weight: 600;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.08);
-  letter-spacing: 0.5px;
-  border: none;
+  height: 24px;
+  line-height: 22px;
+  border-radius: 12px;
+  font-weight: 500;
 }
 
 .card-content {
-  padding: 28px;
+  padding: 24px;
 }
 
 .reminder-section {
-  background: linear-gradient(145deg, #ffffff, #f8f9fa);
-  border: 1px solid #e9ecef;
-  border-radius: 16px;
+  border: 1px solid #e6ebf5;
+  border-radius: 12px;
   padding: 0;
-  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
-  overflow: hidden;
-  margin-bottom: 28px;
-  position: relative;
-}
-
-.reminder-section::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 4px;
-  background: linear-gradient(90deg, #0969da, #1a7f37);
-  border-radius: 2px 2px 0 0;
-}
-
-.reminder-section:last-child {
-  margin-bottom: 0;
+  transition: all 0.3s ease;
+  background: #ffffff;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 }
 
 .reminder-section:hover {
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
-  transform: translateY(-4px);
-  border-color: #dee2e6;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
 }
 
 .reminder-section .section-header {
   display: flex;
   align-items: center;
-  padding: 20px 24px;
+  padding: 16px 20px;
   font-weight: 600;
-  border-bottom: 1px solid #e9ecef;
-  background: linear-gradient(90deg, #f8f9fa, #ffffff);
+  border-bottom: 1px solid #e6ebf5;
+  background: linear-gradient(120deg, #f8faff, #f0f7ff);
 }
 
 .reminder-section .section-header-icon {
   font-size: 20px;
   margin-right: 12px;
-  color: #0969da;
+  color: #e6a23c;
+  background: rgba(230, 162, 60, 0.1);
+  border-radius: 6px;
+  padding: 6px;
 }
 
 .reminder-section .section-header-title {
   font-size: 18px;
   margin: 0;
-  color: #1a1a1a;
+  color: #2d3d50;
   flex: 1;
 }
 
 .reminder-section .section-content {
-  padding: 24px;
+  padding: 20px;
   background: #ffffff;
 }
 
 .section-content {
   padding: 0;
-  color: #495057;
-  line-height: 1.7;
-  font-size: 15px;
+  color: #606266;
+  line-height: 1.6;
+  font-size: 14px;
 }
 
 .section-content p {
@@ -334,144 +310,128 @@ const formatDate = (d: any) => {
 }
 
 .empty-state {
-  text-align: center;
-  padding: 60px 20px;
-  background: linear-gradient(135deg, #f8f9fa, #f1f3f4);
-  border-radius: 16px;
-  margin: 16px 0;
-  border: 1px solid #e9ecef;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-}
-
-.empty-state:hover {
-  transform: scale(1.01);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+  padding: 32px;
+  background: linear-gradient(120deg, #f8faff, #f0f7ff);
+  border-radius: 12px;
+  border: 1px dashed #d9e4f5;
 }
 
 .empty-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
+  text-align: center;
+  max-width: 400px;
 }
 
 .empty-graphic {
-  width: 80px;
-  height: 80px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 50%;
-  margin: 0 auto 24px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  margin-bottom: 20px;
 }
 
 .empty-icon {
-  font-size: 36px;
-  color: #0969da;
-  background: linear-gradient(135deg, #0969da, #1a7f37);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  font-size: 64px;
+  color: #c0cde0;
+  margin-bottom: 20px;
 }
 
 .empty-title {
-  color: #1a1a1a;
-  margin: 0 0 16px;
-  font-size: 24px;
-  font-weight: 800;
-  background: linear-gradient(90deg, #0969da, #1a7f37);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  margin: 0 0 12px;
+  font-size: 20px;
+  color: #4a5a70;
+  font-weight: 600;
 }
 
 .empty-description {
-  color: #666666;
   margin: 0;
   font-size: 16px;
-  max-width: 320px;
+  color: #6b7b8f;
   line-height: 1.6;
-  margin: 0 auto;
 }
 
-/* 响应式调整 */
+/* 响应式设计 */
 @media (max-width: 768px) {
+  .latest-reminder-card {
+    border-radius: 12px;
+  }
+  
+  .latest-reminder-card::before {
+    height: 3px;
+  }
+  
   .card-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
-    padding: 20px;
+    padding: 16px 20px;
+    gap: 12px;
   }
-
-  .header-right {
-    align-self: flex-end;
-  }
-
-  .header-title {
-    font-size: 20px;
-  }
-
-  .header-subtitle {
-    font-size: 14px;
-  }
-
-  .icon-wrapper {
-    width: 48px;
-    height: 48px;
-  }
-
+  
   .header-icon {
-    font-size: 24px;
+    font-size: 20px;
+    padding: 6px;
   }
-
-  .importance-tag,
-  .date-tag {
-    padding: 4px 12px;
+  
+  .header-content {
+    gap: 2px;
+  }
+  
+  .header-title {
+    font-size: 18px;
+  }
+  
+  .header-subtitle {
     font-size: 13px;
   }
-
-  .card-content {
-    padding: 20px;
+  
+  .header-right {
+    gap: 8px;
   }
-
+  
+  .importance-tag,
+  .date-tag {
+    height: 22px;
+    line-height: 20px;
+    font-size: 12px;
+  }
+  
+  .card-content {
+    padding: 16px;
+  }
+  
   .reminder-section .section-header {
     padding: 14px 16px;
   }
-
+  
+  .reminder-section .section-header-icon {
+    font-size: 18px;
+    padding: 5px;
+    margin-right: 10px;
+  }
+  
+  .reminder-section .section-header-title {
+    font-size: 16px;
+  }
+  
   .reminder-section .section-content {
-    padding: 14px 16px;
+    padding: 16px;
   }
-
-  .section-content {
-    padding: 0;
-    font-size: 14px;
-  }
-
-  .section-content p {
-    margin: 0 0 10px 0;
-  }
-
+  
   .empty-state {
-    padding: 50px 20px;
+    min-height: 250px;
+    padding: 24px;
+    border-radius: 10px;
   }
-
-  .empty-title {
-    font-size: 20px;
-  }
-
-  .empty-description {
-    font-size: 15px;
-  }
-
-  .empty-graphic {
-    width: 70px;
-    height: 70px;
-  }
-
+  
   .empty-icon {
-    font-size: 32px;
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+  
+  .empty-title {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+  
+  .empty-description {
+    font-size: 14px;
   }
 }
 </style>

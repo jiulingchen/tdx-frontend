@@ -1,6 +1,6 @@
-import { ref, onMounted } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useI18nStore } from '@/modules/user/i18n'
+import {onMounted, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useI18nStore} from '@/modules/user/i18n'
 
 // 定义统计数据接口
 interface HomeStats {

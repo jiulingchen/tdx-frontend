@@ -1,6 +1,6 @@
 import http from '../../api/http'
-import { marketCache } from '../../utils/cache'
-import { requestManager } from '../../utils/requestManager'
+import {marketCache} from '../../utils/cache'
+import {requestManager} from '../../utils/requestManager'
 
 // 根据后端Swagger文档定义的Quote模型
 export interface Quote {
@@ -84,19 +84,19 @@ export const marketApi = {
     // 使用请求管理器创建控制器
     const controllerKey = `quote:${symbol}:${market}`
     const controller = requestManager.getController(controllerKey)
-    
+
     try {
-      const res = await http.get('/api/market/quote', { 
+      const res = await http.get('/api/market/quote', {
         params: { symbol, market },
         timeout: 30000,  // 增加超时时间到30秒
         signal: controller.signal  // 添加信号
       })
-      
+
       // 验证返回数据
       if (!res.data || typeof res.data !== 'object') {
         throw new Error('Invalid response format')
       }
-      
+
       const quote: Quote = {
         symbol: res.data.symbol,
         market: res.data.market,
@@ -110,16 +110,16 @@ export const marketApi = {
         amount: Number(res.data.amount),
         timestamp: res.data.timestamp
       }
-      
+
       // 请求完成后移除控制器
       requestManager.removeController(controllerKey)
-      
+
       // 不进行缓存，每次都请求后端
       return quote
     } catch (error: any) {
       // 请求完成后移除控制器
       requestManager.removeController(controllerKey)
-      
+
       // 检查是否是取消错误，如果是则直接抛出原始错误
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED' || error?.name === 'AbortError') {
         throw error
@@ -139,7 +139,7 @@ export const marketApi = {
     const key = `bars:${symbol}:${market}:${period}:${limit}:${adjust}`
     const hit = marketCache.get<Bar[]>(key)
     if (hit) return hit
-    
+
     try {
       const res = await http.get('/api/market/bars', {
         params: {
@@ -151,7 +151,7 @@ export const marketApi = {
         },
         timeout: 30000
       })
-      
+
       const data: BarsResponse = res.data
       const bars = Array.isArray(data?.bars) ? data.bars : []
       // 缓存30秒
@@ -178,7 +178,7 @@ export const marketApi = {
     const key = `realtime-bars:${symbol}:${market}:${period}:${limit}:${adjust}`
     const hit = marketCache.get<Bar[]>(key)
     if (hit) return hit
-    
+
     try {
       const res = await http.get('/api/market/realtime-bars', {
         params: {
@@ -190,7 +190,7 @@ export const marketApi = {
         },
         timeout: 30000  // 增加超时时间到30秒
       })
-      
+
       const data: BarsResponse = res.data
       const bars = Array.isArray(data?.bars) ? data.bars : []
       // 缓存5秒（实时数据）
@@ -217,31 +217,31 @@ export const marketApi = {
     const key = `stock-list:${market || 'all'}:${limit || 'all'}`
     const hit = marketCache.get<{market: string, count: number, items: StockItem[]}>(key)
     if (hit) return hit
-    
+
     // 使用请求管理器创建控制器
     const controllerKey = `stock-list:${market || 'all'}:${limit || 'all'}`
     const controller = requestManager.getController(controllerKey)
-    
+
     try {
       const params: any = {}
       if (market) params.market = market
       if (limit) params.limit = limit
-      
-      const res = await http.get('/api/market/list', { 
+
+      const res = await http.get('/api/market/list', {
         params,
         signal: controller.signal  // 添加信号
       })
-      
+
       // 请求完成后移除控制器
       requestManager.removeController(controllerKey)
-      
+
       // 缓存5分钟
       marketCache.set(key, res.data, 300000)
       return res.data
     } catch (error: any) {
       // 请求完成后移除控制器
       requestManager.removeController(controllerKey)
-      
+
       // 检查是否是取消错误，如果是则直接抛出原始错误
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED' || error?.name === 'AbortError') {
         throw error
@@ -261,32 +261,32 @@ export const marketApi = {
     const key = `stock-list-paged:${market || 'all'}:${page}:${size}:${sortBy || 'default'}`
     const hit = marketCache.get<PaginatedResponse<StockItem>>(key)
     if (hit) return hit
-    
+
     try {
       const params: any = { page, size }
       if (market) params.market = market
       // 如果sortBy参数存在且不为空，则作为搜索关键词传递给query参数
       if (sortBy && sortBy.trim()) params.query = sortBy.trim()
-      
-      const res = await http.get('/api/market/list-paged', { 
+
+      const res = await http.get('/api/market/list-paged', {
         params,
         timeout: 30000 // 确保使用30秒超时
       })
-      
+
       // 验证响应数据
       if (!res || !res.data) {
         throw new Error('无效的API响应数据')
       }
-      
+
       const raw = res.data
-      
+
       // 初始化变量
       let items: StockItem[] = []
       let total = 0
       let currentPage = page
       let pageSize = size
       let pages = 0
-      
+
       // 处理嵌套的数据结构
       // API返回的数据结构: { data: [], total: number, page: number, size: number, pages: number }
       if (raw.data && Array.isArray(raw.data)) {
@@ -299,11 +299,11 @@ export const marketApi = {
           // 始终通过非分页API获取总数以确保一致性
           if (market) {
             try {
-              const nonPagedRes = await http.get('/api/market/list', { 
+              const nonPagedRes = await http.get('/api/market/list', {
                 params: { market },
                 timeout: 30000
               })
-              
+
               if (nonPagedRes && nonPagedRes.data && typeof nonPagedRes.data.count === 'number') {
                 total = nonPagedRes.data.count
               } else {
@@ -326,11 +326,11 @@ export const marketApi = {
         // 始终通过非分页API获取总数以确保一致性
         if (market) {
           try {
-            const nonPagedRes = await http.get('/api/market/list', { 
+            const nonPagedRes = await http.get('/api/market/list', {
               params: { market },
               timeout: 30000
             })
-            
+
             if (nonPagedRes && nonPagedRes.data && typeof nonPagedRes.data.count === 'number') {
               total = nonPagedRes.data.count
             } else {
@@ -356,11 +356,11 @@ export const marketApi = {
           // 始终通过非分页API获取总数以确保一致性
           if (market) {
             try {
-              const nonPagedRes = await http.get('/api/market/list', { 
+              const nonPagedRes = await http.get('/api/market/list', {
                 params: { market },
                 timeout: 30000
               })
-              
+
               if (nonPagedRes && nonPagedRes.data && typeof nonPagedRes.data.count === 'number') {
                 total = nonPagedRes.data.count
               } else {
@@ -383,11 +383,11 @@ export const marketApi = {
         // 始终通过非分页API获取总数以确保一致性
         if (market) {
           try {
-            const nonPagedRes = await http.get('/api/market/list', { 
+            const nonPagedRes = await http.get('/api/market/list', {
               params: { market },
               timeout: 30000
             })
-            
+
             if (nonPagedRes && nonPagedRes.data && typeof nonPagedRes.data.count === 'number') {
               total = nonPagedRes.data.count
             } else {
@@ -404,15 +404,15 @@ export const marketApi = {
         pageSize = size
         pages = Math.ceil(total / pageSize)
       }
-      
-      const result: PaginatedResponse<StockItem> = { 
-        data: items, 
-        total, 
-        page: currentPage, 
-        size: pageSize, 
-        pages 
+
+      const result: PaginatedResponse<StockItem> = {
+        data: items,
+        total,
+        page: currentPage,
+        size: pageSize,
+        pages
       }
-      
+
       // 缓存5分钟
       marketCache.set(key, result, 300000)
       return result
@@ -436,24 +436,24 @@ export const marketApi = {
     if (!query.trim()) {
       return []
     }
-    
+
     const key = `stock-search:${query}:${market || 'all'}`
     const hit = marketCache.get<StockItem[]>(key)
     if (hit) return hit
-    
+
     try {
       const params: any = { query }
       if (market) params.market = market
-      
-      const res = await http.get('/api/toolbox/symbol-search', { 
+
+      const res = await http.get('/api/toolbox/symbol-search', {
         params,
         timeout: 30000
       })
-      
+
       // 处理返回的数据
       let items: StockItem[] = []
       const raw = res.data
-      
+
       // 根据实际API返回的数据结构处理
       if (Array.isArray(raw)) {
         items = raw
@@ -464,7 +464,7 @@ export const marketApi = {
       } else {
         items = []
       }
-      
+
       // 缓存2分钟
       marketCache.set(key, items, 120000)
       return items
@@ -490,7 +490,7 @@ export const marketApi = {
     const key = `time-sharing:${symbol}:${market}`
     const hit = marketCache.get<any[]>(key)
     if (hit) return hit
-    
+
     try {
       const res = await http.get('/api/market/time-sharing', {
         params: {
@@ -499,7 +499,7 @@ export const marketApi = {
         },
         timeout: 30000  // 增加超时时间到30秒
       })
-      
+
       const data = Array.isArray(res.data) ? res.data : []
       // 缓存1分钟（分时数据）
       marketCache.set(key, data, 60000)
@@ -525,18 +525,18 @@ export const marketApi = {
     const key = `multi-market-ohlcv:${symbol}:${limit}`
     const hit = marketCache.get<any>(key)
     if (hit) return hit
-    
+
     try {
-      const res = await http.get('/api/multi-market/ohlcv', { 
-        params: { symbol, limit } 
+      const res = await http.get('/api/multi-market/ohlcv', {
+        params: { symbol, limit }
       })
-      
+
       // 转换后端数据格式为前端期望的格式
       const backendData = res.data
       if (backendData && backendData.success && backendData.data) {
         const { data } = backendData
         const bars: OhlcvBar[] = []
-        
+
         // 将后端的数据数组转换为bars格式
         const length = data.close?.length || 0
         for (let i = 0; i < length; i++) {
@@ -549,7 +549,7 @@ export const marketApi = {
             volume: data.volume?.[i] || 0
           })
         }
-        
+
         const transformedData = {
           success: true,
           market: backendData.market,
@@ -557,12 +557,12 @@ export const marketApi = {
           bars: bars,
           data: backendData.data // 保留原始数据
         }
-        
+
         // 缓存5分钟
         marketCache.set(key, transformedData, 300000)
         return transformedData
       }
-      
+
       // 如果数据格式不符合预期，返回原始数据
       marketCache.set(key, res.data, 300000)
       return res.data
@@ -605,7 +605,7 @@ export const marketApi = {
     const key = `company-profile:${symbol}:${market}`
     const hit = marketCache.get<any>(key)
     if (hit) return hit
-    
+
     try {
       const res = await http.get('/api/market/company-profile', {
         params: {
@@ -614,7 +614,7 @@ export const marketApi = {
         },
         timeout: 30000
       })
-      
+
       // 缓存1小时（公司信息变化不频繁）
       marketCache.set(key, res.data, 3600000)
       return res.data
@@ -639,7 +639,7 @@ export const marketApi = {
     const key = `latest-tips:${symbol}:${market}`
     const hit = marketCache.get<any[]>(key)
     if (hit) return hit
-    
+
     try {
       const res = await http.get('/api/market/latest-tips', {
         params: {
@@ -648,7 +648,7 @@ export const marketApi = {
         },
         timeout: 30000
       })
-      
+
       const data = Array.isArray(res.data) ? res.data : []
       // 缓存5分钟
       marketCache.set(key, data, 300000)
@@ -676,17 +676,17 @@ export const marketApi = {
         params: { market: 'SZ' },
         timeout: 30000
       });
-      
+
       // 获取沪市股票数量
       const shResponse = await http.get('/api/market/list', {
         params: { market: 'SH' },
         timeout: 30000
       });
-      
+
       // 从响应中提取股票数量
       const szCount = szResponse.data?.count || 0;
       const shCount = shResponse.data?.count || 0;
-      
+
       // 这里我们简单地返回股票数量，实际的总成交量和总成交额需要其他API支持
       // 目前先返回0，后续可以根据实际需求调整
       return {

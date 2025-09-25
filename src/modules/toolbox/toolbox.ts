@@ -1,5 +1,5 @@
-import { defineStore } from 'pinia'
-import { toolboxApi } from './toolboxApi'
+import {defineStore} from 'pinia'
+import {toolboxApi} from './toolboxApi'
 
 export interface ToolboxState {
   health: any

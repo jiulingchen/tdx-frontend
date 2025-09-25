@@ -1,5 +1,5 @@
 // 基本信息解析器
-import type { BasicInfo } from './companyProfile'
+import type {BasicInfo} from './companyProfile'
 
 const EMPTY_BASIC: BasicInfo = {
   companyName: '',

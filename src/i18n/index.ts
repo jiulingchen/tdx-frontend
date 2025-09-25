@@ -1,4 +1,4 @@
-import { createI18n } from 'vue-i18n'
+import {createI18n} from 'vue-i18n'
 // 预加载通用导航与模块文案（静态导入，避免首屏缺词）
 import zhNav from './locales/zh-CN/nav.json'
 import enNav from './locales/en-US/nav.json'

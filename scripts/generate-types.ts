@@ -1,8 +1,8 @@
 #!/usr/bin/env tsx
 
-import { fileURLToPath } from 'url'
-import { dirname, join } from 'path'
-import { writeFileSync, mkdirSync } from 'fs'
+import {fileURLToPath} from 'url'
+import {dirname, join} from 'path'
+import {mkdirSync, writeFileSync} from 'fs'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)

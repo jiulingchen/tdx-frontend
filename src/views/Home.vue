@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { useHome } from '@/modules/user/composables/homeComposable'
+import {useHome} from '@/modules/user/composables/homeComposable'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 
 // 使用组合式函数
@@ -247,23 +247,23 @@ const { t, stats } = useHome()
   .home {
     padding: 20px;
   }
-  
+
   .welcome-section h1 {
     font-size: 2rem;
   }
-  
+
   .welcome-section p {
     font-size: 1rem;
   }
-  
+
   .stat-value {
     font-size: 1.8rem;
   }
-  
+
   .action-buttons {
     gap: 12px;
   }
-  
+
   .action-buttons .el-button {
     padding: 10px 20px;
     font-size: 14px;
@@ -274,44 +274,44 @@ const { t, stats } = useHome()
   .home {
     padding: 16px;
   }
-  
+
   .welcome-section {
     padding: 16px;
   }
-  
+
   .welcome-section h1 {
     font-size: 1.8rem;
   }
-  
+
   .stats-grid {
     gap: 16px;
   }
-  
+
   .stat-card {
     padding: 20px;
   }
-  
+
   .stat-value {
     font-size: 1.6rem;
   }
-  
+
   .quick-actions {
     padding: 20px;
   }
-  
+
   .action-buttons {
     gap: 10px;
   }
-  
+
   .action-buttons .el-button {
     padding: 8px 16px;
     font-size: 13px;
   }
-  
+
   .language-switcher-section {
     padding: 24px;
   }
-  
+
   .language-switcher-section h3 {
     font-size: 1.3rem;
   }

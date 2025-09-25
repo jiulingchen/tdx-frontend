@@ -12,12 +12,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { 
-  TrendCharts, 
-  DataAnalysis, 
-  Money 
-} from '@element-plus/icons-vue'
+import {computed} from 'vue'
+import {DataAnalysis, Money, TrendCharts} from '@element-plus/icons-vue'
 
 const props = defineProps<{
   type: 'sz' | 'sh' | 'volume' | 'amount'
@@ -142,17 +138,17 @@ const itemClass = computed(() => {
   .overview-item {
     padding: 24px;
   }
-  
+
   .item-icon {
     width: 54px;
     height: 54px;
     font-size: 24px;
   }
-  
+
   .item-value {
     font-size: 28px;
   }
-  
+
   .item-title {
     font-size: 14px;
   }
@@ -163,21 +159,21 @@ const itemClass = computed(() => {
     padding: 20px;
     gap: 16px;
   }
-  
+
   .item-icon {
     width: 48px;
     height: 48px;
     font-size: 22px;
   }
-  
+
   .item-value {
     font-size: 24px;
   }
-  
+
   .item-title {
     font-size: 13px;
   }
-  
+
   .item-desc {
     font-size: 12px;
   }

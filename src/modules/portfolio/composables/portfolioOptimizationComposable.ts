@@ -1,4 +1,4 @@
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import {onBeforeUnmount, onMounted, ref} from 'vue'
 import * as echarts from 'echarts'
 
 interface Weight { symbol: string; w: number }

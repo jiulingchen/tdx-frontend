@@ -105,16 +105,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-const activeTab = ref('overview')
-import { useCompanyProfileStore } from '../modules/market/companyProfileStore'
-import { parseCompanyProfileContent, type ParsedProfile } from '../modules/market'
+import {ref} from 'vue'
 
-// 使用命名导入方式导入defaultProps和useCompanyProfile
-import { defaultProps, useCompanyProfile } from './CompanyProfile.ts'
 // 使用类型导入方式导入Props
-import type { Props } from './CompanyProfile.ts'
+import type {Props} from './CompanyProfile.ts'
+// 使用命名导入方式导入defaultProps和useCompanyProfile
+import {defaultProps, useCompanyProfile} from './CompanyProfile.ts'
 import '@/assets/styles/components/CompanyProfile.css'
+
+const activeTab = ref('overview')
 
 const props = withDefaults(defineProps<Props>(), defaultProps)
 
