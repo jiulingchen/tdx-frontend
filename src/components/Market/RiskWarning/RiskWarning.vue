@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRiskWarning } from '../scripts/RiskWarning'
-import { Warning, List, TrendCharts, DataAnalysis, Bell } from '@element-plus/icons-vue'
+import { Warning, List, TrendCharts, Bell } from '@element-plus/icons-vue'
 
 interface RiskWarningProps {
   data?: object | null
@@ -25,7 +25,6 @@ const {
   riskCategories,
   riskIndicators,
   indicatorHeaders,
-  riskSummary,
   riskReminders,
   hasAnyData,
 
@@ -39,8 +38,7 @@ const {
   getReminderType,
   isNumeric,
   classifyNumeric,
-  getRiskCellClass,
-  getValueClass
+  getRiskCellClass
 } = useRiskWarning(props)
 </script>
 
@@ -132,22 +130,6 @@ const {
                     </tr>
                   </tbody>
                 </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- 风险摘要信息 -->
-          <div class="risk-section" v-if="riskSummary && riskSummary.length > 0">
-            <div class="section-header">
-              <el-icon class="section-icon"><DataAnalysis /></el-icon>
-              <h4 class="section-title">风险摘要</h4>
-            </div>
-            <div class="section-content">
-              <div class="summary-grid">
-                <div v-for="(item, i) in riskSummary" :key="i" class="summary-item">
-                  <span class="summary-label">{{ item.label }}</span>
-                  <span class="summary-value" :class="getValueClass(item.value, item.type)">{{ item.value }}</span>
-                </div>
               </div>
             </div>
           </div>
