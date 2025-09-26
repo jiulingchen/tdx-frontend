@@ -47,9 +47,9 @@
 
 <script setup lang="ts">
 // 使用类型导入方式导入Props
-import type {Props} from '../../components/CompanyProfile'
+import type {Props} from '@/modules/market/CompanyProfile'
 // 使用命名导入方式导入defaultProps和useCompanyProfile
-import {defaultProps, useCompanyProfile} from '../../components/CompanyProfile'
+import {defaultProps, useCompanyProfile} from '@/modules/market/CompanyProfile'
 import '@/assets/styles/market/CompanyProfileSection.css'
 import BasicInfo from './CompanyProfileSection/BasicInfo.vue'
 import BusinessInfo from './CompanyProfileSection/BusinessInfo.vue'

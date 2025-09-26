@@ -136,7 +136,7 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue'
 import {Connection, Document, OfficeBuilding, TrendCharts} from '@element-plus/icons-vue'
-import {parseCompanyProfileContent, type ParsedProfile} from '../modules/market'
+import {parseCompanyProfileContent, type ParsedProfile} from '@/modules/market'
 
 interface Props {
   content?: string

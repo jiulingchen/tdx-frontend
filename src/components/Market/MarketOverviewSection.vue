@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import {useMarketOverviewSection} from '../../modules/market/MarketOverviewSection'
+import {useMarketOverviewSection} from '@/modules/market/MarketOverviewSection'
 import '@/assets/styles/market/MarketOverviewSection.css'
 import {DataBoard} from '@element-plus/icons-vue'
 import OverviewItem from './MarketOverviewSection/OverviewItem.vue'

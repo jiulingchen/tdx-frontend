@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {defineEmits, defineProps} from 'vue'
-import {useDynamicParamsForm} from './DynamicParamsForm.ts'
+import {useDynamicParamsForm} from '@/modules/ui/DynamicParamsForm'
 import '@/assets/styles/components/DynamicParamsForm.css'
 
 interface FieldSchema {

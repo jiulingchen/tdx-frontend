@@ -1,6 +1,6 @@
 import {computed, ref} from 'vue'
 import {marketApi} from './market'
-import {useCompanyProfile} from '../../components/CompanyProfile'
+import {useCompanyProfile} from '@/modules/market/CompanyProfile'
 import {smartParseLatestReminder} from './latestReminderParser'
 
 export interface LatestTipsProps {

@@ -23,9 +23,9 @@
 
 <script setup lang="ts">
 // 使用类型导入方式导入Props和Emits
-import type {Emits, Props} from './StockSelect.ts'
+import type {Emits, Props} from '@/modules/market/StockSelect'
 // 使用命名导入方式导入defaultProps和useStockSelect
-import {defaultProps, useStockSelect} from './StockSelect.ts'
+import {defaultProps, useStockSelect} from '@/modules/market/StockSelect'
 import '@/assets/styles/components/StockSelect.css'
 
 const props = withDefaults(defineProps<Props>(), defaultProps)

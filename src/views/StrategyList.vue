@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {useStrategyList} from './StrategyList.ts'
+import {useStrategyList} from '@/modules/strategy/composables/strategyListComposable'
 import '@/assets/styles/views/StrategyList.css'
 import type {StrategyInfo} from '../modules/strategy/strategy'
 

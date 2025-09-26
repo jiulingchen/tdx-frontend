@@ -186,7 +186,7 @@
 <script setup lang="ts">
 import {computed} from 'vue'
 import {Calendar, Money, OfficeBuilding, TrendCharts, User, Wallet} from '@element-plus/icons-vue'
-import type {IpoInfo} from '../../../modules/market/companyProfile'
+import type {IpoInfo} from '@/modules/market/companyProfile'
 
 const props = defineProps<{
   ipoInfo: IpoInfo

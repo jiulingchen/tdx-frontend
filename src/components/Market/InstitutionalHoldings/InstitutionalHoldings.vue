@@ -118,7 +118,7 @@
 </template>
 
 <script setup lang="ts">
-import {useInstitutionalHoldings} from '../scripts/InstitutionalHoldings'
+import {useInstitutionalHoldings} from '@/modules/market/InstitutionalHoldings'
 import {DataAnalysis, OfficeBuilding, TrendCharts} from '@element-plus/icons-vue'
 
 const props = withDefaults(defineProps<{

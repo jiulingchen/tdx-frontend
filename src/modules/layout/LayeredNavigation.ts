@@ -11,6 +11,7 @@ export function useLayeredNavigation() {
 
   const expandedLayers = ref<string[]>([])
 
+  // 默认展开第一层
   onMounted(() => {
     if (navigationStructure.length > 0) {
       expandedLayers.value = [navigationStructure[0].key]
@@ -28,28 +29,39 @@ export function useLayeredNavigation() {
 
   const getItemIcon = (key: string): string => {
     const iconMap: Record<string, string> = {
+      // 数据服务层
       market: '📊',
       cb: '📈',
       etf: '📊',
       toolbox: '🔧',
       model: '🔬',
       system: '⚙️',
+
+      // 因子计算层
       factor_database: '🗃️',
       factor_quality: '📊',
       factor_risk: '⚠️',
       performance: '📈',
+
+      // 智能分析层
       ml_discovery: '🤖',
       factor_selection: '🎯',
       adaptive_model: '🔄',
       intelligent_discovery: '🧠',
+
+      // 策略执行层
       strategy: '📋',
       factor_signal: '📡',
       factor_portfolio_strategy: '💼',
       multi_factor_optimizer: '⚡',
+
+      // 风险管理层
       factor_correlation: '🔗',
       performance_attribution: '📊',
       factor_risk_parity: '⚖️',
       cross_market_arbitrage: '💱',
+
+      // 系统支撑层
       gpu_accelerator: '🚀',
       streaming: '💫',
       multi_market: '🌍',

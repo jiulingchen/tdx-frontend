@@ -22,7 +22,7 @@
 </template>
 
 <script setup lang="ts">
-import {useLanguageSwitcher} from './LanguageSwitcher.ts'
+import {useLanguageSwitcher} from '@/modules/user/LanguageSwitcher'
 import {ArrowDown, Check, Setting} from '@element-plus/icons-vue'
 
 // 使用组合式函数

@@ -259,7 +259,7 @@ import ReportSummary from "./FinancialAnalysis/ReportSummary.vue"
 import SubjectChanges from "./FinancialAnalysis/SubjectChanges.vue"
 import RingAnalysis from "./FinancialAnalysis/RingAnalysis.vue"
 import { useLatestTipsStore } from '@/modules/market/latestTipsStore'
-import { useCompanyProfile } from '../CompanyProfile'
+import { useCompanyProfile } from '@/modules/market/CompanyProfile'
 import { parseRiskWarning } from '@/modules/market/riskWarningParser'
 import { fetchFinancialData, type ParsedFinancialContent } from "@/services/financialService"
 

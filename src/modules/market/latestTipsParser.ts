@@ -6,9 +6,9 @@
 import {parseLatestReminder} from './latestReminderParser'
 import {parseLatestReminderText} from './latestReminderTextParser'
 import {parseInstitutionalHoldings as parseInstitutionalHoldingsData} from './institutionalHoldingsParser'
-import type {InstitutionalHoldingsData} from '../../components/Market/InstitutionalHoldings/InstitutionalHoldings.vue'
-import type {ConceptSectorsData} from '../../components/Market/ConceptSectors/ConceptSectors.vue'
-import type {RiskWarningData} from '../../components/Market/RiskWarning/RiskWarning.vue'
+import type {InstitutionalHoldingsData} from './institutionalHoldingsParser'
+import type {ConceptSectorsData} from './conceptSectorsTableParser'
+import type {RiskWarningData} from './riskWarningParser'
 
 // 定义LatestReminderData类型
 interface LatestReminderData {

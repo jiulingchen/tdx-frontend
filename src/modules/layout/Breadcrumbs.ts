@@ -1,6 +1,6 @@
 import {computed} from 'vue'
 import {type RouteLocationMatched, useRoute} from 'vue-router'
-import {useI18nStore} from '@/stores'
+import {useI18nStore} from '@/modules/user/i18n'
 
 export function useBreadcrumbs() {
   const route = useRoute()

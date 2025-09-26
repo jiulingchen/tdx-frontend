@@ -1,8 +1,9 @@
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
-import {useQuoteStore} from '@/modules/market/quoteStore'
-import type {Quote} from '@/modules/market'
-import {useStockListStore} from '@/modules/market'
+import {useQuoteStore} from './quoteStore'
+import type {Quote} from './market'
+import {useStockListStore} from './stockListStore'
 
+// 定义Props接口
 interface RealTimeQuoteCardProps {
   symbol?: string
   market?: 'SH' | 'SZ'
@@ -10,6 +11,7 @@ interface RealTimeQuoteCardProps {
   showRefreshControls?: boolean
 }
 
+// 定义默认props
 const defaultProps = {
   symbol: '',
   market: 'SZ',
@@ -17,10 +19,12 @@ const defaultProps = {
   showRefreshControls: true
 }
 
+// 定义组合式函数
 const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
   const marketStore = useQuoteStore()
   const stockListStore = useStockListStore()
 
+  // 响应式状态
   const loading = ref(false)
   const error = ref<string | null>(null)
   const autoRefresh = ref(true)
@@ -29,6 +33,7 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
   const previousPrice = ref<number | null>(null)
   const priceAnimationClass = ref('')
 
+  // 计算属性
   const quote = computed<Quote | undefined>(() => {
     if (!props.symbol) return undefined
     return marketStore.getQuote(props.symbol) ?? undefined
@@ -40,29 +45,35 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
     return change > 0 ? 'positive' : change < 0 ? 'negative' : 'neutral'
   })
 
+  // 方法
   const fetchStockName = async () => {
     try {
       if (quote.value?.name) {
         stockName.value = quote.value.name
         return
       }
-      const stockList = Array.isArray([]) ? [] : []
-      const stock = stockList.find((item: any) => item?.symbol === props.symbol)
+
+      // 确保stockListStore.stockList是数组
+      const stockList = Array.isArray(stockListStore.stockList) ? stockListStore.stockList : []
+      const stock = stockList.find(item => item?.symbol === props.symbol)
       if (stock) {
-        stockName.value = (stock as any)?.name
+        stockName.value = stock.name
       } else {
+        // 如果本地没有找到，尝试从API获取
         const result = await stockListStore.fetchStockList(props.market)
         const updatedStockList = Array.isArray(result.items) ? result.items : []
-        const updatedStock = updatedStockList.find((item: any) => item?.symbol === props.symbol)
+        const updatedStock = updatedStockList.find(item => item?.symbol === props.symbol)
         if (updatedStock) {
           stockName.value = updatedStock.name
         }
       }
     } catch (err) {
+      // 静默处理获取股票名称失败的情况
     }
   }
 
   const fetchQuote = async () => {
+    // 如果没有symbol，不执行请求
     if (!props.symbol || props.symbol.trim() === '') {
       return
     }
@@ -72,6 +83,7 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
       error.value = null
       await marketStore.fetchQuote(props.symbol, props.market)
     } catch (err: any) {
+      // 检查是否是取消错误，如果是则不显示错误信息
       if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
         return
       }
@@ -94,8 +106,9 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
   }
 
   const startAutoRefresh = () => {
-    stopAutoRefresh()
+    stopAutoRefresh() // 先清除已有的定时器
     refreshTimer.value = setInterval(() => {
+      // 保存当前价格用于动画
       if (quote.value) {
         previousPrice.value = quote.value.last
       }
@@ -148,15 +161,20 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
     return new Date(timestamp).toLocaleString('zh-CN')
   }
 
+  // 监听价格变化，触发动画
   watch(() => quote.value?.last, (newPrice, oldPrice) => {
     if (newPrice !== undefined && oldPrice !== undefined && newPrice !== oldPrice) {
+      // 清除之前的动画类
       priceAnimationClass.value = ''
+
+      // 触发重新渲染以应用动画
       setTimeout(() => {
         priceAnimationClass.value = newPrice > oldPrice ? 'price-up' : 'price-down'
       }, 0)
     }
   })
 
+  // 生命周期
   onMounted(() => {
     if (props.symbol) {
       fetchStockName()
@@ -171,6 +189,7 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
     stopAutoRefresh()
   })
 
+  // 监听器
   watch(() => props.symbol, (newSymbol, oldSymbol) => {
     if (newSymbol !== oldSymbol) {
       fetchStockName()
@@ -203,9 +222,11 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
   }
 }
 
+// 默认导出组合式函数和默认props
 export default {
   useRealTimeQuoteCard,
   defaultProps
 }
 
+// 同时导出Props接口供需要的地方使用
 export type { RealTimeQuoteCardProps }

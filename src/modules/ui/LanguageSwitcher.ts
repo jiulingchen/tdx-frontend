@@ -1,6 +1,6 @@
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {useI18nStore} from '../modules/user/i18n'
+import {useI18nStore} from '@/modules/user/i18n'
 
 export function useLanguageSwitcher() {
   const { t } = useI18n()

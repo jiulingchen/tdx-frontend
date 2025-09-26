@@ -90,9 +90,9 @@
 
 <script setup lang="ts">
 // 直接导入Refresh图标组件
-import type {RealTimeQuoteCardProps} from './RealTimeQuoteCard.ts'
+import type {RealTimeQuoteCardProps} from '@/modules/market/RealTimeQuoteCard'
 // 使用默认导入方式导入模块
-import realTimeQuoteCardModule from './RealTimeQuoteCard.ts'
+import realTimeQuoteCardModule from '@/modules/market/RealTimeQuoteCard'
 import '@/assets/styles/components/RealTimeQuoteCard.css'
 
 // 从默认导出的模块中解构出需要的函数

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {useRiskWarning} from '../scripts/RiskWarning'
+import {useRiskWarning} from '@/modules/market/RiskWarning'
 import {List, TrendCharts, Warning} from '@element-plus/icons-vue'
 
 interface RiskWarningProps {

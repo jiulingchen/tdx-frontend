@@ -57,7 +57,7 @@
 
 <script setup lang="ts">
 import {ref} from 'vue'
-import {usePriceMonitorSection} from '../../modules/market/PriceMonitorSection'
+import {usePriceMonitorSection} from '@/modules/market/PriceMonitorSection'
 import StockSelect from '../StockSelect.vue'
 import '@/assets/styles/market/PriceMonitorSection.css'
 import {Monitor} from '@element-plus/icons-vue'

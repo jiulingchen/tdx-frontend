@@ -175,7 +175,7 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue'
 import {OfficeBuilding, Refresh, Search} from '@element-plus/icons-vue'
-import type {RelatedCompany} from '../../../modules/market/companyProfile'
+import type {RelatedCompany} from '@/modules/market/companyProfile'
 
 interface Props {
   companies?: RelatedCompany[]

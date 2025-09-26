@@ -99,8 +99,8 @@
 
 <script setup lang="ts">
 import {Delete, Refresh} from '@element-plus/icons-vue'
-import type {MonitorItemCardProps} from '../../modules/market/MonitorItemCard'
-import {useMonitorItemCard} from '../../modules/market/MonitorItemCard'
+import type {MonitorItemCardProps} from '@/modules/market/MonitorItemCard'
+import {useMonitorItemCard} from '@/modules/market/MonitorItemCard'
 import '@/assets/styles/market/MonitorItemCard.css'
 
 interface Emit {

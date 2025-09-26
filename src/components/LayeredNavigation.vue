@@ -55,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import {useLayeredNavigation} from './LayeredNavigation.ts'
+import {useLayeredNavigation} from '@/modules/layout/LayeredNavigation'
 import '@/assets/styles/components/LayeredNavigation.css'
 
 // 使用组合式函数

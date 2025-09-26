@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import {useStockListSection} from '../../modules/market/StockListSection'
+import {useStockListSection} from '@/modules/market/StockListSection'
 import '@/assets/styles/market/StockListSection.css'
 import {DataBoard} from '@element-plus/icons-vue'
 import MarketSelector from './StockListSection/MarketSelector.vue'

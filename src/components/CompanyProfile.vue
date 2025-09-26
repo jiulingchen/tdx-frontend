@@ -108,9 +108,9 @@
 import {ref} from 'vue'
 
 // 使用类型导入方式导入Props
-import type {Props} from './CompanyProfile.ts'
+import type {Props} from '@/modules/market/CompanyProfile'
 // 使用命名导入方式导入defaultProps和useCompanyProfile
-import {defaultProps, useCompanyProfile} from './CompanyProfile.ts'
+import {defaultProps, useCompanyProfile} from '@/modules/market/CompanyProfile'
 import '@/assets/styles/components/CompanyProfile.css'
 
 const activeTab = ref('overview')

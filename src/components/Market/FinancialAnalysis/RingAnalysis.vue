@@ -10,8 +10,8 @@
 
     <div class="analysis-content">
       <el-skeleton v-if="loading" :rows="3" animated />
-      <div v-else-if="analysis && analysis.length > 0" class="analysis-list">
-        <div v-for="(item, index) in analysis" :key="index" class="analysis-item">
+      <div v-else-if="analysis && analysis.items && analysis.items.length > 0" class="analysis-list">
+        <div v-for="(item, index) in analysis.items" :key="index" class="analysis-item">
           <div class="analysis-header-item">
             <el-icon class="analysis-icon"><DataAnalysis /></el-icon>
             <span class="analysis-title">{{ item.title }}</span>
@@ -36,11 +36,11 @@
 
 <script setup lang="ts">
 import { TrendCharts, DataAnalysis } from '@element-plus/icons-vue'
-import type { RingAnalysis } from '@/utils/financialDataParser'
+import type { RingAnalysisData } from '@/utils/financialDataParser'
 
 const props = defineProps<{
   loading?: boolean
-  analysis?: RingAnalysis[]
+  analysis?: RingAnalysisData
 }>()
 
 const getAnalysisType = (type: string) => {

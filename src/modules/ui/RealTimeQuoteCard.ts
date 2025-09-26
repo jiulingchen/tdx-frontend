@@ -1,7 +1,7 @@
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
-import {useQuoteStore} from '../modules/market/quoteStore'
-import type {Quote} from '../modules/market'
-import {useStockListStore} from '../modules/market'
+import {useQuoteStore} from '@/modules/market/quoteStore'
+import type {Quote} from '@/modules/market/stockListStore'
+import {useStockListStore} from '@/modules/market/stockListStore'
 
 // 定义Props接口
 interface RealTimeQuoteCardProps {

@@ -67,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import {useFactors} from './Factors.ts'
+import {useFactors} from '@/modules/factor/composables/factorsComposable'
 import '@/assets/styles/views/Factors.css'
 import DynamicParamsForm from '../components/DynamicParamsForm.vue'
 

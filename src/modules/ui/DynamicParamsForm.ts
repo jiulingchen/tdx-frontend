@@ -9,6 +9,7 @@ interface FieldSchema {
   enum?: any[]
 }
 
+// 更新 emit 函数的类型定义，使其兼容 Vue 的 emit 类型
 export function useDynamicParamsForm(
   props: { params?: Record<string, FieldSchema>; modelValue?: Record<string, any> },
   emit: (event: 'update:modelValue' | 'submit' | 'change', ...args: any[]) => void
@@ -18,6 +19,7 @@ export function useDynamicParamsForm(
   const formState = reactive<Record<string, any>>({})
   const errors = reactive<Record<string, string>>({})
 
+  // initialize defaults
   const initFromProps = () => {
     const next: Record<string, any> = {}
     for (const [key, field] of fields.value) {
@@ -38,6 +40,7 @@ export function useDynamicParamsForm(
     emit('update:modelValue', { ...toRaw(formState) })
   }
 
+  // 监听表单状态变化并触发 change 事件
   watch(
     () => formState,
     (newVal) => {
