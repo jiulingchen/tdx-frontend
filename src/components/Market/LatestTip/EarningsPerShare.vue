@@ -28,7 +28,25 @@
   </div>
 </template>
 
-<script src="./EarningsPerShare/index.js"></script>
+<script setup lang="ts">
+import { useEarningsPerShare } from '@/modules/market/earningsPerShare'
+
+const props = defineProps<{
+  data: {
+    title?: string
+    headers: string[]
+    rows: any[]
+  }
+}>()
+
+const {
+  isNumeric,
+  classifyNumeric,
+  formatCell,
+  onRowClick
+} = useEarningsPerShare(props)
+</script>
+
 <style scoped>
 .latest-tip-section {
   border-radius: 16px;
@@ -202,3 +220,4 @@
     font-size: 13px;
   }
 }
+</style>

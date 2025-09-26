@@ -7,6 +7,7 @@
 
 <script setup lang="ts">
 import {Refresh} from '@element-plus/icons-vue'
+import { useRefreshAllButton } from '@/modules/market/PriceMonitorSection/refreshAllButton'
 
 const props = withDefaults(defineProps<{
   loading?: boolean
@@ -20,7 +21,5 @@ const emit = defineEmits<{
   (e: 'click'): void
 }>()
 
-const onClick = () => {
-  emit('click')
-}
+const { onClick } = useRefreshAllButton(props, emit)
 </script>

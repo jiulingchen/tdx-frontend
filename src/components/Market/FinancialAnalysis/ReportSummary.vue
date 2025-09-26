@@ -1,10 +1,12 @@
 <template>
   <div class="report-summary-container">
     <div class="summary-header">
-      <div class="header-content">
+      <div class="header-left">
         <el-icon class="header-icon"><Document /></el-icon>
-        <h3 class="header-title">报表摘要</h3>
-        <span class="header-subtitle">Report Summary</span>
+        <div class="header-content">
+          <h3 class="header-title">报表摘要</h3>
+          <span class="header-subtitle">Report Summary</span>
+        </div>
       </div>
     </div>
 
@@ -266,6 +268,7 @@
 
 <script setup lang="ts">
 import { Document, Calendar, ScaleToOriginal, TrendCharts, Money, Clock } from '@element-plus/icons-vue'
+import { useReportSummary } from '@/modules/market/reportSummary'
 import type { ReportSummary } from '@/utils/financialDataParser'
 
 const props = defineProps<{
@@ -273,161 +276,99 @@ const props = defineProps<{
   summary?: ReportSummary
 }>()
 
-// 判断是否为年度数据（12月31日）
-const isAnnualDate = (date: string): boolean => {
-  return date.includes('-12-31')
-}
-
-// 判断是否为季度数据（非12月31日）
-const isQuarterlyDate = (date: string): boolean => {
-  return !date.includes('-12-31')
-}
-
-// 获取年度数据
-const getAnnualData = (data: any[]) => {
-  if (!data || data.length === 0) return []
-  
-  return data.map(item => {
-    const annualValues: Record<string, any> = {}
-    Object.keys(item.values).forEach(date => {
-      if (isAnnualDate(date)) {
-        annualValues[date] = item.values[date]
-      }
-    })
-    return {
-      ...item,
-      values: annualValues
-    }
-  }).filter(item => Object.keys(item.values).length > 0)
-}
-
-// 获取季度数据
-const getQuarterlyData = (data: any[]) => {
-  if (!data || data.length === 0) return []
-  
-  return data.map(item => {
-    const quarterlyValues: Record<string, any> = {}
-    Object.keys(item.values).forEach(date => {
-      if (isQuarterlyDate(date)) {
-        quarterlyValues[date] = item.values[date]
-      }
-    })
-    return {
-      ...item,
-      values: quarterlyValues
-    }
-  }).filter(item => Object.keys(item.values).length > 0)
-}
-
-// 获取年度日期列
-const getAnnualDates = (data: any[]) => {
-  if (!data || data.length === 0) return []
-  
-  const allDates = new Set<string>()
-  data.forEach(item => {
-    Object.keys(item.values).forEach(date => {
-      if (isAnnualDate(date)) {
-        allDates.add(date)
-      }
-    })
-  })
-  return Array.from(allDates).sort((a, b) => b.localeCompare(a))
-}
-
-// 获取季度日期列
-const getQuarterlyDates = (data: any[]) => {
-  if (!data || data.length === 0) return []
-  
-  const allDates = new Set<string>()
-  data.forEach(item => {
-    Object.keys(item.values).forEach(date => {
-      if (isQuarterlyDate(date)) {
-        allDates.add(date)
-      }
-    })
-  })
-  return Array.from(allDates).sort((a, b) => b.localeCompare(a))
-}
-
-// 格式化日期显示
-const formatDateDisplay = (date: string) => {
-  const parts = date.split('-')
-  const year = parts[0]
-  const month = parseInt(parts[1], 10)
-  const day = parseInt(parts[2], 10)
-  return `${year}/${month}/${day}`
-}
-
-// 获取季度
-const getDateQuarter = (date: string) => {
-  const parts = date.split('-')
-  const month = parseInt(parts[1], 10)
-  if (month <= 3) return 'Q1'
-  if (month <= 6) return 'Q2'
-  if (month <= 9) return 'Q3'
-  return 'Q4'
-}
-
-// 获取数值样式类
-const getValueClass = (value: number | string) => {
-  const numValue = typeof value === 'number' ? value : parseFloat(value as string)
-  if (numValue > 0) return 'positive'
-  if (numValue < 0) return 'negative'
-  return 'neutral'
-}
-
-// 格式化数值
-const formatNumber = (value: number | string): string => {
-  if (typeof value === 'number') {
-    if (value === 0) return '0'
-    if (Math.abs(value) >= 100000000) {
-      return (value / 100000000).toFixed(2)
-    } else if (Math.abs(value) >= 10000) {
-      return (value / 10000).toFixed(2)
-    } else if (value % 1 !== 0) {
-      return value.toFixed(2)
-    }
-    return value.toString()
-  }
-  return value
-}
+const {
+  isAnnualDate,
+  isQuarterlyDate,
+  getAnnualData,
+  getQuarterlyData,
+  getAnnualDates,
+  getQuarterlyDates,
+  formatDateDisplay,
+  getDateQuarter,
+  getValueClass,
+  formatNumber
+} = useReportSummary(props)
 </script>
 
 <style scoped>
 .report-summary-container {
   background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e4e7ed;
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
+  position: relative;
   overflow: hidden;
   margin-bottom: 20px;
 }
 
+.report-summary-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #0969da, #1a7f37, #6b7280);
+  border-radius: 16px 16px 0 0;
+}
+
 .summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 20px 24px;
-  border-bottom: 1px solid #ebeef5;
-  background: #f8f9fa;
+  border-bottom: 1px solid rgba(228, 231, 237, 0.9);
+  background: rgba(250, 252, 255, 0.7);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .header-content {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .header-icon {
-  font-size: 20px;
+  font-size: 24px;
   color: #409eff;
+  background: linear-gradient(135deg, rgba(64, 158, 255, 0.15), rgba(54, 217, 255, 0.15));
+  border-radius: 12px;
+  padding: 12px;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(64, 158, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.header-icon:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(64, 158, 255, 0.3);
 }
 
 .header-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
+  font-size: 22px;
+  font-weight: 800;
+  color: #2c3e50;
+  letter-spacing: 0.5px;
+  background: linear-gradient(90deg, #2c3e50, #409eff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin: 0;
 }
 
 .header-subtitle {
-  font-size: 12px;
+  font-size: 14px;
   color: #909399;
   font-weight: 400;
 }

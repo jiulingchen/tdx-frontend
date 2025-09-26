@@ -1,10 +1,12 @@
 <template>
   <div class="subject-changes-container">
     <div class="changes-header">
-      <div class="header-content">
+      <div class="header-left">
         <el-icon class="header-icon"><Edit /></el-icon>
-        <h3 class="header-title">科目变化</h3>
-        <span class="header-subtitle">Subject Changes</span>
+        <div class="header-content">
+          <h3 class="header-title">科目变化</h3>
+          <span class="header-subtitle">Subject Changes</span>
+        </div>
       </div>
     </div>
 
@@ -37,57 +39,95 @@
 <script setup lang="ts">
 import { Edit, InfoFilled } from '@element-plus/icons-vue'
 import type { SubjectChange } from '@/utils/financialDataParser'
+import { useSubjectChanges } from '@/modules/market/subjectChanges'
 
 const props = defineProps<{
   loading?: boolean
   changes?: SubjectChange[]
 }>()
 
-const getChangeType = (type: string) => {
-  switch (type) {
-    case '新增': return 'success'
-    case '删除': return 'danger'
-    case '修改': return 'warning'
-    default: return 'info'
-  }
-}
+const { getChangeType } = useSubjectChanges(props)
 </script>
 
 <style scoped>
 .subject-changes-container {
   background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e4e7ed;
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
+  position: relative;
   overflow: hidden;
   margin-bottom: 20px;
 }
 
+.subject-changes-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #0969da, #1a7f37, #6b7280);
+  border-radius: 16px 16px 0 0;
+}
+
 .changes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 20px 24px;
-  border-bottom: 1px solid #ebeef5;
-  background: #f8f9fa;
+  border-bottom: 1px solid rgba(228, 231, 237, 0.9);
+  background: rgba(250, 252, 255, 0.7);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .header-content {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .header-icon {
-  font-size: 20px;
+  font-size: 24px;
   color: #409eff;
+  background: linear-gradient(135deg, rgba(64, 158, 255, 0.15), rgba(54, 217, 255, 0.15));
+  border-radius: 12px;
+  padding: 12px;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(64, 158, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.header-icon:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(64, 158, 255, 0.3);
 }
 
 .header-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #303133;
+  font-size: 22px;
+  font-weight: 800;
+  color: #2c3e50;
+  letter-spacing: 0.5px;
+  background: linear-gradient(90deg, #2c3e50, #409eff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin: 0;
 }
 
 .header-subtitle {
-  font-size: 12px;
+  font-size: 14px;
   color: #909399;
   font-weight: 400;
 }

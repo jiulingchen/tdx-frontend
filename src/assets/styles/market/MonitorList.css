@@ -1,0 +1,117 @@
+.monitor-list {
+  margin-top: 20px;
+  padding: 0 28px 28px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #909399;
+  background: linear-gradient(135deg, rgba(245, 247, 250, 0.8), rgba(250, 252, 255, 0.8));
+  border-radius: 16px;
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-icon {
+  font-size: 64px;
+  margin-bottom: 24px;
+  color: #c0c4cc;
+  background: rgba(228, 231, 237, 0.3);
+  border-radius: 50%;
+  padding: 20px;
+  width: 104px;
+  height: 104px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.empty-state p {
+  font-size: 18px;
+  margin-bottom: 24px;
+  font-weight: 500;
+}
+
+.empty-state :global(.el-button) {
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 12px 24px;
+  font-size: 16px;
+  background: linear-gradient(135deg, #409eff, #36D9FF);
+  border: none;
+  box-shadow: 0 6px 16px rgba(64, 158, 255, 0.3);
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.empty-state :global(.el-button:hover) {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(64, 158, 255, 0.4);
+}
+
+.symbols-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+  padding: 16px 0;
+  justify-items: center;
+}
+
+.symbol-item {
+  width: 100%;
+  max-width: 100%;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.symbol-item:hover {
+  transform: translateY(-2px);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .symbols-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    padding: 0 20px 20px;
+  }
+  
+  .monitor-list {
+    margin-top: 16px;
+    padding: 0 16px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .symbols-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 0 16px 16px;
+  }
+  
+  .monitor-list {
+    margin-top: 12px;
+    padding: 0 16px 16px;
+  }
+  
+  .empty-state {
+    padding: 30px 15px;
+  }
+  
+  .empty-icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+    padding: 15px;
+    width: 66px;
+    height: 66px;
+  }
+  
+  .empty-state p {
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+}

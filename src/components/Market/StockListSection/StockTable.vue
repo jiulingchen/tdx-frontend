@@ -34,6 +34,8 @@
 </template>
 
 <script setup lang="ts">
+import { useStockTable } from '@/modules/market/StockListSection/stockTable'
+
 const props = defineProps<{
   items?: any[]
   loading?: boolean
@@ -43,13 +45,7 @@ const emit = defineEmits<{
   (e: 'view-details', stock: any): void
 }>()
 
-const tableRowClassName = (row: any) => {
-  return row.rowIndex % 2 === 0 ? 'even-row' : 'odd-row'
-}
-
-const onViewDetails = (stock: any) => {
-  emit('view-details', stock)
-}
+const { tableRowClassName, onViewDetails } = useStockTable(props, emit)
 </script>
 
 <style scoped>

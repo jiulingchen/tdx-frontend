@@ -18,7 +18,8 @@
 </template>
 
 <script setup lang="ts">
-import {ref, watch} from 'vue'
+import { usePeriodSelector } from '@/modules/market/KlineChartSection/periodSelector'
+import '@/assets/styles/components/Market/KlineChartSection/PeriodSelector.css'
 
 const props = defineProps<{
   modelValue?: '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'
@@ -29,18 +30,7 @@ const emit = defineEmits<{
   (e: 'change', value: '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'): void
 }>()
 
-const localKCategory = ref<'1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'>(props.modelValue || 'day')
-
-watch(() => props.modelValue, (newValue) => {
-  if (newValue) {
-    localKCategory.value = newValue
-  }
-})
-
-const onCategoryChange = (value: '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month') => {
-  emit('update:modelValue', value)
-  emit('change', value)
-}
+const { localKCategory, onCategoryChange } = usePeriodSelector(props, emit)
 </script>
 
 <style scoped>

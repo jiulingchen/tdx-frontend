@@ -14,8 +14,8 @@
 </template>
 
 <script setup lang="ts">
-import {ref, watch} from 'vue'
 import StockSelect from '../../StockSelect.vue'
+import { useStockSearchInput } from '@/modules/market/QuickQuerySection/stockSearchInput'
 
 const props = withDefaults(defineProps<{
   modelValue?: string
@@ -34,37 +34,12 @@ const emit = defineEmits<{
   (e: 'clear'): void
 }>()
 
-const localQuerySymbol = ref<string>(props.modelValue || '')
-
-// 监听props变化，同步到本地状态
-watch(() => props.modelValue, (newValue) => {
-  if (newValue !== undefined) {
-    localQuerySymbol.value = newValue || ''
-  }
-}, { immediate: true })
-
-const onStockSelect = (item: any) => {
-  if (item) {
-    localQuerySymbol.value = item.symbol
-    emit('update:modelValue', item.symbol)
-  }
-  emit('select', item)
-}
-
-const onInputChange = (value: string) => {
-  emit('change', value)
-}
-
-const onClear = () => {
-  localQuerySymbol.value = ''
-  emit('update:modelValue', '')
-  emit('clear')
-}
-
-// 监听本地状态变化，同步到父组件
-watch(localQuerySymbol, (newValue) => {
-  emit('update:modelValue', newValue || '')
-})
+const {
+  localQuerySymbol,
+  onStockSelect,
+  onInputChange,
+  onClear
+} = useStockSearchInput(props, emit)
 </script>
 
 <style scoped>

@@ -23,7 +23,23 @@
   </div>
 </template>
 
-<script src="./KeyIndicatorsTable/index.js"></script>
+<script setup lang="ts">
+import { useKeyIndicatorsTable } from '@/modules/market/keyIndicatorsTable'
+
+const props = defineProps<{
+  data: {
+    title?: string
+    headers: string[]
+    rows: any[]
+  }
+}>()
+
+const {
+  isNumeric,
+  classifyNumeric,
+  formatValue
+} = useKeyIndicatorsTable(props)
+</script>
 
 <style scoped>
 .latest-tip-section {
@@ -179,3 +195,4 @@
     font-size: 15px;
   }
 }
+</style>

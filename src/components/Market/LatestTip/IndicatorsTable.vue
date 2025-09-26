@@ -21,21 +21,11 @@
 </template>
 
 <script setup lang="ts">
+import { useIndicatorsTable } from '@/modules/market/indicatorsTable'
+
 const props = defineProps<{ table?: { title?: string; headers: string[]; rows: any[] } }>()
 
-const isNumeric = (val: unknown) => {
-  if (val == null) return false
-  const s = String(val).trim()
-  // 识别数字、千分位、百分号、带“亿/万/元”结尾
-  return /^[-+]?\d[\d,]*(\.\d+)?(%|亿|万|元)?$/.test(s)
-}
-
-const classify = (val: unknown) => {
-  const s = String(val).trim()
-  if (/^\-/.test(s)) return 'num num-down'
-  if (/^\+/.test(s)) return 'num num-up'
-  return 'num'
-}
+const { isNumeric, classify } = useIndicatorsTable(props)
 </script>
 
 <style scoped>
@@ -68,4 +58,4 @@ const classify = (val: unknown) => {
 .num, .th-num { text-align: right; font-variant-numeric: tabular-nums; }
 .num-up { color: #1a7f37; font-weight: 700; }
 .num-down { color: #a61d24; font-weight: 700; }
-</style> 
+</style>

@@ -7,6 +7,7 @@
 
 <script setup lang="ts">
 import {Refresh} from '@element-plus/icons-vue'
+import { useRefreshButton } from '@/modules/market/StockListSection/refreshButton'
 
 const props = withDefaults(defineProps<{
   text?: string
@@ -18,7 +19,5 @@ const emit = defineEmits<{
   (e: 'click'): void
 }>()
 
-const onClick = () => {
-  emit('click')
-}
+const { onClick } = useRefreshButton(props, emit)
 </script>

@@ -19,8 +19,8 @@
 </template>
 
 <script setup lang="ts">
-import {ref, watch} from 'vue'
 import {Search} from '@element-plus/icons-vue'
+import { useStockSearch } from '@/modules/market/StockListSection/stockSearch'
 
 const props = withDefaults(defineProps<{
   modelValue?: string
@@ -37,21 +37,7 @@ const emit = defineEmits<{
   (e: 'search', keyword: string): void
 }>()
 
-const localKeyword = ref<string>(props.modelValue || '')
-
-watch(() => props.modelValue, (newValue) => {
-  if (newValue !== undefined) {
-    localKeyword.value = newValue
-  }
-})
-
-watch(localKeyword, (newValue) => {
-  emit('update:modelValue', newValue)
-})
-
-const onSearch = () => {
-  emit('search', localKeyword.value)
-}
+const { localKeyword, onSearch } = useStockSearch(props, emit)
 </script>
 
 <style scoped>

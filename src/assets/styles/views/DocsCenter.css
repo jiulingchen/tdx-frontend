@@ -1,0 +1,12 @@
+.page { padding: 16px; }
+.swagger-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.status { display: flex; align-items: center; gap: 12px; }
+.url { font-family: monospace; font-size: 14px; }
+.iframe-wrap { height: calc(100vh - 200px); }
+.iframe-wrap iframe { width: 100%; height: 100%; }
+.guide-section, .plugin-section, .api-example { margin-bottom: 24px; padding: 16px; border: 1px solid #eee; border-radius: 8px; }
+.guide-section h3, .plugin-section h3, .api-example h3 { margin-top: 0; }
+.method { display: inline-block; background: #eef; padding: 4px 8px; border-radius: 4px; font-weight: bold; }
+.endpoint { font-family: monospace; background: #f8f8f8; padding: 4px 8px; border-radius: 4px; }
+.code-example, .params { position: relative; }
+.code-example pre, .params pre { background: #f8f8f8; padding: 12px; border-radius: 4px; overflow: auto; }

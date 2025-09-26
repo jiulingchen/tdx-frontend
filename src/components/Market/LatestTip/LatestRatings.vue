@@ -24,7 +24,23 @@
   </div>
 </template>
 
-<script src="./LatestRatings/index.js"></script>
+<script setup lang="ts">
+import { useLatestRatings } from '@/modules/market/latestRatings'
+
+const props = defineProps<{
+  data: {
+    title?: string
+    headers: string[]
+    rows: any[]
+  }
+}>()
+
+const {
+  isNumeric,
+  classifyNumeric,
+  getRatingClass
+} = useLatestRatings(props)
+</script>
 
 <style scoped>
 .latest-tip-section {
@@ -224,3 +240,4 @@
     padding: 3px 10px;
   }
 }
+</style>

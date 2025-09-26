@@ -1,0 +1,7 @@
+.page { padding: 16px; }
+.form-grid { display: grid; grid-template-columns: 160px 1fr; gap: 10px; align-items: center; max-width: 720px; }
+.param-row { display: flex; gap: 8px; margin: 10px 0; }
+.param-key, .param-val { flex: 1; padding: 6px 8px; border: 1px solid #ddd; border-radius: 6px; }
+.table { width: 100%; border-collapse: collapse; margin-top: 8px; max-width: 720px; }
+.table th, .table td { border: 1px solid #eee; padding: 6px 8px; text-align: left; }
+.actions { margin-top: 12px; }

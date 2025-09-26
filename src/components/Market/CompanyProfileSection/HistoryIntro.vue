@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
+import { useHistoryIntro } from '@/modules/market/CompanyProfileSection/historyIntro'
 
 const props = defineProps<{
   businessInfo: {
@@ -16,15 +16,7 @@ const props = defineProps<{
   }
 }>()
 
-const displayHistory = computed(() => {
-  const historyValue = props.businessInfo.history || '-'
-  if (historyValue === '-') return historyValue
-
-  // 对历史介绍进行格式化处理：去掉多余空格，不换行
-  return historyValue
-    .replace(/\s+/g, ' ')  // 合并多个空格为单个空格
-    .trim()
-})
+const { displayHistory } = useHistoryIntro(props)
 </script>
 
 <style scoped>

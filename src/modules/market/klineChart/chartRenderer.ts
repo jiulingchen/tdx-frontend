@@ -155,7 +155,7 @@ export function renderKline(params: RenderParams) {
   }
 
   // 确保DOM元素存在并且已经初始化了ECharts实例
-  // 如果klineRef.value存在但kChart不存在，则初始化ECharts实例
+  // 如果klineRef存在但kChart不存在，则初始化ECharts实例
   if (klineRef && !kChart) {
     try {
       // 在初始化前检查DOM元素是否有效
@@ -188,6 +188,15 @@ export function renderKline(params: RenderParams) {
   }
 
   // 只有在kChart存在时才设置选项
+  if (!kChart && klineRef) {
+    try {
+      kChart = echarts.init(klineRef);
+    } catch (error) {
+      console.error('初始化ECharts失败:', error);
+      return { kChart };
+    }
+  }
+
   if (!kChart) {
     if (import.meta.env.MODE === 'development') {
     }
@@ -239,6 +248,7 @@ export function renderKline(params: RenderParams) {
     if (import.meta.env.MODE === 'development') {
     }
   } catch (error) {
+    console.error('设置ECharts选项失败:', error);
   }
 
   return { kChart };

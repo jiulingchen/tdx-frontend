@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, watch} from 'vue'
+import { useMarketSelector } from '@/modules/market/QuickQuerySection/marketSelector'
 
 const props = defineProps<{
   modelValue?: 'SH' | 'SZ'
@@ -25,20 +25,7 @@ const emit = defineEmits<{
   (e: 'change', value: 'SH' | 'SZ'): void
 }>()
 
-const localQueryMarket = ref<'SH' | 'SZ'>(props.modelValue || 'SZ')
-
-// 监听props变化，同步到本地状态
-watch(() => props.modelValue, (newValue) => {
-  if (newValue) {
-    localQueryMarket.value = newValue
-  }
-}, { immediate: true })
-
-const onMarketChange = (value: string) => {
-  const marketValue = value as 'SH' | 'SZ'
-  emit('update:modelValue', marketValue)
-  emit('change', marketValue)
-}
+const { localQueryMarket, onMarketChange } = useMarketSelector(props, emit)
 </script>
 
 <style scoped>

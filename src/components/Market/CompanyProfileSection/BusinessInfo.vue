@@ -78,6 +78,7 @@ import BusinessScope from './BusinessScope.vue'
 import MainBusiness from './MainBusiness.vue'
 import CompanyIntro from './CompanyIntro.vue'
 import HistoryIntro from './HistoryIntro.vue'
+import { useBusinessInfo } from '@/modules/market/companyProfileSection/businessInfo'
 
 const props = defineProps<{
   businessInfo: {
@@ -88,12 +89,7 @@ const props = defineProps<{
   }
 }>()
 
-const hasAnyData = computed(() => {
-  return props.businessInfo.scope ||
-         props.businessInfo.main ||
-         props.businessInfo.intro ||
-         props.businessInfo.history
-})
+const { hasAnyData } = useBusinessInfo(props)
 </script>
 
 <style scoped>

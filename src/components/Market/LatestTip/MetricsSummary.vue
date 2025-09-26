@@ -47,7 +47,36 @@
   </div>
 </template>
 
-<script src="./MetricsSummary/index.js"></script>
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useMetricsSummary } from '@/modules/market/metricsSummary'
+
+const props = defineProps<{
+  data: {
+    title?: string
+    metrics?: Array<{
+      label: string
+      value?: number | string | null
+      change?: number | null
+      description?: string
+      dividends?: Array<{
+        amount?: number | null
+        recordDate?: string
+        exDate?: string
+        details?: string
+      }>
+    }>
+  }
+}>()
+
+const {
+  processedMetrics,
+  getMetricTileClass,
+  isDividendMetric,
+  getValueClass,
+  formatValue
+} = useMetricsSummary(props)
+</script>
 
 <style scoped>
 .latest-tip-section {
@@ -264,3 +293,4 @@
     font-size: 18px;
   }
 }
+</style>

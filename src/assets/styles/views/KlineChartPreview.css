@@ -1,0 +1,21 @@
+.preview-container {
+  padding: 20px;
+  background-color: #f5f7fa;
+  min-height: 100vh;
+}
+
+.preview-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.preview-content {
+  margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+  .preview-container {
+    padding: 10px;
+  }
+}

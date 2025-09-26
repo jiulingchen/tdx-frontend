@@ -1,0 +1,27 @@
+.page { padding: 16px; }
+.toolbar { margin: 8px 0 12px; }
+.overview { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.overview .card { text-align: center; }
+.overview .chart { height: 200px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.stat { padding: 8px; background: #f8fafc; border-radius: 6px; }
+.stat .k { font-size: 12px; color: #666; }
+.stat .v { font-size: 16px; font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; }
+.card { border: 1px solid #eee; border-radius: 10px; padding: 12px; background: var(--el-bg-color, #fff); }
+.card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.title { font-weight: 600; }
+.node-metrics { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.metric { display: grid; grid-template-columns: 80px 1fr; align-items: center; gap: 8px; font-size: 12px; }
+.gpus { display: flex; flex-direction: column; gap: 8px; }
+.gpu .row { display: grid; grid-template-columns: 80px 90px 1fr; align-items: center; gap: 8px; }
+.barwrap { height: 8px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+.bar { height: 8px; border-radius: 999px; }
+.bar.util { background: #10b981; }
+.bar.mem { background: #f59e0b; }
+.bar.temp { background: #ef4444; }
+.bar.cpu { background: #8b5cf6; }
+.bar.ram { background: #06b6d4; }
+.queue { margin-top: 8px; }
+.q-title { font-size: 12px; color: #666; margin-bottom: 4px; }
+.spark { height: 40px; }

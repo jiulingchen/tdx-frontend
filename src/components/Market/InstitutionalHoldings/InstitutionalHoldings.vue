@@ -120,6 +120,7 @@
 <script setup lang="ts">
 import {useInstitutionalHoldings} from '@/modules/market/InstitutionalHoldings'
 import {DataAnalysis, OfficeBuilding, TrendCharts} from '@element-plus/icons-vue'
+import '@/assets/styles/components/Market/InstitutionalHoldings/index.css'
 
 const props = withDefaults(defineProps<{
   data?: any

@@ -1,0 +1,16 @@
+.page { padding: 16px; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.m-item { border: 1px solid #eee; border-radius: 10px; padding: 10px; background: var(--el-bg-color, #fff); }
+.m-item .k { color: #666; font-size: 12px; }
+.m-item .v { font-size: 20px; font-weight: 700; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; }
+.card { border: 1px solid #eee; border-radius: 10px; padding: 12px; background: var(--el-bg-color, #fff); }
+.heat { overflow: auto; }
+.row { display: grid; grid-template-columns: 160px repeat(5, 100px); }
+.cell { border: 1px solid #eee; padding: 4px; text-align: center; }
+.cell.head { background: #f1f5f9; font-weight: 600; }
+.cell.empty { background: transparent; border: none; }
+.chart { width: 100%; height: 180px; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { border: 1px solid #eee; padding: 6px 8px; text-align: center; }
+.val.diag { background: #f8fafc; font-weight: 600; }

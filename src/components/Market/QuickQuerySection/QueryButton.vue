@@ -17,6 +17,7 @@
 
 <script setup lang="ts">
 import {Search} from '@element-plus/icons-vue'
+import { useQueryButton } from '@/modules/market/QuickQuerySection/queryButton'
 
 const props = withDefaults(defineProps<{
   loading?: boolean
@@ -32,11 +33,7 @@ const emit = defineEmits<{
   (e: 'click'): void
 }>()
 
-const handleClick = () => {
-  if (!props.disabled) {
-    emit('click')
-  }
-}
+const { handleClick } = useQueryButton(props, emit)
 </script>
 
 <style scoped>

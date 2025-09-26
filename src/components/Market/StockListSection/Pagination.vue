@@ -15,6 +15,8 @@
 </template>
 
 <script setup lang="ts">
+import { usePagination } from '@/modules/market/StockListSection/pagination'
+
 const props = withDefaults(defineProps<{
   page?: number
   pageSize?: number
@@ -30,13 +32,7 @@ const emit = defineEmits<{
   (e: 'size-change', size: number): void
 }>()
 
-const onPageChange = (page: number) => {
-  emit('page-change', page)
-}
-
-const onSizeChange = (size: number) => {
-  emit('size-change', size)
-}
+const { onPageChange, onSizeChange } = usePagination(props, emit)
 </script>
 
 <style scoped>

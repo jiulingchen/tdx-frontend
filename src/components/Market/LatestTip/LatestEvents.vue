@@ -61,7 +61,22 @@
   </div>
 </template>
 
-<script src="./LatestEvents/index.js"></script>
+<script setup lang="ts">
+import { useLatestEvents } from '@/modules/market/latestEvents'
+
+const props = defineProps<{
+  data: {
+    title?: string
+    announcements?: string[]
+    reports?: string[]
+    dividends?: string[]
+    specials?: string[]
+  }
+}>()
+
+// 使用组合式函数（虽然这个组件逻辑简单，但为了保持一致性）
+useLatestEvents(props)
+</script>
 
 <style scoped>
 .latest-tip-section {
@@ -231,3 +246,4 @@
     font-size: 13px;
   }
 }
+</style>

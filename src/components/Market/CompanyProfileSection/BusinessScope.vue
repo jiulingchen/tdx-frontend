@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
+import { useBusinessScope } from '@/modules/market/CompanyProfileSection/businessScope'
 
 const props = defineProps<{
   businessInfo: {
@@ -16,15 +16,7 @@ const props = defineProps<{
   }
 }>()
 
-const displayScope = computed(() => {
-  const scopeValue = props.businessInfo.scope || '-'
-  if (scopeValue === '-') return scopeValue
-
-  // 对经营范围进行格式化处理：去掉多余空格，不换行
-  return scopeValue
-    .replace(/\s+/g, ' ')  // 合并多个空格为单个空格
-    .trim()
-})
+const { displayScope } = useBusinessScope(props)
 </script>
 
 <style scoped>

@@ -1,5 +1,5 @@
 <template>
-  <div class="coming-soon-page">
+  <div :class="`${pageId}-page`">
     <div class="page-header">
       <h1 class="page-title">
         <span class="title-icon">{{ icon }}</span>
@@ -32,19 +32,16 @@
 
 <script setup lang="ts">
 interface Props {
+  pageId: string
+  icon: string
   title: string
   description: string
-  icon: string
 }
 
 defineProps<Props>()
 </script>
 
 <style scoped>
-.coming-soon-page {
-  padding: 20px;
-}
-
 .page-header {
   margin-bottom: 24px;
 }

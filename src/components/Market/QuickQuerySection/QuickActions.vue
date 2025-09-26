@@ -16,6 +16,8 @@
 </template>
 
 <script setup lang="ts">
+import { useQuickActions } from '@/modules/market/QuickQuerySection/quickActions'
+
 interface QuickItem {
   symbol: string
   market: 'SH' | 'SZ'
@@ -37,9 +39,7 @@ const emit = defineEmits<{
   (e: 'quick-select', symbol: string, market: 'SH' | 'SZ'): void
 }>()
 
-const onQuickSelect = (symbol: string, market: 'SH' | 'SZ') => {
-  emit('quick-select', symbol, market)
-}
+const { onQuickSelect } = useQuickActions(props, emit)
 </script>
 
 <style scoped>

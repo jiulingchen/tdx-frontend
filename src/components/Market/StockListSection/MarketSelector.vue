@@ -6,7 +6,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, watch} from 'vue'
+import { useMarketSelector } from '@/modules/market/StockListSection/marketSelector'
 
 const props = defineProps<{
   modelValue?: 'SH' | 'SZ'
@@ -17,18 +17,7 @@ const emit = defineEmits<{
   (e: 'change', value: 'SH' | 'SZ'): void
 }>()
 
-const localMarket = ref<'SH' | 'SZ'>(props.modelValue || 'SZ')
-
-watch(() => props.modelValue, (newValue) => {
-  if (newValue) {
-    localMarket.value = newValue
-  }
-})
-
-const onChange = (value: 'SH' | 'SZ') => {
-  emit('update:modelValue', value)
-  emit('change', value)
-}
+const { localMarket, onChange } = useMarketSelector(props, emit)
 </script>
 
 <style scoped>

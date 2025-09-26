@@ -1,46 +1,19 @@
 <script setup lang="ts">
-import {ref} from 'vue'
-import {useRouter} from 'vue-router'
-import {type BacktestConfigPayload, useBacktestStore} from '../stores/backtest'
+import { useBacktestConfig } from '@/modules/strategy/composables/backtestConfigComposable'
+import '@/assets/styles/views/BacktestConfig.css'
 
-const router = useRouter()
-const store = useBacktestStore()
-
-const startDate = ref('')
-const endDate = ref('')
-const symbolsInput = ref('000001.SZ, 000002.SZ')
-const paramKey = ref('')
-const paramValue = ref('')
-const paramSet = ref<Record<string, string | number | boolean>>({})
-const running = ref(false)
-
-const addParam = () => {
-  const key = paramKey.value.trim()
-  if (!key) return
-  paramSet.value = { ...paramSet.value, [key]: paramValue.value }
-  paramKey.value = ''
-  paramValue.value = ''
-}
-const removeParam = (key: string) => {
-  const next = { ...paramSet.value }
-  delete next[key]
-  paramSet.value = next
-}
-
-const onSubmit = async () => {
-  const payload: BacktestConfigPayload = {
-    date_range: { start: startDate.value, end: endDate.value },
-    symbols: symbolsInput.value.split(',').map((s) => s.trim()).filter(Boolean),
-    params: { ...paramSet.value },
-  }
-  running.value = true
-  try {
-    await store.runBacktest(payload)
-    router.push({ name: 'backtest-results' })
-  } finally {
-    running.value = false
-  }
-}
+const {
+  startDate,
+  endDate,
+  symbolsInput,
+  paramKey,
+  paramValue,
+  paramSet,
+  running,
+  addParam,
+  removeParam,
+  onSubmit
+} = useBacktestConfig()
 </script>
 
 <template>
@@ -81,13 +54,3 @@ const onSubmit = async () => {
     </div>
   </div>
 </template>
-
-<style scoped>
-.page { padding: 16px; }
-.form-grid { display: grid; grid-template-columns: 160px 1fr; gap: 10px; align-items: center; max-width: 720px; }
-.param-row { display: flex; gap: 8px; margin: 10px 0; }
-.param-key, .param-val { flex: 1; padding: 6px 8px; border: 1px solid #ddd; border-radius: 6px; }
-.table { width: 100%; border-collapse: collapse; margin-top: 8px; max-width: 720px; }
-.table th, .table td { border: 1px solid #eee; padding: 6px 8px; text-align: left; }
-.actions { margin-top: 12px; }
-</style>

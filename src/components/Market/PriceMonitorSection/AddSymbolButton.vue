@@ -7,6 +7,7 @@
 
 <script setup lang="ts">
 import {Plus} from '@element-plus/icons-vue'
+import { useAddSymbolButton } from '@/modules/market/PriceMonitorSection/addSymbolButton'
 
 const props = withDefaults(defineProps<{
   text?: string
@@ -18,7 +19,5 @@ const emit = defineEmits<{
   (e: 'click'): void
 }>()
 
-const onClick = () => {
-  emit('click')
-}
+const { onClick } = useAddSymbolButton(props, emit)
 </script>

@@ -213,8 +213,8 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
 import {Clock, Document, Location, OfficeBuilding, Phone, TrendCharts, User} from '@element-plus/icons-vue'
+import { useBasicInfo } from '@/modules/market/companyProfileSection/basicInfo'
 
 const props = defineProps<{
   basicInfo: {
@@ -245,18 +245,7 @@ const props = defineProps<{
   formatUrl: (url: string) => string
 }>()
 
-const hasAnyData = computed(() => {
-  return props.basicInfo.companyName ||
-         props.basicInfo.englishName ||
-         props.basicInfo.shortName ||
-         props.basicInfo.code ||
-         props.basicInfo.industry ||
-         props.basicInfo.listDate ||
-         props.basicInfo.foundDate ||
-         props.basicInfo.capital ||
-         props.basicInfo.legal ||
-         props.basicInfo.secretary
-})
+const { hasAnyData } = useBasicInfo(props)
 </script>
 
 <style scoped>
