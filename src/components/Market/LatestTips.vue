@@ -1,5 +1,5 @@
 <template>
-  <el-card class="latest-tips-card" shadow="hover">
+  <el-card class="latest-tips-card" >
     <template #header>
       <div class="card-header">
         <span>{{ basicInfo.companyName || '公司基本信息' }}</span>
@@ -95,8 +95,40 @@
       <!-- 财务分析 Tab -->
       <el-tab-pane label="财务分析" name="financialAnalysis">
         <div class="financial-analysis-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="财务分析数据待实现" />
+          <div v-if="!symbol" class="center">
+            <el-empty description="请选择股票代码" />
+          </div>
+          <template v-else>
+            <el-skeleton v-if="loading" :rows="5" animated />
+            <div v-else-if="financialData" class="financial-modules">
+              <!-- 财务指标 -->
+              <FinancialIndicators 
+                :loading="loading" 
+                :indicators="financialData.financialIndicators"
+              />
+              
+              <!-- 报表摘要 -->
+              <ReportSummary 
+                :loading="loading" 
+                :summary="financialData.reportSummary"
+              />
+              
+              <!-- 异动科目 -->
+              <SubjectChanges 
+                :loading="loading" 
+                :changes="financialData.subjectChanges"
+              />
+              
+              <!-- 环比分析 -->
+              <RingAnalysis 
+                :loading="loading" 
+                :analysis="financialData.ringAnalysis"
+              />
+            </div>
+            <div v-else class="center">
+              <el-empty description="暂无财务数据" />
+            </div>
+          </template>
         </div>
       </el-tab-pane>
 
@@ -222,9 +254,14 @@ import LatestReminder from './LatestReminder/LatestReminder.vue'
 import InstitutionalHoldings from './InstitutionalHoldings/InstitutionalHoldings.vue'
 import ConceptSectors from './ConceptSectors/ConceptSectors.vue'
 import RiskWarning from './RiskWarning/RiskWarning.vue'
+import FinancialIndicators from "./FinancialAnalysis/FinancialIndicators.vue"
+import ReportSummary from "./FinancialAnalysis/ReportSummary.vue"
+import SubjectChanges from "./FinancialAnalysis/SubjectChanges.vue"
+import RingAnalysis from "./FinancialAnalysis/RingAnalysis.vue"
 import { useLatestTipsStore } from '@/modules/market/latestTipsStore'
 import { useCompanyProfile } from '../CompanyProfile'
 import { parseRiskWarning } from '@/modules/market/riskWarningParser'
+import { fetchFinancialData, type ParsedFinancialContent } from "@/services/financialService"
 
 // 环境变量
 const isDev = import.meta.env.DEV
@@ -241,6 +278,7 @@ const { basicInfo, refresh: refreshCompanyProfile } = useCompanyProfile(props)
 const latestTipsStore = useLatestTipsStore()
 
 // 状态管理
+const financialData = ref<ParsedFinancialContent | null>(null)
 const activeTab = ref('latestTips')
 const activeCollapseItems = ref<number[]>([])
 const loading = ref(false)
@@ -564,6 +602,31 @@ watch(() => [props.symbol, props.market], ([newSymbol, newMarket], [oldSymbol, o
   }
 })
 
+// 获取财务数据
+const fetchFinancialDataForSymbol = async () => {
+  if (!props.symbol) {
+    return
+  }
+
+  try {
+    loading.value = true
+    const result = await fetchFinancialData(props.symbol, props.market)
+    financialData.value = result.content
+  } catch (error) {
+    console.error("获取财务数据失败:", error)
+    financialData.value = null
+  } finally {
+    loading.value = false
+  }
+}
+
+// 监听Tab切换
+watch(activeTab, (newTab) => {
+  if (newTab === "financialAnalysis" && props.symbol && !financialData.value) {
+    fetchFinancialDataForSymbol()
+  }
+})
+
 // 组件挂载时获取数据
 onMounted(() => {
 
@@ -622,7 +685,7 @@ onMounted(() => {
 .latest-tips-card {
   border-radius: 16px;
   border: none;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e4e7ed;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   background: linear-gradient(145deg, #ffffff, #f8f9fa);
   position: relative;
@@ -678,6 +741,29 @@ onMounted(() => {
 }
 
 .empty-state {
+
+.financial-analysis-content {
+  padding: 20px;
+  min-height: 100vh;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.financial-modules {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1;
+  height: 100%;
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
   text-align: center;
   padding: 40px 0;
 }
