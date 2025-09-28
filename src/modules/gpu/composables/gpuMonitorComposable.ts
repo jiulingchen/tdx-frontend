@@ -2,30 +2,30 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import echarts from '@/utils/echarts'
 
 // 类型定义
-interface Gpu { 
+interface Gpu {
   id: string
   name: string
   util: number
   mem: number
-  temp: number 
+  temp: number
 }
 
-interface Node { 
+interface Node {
   id: string
   host: string
   status: 'online' | 'offline'
   gpus: Gpu[]
   queueLen: number
   cpu: number
-  ram: number 
+  ram: number
 }
 
-interface Task { 
+interface Task {
   id: string
   type: string
   status: 'pending' | 'running' | 'completed' | 'failed'
   priority: number
-  duration: number 
+  duration: number
 }
 
 export function useGpuMonitor() {
@@ -33,7 +33,7 @@ export function useGpuMonitor() {
   const nodes = ref<Node[]>([])
   const tasks = ref<Task[]>([])
   const refreshing = ref(false)
-  
+
   // 图表引用
   const overviewChart = ref<HTMLDivElement | null>(null)
   const gpuTrendChart = ref<HTMLDivElement | null>(null)
@@ -75,9 +75,9 @@ export function useGpuMonitor() {
   function renderCharts() {
     // Overview Chart - Node Status & GPU Count
     if (overviewChart.value && !overviewChartInstance) overviewChartInstance = echarts.init(overviewChart.value)
-    const onlineNodes = nodes.value.filter(n => n.status === 'online').length
-    const totalGpus = nodes.value.reduce((s, n) => s + n.gpus.length, 0)
-    const avgUtil = nodes.value.reduce((s, n) => s + n.gpus.reduce((ss, g) => ss + g.util, 0), 0) / totalGpus
+      nodes.value.filter(n => n.status === 'online').length;
+      const totalGpus = nodes.value.reduce((s, n) => s + n.gpus.length, 0)
+      const avgUtil = nodes.value.reduce((s, n) => s + n.gpus.reduce((ss, g) => ss + g.util, 0), 0) / totalGpus
 
     overviewChartInstance?.setOption({
       animation: false,
@@ -124,9 +124,8 @@ export function useGpuMonitor() {
     // Queue Chart - Task Status Distribution
     if (queueChart.value && !queueChartInstance) queueChartInstance = echarts.init(queueChart.value)
     const statusCount = tasks.value.reduce((acc, t) => { acc[t.status] = (acc[t.status] || 0) + 1; return acc }, {} as Record<string, number>)
-    const typeCount = tasks.value.reduce((acc, t) => { acc[t.type] = (acc[t.type] || 0) + 1; return acc }, {} as Record<string, number>)
-
-    queueChartInstance?.setOption({
+      tasks.value.reduce((acc, t) => { acc[t.type] = (acc[t.type] || 0) + 1; return acc }, {} as Record<string, number>);
+      queueChartInstance?.setOption({
       animation: false,
       tooltip: { trigger: 'item' },
       series: [
@@ -163,17 +162,17 @@ export function useGpuMonitor() {
 
   onBeforeUnmount(() => {
     window.removeEventListener('resize', resize)
-    if (overviewChartInstance) { 
+    if (overviewChartInstance) {
       overviewChartInstance.dispose()
-      overviewChartInstance = null 
+      overviewChartInstance = null
     }
-    if (gpuTrendChartInstance) { 
+    if (gpuTrendChartInstance) {
       gpuTrendChartInstance.dispose()
-      gpuTrendChartInstance = null 
+      gpuTrendChartInstance = null
     }
-    if (queueChartInstance) { 
+    if (queueChartInstance) {
       queueChartInstance.dispose()
-      queueChartInstance = null 
+      queueChartInstance = null
     }
   })
 
@@ -182,12 +181,12 @@ export function useGpuMonitor() {
     nodes,
     tasks,
     refreshing,
-    
+
     // 图表引用
     overviewChart,
     gpuTrendChart,
     queueChart,
-    
+
     // 方法
     genMock,
     renderCharts,

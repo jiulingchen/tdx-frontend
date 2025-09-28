@@ -17,7 +17,7 @@
   border: 1px solid rgba(228, 231, 237, 0.6);
   background: rgba(255, 255, 255, 0.8); /* 白色背景，80%透明度 */
   position: relative;
-  transition: all 0.3s cubic-bezier(0.4, 0.2, 1);
+  transition: all 0.3s cubic-bezier(0.4, 0.2, 1, 1);
 }
 
 .kline-chart::before {

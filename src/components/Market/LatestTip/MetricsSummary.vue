@@ -3,9 +3,9 @@
     <h4 class="section-title">{{ data.title || '关键指标摘要' }}</h4>
     <div class="metrics-container">
       <div class="metrics-masonry">
-        <div 
-          v-for="(metric, i) in processedMetrics" 
-          :key="i" 
+        <div
+          v-for="(metric, i) in processedMetrics"
+          :key="i"
           class="metric-tile"
           :class="getMetricTileClass(metric)"
         >
@@ -15,16 +15,16 @@
               {{ metric.change >= 0 ? '+' : '' }}{{ metric.change.toFixed(2) }}%
             </div>
           </div>
-          
+
           <!-- 分红信息特殊处理 -->
           <div v-if="isDividendMetric(metric)" class="dividend-metric-content">
             <div class="dividend-list">
-              <div 
-                v-for="(dividend, j) in metric.dividends" 
-                :key="j" 
+              <div
+                v-for="(dividend, j) in metric.dividends"
+                :key="j"
                 class="dividend-item"
               >
-                <div class="dividend-amount">{{ dividend.amount && dividend.amount !== null ? dividend.amount.toFixed(2) + '元/股' : '--' }}</div>
+                <div class="dividend-amount">{{ dividend.amount ? dividend.amount.toFixed(2) + '元/股' : '--' }}</div>
                 <div class="dividend-details">
                   <div v-if="dividend.recordDate"><strong>股权登记日:</strong> {{ dividend.recordDate }}</div>
                   <div v-if="dividend.exDate"><strong>除权除息日:</strong> {{ dividend.exDate }}</div>
@@ -33,7 +33,7 @@
               </div>
             </div>
           </div>
-          
+
           <!-- 普通指标 -->
           <div v-else class="metric-content">
             <div class="metric-value" :class="getValueClass(metric.value)">
@@ -48,7 +48,6 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useMetricsSummary } from '@/modules/market/metricsSummary'
 
 const props = defineProps<{
@@ -249,48 +248,47 @@ const {
     border-radius: 12px;
     margin-bottom: 16px;
   }
-  
+
   .latest-tip-section::before {
     height: 3px;
   }
-  
+
   .section-title {
     font-size: 18px;
     padding: 16px 20px 12px;
   }
-  
+
   .metrics-container {
     padding: 0 16px 16px;
   }
-  
+
   .metrics-masonry {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-  
+
   .metric-tile {
     padding: 20px;
     border-radius: 14px;
   }
-  
+
   .metric-tile::before {
     height: 3px;
   }
-  
+
   .metric-label {
     font-size: 15px;
   }
-  
+
   .metric-value {
     font-size: 24px;
   }
-  
+
   .dividend-item {
     padding: 14px;
   }
-  
+
   .dividend-amount {
     font-size: 18px;
   }
 }
-</style>

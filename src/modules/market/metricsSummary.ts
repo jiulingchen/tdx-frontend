@@ -28,9 +28,6 @@ export function useMetricsSummary(props: MetricsSummaryProps) {
       
       // 确保变化率存在且为数字
       let change = metric.change
-      if (typeof change === 'string' && !isNaN(Number(change))) {
-        change = Number(change)
-      }
       
       return {
         ...metric,

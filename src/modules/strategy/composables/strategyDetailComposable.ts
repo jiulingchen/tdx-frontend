@@ -65,8 +65,7 @@ export function useStrategyDetail() {
         params: v,
       }
       const res = await strategyApi.run(payload)
-      const arr = (res.items as StrategySignal[]) || []
-      signals.value = arr
+      signals.value = (res.items as StrategySignal[]) || []
       renderCharts()
     } catch (e: any) {
       const details = e?.details
@@ -135,7 +134,13 @@ export function useStrategyDetail() {
     })
 
     // confidence histogram
-    const conf = signals.value.map(s => typeof s.confidence === 'number' ? s.confidence! : NaN).filter(v => !Number.isNaN(v))
+    const conf = signals.value.map(s => {
+      // 使用类型守卫检查 confidence 是否为数字
+      if ('confidence' in s && typeof s.confidence === 'number') {
+        return s.confidence
+      }
+      return NaN
+    }).filter(v => !Number.isNaN(v))
     const bins = 10
     const edges = Array.from({ length: bins + 1 }, (_, i) => i / bins)
     const hist = Array.from({ length: bins }, () => 0)

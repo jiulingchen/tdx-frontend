@@ -1,14 +1,14 @@
-import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { ref } from 'vue'
 import { renderKline as renderKlineFunction } from '../klineChart/chartRenderer'
 
 export function useKlineChart(props: any, emit: any) {
   // 响应式状态
   const localKCategory = ref(props.kCategory)
   const isChartReady = ref(false)
-  
+
   // 图表实例引用
   let kChart: any = null
-  
+
   // 方法
   const onCategoryChange = (name: string) => {
     emit('update:kCategory', name)
@@ -39,14 +39,14 @@ export function useKlineChart(props: any, emit: any) {
   // 渲染K线图
   const renderKlineFunc = (klineRef: HTMLDivElement | null = null) => {
     // 调用实际的渲染逻辑
-    const result = renderKlineFunction({ 
-      kChart, 
-      klineRef: klineRef || null, 
-      props, 
-      localKCategory: localKCategory.value, 
-      isDark: props.isDark || false 
+    const result = renderKlineFunction({
+      kChart,
+      klineRef: klineRef || null,
+      props,
+      localKCategory: localKCategory.value,
+      isDark: props.isDark || false
     });
-    
+
     // 更新图表实例
     kChart = result.kChart;
     isChartReady.value = true;

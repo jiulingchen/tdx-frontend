@@ -21,6 +21,9 @@ export const marketApi = {
   getCompanyProfile(symbol: string, market: 'SH' | 'SZ') {
     return http.get(`/api/market/company-profile`, { params: { symbol, market } })
   },
+  getCapitalStructure(symbol: string, market: 'SH' | 'SZ', limit: number = 5) {
+    return http.get(`/api/market/capital-structure`, { params: { symbol, market, limit } })
+  },
   getMarketOverview() {
     // 使用Promise.all同时获取深市和沪市数据，提高性能
     return Promise.all([

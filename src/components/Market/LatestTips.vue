@@ -135,8 +135,11 @@
       <!-- 股本结构 Tab -->
       <el-tab-pane label="股本结构" name="capitalStructure">
         <div class="capital-structure-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="股本结构数据待实现" />
+          <CapitalStructure 
+            :symbol="symbol" 
+            :market="market" 
+            v-if="activeTab === 'capitalStructure'" 
+          />
         </div>
       </el-tab-pane>
 
@@ -258,6 +261,7 @@ import FinancialIndicators from "./FinancialAnalysis/FinancialIndicators.vue"
 import ReportSummary from "./FinancialAnalysis/ReportSummary.vue"
 import SubjectChanges from "./FinancialAnalysis/SubjectChanges.vue"
 import RingAnalysis from "./FinancialAnalysis/RingAnalysis.vue"
+import CapitalStructure from './CapitalStructure/index.vue'
 
 const props = defineProps<{
   symbol?: string

@@ -49,7 +49,7 @@ const {
           <div class="row" v-for="a in assets" :key="a">
             <div class="cell head">{{ a }}</div>
             <div class="cell" v-for="f in factors" :key="f"
-                 :style="{ background: `rgba(59,130,246,${(heatmap.find(h=>h.row===a && h.col===f)?.value ?? 0 + 1)/2})` }">
+                 :style="{ background: `rgba(59,130,246,${(heatmap.find(h=>h.row===a && h.col===f)?.value ?? 1)/2})` }">
               {{ heatmap.find(h=>h.row===a && h.col===f)?.value ?? 0 }}
             </div>
           </div>

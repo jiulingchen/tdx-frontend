@@ -1,5 +1,3 @@
-import { computed } from 'vue'
-
 interface LatestTipData {
   indicatorsTable?: {
     title?: string

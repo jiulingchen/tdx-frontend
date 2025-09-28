@@ -80,12 +80,11 @@ export function useConceptSectors(props: ConceptSectorsProps) {
         }
       })
 
-      const result = {
+      return {
         items,
         total: items.length,
         categories: Array.from(new Set(items.map(item => item.category).filter(Boolean)))
       }
-      return result
     }
 
     return null
@@ -99,9 +98,7 @@ export function useConceptSectors(props: ConceptSectorsProps) {
     const hasOriginalContent = props.originalContent && props.originalContent.trim()
     const hasRawContent = props.data?.rawContent && props.data.rawContent.trim()
 
-    const result = hasTableData || hasSummaryData || hasHotConcepts || hasTrendData || hasOriginalContent || hasRawContent
-
-    return result
+    return hasTableData || hasSummaryData || hasHotConcepts || hasTrendData || hasOriginalContent || hasRawContent
   })
 
   // 重要性展示辅助

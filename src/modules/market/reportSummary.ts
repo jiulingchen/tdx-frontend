@@ -1,4 +1,3 @@
-import { computed } from 'vue'
 import type { ReportSummary } from '@/utils/financialDataParser'
 
 export interface ReportSummaryProps {
@@ -20,7 +19,7 @@ export function useReportSummary(props: ReportSummaryProps) {
   // 获取年度数据
   const getAnnualData = (data: any[]) => {
     if (!data || data.length === 0) return []
-    
+
     return data.map(item => {
       const annualValues: Record<string, any> = {}
       Object.keys(item.values).forEach(date => {
@@ -38,7 +37,7 @@ export function useReportSummary(props: ReportSummaryProps) {
   // 获取季度数据
   const getQuarterlyData = (data: any[]) => {
     if (!data || data.length === 0) return []
-    
+
     return data.map(item => {
       const quarterlyValues: Record<string, any> = {}
       Object.keys(item.values).forEach(date => {
@@ -56,7 +55,7 @@ export function useReportSummary(props: ReportSummaryProps) {
   // 获取年度日期列
   const getAnnualDates = (data: any[]) => {
     if (!data || data.length === 0) return []
-    
+
     const allDates = new Set<string>()
     data.forEach(item => {
       Object.keys(item.values).forEach(date => {
@@ -71,7 +70,7 @@ export function useReportSummary(props: ReportSummaryProps) {
   // 获取季度日期列
   const getQuarterlyDates = (data: any[]) => {
     if (!data || data.length === 0) return []
-    
+
     const allDates = new Set<string>()
     data.forEach(item => {
       Object.keys(item.values).forEach(date => {

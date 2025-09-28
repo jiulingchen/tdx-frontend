@@ -2,6 +2,7 @@
 import {useStrategyList} from '@/modules/strategy/composables/strategyListComposable'
 import '@/assets/styles/views/StrategyList.css'
 import type {StrategyInfo} from '../modules/strategy/strategy'
+import { Loading } from '@element-plus/icons-vue'
 
 // 使用组合式函数
 const {
@@ -10,8 +11,6 @@ const {
   onlyBuiltin,
   onlyPlugin,
   loadError,
-  LIST_HEIGHT,
-  ITEM_SIZE,
   load,
   refreshModels,
   filtered
@@ -62,55 +61,50 @@ const {
       <div v-if="filtered.length === 0 && !loadError" class="empty" role="note" aria-live="polite">
         暂无策略模型，调整筛选或点击"刷新策略"重试
       </div>
-      <div v-else role="list" aria-label="策略列表">
-        <el-virtual-list
-          class="virt"
-          :data="filtered"
-          :height="LIST_HEIGHT"
-          :item-size="ITEM_SIZE"
-          :perf-mode="true"
-          :item-key="(it: StrategyInfo) => it.name"
+      <div v-else class="strategy-list" role="list" aria-label="策略列表">
+        <div 
+          v-for="it in filtered" 
+          :key="it.name"
+          class="card" 
+          role="listitem" 
+          tabindex="0"
         >
-          <template #default="{ item: it }">
-            <div class="card" role="listitem" tabindex="0">
-              <div class="card-header">
-                <h3>{{ it.name }}</h3>
-                <span class="chip" :class="{ builtin: it.is_builtin }">{{ it.is_builtin ? '内置' : '插件' }}</span>
-              </div>
-              <p class="desc">{{ it.description || '—' }}</p>
-              <div class="meta">
-                <span v-if="it.version">v{{ it.version }}</span>
-                <span v-if="it.author">By {{ it.author }}</span>
-              </div>
-              <div class="tags">
-                <span v-for="t in it.tags || []" :key="t" class="tag">#{{ t }}</span>
-              </div>
-              <details v-if="it.params && Object.keys(it.params).length" class="params">
-                <summary>参数</summary>
-                <ul>
-                  <li v-for="(field, key) in it.params" :key="key">
-                    <strong>{{ key }}</strong>
-                    <span class="muted">{{ field.type || 'any' }}{{ field.required ? '（必填）' : '' }}</span>
-                    <div class="muted">{{ field.description }}</div>
-                    <div v-if="field.default !== undefined" class="muted">默认：{{ String(field.default) }}</div>
-                    <div v-if="field.enum && field.enum.length" class="muted">可选：{{ field.enum.join(', ') }}</div>
-                  </li>
-                </ul>
-              </details>
-              <details v-if="it.examples && it.examples.length" class="examples">
-                <summary>示例</summary>
-                <ul>
-                  <li v-for="(ex, idx) in it.examples" :key="idx">
-                    <code>{{ ex }}</code>
-                  </li>
-                </ul>
-              </details>
-              <div class="actions">
-                <router-link :to="{ name: 'strategy-detail', params: { name: it.name } }" class="detail-link" aria-label="查看 {{ it.name }} 详情">查看详情</router-link>
-              </div>
-            </div>
-          </template>
-        </el-virtual-list>
+          <div class="card-header">
+            <h3>{{ it.name }}</h3>
+            <span class="chip" :class="{ builtin: it.is_builtin }">{{ it.is_builtin ? '内置' : '插件' }}</span>
+          </div>
+          <p class="desc">{{ it.description || '—' }}</p>
+          <div class="meta">
+            <span v-if="it.version">v{{ it.version }}</span>
+            <span v-if="it.author">By {{ it.author }}</span>
+          </div>
+          <div class="tags">
+            <span v-for="t in it.tags || []" :key="t" class="tag">#{{ t }}</span>
+          </div>
+          <details v-if="it.params && Object.keys(it.params).length" class="params">
+            <summary>参数</summary>
+            <ul>
+              <li v-for="(field, key) in it.params" :key="key">
+                <strong>{{ key }}</strong>
+                <span class="muted">{{ field.type || 'any' }}{{ field.required ? '（必填）' : '' }}</span>
+                <div class="muted">{{ field.description }}</div>
+                <div v-if="field.default !== undefined" class="muted">默认：{{ String(field.default) }}</div>
+                <div v-if="field.enum && field.enum.length" class="muted">可选：{{ field.enum.join(', ') }}</div>
+              </li>
+            </ul>
+          </details>
+          <details v-if="it.examples && it.examples.length" class="examples">
+            <summary>示例</summary>
+            <ul>
+              <li v-for="(ex, idx) in it.examples" :key="idx">
+                <code>{{ ex }}</code>
+              </li>
+            </ul>
+          </details>
+          <div class="actions">
+            <router-link :to="{ name: 'strategy-detail', params: { name: it.name } }" class="detail-link" aria-label="查看 {{ it.name }} 详情">查看详情</router-link>
+          </div>
+        </div>
       </div>
     </template>
   </div>

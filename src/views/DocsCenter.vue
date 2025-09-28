@@ -39,7 +39,7 @@ const {
           </div>
 
           <div v-if="swaggerStatus === 'available'" class="iframe-wrap">
-            <iframe :src="swaggerUrl" title="Swagger UI" frameborder="0"></iframe>
+            <iframe :src="swaggerUrl" title="Swagger UI" class="swagger-iframe"></iframe>
           </div>
 
           <div v-else-if="swaggerStatus === 'error'" class="error-message">

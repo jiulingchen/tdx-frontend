@@ -9,8 +9,7 @@
 .factor-card,
 .detail-card {
   border-radius: 18px;
-  border: none;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(12px);

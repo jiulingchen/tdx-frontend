@@ -1,8 +1,8 @@
 <template>
-  <el-table 
-    :data="items" 
-    size="small" 
-    height="360" 
+  <el-table
+    :data="items"
+    size="small"
+    height="360"
     v-loading="loading"
     class="stock-table"
     :header-cell-style="{ background: '#f5f7fa', fontWeight: 'bold' }"
@@ -65,14 +65,6 @@ const { tableRowClassName, onViewDetails } = useStockTable(props, emit)
   font-weight: 600;
   color: #303133;
   font-size: 15px;
-}
-
-.even-row {
-  background-color: #fafafa;
-}
-
-.odd-row {
-  background-color: #ffffff;
 }
 
 /* 响应式设计 */
