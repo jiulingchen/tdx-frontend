@@ -30,8 +30,7 @@ export function useEarningsPerShare(props: EarningsPerShareProps) {
 
   // 行点击事件处理
   const onRowClick = (row: any[], index: number) => {
-    console.log('Row clicked:', row, 'Index:', index)
-  }
+    }
 
   return {
     isNumeric,

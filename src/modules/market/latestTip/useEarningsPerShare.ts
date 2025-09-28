@@ -67,8 +67,7 @@ export function useEarningsPerShare(props: EarningsPerShareProps): EarningsPerSh
 
   const onRowClick = (row: any, index: number) => {
     // 可以在这里添加行点击的处理逻辑
-    console.log('Row clicked:', row, 'Index:', index)
-  }
+    }
 
   return {
     isNumeric,

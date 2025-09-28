@@ -26,10 +26,10 @@
           :header-cell-style="{ background: '#f5f7fa', color: '#606266', fontWeight: 'bold' }"
           :cell-style="{ padding: '12px 8px' }"
         >
-          <el-table-column 
-            prop="项目" 
-            label="项目" 
-            sortable 
+          <el-table-column
+            prop="项目"
+            label="项目"
+            sortable
             min-width="180"
             show-overflow-tooltip
             :header-align="'center'"
@@ -67,10 +67,7 @@ const props = defineProps<{
 
 // 处理数据，清除特殊字符
 const processedData = computed(() => {
-  console.log('CapitalStructureSection 处理数据，原始数据:', props.data);
-  
   if (!props.data || !props.data.data) {
-    console.log('CapitalStructureSection 没有数据');
     return []
   }
 
@@ -80,26 +77,26 @@ const processedData = computed(() => {
       if (typeof row[key] === 'string') {
         // 使用更宽松的字符过滤方法
         let cleanedValue = row[key];
-        
+
         // 只清除真正有害的特殊字符
         cleanedValue = cleanedValue.replace(/\uE000/g, '');  // Unicode私有区字符
         cleanedValue = cleanedValue.replace(/[\u2000-\u206F\u2E00-\u2E7F\uFFF0-\uFFFF]/g, ''); // 其他不可见字符
         cleanedValue = cleanedValue.replace(/\s+/g, ' ');    // 多余空格
         cleanedValue = cleanedValue.trim();                  // 首尾空格
-        
+
         // 处理空值情况
         if (cleanedValue === '') {
           cleanedValue = '-';
         }
-        
+
         // 保留更多字符，包括中文、英文、数字、常用标点符号
         // 不进行过于严格的过滤，避免丢失重要信息
         cleanedValue = cleanedValue.replace(/[^\u4e00-\u9fa5\w\d\s.,\-()%万亿]/g, '');
-        
+
         // 再次清理可能残留的特殊字符
         cleanedValue = cleanedValue.replace(/\uE000/g, '');
         cleanedValue = cleanedValue.replace(/\s+/g, ' ').trim();
-        
+
         cleanedRow[key] = cleanedValue || '-';
       } else {
         cleanedRow[key] = row[key];
@@ -108,7 +105,6 @@ const processedData = computed(() => {
     return cleanedRow;
   })
 
-  console.log('CapitalStructureSection 处理后的数据:', result);
   return result;
 })
 </script>

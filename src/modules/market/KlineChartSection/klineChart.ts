@@ -52,10 +52,22 @@ export function useKlineChart(props: any, emit: any) {
     isChartReady.value = true;
   }
 
+  // 调整图表大小
+  const resizeChartFunc = () => {
+    if (kChart) {
+      try {
+        kChart.resize();
+      } catch (error) {
+        console.error('调整图表大小失败:', error);
+      }
+    }
+  }
+
   return {
     localKCategory,
     isChartReady,
     onCategoryChange,
-    renderKline: renderKlineFunc
+    renderKline: renderKlineFunc,
+    resizeChart: resizeChartFunc
   }
 }

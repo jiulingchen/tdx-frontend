@@ -1,19 +1,19 @@
 <template>
   <div class="capital-structure-container">
-    <CapitalStructureSection 
-      :data="capitalStructureData?.structure" 
+    <CapitalStructureSection
+      :data="capitalStructureData?.structure"
       :loading="loading"
     />
-    <CapitalChangesSection 
-      :data="capitalStructureData?.changes || { data: [] }" 
+    <CapitalChangesSection
+      :data="capitalStructureData?.changes || { data: [] }"
       :loading="loading"
     />
-    <RestrictedCirculationSection 
-      :data="capitalStructureData?.restricted || { data: [] }" 
+    <RestrictedCirculationSection
+      :data="capitalStructureData?.restricted || { data: [] }"
       :loading="loading"
     />
-    <EquityIncentiveSection 
-      :data="capitalStructureData?.incentives || { plans: [] }" 
+    <EquityIncentiveSection
+      :data="capitalStructureData?.incentives || { plans: [] }"
       :loading="loading"
     />
   </div>
@@ -35,27 +35,19 @@ const props = defineProps<{
 // 正确解构 useCapitalStructure 返回的响应式数据
 const { capitalStructureData, loading, fetchCapitalStructure } = useCapitalStructure(props)
 
-console.log('CapitalStructure index.vue 中的数据:', { capitalStructureData, loading });
-
 // 添加对股本变化数据的特别监控
 watch(() => capitalStructureData.value?.changes, (newChanges) => {
-  console.log('股本变化数据更新:', newChanges);
   if (newChanges && newChanges.data) {
-    console.log('股本变化数据条目数:', newChanges.data.length);
     if (newChanges.data.length > 0) {
-      console.log('第一条股本变化数据:', newChanges.data[0]);
-    }
+      }
   }
 });
 
 // 添加对股权激励数据的特别监控
 watch(() => capitalStructureData.value?.incentives, (newIncentives) => {
-  console.log('股权激励数据更新:', newIncentives);
   if (newIncentives && newIncentives.plans) {
-    console.log('股权激励方案数量:', newIncentives.plans.length);
     if (newIncentives.plans.length > 0) {
-      console.log('第一个激励方案:', newIncentives.plans[0]);
-    }
+      }
   }
 });
 

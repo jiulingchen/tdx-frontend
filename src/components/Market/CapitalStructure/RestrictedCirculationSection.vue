@@ -17,9 +17,9 @@
       <el-skeleton v-if="loading" :rows="3" animated />
       <el-empty v-else-if="!processedData || processedData.length === 0" description="暂无限售流通数据" />
       <div v-else class="table-container">
-        <el-table 
-          :data="paginatedData" 
-          style="width: 100%" 
+        <el-table
+          :data="paginatedData"
+          style="width: 100%"
           border
           class="restricted-circulation-table"
           stripe
@@ -33,40 +33,40 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column 
-            prop="releaseDate" 
-            label="流通日期" 
+          <el-table-column
+            prop="releaseDate"
+            label="流通日期"
             min-width="120"
             show-overflow-tooltip
             :header-align="'center'"
             :align="'center'"
           />
-          <el-table-column 
-            prop="newlyAvailable" 
-            label="新增可售股数(股)" 
+          <el-table-column
+            prop="newlyAvailable"
+            label="新增可售股数(股)"
             min-width="160"
             show-overflow-tooltip
             :header-align="'center'"
             :align="'center'"
           />
-          <el-table-column 
-            prop="restrictionType" 
-            label="限售类别" 
+          <el-table-column
+            prop="restrictionType"
+            label="限售类别"
             min-width="140"
             show-overflow-tooltip
             :header-align="'center'"
             :align="'center'"
           />
-          <el-table-column 
-            prop="restrictionReason" 
-            label="限售条件说明" 
+          <el-table-column
+            prop="restrictionReason"
+            label="限售条件说明"
             show-overflow-tooltip
             min-width="200"
             :header-align="'center'"
             :align="'left'"
           />
         </el-table>
-        
+
         <!-- 分页组件 -->
         <div class="pagination-container" v-if="processedData.length > pageSize">
           <el-pagination
@@ -103,47 +103,42 @@ const props = defineProps<{
   loading?: boolean
 }>()
 
-console.log('RestrictedCirculationSection 接收到的 props:', props);
-
 // 分页相关状态
 const currentPage = ref(1)
 const pageSize = ref(10)
 
 // 处理数据，清除特殊字符
 const processedData = computed(() => {
-  console.log('RestrictedCirculationSection 处理数据，原始数据:', props.data);
-  
   if (!props.data || !props.data.data || props.data.data.length === 0) {
-    console.log('RestrictedCirculationSection 没有数据');
     return []
   }
-  
+
   const result = props.data.data.map(row => {
     const cleanedRow: any = {}
     for (const key in row) {
       if (typeof row[key] === 'string') {
         // 使用更宽松的字符过滤方法
         let cleanedValue = row[key];
-        
+
         // 只清除真正有害的特殊字符
         cleanedValue = cleanedValue.replace(/\uE000/g, '');  // Unicode私有区字符
         cleanedValue = cleanedValue.replace(/[\u2000-\u206F\u2E00-\u2E7F\uFFF0-\uFFFF]/g, ''); // 其他不可见字符
         cleanedValue = cleanedValue.replace(/\s+/g, ' ');    // 多余空格
         cleanedValue = cleanedValue.trim();                  // 首尾空格
-        
+
         // 处理空值情况
         if (cleanedValue === '') {
           cleanedValue = '-';
         }
-        
+
         // 保留更多字符，包括中文、英文、数字、常用标点符号
         // 不进行过于严格的过滤，避免丢失重要信息
         cleanedValue = cleanedValue.replace(/[^\u4e00-\u9fa5\w\d\s.,\-()%万]/g, '');
-        
+
         // 再次清理可能残留的特殊字符
         cleanedValue = cleanedValue.replace(/\uE000/g, '');
         cleanedValue = cleanedValue.replace(/\s+/g, ' ').trim();
-        
+
         cleanedRow[key] = cleanedValue || '-';
       } else {
         cleanedRow[key] = row[key];
@@ -151,8 +146,7 @@ const processedData = computed(() => {
     }
     return cleanedRow;
   })
-  
-  console.log('RestrictedCirculationSection 处理后的数据:', result);
+
   return result;
 })
 
@@ -161,7 +155,7 @@ const paginatedData = computed(() => {
   if (!processedData.value || processedData.value.length === 0) {
     return []
   }
-  
+
   const start = (currentPage.value - 1) * pageSize.value
   const end = start + pageSize.value
   return processedData.value.slice(start, end)
@@ -429,44 +423,44 @@ const handleCurrentChange = (val: number) => {
     align-items: flex-start;
     gap: 12px;
   }
-  
+
   .header-left {
     gap: 12px;
   }
-  
+
   .header-icon {
     font-size: 20px;
     padding: 10px;
     width: 40px;
     height: 40px;
   }
-  
+
   .header-title {
     font-size: 18px;
   }
-  
+
   .header-subtitle {
     font-size: 12px;
   }
-  
+
   .section-content {
     padding: 16px;
   }
-  
+
   .header-right {
     margin-top: 8px;
   }
-  
+
   .data-count {
     font-size: 12px;
     padding: 4px 8px;
   }
-  
+
   .pagination-container {
     margin-top: 16px;
     padding: 12px 0;
   }
-  
+
   .pagination {
     --el-pagination-font-size: 12px;
   }

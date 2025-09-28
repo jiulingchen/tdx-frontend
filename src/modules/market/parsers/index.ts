@@ -15,10 +15,6 @@ import type { CompleteCapitalStructureData } from '../types/capitalStructureType
  * @returns 解析后的完整股本结构数据
  */
 export const parseCapitalStructureData = (content: string): CompleteCapitalStructureData => {
-  console.log('开始解析股本结构数据');
-  console.log('原始内容长度:', content.length);
-  console.log('原始内容前500字符:', content.substring(0, 500));
-  
   const result: CompleteCapitalStructureData = {
     structure: null,
     changes: null,
@@ -31,8 +27,7 @@ export const parseCapitalStructureData = (content: string): CompleteCapitalStruc
   result.changes = parseChangesSection(content)
   result.restricted = parseRestrictedSection(content)
   result.incentives = parseIncentivesSection(content)
-  
-  console.log('parseCapitalStructureData: 最终解析结果:', result);
+
   return result;
 }
 

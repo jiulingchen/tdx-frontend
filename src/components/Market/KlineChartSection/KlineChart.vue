@@ -41,7 +41,8 @@ const {
   localKCategory,
   isChartReady,
   onCategoryChange,
-  renderKline
+  renderKline,
+  resizeChart
 } = useKlineChart(props, emit)
 
 // 监听数据变化并重新渲染
@@ -60,17 +61,61 @@ watch(chartRef, () => {
   }
 })
 
+// 窗口大小变化处理函数
+const handleResize = () => {
+  if (isChartReady.value && resizeChart) {
+    // 使用防抖处理，避免频繁调用
+    clearTimeout(window.resizeTimeout)
+    window.resizeTimeout = setTimeout(() => {
+      resizeChart()
+    }, 100)
+  }
+}
+
+// ResizeObserver 用于监听容器大小变化
+let resizeObserver: ResizeObserver | null = null
+
 onMounted(() => {
   // 确保DOM已渲染后再初始化图表
   nextTick(() => {
     // 延迟一段时间确保DOM完全渲染
     setTimeout(() => {
       renderKline(chartRef.value)
+      
+      // 初始化ResizeObserver监听容器大小变化
+      if (chartContainerRef.value && window.ResizeObserver) {
+        resizeObserver = new ResizeObserver((entries) => {
+          for (const entry of entries) {
+            // 当容器大小变化时，调整图表大小
+            if (isChartReady.value && resizeChart) {
+              clearTimeout(window.resizeTimeout)
+              window.resizeTimeout = setTimeout(() => {
+                resizeChart()
+              }, 50) // 更短的延迟，因为ResizeObserver更精确
+            }
+          }
+        })
+        resizeObserver.observe(chartContainerRef.value)
+      }
     }, 100)
   })
+  
+  // 添加窗口大小变化监听（作为备用方案）
+  window.addEventListener('resize', handleResize)
 })
 
 onUnmounted(() => {
   // 清理资源的操作在useKlineChartSection中已经处理
+  // 移除窗口大小变化监听
+  window.removeEventListener('resize', handleResize)
+  if (window.resizeTimeout) {
+    clearTimeout(window.resizeTimeout)
+  }
+  
+  // 清理ResizeObserver
+  if (resizeObserver) {
+    resizeObserver.disconnect()
+    resizeObserver = null
+  }
 })
 </script>

@@ -17,9 +17,9 @@
       <el-skeleton v-if="loading" :rows="3" animated />
       <el-empty v-else-if="!processedData || processedData.length === 0" description="暂无股本变化数据" />
       <div v-else class="table-container">
-        <el-table 
-          :data="paginatedData" 
-          style="width: 100%" 
+        <el-table
+          :data="paginatedData"
+          style="width: 100%"
           border
           class="capital-changes-table"
           :default-sort="{ prop: 'date', order: 'descending' }"
@@ -27,52 +27,52 @@
           :header-cell-style="{ background: '#f5f7fa', color: '#606266', fontWeight: 'bold' }"
           :cell-style="{ padding: '12px 8px' }"
         >
-          <el-table-column 
-            prop="date" 
-            label="变更日期" 
-            sortable 
+          <el-table-column
+            prop="date"
+            label="变更日期"
+            sortable
             min-width="120"
             show-overflow-tooltip
             :header-align="'center'"
             :align="'center'"
           />
-          <el-table-column 
-            prop="totalShares" 
-            label="总股本(股)" 
-            sortable 
+          <el-table-column
+            prop="totalShares"
+            label="总股本(股)"
+            sortable
             min-width="150"
             show-overflow-tooltip
             :header-align="'center'"
             :align="'center'"
           />
-          <el-table-column 
-            prop="circulatingShares" 
-            label="流通A股(股)" 
-            sortable 
+          <el-table-column
+            prop="circulatingShares"
+            label="流通A股(股)"
+            sortable
             min-width="150"
             show-overflow-tooltip
             :header-align="'center'"
             :align="'center'"
           />
-          <el-table-column 
-            prop="restrictedShares" 
-            label="限售股份(股)" 
-            sortable 
+          <el-table-column
+            prop="restrictedShares"
+            label="限售股份(股)"
+            sortable
             min-width="150"
             show-overflow-tooltip
             :header-align="'center'"
             :align="'center'"
           />
-          <el-table-column 
-            prop="changeReason" 
-            label="变更原因" 
+          <el-table-column
+            prop="changeReason"
+            label="变更原因"
             show-overflow-tooltip
             min-width="200"
             :header-align="'center'"
             :align="'left'"
           />
         </el-table>
-        
+
         <!-- 分页组件 -->
         <div class="pagination-container" v-if="processedData.length > pageSize">
           <el-pagination
@@ -109,21 +109,16 @@ const props = defineProps<{
   loading?: boolean
 }>()
 
-console.log('CapitalChangesSection 接收到的 props:', props);
-
 // 分页相关状态
 const currentPage = ref(1)
 const pageSize = ref(10)
 
 // 处理数据，清除特殊字符
 const processedData = computed(() => {
-  console.log('CapitalChangesSection 处理数据，原始数据:', props.data);
-  
   if (!props.data || !props.data.data || props.data.data.length === 0) {
-    console.log('CapitalChangesSection 没有数据');
     return []
   }
-  
+
   const result = props.data.data.map(row => {
     const cleanedRow: any = {}
     for (const key in row) {
@@ -137,20 +132,20 @@ const processedData = computed(() => {
         cleanedValue = cleanedValue.replace(/\|/g, '');      // 竖线字符
         cleanedValue = cleanedValue.replace(/\s+/g, ' ');    // 多余空格
         cleanedValue = cleanedValue.trim();                  // 首尾空格
-        
+
         // 处理空值情况
         if (cleanedValue === '') {
           cleanedValue = '-';
         }
-        
+
         // 最终严格过滤，只保留允许的字符
         cleanedValue = cleanedValue.replace(/[^\u4e00-\u9fa5\w\d\s.,\-()%]/g, '');
-        
+
         // 再次清理可能残留的特殊字符
         cleanedValue = cleanedValue.replace(/\uE000/g, '');
         cleanedValue = cleanedValue.replace(//g, '');
         cleanedValue = cleanedValue.replace(/\s+/g, ' ').trim();
-        
+
         cleanedRow[key] = cleanedValue || '-';
       } else {
         cleanedRow[key] = row[key];
@@ -158,8 +153,7 @@ const processedData = computed(() => {
     }
     return cleanedRow;
   })
-  
-  console.log('CapitalChangesSection 处理后的数据:', result);
+
   return result;
 })
 
@@ -168,7 +162,7 @@ const paginatedData = computed(() => {
   if (!processedData.value || processedData.value.length === 0) {
     return []
   }
-  
+
   const start = (currentPage.value - 1) * pageSize.value
   const end = start + pageSize.value
   return processedData.value.slice(start, end)
@@ -422,44 +416,44 @@ const handleCurrentChange = (val: number) => {
     align-items: flex-start;
     gap: 12px;
   }
-  
+
   .header-left {
     gap: 12px;
   }
-  
+
   .header-icon {
     font-size: 20px;
     padding: 10px;
     width: 40px;
     height: 40px;
   }
-  
+
   .header-title {
     font-size: 18px;
   }
-  
+
   .header-subtitle {
     font-size: 12px;
   }
-  
+
   .section-content {
     padding: 16px;
   }
-  
+
   .header-right {
     margin-top: 8px;
   }
-  
+
   .data-count {
     font-size: 12px;
     padding: 4px 8px;
   }
-  
+
   .pagination-container {
     margin-top: 16px;
     padding: 12px 0;
   }
-  
+
   .pagination {
     --el-pagination-font-size: 12px;
   }

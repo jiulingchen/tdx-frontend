@@ -33,7 +33,12 @@ export function createChartOptions(
   // 确定是否为分钟级别数据
   const isMinuteCategory = dates.some(date => {
     // 检查日期字符串是否包含时间信息
-    return typeof date === 'string' && (date.includes(':') || date.length > 10);
+    if (typeof date === 'string') {
+      const dateStr = date.trim();
+      // 检查是否包含时间信息（冒号）或者长度超过标准日期格式
+      return dateStr.includes(':') || dateStr.includes('T') || dateStr.length > 10;
+    }
+    return false;
   });
 
   return {
@@ -52,7 +57,7 @@ export function createChartOptions(
       axisPointer: {
         type: 'cross'
       },
-      formatter: (params: any) => formatTooltipContent(params),
+      formatter: (params: any) => formatTooltipContent(params, localKCategory),
       // 优化tooltip性能
       transitionDuration: 0.1,
       backgroundColor: isDark ? 'rgba(30, 30, 30, 0.9)' : 'rgba(255, 255, 255, 0.9)',
@@ -122,7 +127,7 @@ export function createChartOptions(
         },
         axisLabel: {
           color: axisLabel,
-          formatter: (val: string) => formatDateLabel(val, isMinuteCategory)
+          formatter: (val: string) => formatDateLabel(val, isMinuteCategory, localKCategory)
         },
         splitLine: {
           show: true,
@@ -152,7 +157,7 @@ export function createChartOptions(
         },
         axisLabel: {
           color: axisLabel,
-          formatter: (val: string) => formatDateLabel(val, isMinuteCategory)
+          formatter: (val: string) => formatDateLabel(val, isMinuteCategory, localKCategory)
         },
         splitLine: {
           show: false

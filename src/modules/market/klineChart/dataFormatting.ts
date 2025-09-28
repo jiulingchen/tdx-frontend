@@ -16,54 +16,139 @@ const formatDateOut = (d: Date, withTime: boolean) => {
   return `${y}-${m}-${da} ${hh}:${mm}:${ss}`;
 };
 
-// 格式化日期标签 - 始终使用YYYY-MM-DD格式显示日期
-export const formatDateLabel = (val: string | number, isMinuteCategory: boolean): string => {
-  // 对于K线图，我们始终使用YYYY-MM-DD格式显示日期，即使是分钟级别的数据也只显示日期部分
+// 格式化日期标签 - 根据时间周期使用不同的显示格式
+export const formatDateLabel = (val: string | number, isMinuteCategory: boolean, period?: string): string => {
+  let date: Date;
+  
+  // 解析日期
   if (typeof val === 'string') {
-    // 常见格式：'YYYY-MM-DD' 或 含时间字符串
-    const d = new Date(val);
-    if (!Number.isNaN(d.getTime())) {
-      // 始终使用日期格式，不包含时间
-      return formatDateOut(d, false);
+    let dateStr = val.trim();
+    
+    // 如果是标准的YYYY-MM-DD格式
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      date = new Date(dateStr);
     }
-    // 无法解析则尽量截取日期部分
-    // 确保返回"YYYY-MM-DD"格式
-    if (val.length >= 10) {
-      return val.slice(0, 10);
+    // 如果是YYYY-MM-DD HH:mm:ss格式
+    else if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}/.test(dateStr)) {
+      date = new Date(dateStr);
     }
-    return val;
+    // 如果是YYYY-MM-DDTHH:mm:ss格式
+    else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(dateStr)) {
+      date = new Date(dateStr);
+    }
+    // 尝试直接解析
+    else {
+      date = new Date(dateStr);
+    }
+  } else if (typeof val === 'number') {
+    // 处理时间戳（毫秒或秒）
+    let timestamp = val;
+    // 如果是秒级时间戳，转换为毫秒
+    if (timestamp < 10000000000) {
+      timestamp = timestamp * 1000;
+    }
+    date = new Date(timestamp);
+  } else {
+    return String(val);
   }
-  if (typeof val === 'number') {
-    const d = new Date(val);
-    return Number.isNaN(d.getTime()) ? String(val) : formatDateOut(d, false);
+  
+  // 检查日期是否有效
+  if (Number.isNaN(date.getTime())) {
+    return String(val);
   }
-  return String(val);
+  
+  // 根据时间周期决定显示格式
+  if (isMinuteCategory || period === '1m' || period === '5m' || period === '15m' || period === '30m' || period === '60m') {
+    // 分钟级别：显示 MM-DD HH:mm 格式
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${month}-${day} ${hours}:${minutes}`;
+  } else if (period === 'week') {
+    // 周K：显示 YYYY-MM-DD 格式
+    return formatDateOut(date, false);
+  } else if (period === 'month') {
+    // 月K：显示 YYYY-MM 格式
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    return `${year}-${month}`;
+  } else {
+    // 日K：显示 YYYY-MM-DD 格式
+    return formatDateOut(date, false);
+  }
 };
 
-// 格式化鼠标悬停时的时间显示 - 使用YYYY-MM-DD HH:mm:ss格式
-export const formatTooltipTime = (val: string | number): string => {
+// 格式化鼠标悬停时的时间显示 - 根据周期使用不同格式
+export const formatTooltipTime = (val: string | number, period?: string): string => {
+  let date: Date;
+  
+  // 解析日期
   if (typeof val === 'string') {
-    const d = new Date(val);
-    if (!Number.isNaN(d.getTime())) {
-      return formatDateOut(d, true);
+    let dateStr = val.trim();
+    
+    // 如果是标准的YYYY-MM-DD格式
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      date = new Date(dateStr);
     }
-    return val;
+    // 如果是YYYY-MM-DD HH:mm:ss格式
+    else if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}/.test(dateStr)) {
+      date = new Date(dateStr);
+    }
+    // 如果是YYYY-MM-DDTHH:mm:ss格式
+    else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(dateStr)) {
+      date = new Date(dateStr);
+    }
+    // 尝试直接解析
+    else {
+      date = new Date(dateStr);
+    }
+  } else if (typeof val === 'number') {
+    // 处理时间戳（毫秒或秒）
+    let timestamp = val;
+    // 如果是秒级时间戳，转换为毫秒
+    if (timestamp < 10000000000) {
+      timestamp = timestamp * 1000;
+    }
+    date = new Date(timestamp);
+  } else {
+    return String(val);
   }
-  if (typeof val === 'number') {
-    const d = new Date(val);
-    return Number.isNaN(d.getTime()) ? String(val) : formatDateOut(d, true);
+  
+  // 检查日期是否有效
+  if (Number.isNaN(date.getTime())) {
+    return String(val);
   }
-  return String(val);
+  
+  // 根据时间周期决定显示格式
+  if (period === '1m' || period === '5m' || period === '15m' || period === '30m' || period === '60m') {
+    // 分钟级别：显示 YYYY-MM-DD HH:mm 格式
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${year}-${month}-${day} ${hours}:${minutes}`;
+  } else if (period === 'week') {
+    // 周K：显示 YYYY-MM-DD 格式
+    return formatDateOut(date, false);
+  } else if (period === 'month') {
+    // 月K：显示 YYYY-MM-DD 格式
+    return formatDateOut(date, false);
+  } else {
+    // 日K：显示 YYYY-MM-DD 格式
+    return formatDateOut(date, false);
+  }
 };
 
 // 格式化 tooltip 显示内容
-export const formatTooltipContent = (params: any[]) => {
+export const formatTooltipContent = (params: any[], period?: string) => {
   if (!params || params.length === 0) {
     return '';
   }
 
   // 使用完整的时间格式化
-  let tooltipContent = formatTooltipTime(params[0].name) + '<br/>';
+  let tooltipContent = formatTooltipTime(params[0].name, period) + '<br/>';
 
   // 分离K线数据和其他指标数据
   const klineParam = params.find((p: any) => p.seriesName === 'K线');
@@ -73,10 +158,11 @@ export const formatTooltipContent = (params: any[]) => {
   if (klineParam) {
     const data = klineParam.data;
     if (data && Array.isArray(data) && data.length >= 4) {
-      const open = Number(data[1]);
-      const close = Number(data[2]);
-      const low = Number(data[3]);
-      const high = Number(data[4]);
+      // ECharts K线数据格式: [open, close, low, high]
+      const open = Number(data[0]);
+      const close = Number(data[1]);
+      const low = Number(data[2]);
+      const high = Number(data[3]);
 
       if (!isNaN(open) && !isNaN(close) && !isNaN(low) && !isNaN(high) &&
           isFinite(open) && isFinite(close) && isFinite(low) && isFinite(high)) {
@@ -85,11 +171,11 @@ export const formatTooltipContent = (params: any[]) => {
         tooltipContent += `最低: ${low.toFixed(2)}<br/>`;
         tooltipContent += `最高: ${high.toFixed(2)}<br/>`;
 
-        // 计算涨跌幅
-        const preClose = open; // 简化处理，实际应该从前一根K线获取
-        if (preClose && preClose !== 0) {
-          const change = ((close - preClose) / preClose * 100).toFixed(2);
-          tooltipContent += `涨跌幅: ${change}%<br/>`;
+        // 计算涨跌幅 (相对于开盘价)
+        if (open && open !== 0) {
+          const change = ((close - open) / open * 100).toFixed(2);
+          const changeSymbol = change >= 0 ? '+' : '';
+          tooltipContent += `涨跌幅: ${changeSymbol}${change}%<br/>`;
         }
       } else {
         tooltipContent += '开盘: --<br/>收盘: --<br/>最低: --<br/>最高: --<br/>';
