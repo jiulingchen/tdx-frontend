@@ -38,6 +38,8 @@
           class="shareholder-changes-table"
           :header-cell-style="{ background: '#f5f7fa', color: '#606266', fontWeight: 'bold' }"
           :cell-style="{ padding: '12px 8px' }"
+          :lazy="true"
+          :row-key="(row: any) => row.shareholderName || Math.random().toString()"
         >
         <el-table-column 
           prop="shareholderName" 

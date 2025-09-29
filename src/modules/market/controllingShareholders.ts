@@ -3,8 +3,7 @@
  */
 
 import { ref, computed, onMounted } from 'vue'
-import { marketApi } from './marketApi'
-import { parseShareholdersContent } from './parsers/shareholdersContentParser'
+import { fetchShareholdersData } from './shareholdersApiManager'
 import type { 
   ControllingShareholdersData, 
   ControllingShareholdersProps, 
@@ -104,40 +103,29 @@ export function useControllingShareholdersReactive(props: ControllingShareholder
       return
     }
 
+    // 立即设置loading状态
     loading.value = true
     error.value = null
 
     try {
-      const response = await marketApi.getShareholders(
-        props.symbol, 
-        props.market, 
-        props.limit || 1
-      )
-
-      if (response.data?.items?.[0]?.content) {
-        const { controllingShareholders } = parseShareholdersContent(response.data.items[0].content)
-        if (controllingShareholders) {
-          data.value = controllingShareholders
-        } else {
-          error.value = '数据解析失败'
+      const result = await fetchShareholdersData(props.symbol, props.market, props.limit || 1)
+      
+      loading.value = result.loading
+      error.value = result.error
+      
+      if (result.data?.controllingShareholders) {
+        data.value = result.data.controllingShareholders
+      } else if (result.data) {
+        // 如果没有控股股东数据，设置默认值
+        data.value = {
+          controllingShareholder: { name: '--', shares: '--', ratio: '--', type: '--' },
+          actualController: { name: '--', controlMethod: '--', controlRatio: '--', type: '--' },
+          updateDate: '--'
         }
-      } else {
-        error.value = '未获取到控股股东数据'
       }
     } catch (err) {
-      // 如果是请求被取消，不显示错误信息，但重新发起请求
-      if (err && typeof err === 'object' && 'name' in err && err.name === 'CanceledError') {
-        // 延迟重新发起请求，避免立即重复
-        setTimeout(() => {
-          if (!loading.value) {
-            fetchControllingShareholdersData()
-          }
-        }, 100)
-        return
-      }
       console.error('获取控股股东数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
-    } finally {
       loading.value = false
     }
   }

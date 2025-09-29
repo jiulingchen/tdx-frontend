@@ -3,8 +3,7 @@
  */
 
 import { ref, computed, onMounted } from 'vue'
-import { marketApi } from './marketApi'
-import { parseShareholdersContent } from './parsers/shareholdersContentParser'
+import { fetchShareholdersData } from './shareholdersApiManager'
 import type { 
   ShareholderPlansData, 
   ShareholderPlansProps, 
@@ -27,48 +26,28 @@ export function useShareholderPlans(props: ShareholderPlansProps) {
       return
     }
 
-    loading.value = true
-    error.value = null
-
     try {
-      const response = await marketApi.getShareholders(
-        props.symbol, 
-        props.market, 
-        props.limit || 1
-      )
-
-      if (response.data?.items?.[0]?.content) {
-        const { shareholderPlans } = parseShareholdersContent(response.data.items[0].content)
-        if (shareholderPlans) {
-          data.value = shareholderPlans
-        } else {
-          // 如果解析返回null，说明没有找到相关数据，显示空状态而不是错误
-          data.value = {
-            plans: [],
-            totalPlans: 0,
-            increasePlans: 0,
-            decreasePlans: 0,
-            completedPlans: 0,
-            updateDate: new Date().toISOString().split('T')[0] || '--'
-          }
+      const result = await fetchShareholdersData(props.symbol, props.market, props.limit || 1)
+      
+      loading.value = result.loading
+      error.value = result.error
+      
+      if (result.data?.shareholderPlans) {
+        data.value = result.data.shareholderPlans
+      } else if (result.data) {
+        // 如果没有股东计划数据，设置默认值
+        data.value = {
+          plans: [],
+          totalPlans: 0,
+          increasePlans: 0,
+          decreasePlans: 0,
+          completedPlans: 0,
+          updateDate: new Date().toISOString().split('T')[0] || '--'
         }
-      } else {
-        error.value = '未获取到增减持计划数据'
       }
     } catch (err) {
-      // 如果是请求被取消，不显示错误信息，但重新发起请求
-      if (err && typeof err === 'object' && 'name' in err && err.name === 'CanceledError') {
-        // 延迟重新发起请求，避免立即重复
-        setTimeout(() => {
-          if (!loading.value) {
-            fetchData()
-          }
-        }, 100)
-        return
-      }
       console.error('获取增减持计划数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
-    } finally {
       loading.value = false
     }
   }

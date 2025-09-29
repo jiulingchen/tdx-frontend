@@ -27,7 +27,7 @@ interface RequestState {
 // 全局请求状态
 const requestStates = reactive<Record<string, RequestState>>({})
 
-// 缓存时间（5分钟）
+// 缓存时间（5分钟）- 平衡响应速度和数据新鲜度
 const CACHE_DURATION = 5 * 60 * 1000
 
 /**
@@ -63,13 +63,23 @@ export async function fetchShareholdersData(symbol: string, market: string, limi
   
   const state = requestStates[requestKey]
   
-  // 如果正在请求中，返回当前状态
+  // 如果正在请求中，等待请求完成而不是返回缓存
   if (state.loading) {
-    return {
-      loading: state.loading,
-      error: state.error,
-      data: state.cache?.data || null
-    }
+    // 等待当前请求完成
+    return new Promise((resolve) => {
+      const checkLoading = () => {
+        if (!state.loading) {
+          resolve({
+            loading: false,
+            error: state.error,
+            data: state.cache?.data || null
+          })
+        } else {
+          setTimeout(checkLoading, 10) // 每10ms检查一次
+        }
+      }
+      checkLoading()
+    })
   }
   
   // 检查缓存
@@ -130,6 +140,26 @@ export function clearCache(symbol: string, market: string, limit: number = 1) {
   const requestKey = getRequestKey(symbol, market, limit)
   if (requestStates[requestKey]) {
     requestStates[requestKey].cache = null
+  }
+}
+
+/**
+ * 预加载数据 - 提前获取数据以提升响应速度
+ */
+export async function preloadShareholdersData(symbol: string, market: string, limit: number = 1) {
+  const requestKey = getRequestKey(symbol, market, limit)
+  
+  // 如果已经有缓存或正在加载，不需要预加载
+  if (requestStates[requestKey] && (isCacheValid(requestStates[requestKey].cache) || requestStates[requestKey].loading)) {
+    return
+  }
+  
+  // 后台预加载数据
+  try {
+    await fetchShareholdersData(symbol, market, limit)
+  } catch (error) {
+    // 预加载失败不影响用户体验
+    console.warn('预加载股东数据失败:', error)
   }
 }
 

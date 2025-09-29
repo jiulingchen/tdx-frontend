@@ -83,6 +83,11 @@ export const fetchFinancialData = async (symbol: string, market?: string): Promi
       content: parsedContent
     }
   } catch (error) {
+    // 如果是请求被取消，不显示错误信息
+    if (error && typeof error === 'object' && 'name' in error && error.name === 'CanceledError') {
+      console.warn('财务数据请求被取消')
+      throw error
+    }
     console.error('获取财务数据失败:', error)
     throw error
   }

@@ -3,12 +3,10 @@
  */
 
 import { ref, computed, onMounted } from 'vue'
-import { marketApi } from './marketApi'
-import { parseShareholdersContent } from './parsers/shareholdersContentParser'
+import { fetchShareholdersData } from './shareholdersApiManager'
 import type { 
   ShareholderChangesData, 
-  ShareholderChangesProps, 
-  ShareholderChangesSectionData 
+  ShareholderChangesProps
 } from './types/shareholderChangesTypes'
 
 /**
@@ -27,40 +25,29 @@ export function useShareholderChanges(props: ShareholderChangesProps) {
       return
     }
 
+    // 立即设置loading状态
     loading.value = true
     error.value = null
 
     try {
-      const response = await marketApi.getShareholders(
-        props.symbol, 
-        props.market, 
-        props.limit || 1
-      )
-
-      if (response.data?.items?.[0]?.content) {
-        const { shareholderChanges } = parseShareholdersContent(response.data.items[0].content)
-        if (shareholderChanges) {
-          data.value = shareholderChanges
-        } else {
-          error.value = '数据解析失败'
+      const result = await fetchShareholdersData(props.symbol, props.market, props.limit || 1)
+      
+      loading.value = result.loading
+      error.value = result.error
+      
+      if (result.data?.shareholderChanges) {
+        data.value = result.data.shareholderChanges
+      } else if (result.data) {
+        // 如果没有持股变动数据，设置默认值
+        data.value = {
+          changes: [],
+          updateDate: '--',
+          hasData: false
         }
-      } else {
-        error.value = '未获取到持股变动数据'
       }
     } catch (err) {
-      // 如果是请求被取消，不显示错误信息，但重新发起请求
-      if (err && typeof err === 'object' && 'name' in err && err.name === 'CanceledError') {
-        // 延迟重新发起请求，避免立即重复
-        setTimeout(() => {
-          if (!loading.value) {
-            fetchData()
-          }
-        }, 100)
-        return
-      }
       console.error('获取持股变动数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
-    } finally {
       loading.value = false
     }
   }

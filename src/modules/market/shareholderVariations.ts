@@ -3,8 +3,7 @@
  */
 
 import { ref, computed, onMounted } from 'vue'
-import { marketApi } from './marketApi'
-import { parseShareholdersContent } from './parsers/shareholdersContentParser'
+import { fetchShareholdersData } from './shareholdersApiManager'
 import type { 
   ShareholderVariationsData, 
   ShareholderVariationsProps, 
@@ -27,44 +26,24 @@ export function useShareholderVariations(props: ShareholderVariationsProps) {
       return
     }
 
-    loading.value = true
-    error.value = null
-
     try {
-      const response = await marketApi.getShareholders(
-        props.symbol, 
-        props.market, 
-        props.limit || 1
-      )
-
-      if (response.data?.items?.[0]?.content) {
-        const { shareholderVariations } = parseShareholdersContent(response.data.items[0].content)
-        if (shareholderVariations) {
-          data.value = shareholderVariations
-        } else {
-          // 如果解析返回null，说明没有找到相关数据，显示空状态而不是错误
-          data.value = {
-            variations: [],
-            updateDate: new Date().toISOString().split('T')[0] || '--'
-          }
+      const result = await fetchShareholdersData(props.symbol, props.market, props.limit || 1)
+      
+      loading.value = result.loading
+      error.value = result.error
+      
+      if (result.data?.shareholderVariations) {
+        data.value = result.data.shareholderVariations
+      } else if (result.data) {
+        // 如果没有股东变化数据，设置默认值
+        data.value = {
+          variations: [],
+          updateDate: new Date().toISOString().split('T')[0] || '--'
         }
-      } else {
-        error.value = '未获取到股东变化数据'
       }
     } catch (err) {
-      // 如果是请求被取消，不显示错误信息，但重新发起请求
-      if (err && typeof err === 'object' && 'name' in err && err.name === 'CanceledError') {
-        // 延迟重新发起请求，避免立即重复
-        setTimeout(() => {
-          if (!loading.value) {
-            fetchData()
-          }
-        }, 100)
-        return
-      }
       console.error('获取股东变化数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
-    } finally {
       loading.value = false
     }
   }

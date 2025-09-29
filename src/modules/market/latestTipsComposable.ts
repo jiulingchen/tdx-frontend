@@ -21,6 +21,7 @@ export function useLatestTips(props: LatestTipsProps) {
   const activeTab = ref('latestTips')
   const activeCollapseItems = ref<number[]>([])
   const loading = ref(false)
+  const financialLoading = ref(false) // 财务数据专用loading状态
 
   // 从 store 中获取当前股票的最新提示数据
   const getCurrentTips = computed(() => {
@@ -326,6 +327,8 @@ export function useLatestTips(props: LatestTipsProps) {
   const handleTabChange = (tabName: string) => {
     if (tabName === 'latestTips' || tabName === 'institutionalHoldings') {
       fetchLatestTips()
+    } else if (tabName === 'financialAnalysis' && props.symbol && !financialData.value) {
+      fetchFinancialDataForSymbol()
     }
   }
 
@@ -335,14 +338,31 @@ export function useLatestTips(props: LatestTipsProps) {
       return
     }
 
+    // 如果正在加载中，避免重复请求
+    if (financialLoading.value) {
+      return
+    }
+
     try {
+      financialLoading.value = true
       loading.value = true
       const result = await fetchFinancialData(props.symbol, props.market)
       financialData.value = result.content
     } catch (error) {
+      // 如果是请求被取消，不显示错误信息，但重新发起请求
+      if (error && typeof error === 'object' && 'name' in error && error.name === 'CanceledError') {
+        // 延迟重新发起请求，避免立即重复
+        setTimeout(() => {
+          if (!financialLoading.value) {
+            fetchFinancialDataForSymbol()
+          }
+        }, 100)
+        return
+      }
       console.error("获取财务数据失败:", error)
       financialData.value = null
     } finally {
+      financialLoading.value = false
       loading.value = false
     }
   }
