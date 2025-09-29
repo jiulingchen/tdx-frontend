@@ -224,17 +224,14 @@ function parseShareholderChanges(content: string): ShareholderChangesData | null
 
     // 首先尝试解析【3.股东持股变动】部分
     const section3Match = content.match(/【3\.股东持股变动】([\s\S]*?)(?=【4\.|$)/);
-    console.log('parseShareholderChanges - section3Match:', section3Match);
     
     if (section3Match && section3Match[1]) {
       const section3Content = section3Match[1];
-      console.log('parseShareholderChanges - section3Content:', JSON.stringify(section3Content));
       
       // 检查是否有"暂无数据"或内容为空
       if (section3Content.trim() === '' || 
           section3Content.trim() === '暂无数据' || 
           section3Content.includes('暂无数据')) {
-        console.log('parseShareholderChanges - 检测到空数据，返回hasData: false');
         return {
           changes: [],
           updateDate: new Date().toISOString().split('T')[0] || '--',
@@ -381,10 +378,7 @@ function parseShareholderChanges(content: string): ShareholderChangesData | null
       }
     }
 
-    console.log('parseShareholderChanges - 最终changes长度:', changes.length);
-    
     if (changes.length === 0) {
-      console.log('parseShareholderChanges - 返回空数据，hasData: false');
       return {
         changes: [],
         updateDate: new Date().toISOString().split('T')[0] || '--',
@@ -392,7 +386,6 @@ function parseShareholderChanges(content: string): ShareholderChangesData | null
       };
     }
 
-    console.log('parseShareholderChanges - 返回有数据，hasData: true');
     return {
       changes,
       updateDate: new Date().toISOString().split('T')[0] || '--',
@@ -754,7 +747,7 @@ function extractRatio(content: string, name: string): string {
 /**
  * 提取控制方式
  */
-function extractControlMethod(content: string, name: string): string {
+function extractControlMethod(content: string, _name: string): string {
   const patterns = [
     /直接控制/g,
     /间接控制/g,

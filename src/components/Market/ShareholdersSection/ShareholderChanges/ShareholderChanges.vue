@@ -147,16 +147,6 @@ const props = defineProps<ShareholderChangesProps>()
 // 使用股东持股变动数据
 const { loading, error, data, hasData, isEmpty } = useShareholderChanges(props)
 
-// 调试信息
-console.log('ShareholderChanges 组件状态:', {
-  loading: loading.value,
-  error: error.value,
-  data: data.value,
-  hasData: hasData.value,
-  isEmpty: isEmpty.value,
-  dataHasData: data.value?.hasData,
-  dataChangesLength: data.value?.changes?.length
-})
 
 // 表格样式
 const headerCellStyle = {
