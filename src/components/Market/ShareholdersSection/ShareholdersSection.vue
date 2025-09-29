@@ -43,8 +43,7 @@ import ShareholderVariations from './ShareholderVariations/index.vue'
 // Props
 const props = defineProps<ShareholdersSectionProps>()
 
-// 调试日志
-console.log('股东研究父组件props:', props)
+
 </script>
 
 <style scoped>

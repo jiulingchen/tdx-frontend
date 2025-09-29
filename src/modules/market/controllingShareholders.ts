@@ -114,27 +114,19 @@ export function useControllingShareholdersReactive(props: ControllingShareholder
         props.limit || 1
       )
 
-      console.log('API响应:', response.data)
-
       if (response.data?.items?.[0]?.content) {
-        console.log('API返回数据:', response.data.items[0].content.substring(0, 200))
         const { controllingShareholders } = parseShareholdersContent(response.data.items[0].content)
-        console.log('解析后的控股股东数据:', controllingShareholders)
         if (controllingShareholders) {
           data.value = controllingShareholders
-          console.log('数据设置成功:', data.value)
         } else {
           error.value = '数据解析失败'
-          console.log('数据解析失败')
         }
       } else {
         error.value = '未获取到控股股东数据'
-        console.log('未获取到控股股东数据')
       }
     } catch (err) {
       // 如果是请求被取消，不显示错误信息，但重新发起请求
       if (err && typeof err === 'object' && 'name' in err && err.name === 'CanceledError') {
-        console.log('控股股东数据请求被取消，重新发起请求')
         // 延迟重新发起请求，避免立即重复
         setTimeout(() => {
           if (!loading.value) {
@@ -169,8 +161,7 @@ export function useControllingShareholdersReactive(props: ControllingShareholder
 
   // 注意：onMounted需要在组件中调用，而不是在composable中
 
-  // 添加调试日志
-  console.log('useControllingShareholdersReactive被调用', { symbol: props.symbol, market: props.market, limit: props.limit })
+  
 
   return {
     loading,

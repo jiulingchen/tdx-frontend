@@ -75,13 +75,8 @@ const props = defineProps<ControllingShareholdersProps>()
 // 使用控股股东数据
 const { loading, error, data, hasData, isEmpty, fetchData } = useControllingShareholdersReactive(props)
 
-// 调试日志
-console.log('控股股东组件数据状态:', { loading: loading.value, error: error.value, data: data.value, hasData: hasData.value, isEmpty: isEmpty.value })
-
 // 添加组件挂载调试和数据获取
 onMounted(() => {
-  console.log('ControllingShareholders组件已挂载')
-  console.log('开始获取控股股东数据', { symbol: props.symbol, market: props.market, limit: props.limit })
   fetchData()
 })
 

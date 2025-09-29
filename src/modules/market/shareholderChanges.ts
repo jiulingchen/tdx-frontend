@@ -50,7 +50,6 @@ export function useShareholderChanges(props: ShareholderChangesProps) {
     } catch (err) {
       // 如果是请求被取消，不显示错误信息，但重新发起请求
       if (err && typeof err === 'object' && 'name' in err && err.name === 'CanceledError') {
-        console.log('持股变动数据请求被取消，重新发起请求')
         // 延迟重新发起请求，避免立即重复
         setTimeout(() => {
           if (!loading.value) {

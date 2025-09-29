@@ -224,13 +224,17 @@ function parseShareholderChanges(content: string): ShareholderChangesData | null
 
     // 首先尝试解析【3.股东持股变动】部分
     const section3Match = content.match(/【3\.股东持股变动】([\s\S]*?)(?=【4\.|$)/);
+    console.log('parseShareholderChanges - section3Match:', section3Match);
+    
     if (section3Match && section3Match[1]) {
       const section3Content = section3Match[1];
+      console.log('parseShareholderChanges - section3Content:', JSON.stringify(section3Content));
       
       // 检查是否有"暂无数据"或内容为空
       if (section3Content.trim() === '' || 
           section3Content.trim() === '暂无数据' || 
-          (section3Content.includes('暂无数据') && !section3Content.includes('截至日期：'))) {
+          section3Content.includes('暂无数据')) {
+        console.log('parseShareholderChanges - 检测到空数据，返回hasData: false');
         return {
           changes: [],
           updateDate: new Date().toISOString().split('T')[0] || '--',
@@ -297,7 +301,8 @@ function parseShareholderChanges(content: string): ShareholderChangesData | null
     }
 
     // 如果【3.股东持股变动】部分没有数据，尝试解析其他格式
-    if (changes.length === 0) {
+    // 但是只有在【3.股东持股变动】部分确实存在且有内容时才进行解析
+    if (changes.length === 0 && section3Match && section3Match[1] && section3Match[1].trim() !== '') {
       // 解析持股变动表格数据 - 8列格式（原始格式）
       const tablePatterns = [
         /｜\s*([^｜]+?)\s*｜\s*([^｜]+?)\s*｜\s*([^｜]+?)\s*｜\s*([^｜]+?)\s*｜\s*([^｜]+?)\s*｜\s*([^｜]+?)\s*｜\s*([^｜]+?)\s*｜/g
@@ -352,7 +357,8 @@ function parseShareholderChanges(content: string): ShareholderChangesData | null
     }
 
     // 如果没有找到表格数据，尝试其他格式
-    if (changes.length === 0) {
+    // 但是只有在【3.股东持股变动】部分确实存在且有内容时才进行解析
+    if (changes.length === 0 && section3Match && section3Match[1] && section3Match[1].trim() !== '') {
       const changePatterns = [
         /持股变动[：:]\s*([^，,；;\n]+)/g,
         /持股变化[：:]\s*([^，,；;\n]+)/g,
@@ -375,7 +381,10 @@ function parseShareholderChanges(content: string): ShareholderChangesData | null
       }
     }
 
+    console.log('parseShareholderChanges - 最终changes长度:', changes.length);
+    
     if (changes.length === 0) {
+      console.log('parseShareholderChanges - 返回空数据，hasData: false');
       return {
         changes: [],
         updateDate: new Date().toISOString().split('T')[0] || '--',
@@ -383,6 +392,7 @@ function parseShareholderChanges(content: string): ShareholderChangesData | null
       };
     }
 
+    console.log('parseShareholderChanges - 返回有数据，hasData: true');
     return {
       changes,
       updateDate: new Date().toISOString().split('T')[0] || '--',
@@ -408,7 +418,7 @@ function parseShareholderVariations(content: string): ShareholderVariationsData 
       const section4Content = section4Match[1];
       // 如果【4.股东变化】部分只包含"暂无数据"而没有其他内容，才认为是暂无数据
       if (section4Content.trim() === '暂无数据' || 
-          (section4Content.includes('暂无数据') && !section4Content.includes('截至日期：'))) {
+          section4Content.includes('暂无数据')) {
         return {
           variations: [],
           updateDate: new Date().toISOString().split('T')[0] || '--'
@@ -426,7 +436,7 @@ function parseShareholderVariations(content: string): ShareholderVariationsData 
       // 解析每个时间段的表格数据
       const tablePatterns = [
         // 匹配股东表格行: ｜前海人寿保险股份有限公司－海利年年  ｜    4.6639亿｜     23.80 占A股｜    保险理财｜            未变｜
-        /｜\s*([^｜\n]+?)\s*｜\s*([^｜\n]+?)\s*｜\s*([^｜\n]+?)\s*｜\s*([^｜\n]+?)\s*｜\s*([^｜\n]+?)\s*｜/g
+        /｜\s*([^｜]+?)\s*｜\s*([^｜]+?)\s*｜\s*([^｜]+?)\s*｜\s*([^｜]+?)\s*｜\s*([^｜]+?)\s*｜/g
       ];
 
       for (const pattern of tablePatterns) {
@@ -510,7 +520,10 @@ function parseShareholderVariations(content: string): ShareholderVariationsData 
     }
 
     if (variations.length === 0) {
-      return null;
+      return {
+        variations: [],
+        updateDate: new Date().toISOString().split('T')[0] || '--'
+      };
     }
 
     return { 

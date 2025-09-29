@@ -28,7 +28,7 @@
     </div>
 
     <!-- 数据展示 -->
-    <div v-else-if="data && data.hasData" class="data-container">
+    <div v-else-if="data && data.hasData && data.changes.length > 0" class="data-container">
       <!-- 变动列表 -->
       <div class="table-container">
         <el-table 
@@ -124,7 +124,7 @@
       </div>
     </div>
 
-    <!-- 空数据状态 (默认) -->
+    <!-- 空数据状态 -->
     <div v-else class="empty-container">
       <el-empty 
         :image-size="60" 
@@ -146,6 +146,17 @@ const props = defineProps<ShareholderChangesProps>()
 
 // 使用股东持股变动数据
 const { loading, error, data, hasData, isEmpty } = useShareholderChanges(props)
+
+// 调试信息
+console.log('ShareholderChanges 组件状态:', {
+  loading: loading.value,
+  error: error.value,
+  data: data.value,
+  hasData: hasData.value,
+  isEmpty: isEmpty.value,
+  dataHasData: data.value?.hasData,
+  dataChangesLength: data.value?.changes?.length
+})
 
 // 表格样式
 const headerCellStyle = {
@@ -418,8 +429,7 @@ onMounted(() => {
 }
 
 .update-value {
-  color: #495057;
-  font-weight: 500;
+  color: #e4e7ed;
 }
 
 /* 响应式设计 */
