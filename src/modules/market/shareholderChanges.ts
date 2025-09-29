@@ -30,7 +30,7 @@ export function useShareholderChanges(props: ShareholderChangesProps) {
     error.value = null
 
     try {
-      const result = await fetchShareholdersData(props.symbol, props.market, props.limit || 1)
+      const result = await fetchShareholdersData(props.symbol, props.market, props.limit || 1) as any
       
       loading.value = result.loading
       error.value = result.error

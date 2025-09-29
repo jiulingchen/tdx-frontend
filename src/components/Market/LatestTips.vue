@@ -10,7 +10,7 @@
       </div>
     </template>
     <el-tabs v-model="activeTab" class="latest-tips-tabs" @tab-change="handleTabChange">
-      <!-- 最新提示 Tab -->
+      <!-- 1. 最新提示 Tab -->
       <el-tab-pane label="最新提示" name="latestTips">
         <div class="tips-content">
           <el-skeleton v-if="loading" :rows="5" animated />
@@ -84,7 +84,7 @@
         </div>
       </el-tab-pane>
 
-      <!-- 公司概况 Tab -->
+      <!-- 2. 公司概况 Tab -->
       <el-tab-pane label="公司概况" name="companyProfile">
         <CompanyProfileSection
           :symbol="symbol"
@@ -92,7 +92,7 @@
         />
       </el-tab-pane>
 
-      <!-- 财务分析 Tab -->
+      <!-- 3. 财务分析 Tab -->
       <el-tab-pane label="财务分析" name="financialAnalysis">
         <div class="financial-analysis-content">
           <div v-if="!symbol" class="center">
@@ -132,18 +132,7 @@
         </div>
       </el-tab-pane>
 
-      <!-- 股本结构 Tab -->
-      <el-tab-pane label="股本结构" name="capitalStructure">
-        <div class="capital-structure-content">
-          <CapitalStructure 
-            :symbol="symbol" 
-            :market="market" 
-            v-if="activeTab === 'capitalStructure'" 
-          />
-        </div>
-      </el-tab-pane>
-
-      <!-- 股东研究 Tab -->
+      <!-- 4. 股东研究 Tab -->
       <el-tab-pane label="股东研究" name="shareholderResearch">
         <div class="shareholder-research-content">
           <div v-if="!symbol" class="center">
@@ -160,87 +149,42 @@
         </div>
       </el-tab-pane>
 
-      <!-- 机构持股 Tab -->
-      <el-tab-pane label="机构持股" name="institutionalHoldings">
-        <div class="institutional-holdings-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <InstitutionalHoldings
-            :data="institutionalHoldingsData"
-            :importance="institutionalHoldingsImportance"
-            :date="institutionalHoldingsDate"
-            :source="institutionalHoldingsSource"
-            :original-content="institutionalHoldingsOriginal"
-            v-if="!loading"
+      <!-- 5. 股本结构 Tab -->
+      <el-tab-pane label="股本结构" name="capitalStructure">
+        <div class="capital-structure-content">
+          <CapitalStructure 
+            :symbol="symbol" 
+            :market="market" 
+            v-if="activeTab === 'capitalStructure'" 
           />
-          <el-empty v-if="!institutionalHoldingsData && !loading" description="暂无机构持股数据" />
         </div>
       </el-tab-pane>
 
-      <!-- 分红融资 Tab -->
-      <el-tab-pane label="分红融资" name="dividendsFinancing">
-        <div class="dividends-financing-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="分红融资数据待实现" />
-        </div>
-      </el-tab-pane>
-
-      <!-- 高管治理 Tab -->
-      <el-tab-pane label="高管治理" name="executiveGovernance">
-        <div class="executive-governance-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="高管治理数据待实现" />
-        </div>
-      </el-tab-pane>
-
-      <!-- 资金动向 Tab -->
-      <el-tab-pane label="资金动向" name="fundFlows">
-        <div class="fund-flows-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="资金动向数据待实现" />
-        </div>
-      </el-tab-pane>
-
-      <!-- 资本运作 Tab -->
+      <!-- 6. 资本运作 Tab -->
       <el-tab-pane label="资本运作" name="capitalOperations">
         <div class="capital-operations-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="资本运作数据待实现" />
+          <div v-if="!symbol" class="center">
+            <el-empty description="请选择股票代码" />
+          </div>
+          <template v-else>
+            <CapitalOperations 
+              :symbol="symbol" 
+              :market="market" 
+              v-if="activeTab === 'capitalOperations'" 
+            />
+          </template>
         </div>
       </el-tab-pane>
 
-      <!-- 热点题材 Tab -->
-      <el-tab-pane label="热点题材" name="hotThemes">
-        <div class="hot-themes-content">
+      <!-- 7. 业内点评 Tab -->
+      <el-tab-pane label="业内点评" name="industryComments">
+        <div class="industry-comments-content">
           <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="热点题材数据待实现" />
+          <el-empty v-else description="业内点评数据待实现" />
         </div>
       </el-tab-pane>
 
-      <!-- 公司公告 Tab -->
-      <el-tab-pane label="公司公告" name="companyAnnouncements">
-        <div class="company-announcements-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="公司公告数据待实现" />
-        </div>
-      </el-tab-pane>
-
-      <!-- 公司报道 Tab -->
-      <el-tab-pane label="公司报道" name="companyReports">
-        <div class="company-reports-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="公司报道数据待实现" />
-        </div>
-      </el-tab-pane>
-
-      <!-- 经营分析 Tab -->
-      <el-tab-pane label="经营分析" name="businessAnalysis">
-        <div class="business-analysis-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="经营分析数据待实现" />
-        </div>
-      </el-tab-pane>
-
-      <!-- 行业分析 Tab -->
+      <!-- 8. 行业分析 Tab -->
       <el-tab-pane label="行业分析" name="industryAnalysis">
         <div class="industry-analysis-content">
           <el-skeleton v-if="loading" :rows="5" animated />
@@ -248,11 +192,67 @@
         </div>
       </el-tab-pane>
 
-      <!-- 研报评级 Tab -->
-      <el-tab-pane label="研报评级" name="researchReports">
+      <!-- 9. 公司大事 Tab -->
+      <el-tab-pane label="公司大事" name="companyEvents">
+        <div class="company-events-content">
+          <el-skeleton v-if="loading" :rows="5" animated />
+          <el-empty v-else description="公司大事数据待实现" />
+        </div>
+      </el-tab-pane>
+
+      <!-- 10. 研究报告 Tab -->
+      <el-tab-pane label="研究报告" name="researchReports">
         <div class="research-reports-content">
           <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="研报评级数据待实现" />
+          <el-empty v-else description="研究报告数据待实现" />
+        </div>
+      </el-tab-pane>
+
+      <!-- 11. 经营分析 Tab -->
+      <el-tab-pane label="经营分析" name="businessAnalysis">
+        <div class="business-analysis-content">
+          <el-skeleton v-if="loading" :rows="5" animated />
+          <el-empty v-else description="经营分析数据待实现" />
+        </div>
+      </el-tab-pane>
+
+      <!-- 12. 主力追踪 Tab -->
+      <el-tab-pane label="主力追踪" name="mainFundsTracking">
+        <div class="main-funds-tracking-content">
+          <el-skeleton v-if="loading" :rows="5" animated />
+          <el-empty v-else description="主力追踪数据待实现" />
+        </div>
+      </el-tab-pane>
+
+      <!-- 13. 分红扩股 Tab -->
+      <el-tab-pane label="分红扩股" name="dividendsSplits">
+        <div class="dividends-splits-content">
+          <el-skeleton v-if="loading" :rows="5" animated />
+          <el-empty v-else description="分红扩股数据待实现" />
+        </div>
+      </el-tab-pane>
+
+      <!-- 14. 高层治理 Tab -->
+      <el-tab-pane label="高层治理" name="executiveGovernance">
+        <div class="executive-governance-content">
+          <el-skeleton v-if="loading" :rows="5" animated />
+          <el-empty v-else description="高层治理数据待实现" />
+        </div>
+      </el-tab-pane>
+
+      <!-- 15. 龙虎榜单 Tab -->
+      <el-tab-pane label="龙虎榜单" name="dragonTigerList">
+        <div class="dragon-tiger-list-content">
+          <el-skeleton v-if="loading" :rows="5" animated />
+          <el-empty v-else description="龙虎榜单数据待实现" />
+        </div>
+      </el-tab-pane>
+
+      <!-- 16. 关联个股 Tab -->
+      <el-tab-pane label="关联个股" name="relatedStocks">
+        <div class="related-stocks-content">
+          <el-skeleton v-if="loading" :rows="5" animated />
+          <el-empty v-else description="关联个股数据待实现" />
         </div>
       </el-tab-pane>
     </el-tabs>
@@ -272,6 +272,7 @@ import SubjectChanges from "./FinancialAnalysis/SubjectChanges.vue"
 import RingAnalysis from "./FinancialAnalysis/RingAnalysis.vue"
 import CapitalStructure from './CapitalStructure/index.vue'
 import ShareholdersSection from './ShareholdersSection/index.vue'
+import CapitalOperations from './CapitalOperations/index.vue'
 
 const props = defineProps<{
   symbol?: string
@@ -351,6 +352,7 @@ const {
 .research-reports-content {
   padding: 20px;
   min-height: 300px;
+  background: #f5f7fa;
 }
 
 .tip-content {

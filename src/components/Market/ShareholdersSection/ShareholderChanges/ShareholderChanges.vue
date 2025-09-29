@@ -149,7 +149,6 @@ const props = defineProps<ShareholderChangesProps>()
 // 使用股东持股变动数据
 const { loading, error, data, hasData, isEmpty } = useShareholderChanges(props)
 
-
 // 表格样式
 const headerCellStyle = {
   backgroundColor: '#f5f7fa',
@@ -283,7 +282,6 @@ onMounted(() => {
   color: #909399;
   font-weight: 400;
 }
-
 
 .loading-container,
 .error-container,
@@ -434,27 +432,6 @@ onMounted(() => {
   
   .changes-table {
     font-size: 12px;
-  }
-}
-
-/* 深色主题支持 */
-@media (prefers-color-scheme: dark) {
-  .shareholder-changes {
-    background: #1e1e1e;
-    color: #e4e7ed;
-  }
-  
-  .update-info {
-    background: #2d2d2d;
-    border-left-color: #28a745;
-  }
-  
-  .update-label {
-    color: #c0c4cc;
-  }
-  
-  .update-value {
-    color: #e4e7ed;
   }
 }
 </style>

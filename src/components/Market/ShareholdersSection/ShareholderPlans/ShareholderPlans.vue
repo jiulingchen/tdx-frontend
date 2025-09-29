@@ -311,7 +311,6 @@ onMounted(() => {
   font-weight: 400;
 }
 
-
 .loading-container,
 .error-container,
 .empty-container {
@@ -575,69 +574,6 @@ onMounted(() => {
   
   .execution-details {
     margin-left: 0;
-  }
-}
-
-/* 深色主题支持 */
-@media (prefers-color-scheme: dark) {
-  .shareholder-plans {
-    background: #1e1e1e;
-    color: #e4e7ed;
-  }
-  
-  .plan-card {
-    background: #2d2d2d;
-    border-left-color: #667eea;
-  }
-  
-  .plan-header {
-    background: #3d3d3d;
-    border-bottom-color: #4c4d4f;
-  }
-  
-  .plan-type {
-    color: #e4e7ed;
-  }
-  
-  .info-label {
-    color: #c0c4cc;
-  }
-  
-  .info-value {
-    color: #e4e7ed;
-  }
-  
-  .plan-description,
-  .execution-info {
-    background: #3d3d3d;
-    border-color: #4c4d4f;
-  }
-  
-  .description-label,
-  .execution-title {
-    color: #e4e7ed;
-  }
-  
-  .description-content {
-    color: #c0c4cc;
-  }
-  
-  .stat-item {
-    background: #2d2d2d;
-    border-color: #4c4d4f;
-  }
-  
-  .stat-label {
-    color: #c0c4cc;
-  }
-  
-  .stat-value {
-    color: #e4e7ed;
-  }
-  
-  .update-info {
-    background: #2d2d2d;
-    border-left-color: #28a745;
   }
 }
 </style>

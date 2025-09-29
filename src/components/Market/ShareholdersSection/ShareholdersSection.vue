@@ -59,6 +59,8 @@ onMounted(() => {
 /* 股东研究组件容器样式 */
 .shareholders-section {
   padding: 16px;
+  background: #f5f7fa;
+  min-height: 100%;
 }
 
 .sub-components {

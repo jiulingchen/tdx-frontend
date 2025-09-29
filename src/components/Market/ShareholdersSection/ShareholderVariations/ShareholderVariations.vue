@@ -278,7 +278,6 @@ onMounted(() => {
   font-weight: 400;
 }
 
-
 .loading-container,
 .error-container,
 .empty-container {
@@ -381,7 +380,6 @@ onMounted(() => {
 .shareholder-variations-table :deep(.el-table__border-right-patch) {
   border-right: none;
 }
-
 
 /* 分页组件样式 */
 .pagination-container {
@@ -498,7 +496,6 @@ onMounted(() => {
   }
 }
 
-
 /* 行样式 */
 .shareholder-variations-table :deep(.even-row) {
   background: #ffffff;
@@ -567,49 +564,5 @@ onMounted(() => {
   color: #666;
   font-size: 14px;
   font-weight: 500;
-}
-
-/* 深色主题支持 */
-@media (prefers-color-scheme: dark) {
-  .shareholder-variations {
-    background: #1e1e1e;
-    color: #e4e7ed;
-  }
-  
-  .update-info {
-    background: #2d2d2d;
-    border-left-color: #28a745;
-  }
-  
-  .update-label {
-    color: #c0c4cc;
-  }
-  
-  .update-value {
-    color: #e4e7ed;
-  }
-  
-  .table-container {
-    background: #2d2d2d;
-    border-color: #404040;
-  }
-  
-  .name-text {
-    color: #e4e7ed;
-  }
-  
-  .date-badge {
-    background: #404040;
-    color: #c0c4cc;
-  }
-  
-  .amount-value,
-  .ratio-value {
-    color: #67c23a;
-  }
-  
-  .ratio-bar {
-    background: #404040;
-  }
 }
 </style>
