@@ -70,7 +70,7 @@ export const fetchFinancialData = async (symbol: string, market?: string): Promi
       }
     }
 
-    if (response.data.items && response.data.items.length > 0) {
+    if (response.data.items && response.data.items.length > 0 && response.data.items[0]) {
       const content = response.data.items[0].content || ''
       parsedContent.financialIndicators = parseFinancialIndicators(content)
       parsedContent.reportSummary = parseReportSummary(content)

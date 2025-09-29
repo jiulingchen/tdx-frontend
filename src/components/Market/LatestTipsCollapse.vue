@@ -56,8 +56,15 @@
       <!-- 股东研究 -->
       <el-collapse-item name="shareholderResearch" title="股东研究">
         <div class="shareholder-research-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="股东研究数据待实现" />
+          <div v-if="!symbol" class="center">
+            <el-empty description="请选择股票代码" />
+          </div>
+          <template v-else>
+            <ShareholdersSection 
+              :symbol="symbol" 
+              :market="market" 
+            />
+          </template>
         </div>
       </el-collapse-item>
 
@@ -155,6 +162,7 @@
 <script setup lang="ts">
 import { useLatestTipsCollapse } from '@/modules/market/LatestTipsCollapse'
 import CompanyProfileSection from './CompanyProfileSection.vue'
+import ShareholdersSection from './ShareholdersSection/index.vue'
 
 const props = defineProps<{
   symbol?: string

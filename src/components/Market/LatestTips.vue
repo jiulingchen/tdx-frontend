@@ -146,8 +146,17 @@
       <!-- 股东研究 Tab -->
       <el-tab-pane label="股东研究" name="shareholderResearch">
         <div class="shareholder-research-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="股东研究数据待实现" />
+          <div v-if="!symbol" class="center">
+            <el-empty description="请选择股票代码" />
+          </div>
+          <template v-else>
+            <ShareholdersSection 
+              :symbol="symbol" 
+              :market="market || 'SZ'" 
+              :limit="1"
+              v-if="activeTab === 'shareholderResearch'" 
+            />
+          </template>
         </div>
       </el-tab-pane>
 
@@ -262,6 +271,7 @@ import ReportSummary from "./FinancialAnalysis/ReportSummary.vue"
 import SubjectChanges from "./FinancialAnalysis/SubjectChanges.vue"
 import RingAnalysis from "./FinancialAnalysis/RingAnalysis.vue"
 import CapitalStructure from './CapitalStructure/index.vue'
+import ShareholdersSection from './ShareholdersSection/index.vue'
 
 const props = defineProps<{
   symbol?: string

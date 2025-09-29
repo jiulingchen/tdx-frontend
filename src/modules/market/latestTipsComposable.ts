@@ -361,7 +361,6 @@ export function useLatestTips(props: LatestTipsProps) {
   // 监听Tab切换
   watch(activeTab, (newTab) => {
     if (newTab === "financialAnalysis" && props.symbol && !financialData.value) {
-      fetchFinancialDataForSymbol,
       fetchFinancialDataForSymbol()
     }
   })
