@@ -179,8 +179,16 @@
       <!-- 7. 业内点评 Tab -->
       <el-tab-pane label="业内点评" name="industryComments">
         <div class="industry-comments-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="业内点评数据待实现" />
+          <div v-if="!symbol" class="center">
+            <el-empty description="请选择股票代码" />
+          </div>
+          <template v-else>
+            <IndustryComments 
+              :symbol="symbol" 
+              :market="market" 
+              v-if="activeTab === 'industryComments'" 
+            />
+          </template>
         </div>
       </el-tab-pane>
 
@@ -273,6 +281,7 @@ import RingAnalysis from "./FinancialAnalysis/RingAnalysis.vue"
 import CapitalStructure from './CapitalStructure/index.vue'
 import ShareholdersSection from './ShareholdersSection/index.vue'
 import CapitalOperations from './CapitalOperations/index.vue'
+import IndustryComments from './IndustryComments/index.vue'
 
 const props = defineProps<{
   symbol?: string
