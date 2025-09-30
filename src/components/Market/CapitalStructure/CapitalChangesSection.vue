@@ -1,6 +1,6 @@
 <template>
   <div class="capital-changes-section">
-    <div class="section-header">
+    <div class="section-header" @click="toggleCollapse">
       <div class="header-left">
         <el-icon class="header-icon"><TrendCharts /></el-icon>
         <div class="header-content">
@@ -8,12 +8,15 @@
           <span class="header-subtitle">Capital Changes</span>
         </div>
       </div>
-      <div class="header-right" v-if="processedData && processedData.length > 0">
-        <span class="data-count">共 {{ processedData.length }} 条记录</span>
+      <div class="header-right">
+        <span v-if="processedData && processedData.length > 0" class="data-count">共 {{ processedData.length }} 条记录</span>
+        <el-icon class="collapse-icon" :class="{ 'collapsed': isCollapsed }">
+          <ArrowDown />
+        </el-icon>
       </div>
     </div>
 
-    <div class="section-content">
+    <div class="section-content" v-show="!isCollapsed">
       <el-skeleton v-if="loading" :rows="3" animated />
       <el-empty v-else-if="!processedData || processedData.length === 0" description="暂无股本变化数据" />
       <div v-else class="table-container">
@@ -93,8 +96,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { TrendCharts } from '@element-plus/icons-vue'
+import { computed, ref, watch } from 'vue'
+import { TrendCharts, ArrowDown } from '@element-plus/icons-vue'
 
 const props = defineProps<{
   data?: {
@@ -108,6 +111,14 @@ const props = defineProps<{
   } | null
   loading?: boolean
 }>()
+
+// 折叠状态 - 初始时根据数据状态决定是否折叠
+const isCollapsed = ref(!props.data || !props.data.data || props.data.data.length === 0)
+
+// 折叠控制
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+}
 
 // 分页相关状态
 const currentPage = ref(1)
@@ -177,6 +188,16 @@ const handleSizeChange = (val: number) => {
 const handleCurrentChange = (val: number) => {
   currentPage.value = val
 }
+
+// 监听数据变化，当没有数据时默认折叠
+watch(() => props.data, (newData) => {
+  if (!newData || !newData.data || newData.data.length === 0) {
+    isCollapsed.value = true
+  } else {
+    isCollapsed.value = false
+  }
+}, { deep: true })
+
 </script>
 
 <style scoped>
@@ -210,11 +231,18 @@ const handleCurrentChange = (val: number) => {
   padding: 20px 24px;
   border-bottom: 1px solid rgba(228, 231, 237, 0.9);
   background: rgba(250, 252, 255, 0.7);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.section-header:hover {
+  background: rgba(240, 242, 247, 0.8);
 }
 
 .header-right {
   display: flex;
   align-items: center;
+  gap: 12px;
 }
 
 .data-count {
@@ -275,6 +303,16 @@ const handleCurrentChange = (val: number) => {
   font-size: 14px;
   color: #909399;
   font-weight: 400;
+}
+
+.collapse-icon {
+  font-size: 18px;
+  color: #666;
+  transition: transform 0.2s ease;
+}
+
+.collapse-icon.collapsed {
+  transform: rotate(-90deg);
 }
 
 .section-content {

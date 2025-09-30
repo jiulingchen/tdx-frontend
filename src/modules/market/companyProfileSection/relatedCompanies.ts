@@ -99,6 +99,7 @@ export function useRelatedCompanies(props: RelatedCompaniesProps) {
   }
 
   const getTagType = (relationship: string): string => {
+    if (!relationship || relationship.trim() === '') return 'info'
     if (relationship.includes('控股') || relationship.includes('股东')) {
       return 'danger'
     } else if (relationship.includes('子')) {
@@ -108,7 +109,7 @@ export function useRelatedCompanies(props: RelatedCompaniesProps) {
     } else if (relationship.includes('关联')) {
       return 'info'
     }
-    return ''
+    return 'info'
   }
 
   const getCompanyType = (name: string): string => {

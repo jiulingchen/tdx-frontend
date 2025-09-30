@@ -1,6 +1,6 @@
 <template>
   <div class="shareholder-changes">
-    <div class="section-header">
+    <div class="section-header" @click="toggleCollapse">
       <div class="header-left">
         <el-icon class="header-icon"><TrendCharts /></el-icon>
         <div class="header-content">
@@ -8,27 +8,34 @@
           <span class="header-subtitle">Shareholder Changes</span>
         </div>
       </div>
+      <div class="header-right">
+        <el-icon class="collapse-icon" :class="{ 'collapsed': isCollapsed }">
+          <ArrowDown />
+        </el-icon>
+      </div>
     </div>
 
-    <!-- 加载状态 -->
-    <div v-if="loading" class="loading-container">
-      <el-skeleton :rows="4" animated />
-    </div>
+    <!-- 内容区域 -->
+    <div v-show="!isCollapsed">
+      <!-- 加载状态 -->
+      <div v-if="loading" class="loading-container">
+        <el-skeleton :rows="4" animated />
+      </div>
 
-    <!-- 错误状态 -->
-    <div v-else-if="error" class="error-container">
-      <el-empty 
-        :image-size="60" 
-        description="获取持股变动数据失败"
-      >
-        <template #description>
-          <p class="error-message">{{ error }}</p>
-        </template>
-      </el-empty>
-    </div>
+      <!-- 错误状态 -->
+      <div v-else-if="error" class="error-container">
+        <el-empty 
+          :image-size="60" 
+          description="获取持股变动数据失败"
+        >
+          <template #description>
+            <p class="error-message">{{ error }}</p>
+          </template>
+        </el-empty>
+      </div>
 
-    <!-- 数据展示 -->
-    <div v-else-if="data && data.hasData && data.changes.length > 0" class="data-container">
+      <!-- 数据展示 -->
+      <div v-else-if="data && data.hasData && data.changes.length > 0" class="data-container">
       <!-- 变动列表 -->
       <div class="table-container">
         <el-table 
@@ -126,20 +133,21 @@
       </div>
     </div>
 
-    <!-- 空数据状态 -->
-    <div v-else class="empty-container">
-      <el-empty 
-        :image-size="60" 
-        description="暂无持股变动数据"
-      />
+      <!-- 空数据状态 -->
+      <div v-else class="empty-container">
+        <el-empty 
+          :image-size="60" 
+          description="暂无持股变动数据"
+        />
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { ref, watch, computed, onMounted } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTable, ElTableColumn, ElTag } from 'element-plus'
-import { TrendCharts } from '@element-plus/icons-vue'
+import { TrendCharts, ArrowDown } from '@element-plus/icons-vue'
 import { useShareholderChanges } from '../../../../modules/market/shareholderChanges'
 import type { ShareholderChangesProps } from '../../../../modules/market/types/shareholderChangesTypes'
 
@@ -148,6 +156,24 @@ const props = defineProps<ShareholderChangesProps>()
 
 // 使用股东持股变动数据
 const { loading, error, data, hasData, isEmpty } = useShareholderChanges(props)
+
+// 折叠状态 - 初始时根据数据状态决定是否折叠
+const isCollapsed = ref(isEmpty.value)
+
+// 折叠控制
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+}
+
+// 监听数据变化，当没有数据时默认折叠
+watch(() => isEmpty.value, (newIsEmpty) => {
+  if (newIsEmpty) {
+    isCollapsed.value = true
+  } else {
+    isCollapsed.value = false
+  }
+})
+
 
 // 表格样式
 const headerCellStyle = {
@@ -231,6 +257,12 @@ onMounted(() => {
   padding: 20px 24px;
   border-bottom: 1px solid rgba(228, 231, 237, 0.9);
   background: rgba(250, 252, 255, 0.7);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.section-header:hover {
+  background: rgba(240, 247, 255, 0.9);
 }
 
 .header-left {
@@ -281,6 +313,21 @@ onMounted(() => {
   font-size: 14px;
   color: #909399;
   font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.collapse-icon {
+  font-size: 18px;
+  color: #909399;
+  transition: transform 0.2s ease;
+}
+
+.collapse-icon.collapsed {
+  transform: rotate(-90deg);
 }
 
 .loading-container,

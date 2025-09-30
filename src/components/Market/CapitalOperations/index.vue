@@ -65,11 +65,13 @@ const props = defineProps<{
 // 使用资本运作数据管理
 const { capitalOperationsData, loading, fetchCapitalOperations } = useCapitalOperations(props)
 
+
 watch(() => [props.symbol, props.market], () => {
   if (props.symbol && props.market) {
     fetchCapitalOperations(props.symbol, props.market)
   }
 })
+
 
 onMounted(() => {
   if (props.symbol && props.market) {

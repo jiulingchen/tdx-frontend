@@ -1,6 +1,6 @@
 <template>
   <div class="shareholder-variations">
-    <div class="section-header">
+    <div class="section-header" @click="toggleCollapse">
       <div class="header-left">
         <el-icon class="header-icon"><TrendCharts /></el-icon>
         <div class="header-content">
@@ -8,115 +8,122 @@
           <span class="header-subtitle">Shareholder Variations</span>
         </div>
       </div>
+      <div class="header-right">
+        <el-icon class="collapse-icon" :class="{ 'collapsed': isCollapsed }">
+          <ArrowDown />
+        </el-icon>
+      </div>
     </div>
 
-    <!-- 加载状态 -->
-    <div v-if="loading" class="loading-container">
-      <el-skeleton :rows="4" animated />
-    </div>
-
-    <!-- 错误状态 -->
-    <div v-else-if="error" class="error-container">
-      <el-empty 
-        :image-size="60" 
-        description="获取股东变化数据失败"
-      >
-        <template #description>
-          <p class="error-message">{{ error }}</p>
-        </template>
-      </el-empty>
-    </div>
-
-    <!-- 空数据状态 -->
-    <div v-else-if="isEmpty" class="empty-container">
-      <el-empty 
-        :image-size="60" 
-        description="暂无股东变化数据"
-      />
-    </div>
-
-    <!-- 数据展示 -->
-    <div v-else-if="data" class="data-container">
-      <!-- 变化列表 -->
-      <div class="table-container">
-        <el-table 
-          :data="paginatedData" 
-          stripe 
-          border
-          class="shareholder-variations-table"
-          empty-text="暂无股东变化数据"
-        >
-          <el-table-column 
-            prop="shareholderName" 
-            label="股东名称" 
-            min-width="120"
-            show-overflow-tooltip
-            header-align="center"
-            align="left"
-          >
-          </el-table-column>
-          
-          <el-table-column 
-            prop="variationAmount" 
-            label="持股数(股)" 
-            min-width="100"
-            header-align="center"
-            align="right"
-          >
-          </el-table-column>
-          
-          <el-table-column 
-            prop="variationRatio" 
-            label="占流通股比(%)" 
-            min-width="100"
-            header-align="center"
-            align="right"
-          >
-          </el-table-column>
-          
-          <el-table-column 
-            prop="shareholderType" 
-            label="股东性质" 
-            min-width="80"
-            header-align="center"
-            align="center"
-          >
-          </el-table-column>
-          
-          <el-table-column 
-            prop="variationReason" 
-            label="增减情况(股)" 
-            min-width="120"
-            header-align="center"
-            align="center"
-          >
-          </el-table-column>
-        </el-table>
+    <!-- 内容区域 -->
+    <div v-show="!isCollapsed">
+      <!-- 加载状态 -->
+      <div v-if="loading" class="loading-container">
+        <el-skeleton :rows="4" animated />
       </div>
 
-      <!-- 分页组件 -->
-      <div v-if="data && data.variations.length > 0" class="pagination-container">
-        <el-pagination
-          v-model:current-page="currentPage"
-          v-model:page-size="pageSize"
-          :page-sizes="[10, 20, 50, 100]"
-          :total="data.variations.length"
-          layout="total, sizes, prev, pager, next, jumper"
-          background
-          class="pagination"
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
+      <!-- 错误状态 -->
+      <div v-else-if="error" class="error-container">
+        <el-empty 
+          :image-size="60" 
+          description="获取股东变化数据失败"
+        >
+          <template #description>
+            <p class="error-message">{{ error }}</p>
+          </template>
+        </el-empty>
+      </div>
+
+      <!-- 空数据状态 -->
+      <div v-else-if="isEmpty" class="empty-container">
+        <el-empty 
+          :image-size="60" 
+          description="暂无股东变化数据"
         />
       </div>
 
+      <!-- 数据展示 -->
+      <div v-else-if="data" class="data-container">
+        <!-- 变化列表 -->
+        <div class="table-container">
+          <el-table 
+            :data="paginatedData" 
+            stripe 
+            border
+            class="shareholder-variations-table"
+            empty-text="暂无股东变化数据"
+          >
+            <el-table-column 
+              prop="shareholderName" 
+              label="股东名称" 
+              min-width="120"
+              show-overflow-tooltip
+              header-align="center"
+              align="left"
+            >
+            </el-table-column>
+          
+            <el-table-column 
+              prop="variationAmount" 
+              label="持股数(股)" 
+              min-width="100"
+              header-align="center"
+              align="right"
+            >
+            </el-table-column>
+          
+            <el-table-column 
+              prop="variationRatio" 
+              label="占流通股比(%)" 
+              min-width="100"
+              header-align="center"
+              align="right"
+            >
+            </el-table-column>
+          
+            <el-table-column 
+              prop="shareholderType" 
+              label="股东性质" 
+              min-width="80"
+              header-align="center"
+              align="center"
+            >
+            </el-table-column>
+          
+            <el-table-column 
+              prop="variationReason" 
+              label="增减情况(股)" 
+              min-width="120"
+              header-align="center"
+              align="center"
+            >
+            </el-table-column>
+          </el-table>
+        </div>
+
+        <!-- 分页组件 -->
+        <div v-if="data && data.variations.length > 0" class="pagination-container">
+          <el-pagination
+            v-model:current-page="currentPage"
+            v-model:page-size="pageSize"
+            :page-sizes="[10, 20, 50, 100]"
+            :total="data.variations.length"
+            layout="total, sizes, prev, pager, next, jumper"
+            background
+            class="pagination"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+          />
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTable, ElTableColumn, ElPagination } from 'element-plus'
-import { TrendCharts } from '@element-plus/icons-vue'
+import { TrendCharts, ArrowDown } from '@element-plus/icons-vue'
 import { useShareholderVariations } from '../../../../modules/market/shareholderVariations'
 import type { ShareholderVariationsProps } from '../../../../modules/market/types/shareholderVariationsTypes'
 
@@ -125,6 +132,23 @@ const props = defineProps<ShareholderVariationsProps>()
 
 // 使用股东变化数据
 const { loading, error, data, hasData, isEmpty, fetchData } = useShareholderVariations(props)
+
+// 折叠状态 - 初始时根据数据状态决定是否折叠
+const isCollapsed = ref(isEmpty.value)
+
+// 折叠控制
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+}
+
+// 监听数据变化，当没有数据时默认折叠
+watch(() => isEmpty.value, (newIsEmpty) => {
+  if (newIsEmpty) {
+    isCollapsed.value = true
+  } else {
+    isCollapsed.value = false
+  }
+})
 
 // 分页相关数据
 const currentPage = ref(1)
@@ -226,6 +250,12 @@ onMounted(() => {
   padding: 20px 24px;
   border-bottom: 1px solid rgba(228, 231, 237, 0.9);
   background: rgba(250, 252, 255, 0.7);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.section-header:hover {
+  background: rgba(240, 247, 255, 0.9);
 }
 
 .header-left {
@@ -276,6 +306,22 @@ onMounted(() => {
   font-size: 14px;
   color: #909399;
   font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.collapse-icon {
+  font-size: 16px;
+  color: #909399;
+  transition: transform 0.3s ease;
+}
+
+.collapse-icon.collapsed {
+  transform: rotate(-90deg);
 }
 
 .loading-container,

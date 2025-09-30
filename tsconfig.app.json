@@ -11,6 +11,8 @@
     },
     "moduleResolution": "node",
     "allowSyntheticDefaultImports": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false,
     "types": ["vite/client"],
     /* Linting */
     "strict": true,

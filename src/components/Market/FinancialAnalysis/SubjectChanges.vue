@@ -1,6 +1,6 @@
 <template>
   <div class="subject-changes-container">
-    <div class="changes-header">
+    <div class="changes-header" @click="toggleCollapse">
       <div class="header-left">
         <el-icon class="header-icon"><Edit /></el-icon>
         <div class="header-content">
@@ -8,9 +8,14 @@
           <span class="header-subtitle">Subject Changes</span>
         </div>
       </div>
+      <div class="header-right">
+        <el-icon class="collapse-icon" :class="{ 'collapsed': isCollapsed }">
+          <ArrowDown />
+        </el-icon>
+      </div>
     </div>
 
-    <div class="changes-content">
+    <div class="changes-content" v-show="!isCollapsed">
       <el-skeleton v-if="loading" :rows="3" animated />
       <div v-else-if="changes && changes.length > 0" class="changes-list">
         <div v-for="(change, index) in changes" :key="index" class="change-item">
@@ -37,7 +42,8 @@
 </template>
 
 <script setup lang="ts">
-import { Edit, InfoFilled } from '@element-plus/icons-vue'
+import { ref, watch } from 'vue'
+import { Edit, InfoFilled, ArrowDown } from '@element-plus/icons-vue'
 import type { SubjectChange } from '@/utils/financialDataParser'
 import { useSubjectChanges } from '@/modules/market/subjectChanges'
 
@@ -47,6 +53,24 @@ const props = defineProps<{
 }>()
 
 const { getChangeType } = useSubjectChanges(props)
+
+// 折叠状态 - 初始时根据数据状态决定是否折叠
+const isCollapsed = ref(!props.changes || props.changes.length === 0)
+
+// 折叠控制
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+}
+
+// 监听数据变化，当没有数据时默认折叠
+watch(() => props.changes, (newChanges) => {
+  if (!newChanges || newChanges.length === 0) {
+    isCollapsed.value = true
+  } else {
+    isCollapsed.value = false
+  }
+}, { deep: true })
+
 </script>
 
 <style scoped>
@@ -80,6 +104,12 @@ const { getChangeType } = useSubjectChanges(props)
   padding: 20px 24px;
   border-bottom: 1px solid rgba(228, 231, 237, 0.9);
   background: rgba(250, 252, 255, 0.7);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.changes-header:hover {
+  background: rgba(240, 247, 255, 0.9);
 }
 
 .header-left {
@@ -130,6 +160,21 @@ const { getChangeType } = useSubjectChanges(props)
   font-size: 14px;
   color: #909399;
   font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.collapse-icon {
+  font-size: 18px;
+  color: #909399;
+  transition: transform 0.2s ease;
+}
+
+.collapse-icon.collapsed {
+  transform: rotate(-90deg);
 }
 
 .changes-content {

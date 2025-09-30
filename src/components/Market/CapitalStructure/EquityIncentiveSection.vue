@@ -1,6 +1,6 @@
 <template>
   <div class="equity-incentive-section">
-    <div class="section-header">
+    <div class="section-header" @click="toggleCollapse">
       <div class="header-left">
         <el-icon class="header-icon"><Star /></el-icon>
         <div class="header-content">
@@ -8,9 +8,14 @@
           <span class="header-subtitle">Equity Incentive</span>
         </div>
       </div>
+      <div class="header-right">
+        <el-icon class="collapse-icon" :class="{ 'collapsed': isCollapsed }">
+          <ArrowDown />
+        </el-icon>
+      </div>
     </div>
 
-    <div class="section-content">
+    <div class="section-content" v-show="!isCollapsed">
       <el-skeleton v-if="loading" :rows="3" animated />
       <el-empty v-else-if="!data || !data.plans || data.plans.length === 0" description="暂无股权激励数据" />
       
@@ -168,8 +173,8 @@
 </template>
 
 <script setup lang="ts">
-import { Star } from '@element-plus/icons-vue'
-import { ref, computed } from 'vue'
+import { Star, ArrowDown } from '@element-plus/icons-vue'
+import { ref, computed, watch } from 'vue'
 
 const props = defineProps<{
   data?: {
@@ -198,6 +203,24 @@ const props = defineProps<{
 
 // 展开/收起状态管理
 const expandedDescriptions = ref<{ [key: number]: boolean }>({})
+
+// 折叠状态 - 初始时根据数据状态决定是否折叠
+const isCollapsed = ref(!props.data || !props.data.plans || props.data.plans.length === 0)
+
+// 折叠控制
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+}
+
+// 监听数据变化，当没有数据时默认折叠
+watch(() => props.data, (newData) => {
+  if (!newData || !newData.plans || newData.plans.length === 0) {
+    isCollapsed.value = true
+  } else {
+    isCollapsed.value = false
+  }
+}, { deep: true })
+
 
 // 切换描述展开/收起状态
 const toggleDescription = (planIndex: number) => {
@@ -244,6 +267,12 @@ const getTruncatedDescription = (description: string, planIndex: number) => {
   padding: 20px 24px;
   border-bottom: 1px solid rgba(228, 231, 237, 0.9);
   background: rgba(250, 252, 255, 0.7);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.section-header:hover {
+  background: rgba(240, 247, 255, 0.9);
 }
 
 .header-left {
@@ -294,6 +323,21 @@ const getTruncatedDescription = (description: string, planIndex: number) => {
   font-size: 14px;
   color: #909399;
   font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.collapse-icon {
+  font-size: 18px;
+  color: #909399;
+  transition: transform 0.2s ease;
+}
+
+.collapse-icon.collapsed {
+  transform: rotate(-90deg);
 }
 
 .section-content {

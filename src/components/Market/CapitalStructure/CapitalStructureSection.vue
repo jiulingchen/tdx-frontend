@@ -1,6 +1,6 @@
 <template>
   <div class="capital-structure-section">
-    <div class="section-header">
+    <div class="section-header" @click="toggleCollapse">
       <div class="header-left">
         <el-icon class="header-icon"><DataAnalysis /></el-icon>
         <div class="header-content">
@@ -8,13 +8,31 @@
           <span class="header-subtitle">Capital Structure</span>
         </div>
       </div>
+      <div class="header-right">
+        <el-icon class="collapse-icon" :class="{ 'collapsed': isCollapsed }">
+          <ArrowDown />
+        </el-icon>
+      </div>
     </div>
 
-    <div class="section-content">
-      <div v-if="loading">加载中...</div>
-      <div v-else-if="!processedData || processedData.length === 0">
-        暂无股本结构数据
+    <div class="section-content" v-show="!isCollapsed">
+      <div v-if="loading" class="loading-container">
+        <el-skeleton :rows="5" animated />
       </div>
+      
+      <div v-else-if="!processedData || processedData.length === 0" class="empty-container">
+        <el-empty 
+          :image-size="80" 
+          description="暂无股本结构数据"
+        >
+          <template #description>
+            <div class="empty-description">
+              <p class="empty-subtitle">暂无股本结构数据</p>
+            </div>
+          </template>
+        </el-empty>
+      </div>
+      
       <div v-else class="table-container">
         <el-table
           :data="processedData"
@@ -53,8 +71,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { DataAnalysis } from '@element-plus/icons-vue'
+import { computed, ref, watch } from 'vue'
+import { ElSkeleton, ElEmpty } from 'element-plus'
+import { DataAnalysis, ArrowDown } from '@element-plus/icons-vue'
 
 const props = defineProps<{
   data?: {
@@ -64,6 +83,14 @@ const props = defineProps<{
   } | null
   loading?: boolean
 }>()
+
+// 折叠状态 - 初始时根据数据状态决定是否折叠
+const isCollapsed = ref(!props.data || !props.data.data || props.data.data.length === 0)
+
+// 折叠控制
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+}
 
 // 处理数据，清除特殊字符
 const processedData = computed(() => {
@@ -107,6 +134,16 @@ const processedData = computed(() => {
 
   return result;
 })
+
+// 监听数据变化，当没有数据时默认折叠
+watch(() => props.data, (newData) => {
+  if (!newData || !newData.data || newData.data.length === 0) {
+    isCollapsed.value = true
+  } else {
+    isCollapsed.value = false
+  }
+}, { deep: true })
+
 </script>
 
 <style scoped>
@@ -140,6 +177,12 @@ const processedData = computed(() => {
   padding: 20px 24px;
   border-bottom: 1px solid rgba(228, 231, 237, 0.9);
   background: rgba(250, 252, 255, 0.7);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.section-header:hover {
+  background: rgba(240, 242, 247, 0.8);
 }
 
 .header-left {
@@ -192,8 +235,56 @@ const processedData = computed(() => {
   font-weight: 400;
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.collapse-icon {
+  font-size: 18px;
+  color: #666;
+  transition: transform 0.2s ease;
+}
+
+.collapse-icon.collapsed {
+  transform: rotate(-90deg);
+}
+
 .section-content {
   padding: 24px;
+}
+
+.loading-container {
+  padding: 40px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-container {
+  padding: 60px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-description {
+  text-align: center;
+  margin-top: 16px;
+}
+
+.empty-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #606266;
+  margin: 0 0 8px 0;
+}
+
+.empty-subtitle {
+  font-size: 14px;
+  color: #909399;
+  margin: 0;
+  line-height: 1.5;
 }
 
 .table-container {
@@ -314,6 +405,22 @@ const processedData = computed(() => {
 
   .section-content {
     padding: 16px;
+  }
+
+  .loading-container {
+    padding: 30px 15px;
+  }
+
+  .empty-container {
+    padding: 40px 15px;
+  }
+
+  .empty-title {
+    font-size: 14px;
+  }
+
+  .empty-subtitle {
+    font-size: 12px;
   }
 }
 </style>

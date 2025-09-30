@@ -16,41 +16,47 @@ export interface CapitalOperationItem {
 // 募集资金来源
 export interface FundingSourceItem extends CapitalOperationItem {
   sourceType: string
+  issueStartDate: string
+  issuePrice: string
   amount: string
-  purpose: string
 }
 
 // 项目投资
 export interface ProjectInvestmentItem extends CapitalOperationItem {
   projectName: string
   investmentAmount: string
-  projectType: string
-  progress: string
+  constructionPeriod: string  // 建设期(月)
+  averageProfitRate: string   // 平均投资利润率(%)
 }
 
 // 股权投资
 export interface EquityInvestmentItem extends CapitalOperationItem {
-  targetCompany: string
-  investmentAmount: string
-  shareRatio: string
-  investmentType: string
+  endDate: string                    // 截止日期
+  targetCompanyName: string          // 所持对象名称
+  initialInvestmentAmount: string    // 初始投资金额(元)
+  initialShareCount: string          // 期初股份数(股)
+  endBookValue: string               // 期末账面价值(元)
+  endShareCount: string              // 期末持股数(股)
+  reportPeriodProfitLoss: string     // 报告期投资损益(元)
 }
 
 // 股权转让
 export interface EquityTransferItem extends CapitalOperationItem {
-  transferor: string
-  transferee: string
-  transferAmount: string
-  shareRatio: string
-  transferType: string
+  announcementDate: string    // 公告日期
+  transactionProgress: string // 交易进度
+  transferor: string          // 出让方
+  transferee: string          // 受让方
+  transactionTarget: string   // 交易标的
+  transactionAmount: string   // 交易金额(元)
+  transactionShares: string   // 交易股数(股)
+  transactionOverview: string // 交易概述
 }
 
 // 收购兼并
 export interface MergerAcquisitionItem extends CapitalOperationItem {
-  targetCompany: string
-  transactionAmount: string
-  acquisitionType: string
-  completionDate?: string
+  announcementDate: string    // 公告日期
+  transactionAmount: string   // 交易金额(元)
+  transactionOverview: string // 交易概述
 }
 
 // 资产出售
@@ -83,11 +89,19 @@ export interface EquityFreezeItem extends CapitalOperationItem {
 
 // 股份回购
 export interface ShareRepurchaseItem extends CapitalOperationItem {
-  repurchaseAmount: string
-  repurchasePrice: string
-  repurchaseRatio: string
-  repurchasePurpose: string
-  completionDate?: string
+  announcementDate: string        // 公告日期
+  transactionProgress: string     // 交易进度
+  maxRepurchaseShares: string     // 回购数量上限(股)
+  minRepurchaseShares: string     // 回购数量下限(股)
+  maxRepurchaseAmount: string     // 回购金额上限(元)
+  minRepurchaseAmount: string     // 回购金额下限(元)
+  maxRepurchasePrice: string      // 回购价格上限(元)
+  minRepurchasePrice: string      // 回购价格下限(元)
+  deadlineDate: string            // 截止日期
+  actualRepurchaseShares: string  // 已回购股数(股)
+  actualRepurchaseAmount: string  // 已回购金额(元)
+  actualMinPrice: string          // 回购价格最低(元)
+  actualMaxPrice: string          // 回购价格最高(元)
 }
 
 // 重大担保

@@ -1,6 +1,6 @@
 <template>
   <div class="controlling-shareholders">
-    <div class="section-header">
+    <div class="section-header" @click="toggleCollapse">
       <div class="header-left">
         <el-icon class="header-icon"><Star /></el-icon>
         <div class="header-content">
@@ -8,53 +8,61 @@
           <span class="header-subtitle">Controlling Shareholders</span>
         </div>
       </div>
+      <div class="header-right">
+        <el-icon class="collapse-icon" :class="{ 'collapsed': isCollapsed }">
+          <ArrowDown />
+        </el-icon>
+      </div>
     </div>
 
-    <!-- 加载状态 -->
-    <div v-if="loading" class="loading-container">
-      <el-skeleton :rows="3" animated />
-    </div>
+    <!-- 内容区域 -->
+    <div v-show="!isCollapsed">
+      <!-- 加载状态 -->
+      <div v-if="loading" class="loading-container">
+        <el-skeleton :rows="3" animated />
+      </div>
 
-    <!-- 错误状态 -->
-    <div v-else-if="error" class="error-container">
-      <el-empty 
-        :image-size="60" 
-        description="获取控股股东数据失败"
-      >
-        <template #description>
-          <p class="error-message">{{ error }}</p>
-        </template>
-      </el-empty>
-    </div>
+      <!-- 错误状态 -->
+      <div v-else-if="error" class="error-container">
+        <el-empty 
+          :image-size="60" 
+          description="获取控股股东数据失败"
+        >
+          <template #description>
+            <p class="error-message">{{ error }}</p>
+          </template>
+        </el-empty>
+      </div>
 
-    <!-- 空数据状态 -->
-    <div v-else-if="isEmpty" class="empty-container">
-      <el-empty 
-        :image-size="60" 
-        description="暂无控股股东数据"
-      />
-    </div>
+      <!-- 空数据状态 -->
+      <div v-else-if="isEmpty" class="empty-container">
+        <el-empty 
+          :image-size="60" 
+          description="暂无控股股东数据"
+        />
+      </div>
 
-    <!-- 数据展示 -->
-    <div v-else-if="hasData" class="data-container">
-      <!-- 控股股东信息 -->
-      <div class="shareholder-info">
-        <div class="info-item">
-          <div class="info-label">股东名称</div>
-          <div class="info-value">{{ data.controllingShareholder.name || '--' }}</div>
-        </div>
-        
-        <div class="info-item">
-          <div class="info-label">持股比例</div>
-          <div class="info-value">{{ data.controllingShareholder.ratio || '--' }}</div>
-        </div>
-        
-        <div class="info-item">
-          <div class="info-label">股东性质</div>
-          <div class="info-value">
-            <el-tag :type="getShareholderTypeTag(data.controllingShareholder.type)" size="small">
-              {{ data.controllingShareholder.type || '--' }}
-            </el-tag>
+      <!-- 数据展示 -->
+      <div v-else-if="hasData" class="data-container">
+        <!-- 控股股东信息 -->
+        <div class="shareholder-info">
+          <div class="info-item">
+            <div class="info-label">股东名称</div>
+            <div class="info-value">{{ data.controllingShareholder.name || '--' }}</div>
+          </div>
+          
+          <div class="info-item">
+            <div class="info-label">持股比例</div>
+            <div class="info-value">{{ data.controllingShareholder.ratio || '--' }}</div>
+          </div>
+          
+          <div class="info-item">
+            <div class="info-label">股东性质</div>
+            <div class="info-value">
+              <el-tag :type="getShareholderTypeTag(data.controllingShareholder.type)" size="small">
+                {{ data.controllingShareholder.type || '--' }}
+              </el-tag>
+            </div>
           </div>
         </div>
       </div>
@@ -63,9 +71,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTag } from 'element-plus'
-import { Star } from '@element-plus/icons-vue'
+import { Star, ArrowDown } from '@element-plus/icons-vue'
 import { useControllingShareholdersReactive } from '../../../../modules/market/controllingShareholders'
 import type { ControllingShareholdersProps } from '../../../../modules/market/types/controllingShareholdersTypes'
 
@@ -74,6 +82,23 @@ const props = defineProps<ControllingShareholdersProps>()
 
 // 使用控股股东数据
 const { loading, error, data, hasData, isEmpty, fetchData } = useControllingShareholdersReactive(props)
+
+// 折叠状态管理
+const isCollapsed = ref(isEmpty.value)
+
+// 切换折叠状态
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+}
+
+// 监听数据变化，当没有数据时自动折叠
+watch(isEmpty, (newIsEmpty) => {
+  if (newIsEmpty) {
+    isCollapsed.value = true
+  } else {
+    isCollapsed.value = false
+  }
+})
 
 // 添加组件挂载调试和数据获取
 onMounted(() => {
@@ -116,9 +141,16 @@ const getShareholderTypeTag = (type: string) => {
 .section-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   padding: 16px 20px;
   border-bottom: 1px solid #e0e0e0;
   background: #fafafa;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.section-header:hover {
+  background: #f0f0f0;
 }
 
 .header-left {
@@ -157,6 +189,21 @@ const getShareholderTypeTag = (type: string) => {
   font-size: 12px;
   color: #666;
   font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.collapse-icon {
+  font-size: 16px;
+  color: #666;
+  transition: transform 0.3s ease;
+}
+
+.collapse-icon.collapsed {
+  transform: rotate(-90deg);
 }
 
 
