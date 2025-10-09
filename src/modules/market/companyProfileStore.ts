@@ -44,15 +44,14 @@ export const useCompanyProfileStore = defineStore('companyProfile', {
       this.errors.companyProfile = null
 
       try {
-        // 临时禁用缓存以便测试
         // 检查缓存
-        // const cacheKey = `company-profile:${symbol}:${market}`
-        // const cached = marketCache.get(cacheKey)
-        // if (cached) {
-        //   this.companyProfiles[symbol] = cached
-        //   this.loading.companyProfile = false
-        //   return cached
-        // }
+        const cacheKey = `company-profile:${symbol}:${market}`
+        const cached = marketCache.get(cacheKey)
+        if (cached) {
+          this.companyProfiles[symbol] = cached
+          this.loading.companyProfile = false
+          return cached
+        }
 
         // 使用marketApi获取公司概况数据
         const response = await marketApi.getCompanyProfile(symbol, market)

@@ -195,12 +195,37 @@
       <!-- 8. 行业分析 Tab -->
       <el-tab-pane label="行业分析" name="industryAnalysis">
         <div class="industry-analysis-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="行业分析数据待实现" />
+          <div v-if="!symbol" class="center">
+            <el-empty description="请选择股票代码" />
+          </div>
+          <template v-else>
+            <el-skeleton v-if="industryAnalysisLoading" :rows="5" animated />
+            <div v-else-if="industryAnalysisData && industryAnalysisData.content" class="industry-analysis-modules">
+              
+              <!-- 懒加载组件，只在需要时渲染 -->
+              <Suspense>
+                <template #default>
+                  <IndustryAnalysisComponents 
+                    :industry-position-data="industryPositionData"
+                    :industry-analysis-data="industryAnalysisData"
+                    :industry-position-loading="industryPositionLoading"
+                    :industry-analysis-loading="industryAnalysisLoading"
+                  />
+                </template>
+                <template #fallback>
+                  <el-skeleton :rows="3" animated />
+                </template>
+              </Suspense>
+            </div>
+            <div v-else class="center">
+              <el-empty description="暂无行业分析数据" />
+            </div>
+          </template>
         </div>
       </el-tab-pane>
 
-      <!-- 9. 公司大事 Tab -->
+
+      <!-- 10. 公司大事 Tab -->
       <el-tab-pane label="公司大事" name="companyEvents">
         <div class="company-events-content">
           <el-skeleton v-if="loading" :rows="5" animated />
@@ -268,7 +293,19 @@
 </template>
 
 <script setup lang="ts">
+import { watch, defineAsyncComponent } from 'vue'
 import { useLatestTips } from '@/modules/market/latestTipsComposable'
+import { useIndustryAnalysis } from '@/modules/market/industryAnalysis'
+import { useIndustryPosition } from '@/modules/market/composables/useIndustryPosition'
+import { marketApi } from '@/modules/market/marketApi'
+import { industryAnalysisCache, CACHE_KEYS } from '@/utils/industryAnalysisCache'
+import { debounce } from '@/utils/asyncParser'
+import { performanceMonitor } from '@/utils/performanceMonitor'
+
+// 懒加载行业分析组件
+const IndustryAnalysisComponents = defineAsyncComponent(() => 
+  import('./IndustryAnalysis/IndustryAnalysisComponents.vue')
+)
 import CompanyProfileSection from './CompanyProfileSection.vue'
 import LatestReminder from './LatestReminder/LatestReminder.vue'
 import InstitutionalHoldings from './InstitutionalHoldings/InstitutionalHoldings.vue'
@@ -288,6 +325,7 @@ const props = defineProps<{
   market?: 'SH' | 'SZ'
 }>()
 
+
 const {
   // 状态
   financialData,
@@ -296,7 +334,6 @@ const {
   loading,
   
   // 计算属性
-  getCurrentTips,
   latestReminderData,
   latestReminderImportance,
   latestReminderDate,
@@ -318,203 +355,188 @@ const {
   riskWarningSource,
   riskWarningOriginal,
   tipsData,
-  hasLatestReminder,
-  hasInstitutionalHoldings,
-  hasConceptSectors,
-  hasRiskWarning,
-  hasStructuredTips,
   
   // 方法
-  fetchLatestTips,
   refresh,
   handleTabChange,
-  fetchFinancialDataForSymbol,
   
   // 公司信息
   basicInfo
 } = useLatestTips(props)
+
+// 行业分析数据
+const { loading: industryAnalysisLoading, data: industryAnalysisData } = useIndustryAnalysis()
+
+// 行业地位数据
+const { loading: industryPositionLoading, parsedData: industryPositionData, parseDataAsync: parseIndustryPositionDataAsync } = useIndustryPosition()
+
+// 统一的行业分析数据获取函数（带缓存）
+const fetchIndustryAnalysisAndPositionData = async (symbol: string, market: 'SH' | 'SZ') => {
+  if (!symbol || !market) {
+    return
+  }
+
+  // 生成缓存键
+  const cacheKey = industryAnalysisCache.generateKey(symbol, market, CACHE_KEYS.INDUSTRY_ANALYSIS)
+  
+  // 尝试从缓存获取数据
+  const cachedData = industryAnalysisCache.get<{
+    industryAnalysisData: any
+    industryPositionData: any
+  }>(cacheKey)
+  if (cachedData) {
+    performanceMonitor.recordCacheHit()
+    industryAnalysisData.value = cachedData.industryAnalysisData
+    industryPositionData.value = cachedData.industryPositionData
+    return
+  }
+
+  performanceMonitor.recordApiRequest()
+
+  try {
+    performanceMonitor.startTimer('dataParse')
+    // 只调用一次API获取行业分析数据
+    const response = await marketApi.getIndustryAnalysis(symbol, market, 1)
+    
+    if (response && response.data && response.data.items && response.data.items.length > 0) {
+      const item = response.data.items[0]
+      if (item.content) {
+        // 处理内容中的特殊字符
+        let cleanContent = item.content
+          .replace(//g, '')
+          .replace(/\r\n/g, '\n')
+          .replace(/\r/g, '\n')
+
+        // 更新行业分析数据
+        const analysisData = { content: cleanContent }
+        industryAnalysisData.value = analysisData
+
+        // 异步解析行业地位数据，避免阻塞UI
+        await parseIndustryPositionDataAsync(cleanContent)
+        performanceMonitor.endTimer('dataParse')
+
+        // 缓存数据
+        industryAnalysisCache.set(cacheKey, {
+          industryAnalysisData: analysisData,
+          industryPositionData: industryPositionData.value
+        })
+      } else {
+        console.warn('行业分析数据中没有content字段')
+        const emptyData = { content: '' }
+        industryAnalysisData.value = emptyData
+        
+        // 缓存空数据
+        industryAnalysisCache.set(cacheKey, {
+          industryAnalysisData: emptyData,
+          industryPositionData: null
+        })
+      }
+    } else {
+      console.warn('没有获取到行业分析数据')
+      const emptyData = { content: '' }
+      industryAnalysisData.value = emptyData
+      
+      // 缓存空数据
+      industryAnalysisCache.set(cacheKey, {
+        industryAnalysisData: emptyData,
+        industryPositionData: null
+      })
+    }
+  } catch (error) {
+    console.error('获取行业分析数据时出错:', error)
+    const emptyData = { content: '' }
+    industryAnalysisData.value = emptyData
+  }
+}
+
+// 防抖的数据获取函数
+const debouncedFetchData = debounce(fetchIndustryAnalysisAndPositionData, 300)
+
+// 监听Tab切换，当切换到行业分析Tab时获取数据
+watch(() => activeTab.value, (newTab) => {
+  if (newTab === 'industryAnalysis' && props.symbol && props.market) {
+    debouncedFetchData(props.symbol, props.market)
+  }
+}, { immediate: true })
+
+// 监听股票代码变化，如果当前在行业分析Tab则重新获取数据
+watch(() => [props.symbol, props.market], () => {
+  if (activeTab.value === 'industryAnalysis' && props.symbol && props.market) {
+    debouncedFetchData(props.symbol, props.market)
+  }
+})
+
+
 </script>
 
 <style scoped>
-.latest-tips-container {
-  width: 100%;
-}
-
-.latest-tips-tabs {
-  width: 100%;
-}
-
-.tips-content,
-.financial-analysis-content,
-.capital-structure-content,
-.shareholder-research-content,
-.institutional-holdings-content,
-.dividends-financing-content,
-.executive-governance-content,
-.fund-flows-content,
-.capital-operations-content,
-.hot-themes-content,
-.company-announcements-content,
-.company-reports-content,
-.business-analysis-content,
-.industry-analysis-content,
-.research-reports-content {
-  padding: 20px;
-  min-height: 300px;
-  background: #f5f7fa;
-}
-
-.tip-content {
-  padding: 15px 0;
-}
-
-.tip-meta {
-  margin-top: 10px;
-}
-
-.tip-content p {
-  margin: 0;
-  line-height: 1.6;
-}
-
 .latest-tips-card {
-  border-radius: 16px;
-  border: none;
-  border: 1px solid #e4e7ed;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  background: linear-gradient(145deg, #ffffff, #f8f9fa);
-  position: relative;
-  overflow: hidden;
-}
-
-.latest-tips-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #0969da, #1a7f37, #6b7280);
-  border-radius: 16px 16px 0 0;
+  margin-bottom: 20px;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 24px;
-  border-bottom: 1px solid #e6ebf5;
-  background: linear-gradient(120deg, #f8f9ff, #f0f7ff);
 }
 
-.card-header span {
-  font-size: 20px;
-  font-weight: 600;
-  color: #2d3d50;
-  letter-spacing: 0.5px;
+.latest-tips-tabs {
+  min-height: 400px;
 }
 
-.tips-modules {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  margin-bottom: 20px;
-}
-
-.module-item {
-  margin-bottom: 20px;
-}
-
-.empty-placeholder {
-  text-align: center;
-  padding: 60px 20px;
-  font-size: 18px;
-  color: #909399;
-  background: #f5f7fa;
-  border-radius: 8px;
-  margin: 20px 0;
-}
-
-.empty-state {
-  text-align: center;
-  padding: 40px 0;
-}
-
-.financial-analysis-content {
+.tips-content,
+.financial-analysis-content,
+.shareholder-research-content,
+.capital-structure-content,
+.capital-operations-content,
+.industry-comments-content,
+.industry-analysis-content,
+.industry-position-content,
+.company-events-content,
+.research-reports-content,
+.business-analysis-content,
+.main-funds-tracking-content,
+.dividends-splits-content,
+.executive-governance-content,
+.dragon-tiger-list-content,
+.related-stocks-content {
   padding: 20px;
-  min-height: 100vh;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.financial-modules {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  flex: 1;
-  height: 100%;
+  min-height: 300px;
+  background: #f5f7fa;
 }
 
 .center {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 200px;
+  height: 200px;
 }
 
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .latest-tips-card {
-    border-radius: 12px;
-  }
-  
-  .latest-tips-card::before {
-    height: 3px;
-  }
-  
-  .card-header {
-    padding: 16px 20px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-  
-  .card-header span {
-    font-size: 18px;
-  }
-  
-  .tips-content,
-  .financial-analysis-content,
-  .capital-structure-content,
-  .shareholder-research-content,
-  .institutional-holdings-content,
-  .dividends-financing-content,
-  .executive-governance-content,
-  .fund-flows-content,
-  .capital-operations-content,
-  .hot-themes-content,
-  .company-announcements-content,
-  .company-reports-content,
-  .business-analysis-content,
-  .industry-analysis-content,
-  .research-reports-content {
-    padding: 16px;
-  }
-  
-  .tips-modules {
-    gap: 16px;
-    margin-bottom: 16px;
-  }
-  
-  .module-item {
-    margin-bottom: 16px;
-  }
-  
-  .empty-placeholder {
-    padding: 40px 16px;
-    font-size: 16px;
-    margin: 16px 0;
-  }
+.tips-modules,
+.financial-modules,
+.industry-analysis-modules,
+.industry-position-modules {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.module-item {
+  background: white;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.tip-content {
+  padding: 16px 0;
+}
+
+.tip-meta {
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 </style>
+

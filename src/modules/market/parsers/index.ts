@@ -39,6 +39,7 @@ export { parseIncentivesSection } from './equityIncentiveParser'
 export { parseShareholdersData } from './shareholdersParser'
 export { parseControllingShareholdersData } from './controllingShareholdersParser'
 export { parseShareholderPlansData } from './shareholderPlansParser'
+export { parseIndustryPosition } from './industryPositionParser'
 
 // 导出类型
 export type * from '../types/capitalStructureTypes'
@@ -47,3 +48,4 @@ export type * from '../types/controllingShareholdersTypes'
 export type * from '../types/shareholderPlansTypes'
 export type * from '../types/shareholderChangesTypes'
 export type * from '../types/shareholderVariationsTypes'
+export type * from '../types/industryPositionTypes'

@@ -1,0 +1,207 @@
+<template>
+  <div class="industry-trends-section">
+    <div class="section-header" @click="toggleCollapse">
+      <div class="header-left">
+        <el-icon class="header-icon"><TrendCharts /></el-icon>
+        <div class="header-content">
+          <h3 class="header-title">行业动态</h3>
+          <span class="header-subtitle">Industry Trends</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <el-icon class="collapse-icon" :class="{ 'collapsed': isCollapsed }">
+          <ArrowDown />
+        </el-icon>
+      </div>
+    </div>
+
+    <div v-show="!isCollapsed" class="section-content">
+      <div v-if="loading" class="loading-container">
+        <el-skeleton :rows="2" animated />
+      </div>
+      
+      <div v-else-if="!data || !data.content" class="empty-container">
+        <el-empty :image-size="60" description="暂无行业动态数据" />
+      </div>
+      
+      <div v-else-if="trendsContent && trendsContent !== '暂无行业动态数据'" class="data-container">
+        <div class="trends-content">
+          {{ trendsContent }}
+        </div>
+      </div>
+      
+      <div v-else class="empty-container">
+        <el-empty :image-size="60" description="暂无行业动态数据" />
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, watch, computed } from 'vue'
+import { ElIcon, ElSkeleton, ElEmpty } from 'element-plus'
+import { TrendCharts, ArrowDown } from '@element-plus/icons-vue'
+import type { IndustryAnalysisData } from '../../modules/market/types/industryAnalysisTypes'
+import { parseIndustryTrends } from '../../../modules/market/parsers/industryAnalysisParser'
+
+interface Props {
+  data: IndustryAnalysisData | null
+  loading: boolean
+}
+
+const props = defineProps<Props>()
+
+const isCollapsed = ref(false)
+
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+}
+
+watch(() => props.data, (newData) => {
+  if (!newData || !newData.content) {
+    isCollapsed.value = true
+  } else {
+    // 检查解析结果，如果为空则折叠
+    const content = parseIndustryTrends(newData.content)
+    if (!content || content === '暂无行业动态数据') {
+      isCollapsed.value = true
+    } else {
+      isCollapsed.value = false
+    }
+  }
+}, { immediate: true })
+
+const trendsContent = computed(() => {
+  if (!props.data?.content) return ''
+  
+  return parseIndustryTrends(props.data.content)
+})
+</script>
+
+<style scoped>
+.industry-trends-section {
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e0e0e0;
+  background: #fafafa;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.section-header:hover {
+  background: #f0f0f0;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.header-icon {
+  font-size: 20px;
+  color: #10b981;
+  background: #d1fae5;
+  border-radius: 6px;
+  padding: 8px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.header-subtitle {
+  font-size: 12px;
+  color: #666;
+  font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.collapse-icon {
+  font-size: 16px;
+  color: #666;
+  transition: transform 0.3s ease;
+}
+
+.collapse-icon.collapsed {
+  transform: rotate(-90deg);
+}
+
+.loading-container,
+.empty-container {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.section-content {
+  padding: 20px;
+}
+
+.data-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.trends-content {
+  color: #666;
+  line-height: 1.6;
+  font-size: 14px;
+  padding: 12px;
+  background: #f9f9f9;
+  border-radius: 4px;
+  border: 1px solid #e0e0e0;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .section-header {
+    padding: 12px 16px;
+  }
+  
+  .section-content {
+    padding: 16px;
+  }
+  
+  .header-title {
+    font-size: 16px;
+  }
+  
+  .trends-content {
+    font-size: 13px;
+  }
+}
+</style>

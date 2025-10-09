@@ -30,6 +30,9 @@ export const marketApi = {
   getCapitalOperations(symbol: string, market: 'SH' | 'SZ', limit: number = 1) {
     return http.get(`/api/market/capital-operations`, { params: { symbol, market, limit } })
   },
+  getIndustryAnalysis(symbol: string, market: 'SH' | 'SZ', limit: number = 1) {
+    return http.get(`/api/market/industry-analysis`, { params: { symbol, market, limit } })
+  },
   getMarketOverview() {
     // 使用Promise.all同时获取深市和沪市数据，提高性能
     return Promise.all([

@@ -70,7 +70,7 @@
                         </thead>
                         <tbody>
                           <tr v-for="(row, rowIndex) in section.data" :key="rowIndex">
-                            <td v-for="(header, colIndex) in section.headers" :key="colIndex">
+                            <td v-for="(_, colIndex) in section.headers" :key="colIndex">
                               {{ row[`col${colIndex}`] || '--' }}
                             </td>
                           </tr>

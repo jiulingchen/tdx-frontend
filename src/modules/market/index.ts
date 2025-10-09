@@ -168,3 +168,7 @@ export * from './types/shareholderChangesTypes'
 // 股东变化
 export * from './shareholderVariations'
 export * from './types/shareholderVariationsTypes'
+
+// 行业地位
+export * from './industryPosition'
+export * from './types/industryPositionTypes'

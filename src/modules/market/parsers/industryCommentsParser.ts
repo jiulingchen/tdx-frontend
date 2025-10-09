@@ -6,9 +6,6 @@ import type { IndustryCommentsData, InvestorInteraction, IndustryComment } from 
  * @returns 解析后的业内点评数据
  */
 export function parseIndustryComments(content: string): IndustryCommentsData {
-  // console.log('开始解析业内点评内容，内容长度:', content.length)
-  // console.log('内容预览:', content.substring(0, 200))
-
   const result: IndustryCommentsData = {
     investorInteractions: [],
     industryComments: []
@@ -20,10 +17,6 @@ export function parseIndustryComments(content: string): IndustryCommentsData {
     
     // 解析业内点评
     result.industryComments = parseIndustryCommentsSection(content)
-
-    // console.log('解析结果汇总:')
-    // console.log('- 投资者互动:', result.investorInteractions.length, '条')
-    // console.log('- 业内点评:', result.industryComments.length, '条')
 
   } catch (error) {
     console.error('解析业内点评内容时出错:', error)
@@ -120,18 +113,11 @@ function parseIndustryCommentsSection(content: string): IndustryComment[] {
   const comments: IndustryComment[] = []
   
   try {
-    console.log('parseIndustryCommentsSection 开始解析，原始内容长度:', content.length)
-    console.log('原始内容预览:', content.substring(0, 500))
-    
     // 提取业内点评部分
     const sectionContent = extractSection(content, '【2.业内点评】', '')
     if (!sectionContent) {
-      console.log('未找到业内点评部分')
       return comments
     }
-    
-    console.log('提取的业内点评部分长度:', sectionContent.length)
-    console.log('业内点评部分预览:', sectionContent.substring(0, 500))
 
     // 使用正则表达式匹配每个完整的点评块
     // 匹配标准的业内点评格式
@@ -204,14 +190,6 @@ function parseIndustryCommentsSection(content: string): IndustryComment[] {
       
       // 如果有完整信息，添加到结果中
       if (date && title && content) {
-        console.log(`添加点评条目 ${comments.length + 1}:`, {
-          date,
-          title,
-          source,
-          contentLength: content.length,
-          contentPreview: content.substring(0, 200) + '...'
-        })
-        
         comments.push({
           date: date,
           title: title,
@@ -224,11 +202,6 @@ function parseIndustryCommentsSection(content: string): IndustryComment[] {
   } catch (error) {
     console.error('解析业内点评时出错:', error)
   }
-
-  console.log('parseIndustryCommentsSection 解析完成，总条目数:', comments.length)
-  comments.forEach((comment, index) => {
-    console.log(`条目 ${index + 1} 内容长度:`, comment.content.length)
-  })
 
   return comments
 }
