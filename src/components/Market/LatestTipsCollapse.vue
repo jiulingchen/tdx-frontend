@@ -151,8 +151,10 @@
       <!-- 研报评级 -->
       <el-collapse-item name="researchReports" title="研报评级">
         <div class="research-reports-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="研报评级数据待实现" />
+          <ResearchReportsSection
+            :symbol="symbol"
+            :market="market"
+          />
         </div>
       </el-collapse-item>
     </el-collapse>
@@ -163,6 +165,7 @@
 import { useLatestTipsCollapse } from '@/modules/market/LatestTipsCollapse'
 import CompanyProfileSection from './CompanyProfileSection.vue'
 import ShareholdersSection from './ShareholdersSection/index.vue'
+import ResearchReportsSection from './ResearchReports/index.vue'
 
 const props = defineProps<{
   symbol?: string

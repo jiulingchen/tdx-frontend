@@ -76,7 +76,7 @@ export const useCompanyProfileStore = defineStore('companyProfile', {
         // 检查是否是取消的请求，如果是则不显示错误
         if (error?.code === 'ERR_CANCELED' || (error?.message && error.message.includes('canceled'))) {
           // 请求被取消是正常行为，不显示错误
-          console.debug('Request canceled (normal behavior):', error.message)
+          // Request canceled (normal behavior)
           // 不设置错误状态，直接返回
           return null
         }

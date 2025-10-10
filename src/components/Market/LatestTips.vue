@@ -232,10 +232,10 @@
 
       <!-- 10. 研究报告 Tab -->
       <el-tab-pane label="研究报告" name="researchReports">
-        <div class="research-reports-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="研究报告数据待实现" />
-        </div>
+        <ResearchReportsSection
+          :symbol="symbol"
+          :market="market"
+        />
       </el-tab-pane>
 
       <!-- 11. 经营分析 Tab -->
@@ -317,6 +317,7 @@ import ShareholdersSection from './ShareholdersSection/index.vue'
 import CapitalOperations from './CapitalOperations/index.vue'
 import IndustryComments from './IndustryComments/index.vue'
 import CompanyEventsSection from './CompanyEvents/index.vue'
+import ResearchReportsSection from './ResearchReports/index.vue'
 
 const props = defineProps<{
   symbol?: string
