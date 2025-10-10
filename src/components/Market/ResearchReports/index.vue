@@ -24,14 +24,13 @@
             style="margin-top: 16px;"
           >
             <template #default>
-              <p>当前使用模拟数据展示研究报告功能。</p>
-              <p>待后端API实现后，将自动切换到真实数据源。</p>
+              <p>研究报告功能正在开发中。</p>
             </template>
           </el-alert>
         </div>
       </div>
 
-      <div v-else-if="!data" class="center">
+      <div v-else-if="!data || (!hasRatingData && !hasSummaryData && !hasActivityData)" class="center">
         <el-empty description="暂无研究报告数据" />
       </div>
 

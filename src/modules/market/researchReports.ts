@@ -1,7 +1,9 @@
 import { ref, computed } from 'vue'
+import { MarketApiService } from './marketApiService'
 import type { ResearchReportsData } from './researchReportsParser'
 import { parseResearchReports } from './researchReportsParser'
 import { performanceMonitor, measurePerformance } from '../../utils/performanceUtils'
+import { isCanceledError } from '@/utils/errorHandling'
 
 // Props接口定义
 interface ResearchReportsProps {
@@ -75,28 +77,72 @@ export function useResearchReports(props: ResearchReportsProps) {
     const requestPromise = (async () => {
       try {
         // 调用真实的API接口
-        const response = await fetch(`http://localhost:8000/api/market/research-reports?symbol=${props.symbol}&market=${props.market}&limit=${props.limit || 1}`)
-        
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`)
-        }
+        const result = await MarketApiService.researchReports.getResearchReports({
+          symbol: props.symbol!,
+          market: props.market!,
+          limit: props.limit || 1
+        })
 
-        const result = await response.json()
-
-        // 提取content数据
+        // 提取content数据 - 更健壮的提取逻辑
         let content = ''
-        if (result.items && result.items[0] && result.items[0].content) {
-          content = result.items[0].content
-        } else if (result.data && result.data[0] && result.data[0].content) {
-          content = result.data[0].content
-        } else if (result.content) {
-          content = result.content
+        
+        // 尝试多种可能的数据结构
+        if (result.items && Array.isArray(result.items) && result.items.length > 0) {
+          const firstItem = result.items[0]
+          
+          if (firstItem.content) {
+            content = firstItem.content
+          } else if (firstItem.text) {
+            content = firstItem.text
+          } else if (firstItem.data) {
+            content = firstItem.data
+          } else if (firstItem.body) {
+            content = firstItem.body
+          } else if (firstItem.description) {
+            content = firstItem.description
+          } else if (typeof firstItem === 'string') {
+            content = firstItem
+          }
+        } else if (result.data && Array.isArray(result.data) && result.data.length > 0) {
+          const firstItem = result.data[0]
+          if (firstItem.content) {
+            content = firstItem.content
+          }
+        } else if (result.data && (result.data as any).content) {
+          content = (result.data as any).content
+        } else if ((result as any).content) {
+          content = (result as any).content
         } else if (typeof result === 'string') {
           content = result
+        } else if (result.data && typeof result.data === 'string') {
+          content = result.data
         }
 
         if (!content) {
-          throw new Error('API响应中没有找到content数据')
+          // 检查是否是content为空或不存在的情况
+          if (result.items && Array.isArray(result.items) && result.items.length > 0) {
+            const firstItem = result.items[0]
+            if (firstItem.content === '' || firstItem.content === undefined || firstItem.content === null) {
+              // 返回空数据状态，不抛出错误
+              return {
+                ratingData: {
+                  comprehensiveRating: [],
+                  researchReports: [],
+                  earningsForecast: [],
+                  profitForecast: [],
+                  ratingExplanation: ''
+                },
+                summaryData: {
+                  summaries: []
+                },
+                activityData: {
+                  activities: []
+                }
+              } as ResearchReportsData
+            }
+          }
+          
+          throw new Error(`API响应中没有找到content数据。响应结构: ${JSON.stringify(result, null, 2)}`)
         }
 
         // 解析数据
@@ -133,7 +179,12 @@ export function useResearchReports(props: ResearchReportsProps) {
     try {
       const result = await requestPromise
       data.value = result
-    } catch (err) {
+    } catch (err: any) {
+      // 忽略请求取消错误（这是正常的去重机制）
+      if (isCanceledError(err)) {
+        return
+      }
+      
       console.error('获取研究报告数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
     } finally {
@@ -200,6 +251,7 @@ export function clearExpiredCache() {
     }
   }
 }
+
 
 // 清理所有缓存的函数
 export function clearAllCache() {

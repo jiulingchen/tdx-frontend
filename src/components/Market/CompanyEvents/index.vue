@@ -11,20 +11,6 @@
       
       <div v-else-if="error" class="center">
         <el-alert :title="error" type="error" show-icon />
-        <div v-if="error.includes('422')" class="api-notice">
-          <el-alert 
-            title="数据源状态" 
-            type="info" 
-            show-icon 
-            :closable="false"
-            style="margin-top: 16px;"
-          >
-            <template #default>
-              <p>当前使用模拟数据展示公司大事功能。</p>
-              <p>待后端API实现后，将自动切换到真实数据源。</p>
-            </template>
-          </el-alert>
-        </div>
       </div>
 
       <div v-else-if="!data?.events || data.events.length === 0" class="center">

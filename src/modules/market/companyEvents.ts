@@ -1,6 +1,8 @@
 import { ref, computed } from 'vue'
+import { MarketApiService } from './marketApiService'
 import type { CompanyEventsData, CompanyEventsProps, CompanyEvent } from './types/companyEventsTypes'
 import { performanceMonitor, measurePerformance } from '../../utils/performanceUtils'
+import { isCanceledError } from '@/utils/errorHandling'
 
 // 全局缓存
 const cache = new Map<string, { data: CompanyEventsData; timestamp: number; stats: any }>()
@@ -562,72 +564,31 @@ export function useCompanyEvents(props: CompanyEventsProps) {
     error.value = null
 
     try {
-      // 使用直接的fetch调用，避免axios拦截器问题
-      const response = await fetch(
-        `http://localhost:8000/api/market/company-events?symbol=${props.symbol}&market=${props.market}&limit=${props.limit || 1}`
-      )
-
-      if (!response.ok) {
-        // 如果是422错误，说明API端点可能不存在或参数验证失败
-        if (response.status === 422) {
-          console.warn('API端点可能不存在或参数验证失败，使用模拟数据')
-          // 使用模拟数据进行测试
-          const mockContent = `
-2024-01-15 公司发布2023年度业绩预告
-公司预计2023年度实现归属于上市公司股东的净利润为人民币50亿元至60亿元，同比增长15%至25%。业绩增长主要得益于主营业务收入增长和成本控制优化。
-
-2024-01-10 重大资产重组事项进展公告
-公司正在筹划重大资产重组事项，拟收购某知名科技公司100%股权，交易金额预计不超过100亿元。目前已完成尽职调查，正在就交易细节进行协商。
-
-2024-01-05 关于召开2024年第一次临时股东大会的通知
-公司定于2024年1月25日召开2024年第一次临时股东大会，审议《关于公司2024年度投资计划的议案》等事项。会议将采用现场投票和网络投票相结合的方式。
-
-2023-12-28 关于控股股东股份质押的公告
-公司控股股东将其持有的公司股份5000万股质押给某银行，用于融资担保。质押股份占公司总股本的5%，质押期限为3年。
-
-2023-12-20 关于子公司获得高新技术企业认定的公告
-公司全资子公司获得国家高新技术企业认定，有效期三年。根据相关规定，该子公司可享受15%的企业所得税优惠税率。
-
-2023-12-15 关于对外投资的公告
-公司拟投资5亿元设立全资子公司，主要从事新能源技术研发和产业化。该投资符合公司战略发展方向，有助于提升公司核心竞争力。
-
-2023-12-10 关于回购公司股份的进展公告
-截至2023年12月10日，公司已累计回购股份1000万股，占公司总股本的1%，支付总金额为2亿元。回购股份将用于员工持股计划。
-
-2023-12-05 关于获得政府补助的公告
-公司及子公司近期获得政府补助资金共计5000万元，主要用于研发投入和产业升级。该补助将对公司2023年度业绩产生积极影响。
-          `
-          const events = parseCompanyEvents(mockContent)
-          data.value = {
-            events,
-            total: events.length,
-            hasMore: events.length >= (props.limit || 1)
-          }
-          return
-        }
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-
-      const result = await response.json()
+      // 使用统一的API服务，支持代理和统一错误处理
+      const result = await MarketApiService.companyEvents.getCompanyEvents({
+        symbol: props.symbol,
+        market: props.market,
+        limit: props.limit || 1
+      })
       
       // 处理多种可能的API响应格式
       let events: CompanyEvent[] = []
       
       if (result && result.items && result.items.length > 0) {
         // 格式1: { items: [{ content: "..." }] }
-        const item = result.items[0]
+        const item = result.items[0] as any
         if (item.content) {
           events = parseCompanyEvents(item.content)
         }
       } else if (result && result.data && result.data.length > 0) {
         // 格式2: { data: [{ content: "..." }] }
-        const item = result.data[0]
+        const item = (result.data as any)[0]
         if (item.content) {
           events = parseCompanyEvents(item.content)
         }
-      } else if (result && result.content) {
+      } else if (result && (result as any).content) {
         // 格式3: { content: "..." }
-        events = parseCompanyEvents(result.content)
+        events = parseCompanyEvents((result as any).content)
       } else if (result && Array.isArray(result) && result.length > 0) {
         // 格式4: [{ content: "..." }]
         const item = result[0]
@@ -665,6 +626,11 @@ export function useCompanyEvents(props: CompanyEventsProps) {
         }
       }
     } catch (err: any) {
+      // 忽略请求取消错误（这是正常的去重机制）
+      if (isCanceledError(err)) {
+        return
+      }
+      
       console.error('获取公司大事数据失败:', err)
       console.error('错误详情:', {
         status: err.status,

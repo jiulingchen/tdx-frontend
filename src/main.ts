@@ -9,6 +9,7 @@ import {router} from './router'
 import {i18n, initLocale} from './i18n'
 import {performanceMonitor} from './utils/performance'
 
+
 const app = createApp(App)
 
 // Initialize Pinia

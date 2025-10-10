@@ -1,0 +1,125 @@
+/**
+ * 市场数据API服务
+ * 统一封装所有市场相关的API调用，使用项目的HTTP客户端
+ */
+import http from '@/api/http'
+import type { AxiosResponse } from 'axios'
+
+// API响应基础类型
+interface ApiResponse<T = any> {
+  items?: T[]
+  data?: T
+  code?: number
+  message?: string
+  success?: boolean
+}
+
+// 通用查询参数
+interface MarketQueryParams {
+  symbol?: string
+  market?: 'SH' | 'SZ'
+  limit?: number
+}
+
+/**
+ * 业内点评API服务
+ */
+export class IndustryCommentsApiService {
+  /**
+   * 获取业内点评数据
+   */
+  static async getIndustryComments(params: MarketQueryParams): Promise<ApiResponse> {
+    if (!params.symbol || !params.market) {
+      throw new Error('symbol and market are required')
+    }
+    
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/industry-comments', {
+      params: {
+        symbol: params.symbol,
+        market: params.market,
+        limit: params.limit || 1
+      }
+    })
+    return response.data
+  }
+}
+
+/**
+ * 研究报告API服务
+ */
+export class ResearchReportsApiService {
+  /**
+   * 获取研究报告数据
+   */
+  static async getResearchReports(params: MarketQueryParams): Promise<ApiResponse> {
+    if (!params.symbol || !params.market) {
+      throw new Error('symbol and market are required')
+    }
+    
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/research-reports', {
+      params: {
+        symbol: params.symbol,
+        market: params.market,
+        limit: params.limit || 1
+      }
+    })
+    return response.data
+  }
+}
+
+/**
+ * 公司事件API服务
+ */
+export class CompanyEventsApiService {
+  /**
+   * 获取公司事件数据
+   */
+  static async getCompanyEvents(params: MarketQueryParams): Promise<ApiResponse> {
+    if (!params.symbol || !params.market) {
+      throw new Error('symbol and market are required')
+    }
+    
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/company-events', {
+      params: {
+        symbol: params.symbol,
+        market: params.market,
+        limit: params.limit || 1
+      }
+    })
+    return response.data
+  }
+}
+
+/**
+ * 市场数据API服务统一入口
+ */
+export class MarketApiService {
+  static readonly industryComments = IndustryCommentsApiService
+  static readonly researchReports = ResearchReportsApiService
+  static readonly companyEvents = CompanyEventsApiService
+
+  /**
+   * 批量获取市场数据
+   */
+  static async getMarketData(params: MarketQueryParams) {
+    const [industryComments, researchReports, companyEvents] = await Promise.allSettled([
+      this.industryComments.getIndustryComments(params),
+      this.researchReports.getResearchReports(params),
+      this.companyEvents.getCompanyEvents(params)
+    ])
+
+    return {
+      industryComments: industryComments.status === 'fulfilled' ? industryComments.value : null,
+      researchReports: researchReports.status === 'fulfilled' ? researchReports.value : null,
+      companyEvents: companyEvents.status === 'fulfilled' ? companyEvents.value : null,
+      errors: {
+        industryComments: industryComments.status === 'rejected' ? industryComments.reason : null,
+        researchReports: researchReports.status === 'rejected' ? researchReports.reason : null,
+        companyEvents: companyEvents.status === 'rejected' ? companyEvents.reason : null
+      }
+    }
+  }
+}
+
+// 导出默认实例
+export default MarketApiService

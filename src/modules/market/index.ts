@@ -145,6 +145,9 @@ export * from './businessInfoParser'
 export * from './ipoInfoParser'
 export * from './relatedCompanyParser'
 
+// API服务
+export * from './marketApiService'
+
 // Composables
 export * from './composables/marketComposable'
 

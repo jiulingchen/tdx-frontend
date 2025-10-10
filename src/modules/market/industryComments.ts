@@ -1,5 +1,7 @@
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
+import { MarketApiService } from './marketApiService'
 import { parseIndustryComments } from './parsers/industryCommentsParser'
+import { isCanceledError } from '@/utils/errorHandling'
 import type { IndustryCommentsData, IndustryCommentsProps } from './types/industryCommentsTypes'
 
 /**
@@ -22,15 +24,11 @@ export function useIndustryComments(props: IndustryCommentsProps) {
     error.value = null
 
     try {
-      const response = await fetch(
-        `http://localhost:8000/api/market/industry-comments?symbol=${props.symbol}&market=${props.market}&limit=${props.limit || 1}`
-      )
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-
-      const result = await response.json()
+      const result = await MarketApiService.industryComments.getIndustryComments({
+        symbol: props.symbol,
+        market: props.market,
+        limit: props.limit || 1
+      })
       
       if (result.items && result.items.length > 0) {
         const item = result.items[0]
@@ -48,7 +46,12 @@ export function useIndustryComments(props: IndustryCommentsProps) {
           industryComments: []
         }
       }
-    } catch (err) {
+    } catch (err: any) {
+      // 忽略请求取消错误（这是正常的去重机制）
+      if (isCanceledError(err)) {
+        return
+      }
+      
       console.error('获取业内点评数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
       data.value = null
