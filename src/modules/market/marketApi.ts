@@ -56,6 +56,9 @@ export const marketApi = {
         totalAmount
       };
     });
+  },
+  getCompanyEvents(symbol: string, market: 'SH' | 'SZ', limit: number = 1) {
+    return http.get(`/api/market/company-events`, { params: { symbol, market, limit } })
   }
 }
 

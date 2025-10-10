@@ -202,20 +202,17 @@
             <el-skeleton v-if="industryAnalysisLoading" :rows="5" animated />
             <div v-else-if="industryAnalysisData && industryAnalysisData.content" class="industry-analysis-modules">
               
-              <!-- 懒加载组件，只在需要时渲染 -->
-              <Suspense>
-                <template #default>
-                  <IndustryAnalysisComponents 
-                    :industry-position-data="industryPositionData"
-                    :industry-analysis-data="industryAnalysisData"
-                    :industry-position-loading="industryPositionLoading"
-                    :industry-analysis-loading="industryAnalysisLoading"
-                  />
-                </template>
-                <template #fallback>
-                  <el-skeleton :rows="3" animated />
-                </template>
-              </Suspense>
+              <!-- 行业分析组件，使用传统加载状态管理 -->
+              <div v-if="industryPositionLoading || industryAnalysisLoading" class="loading-container">
+                <el-skeleton :rows="3" animated />
+              </div>
+              <IndustryAnalysisComponents 
+                v-else
+                :industry-position-data="industryPositionData"
+                :industry-analysis-data="industryAnalysisData"
+                :industry-position-loading="industryPositionLoading"
+                :industry-analysis-loading="industryAnalysisLoading"
+              />
             </div>
             <div v-else class="center">
               <el-empty description="暂无行业分析数据" />
@@ -227,10 +224,10 @@
 
       <!-- 10. 公司大事 Tab -->
       <el-tab-pane label="公司大事" name="companyEvents">
-        <div class="company-events-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="公司大事数据待实现" />
-        </div>
+        <CompanyEventsSection
+          :symbol="symbol"
+          :market="market"
+        />
       </el-tab-pane>
 
       <!-- 10. 研究报告 Tab -->
@@ -319,6 +316,7 @@ import CapitalStructure from './CapitalStructure/index.vue'
 import ShareholdersSection from './ShareholdersSection/index.vue'
 import CapitalOperations from './CapitalOperations/index.vue'
 import IndustryComments from './IndustryComments/index.vue'
+import CompanyEventsSection from './CompanyEvents/index.vue'
 
 const props = defineProps<{
   symbol?: string
@@ -537,6 +535,13 @@ watch(() => [props.symbol, props.market], () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.loading-container {
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 </style>
 

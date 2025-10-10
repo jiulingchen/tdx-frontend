@@ -703,5 +703,40 @@ export const marketApi = {
       }
       throw new Error(`获取市场概览失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
     }
+  },
+
+  /**
+   * 获取公司大事数据
+   * API: /api/market/company-events
+   * 功能: 获取公司重要事件、公告等信息
+   * 参数: symbol, market, limit
+   * 返回: 公司大事数据列表
+   */
+  async getCompanyEvents(symbol: string, market: 'SH' | 'SZ' = 'SZ', limit: number = 1): Promise<any> {
+    const key = `company-events:${symbol}:${market}:${limit}`
+    const hit = marketCache.get<any>(key)
+    if (hit) return hit
+
+    try {
+      const res = await http.get('/api/market/company-events', {
+        params: {
+          symbol,
+          market,
+          limit
+        },
+        timeout: 30000
+      })
+
+      // 缓存30分钟（公司大事数据更新频率中等）
+      marketCache.set(key, res.data, 1800000)
+      return res.data
+    } catch (error: any) {
+      console.error('Failed to fetch company events:', error)
+      // 检查是否是取消错误，如果是则直接抛出原始错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        throw error
+      }
+      throw new Error(`获取${symbol}的公司大事失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
+    }
   }
 }

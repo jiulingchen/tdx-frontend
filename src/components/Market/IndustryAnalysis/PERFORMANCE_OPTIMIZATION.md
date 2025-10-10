@@ -11,7 +11,7 @@
 **实现方式：**
 - 使用 `defineAsyncComponent` 实现组件懒加载
 - 创建 `IndustryAnalysisComponents.vue` 包装组件
-- 使用 `Suspense` 提供加载状态
+- 使用传统的 `v-if` 和 `el-skeleton` 提供加载状态
 
 **优化效果：**
 - 减少初始包大小
