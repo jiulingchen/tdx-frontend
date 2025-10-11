@@ -62,7 +62,6 @@ export const useStockListStore = defineStore('stockList', {
       } catch (error: any) {
         const errorMessage = error?.message || '获取股票列表失败'
         this.errors.stockList = errorMessage
-        console.error('Failed to fetch stock list:', error)
         throw error
       }
     },

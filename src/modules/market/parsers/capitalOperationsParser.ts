@@ -53,7 +53,6 @@ export function parseCapitalOperationsContent(content: string): CapitalOperation
       updateDate: new Date().toISOString().split('T')[0] || '--'
     }
   } catch (error) {
-    console.error('解析资本运作内容失败:', error)
     return null
   }
 }

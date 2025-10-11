@@ -1,5 +1,5 @@
 /**
- * 性能监控和测试工具
+ * 性能监控工具
  */
 
 interface PerformanceMetrics {
@@ -130,53 +130,6 @@ class PerformanceMonitor {
     this.timers.clear()
   }
 
-  /**
-   * 性能测试：测试数据解析性能
-   */
-  async testParsePerformance(content: string, parseFunction: (content: string) => any): Promise<{
-    duration: number
-    result: any
-    memoryBefore: number
-    memoryAfter: number
-  }> {
-    const memoryBefore = this.getMemoryUsage()
-    this.startTimer('parse')
-    
-    const result = parseFunction(content)
-    
-    const duration = this.endTimer('parse')
-    const memoryAfter = this.getMemoryUsage()
-    
-    return {
-      duration,
-      result,
-      memoryBefore,
-      memoryAfter
-    }
-  }
-
-  /**
-   * 性能测试：测试组件渲染性能
-   */
-  async testRenderPerformance(renderFunction: () => void): Promise<{
-    duration: number
-    memoryBefore: number
-    memoryAfter: number
-  }> {
-    const memoryBefore = this.getMemoryUsage()
-    this.startTimer('render')
-    
-    renderFunction()
-    
-    const duration = this.endTimer('render')
-    const memoryAfter = this.getMemoryUsage()
-    
-    return {
-      duration,
-      memoryBefore,
-      memoryAfter
-    }
-  }
 }
 
 // 创建全局性能监控实例
@@ -208,71 +161,8 @@ export function measurePerformance<T extends (...args: any[]) => any>(
 }
 
 /**
- * 性能测试工具
+ * 性能监控工具
  */
-export class PerformanceTester {
-  /**
-   * 测试大数据集解析性能
-   */
-  static async testLargeDatasetParse(
-    parseFunction: (content: string) => any,
-    datasetSize: number = 1000
-  ): Promise<{
-    averageTime: number
-    totalTime: number
-    memoryUsage: number
-  }> {
-    const testData = '测试数据'.repeat(datasetSize)
-    const iterations = 10
-    const times: number[] = []
-    
-    for (let i = 0; i < iterations; i++) {
-      const result = await performanceMonitor.testParsePerformance(testData, parseFunction)
-      times.push(result.duration)
-    }
-    
-    const averageTime = times.reduce((a, b) => a + b, 0) / times.length
-    const totalTime = times.reduce((a, b) => a + b, 0)
-    const memoryUsage = performanceMonitor.getMemoryUsage()
-    
-    return {
-      averageTime,
-      totalTime,
-      memoryUsage
-    }
-  }
-
-  /**
-   * 测试缓存性能
-   */
-  static testCachePerformance(
-    cacheFunction: (key: string) => any,
-    missFunction: (key: string) => any,
-    testKeys: string[]
-  ): {
-    cacheHitTime: number
-    cacheMissTime: number
-    performanceGain: number
-  } {
-    // 测试缓存命中
-    const hitStart = performance.now()
-    testKeys.forEach(key => cacheFunction(key))
-    const hitTime = performance.now() - hitStart
-    
-    // 测试缓存未命中
-    const missStart = performance.now()
-    testKeys.forEach(key => missFunction(key))
-    const missTime = performance.now() - missStart
-    
-    const performanceGain = ((missTime - hitTime) / missTime) * 100
-    
-    return {
-      cacheHitTime: hitTime,
-      cacheMissTime: missTime,
-      performanceGain
-    }
-  }
-}
 
 /**
  * 性能优化建议

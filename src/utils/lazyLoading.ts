@@ -91,7 +91,6 @@ export const registerElementPlusComponents = (app: App) => {
       const component = await import(`element-plus/es/components/${componentName.toLowerCase().replace('el', '')}/index`)
       app.component(componentName, component.default)
     } catch (error) {
-      console.warn(`Failed to load Element Plus component: ${componentName}`, error)
     }
   })
 }

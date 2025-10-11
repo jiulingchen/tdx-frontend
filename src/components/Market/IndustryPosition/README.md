@@ -49,7 +49,6 @@ const parseData = (rawContent: string) => {
   try {
     industryPositionData.value = parseIndustryPosition(rawContent)
   } catch (error) {
-    console.error('解析失败:', error)
   } finally {
     isLoading.value = false
   }

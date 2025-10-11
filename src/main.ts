@@ -53,7 +53,6 @@ async function initializeApp() {
     // Mount the app
     app.mount('#app')
   } catch (error) {
-    console.error('❌ Failed to initialize app:', error)
   }
 }
 

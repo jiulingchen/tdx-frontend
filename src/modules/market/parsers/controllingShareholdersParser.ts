@@ -41,7 +41,6 @@ export function parseControllingShareholdersData(content: string): ControllingSh
       updateDate
     };
   } catch (error) {
-    console.error('解析控股股东数据失败:', error);
     return null;
   }
 }

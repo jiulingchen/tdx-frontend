@@ -54,7 +54,6 @@ export function parseInstitutionalHoldings(content: string): InstitutionalHoldin
       rawContent: content
     }
   } catch (error) {
-    console.error('解析机构持股数据时出错:', error)
     return {
       headers: [],
       rows: [],
@@ -154,7 +153,6 @@ function parseInstitutionalHoldingsText(content: string): InstitutionalHoldingsD
       rawContent: content
     }
   } catch (error) {
-    console.error('解析机构持股文本数据时出错:', error)
     return {
       headers: [],
       rows: [],

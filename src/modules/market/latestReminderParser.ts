@@ -129,7 +129,6 @@ export function parseLatestReminder(rawData: any): LatestReminderData | null {
 
     return result
   } catch (error) {
-    console.error('Failed to parse latest reminder data:', error)
     return null
   }
 }
@@ -194,7 +193,6 @@ export function extractLatestReminderFromContent(content: string): LatestReminde
 
     return result
   } catch (error) {
-    console.error('Failed to extract latest reminder from content:', error)
     return null
   }
 }
@@ -376,7 +374,6 @@ export function smartParseLatestReminder(apiResponse: any): LatestReminderData |
 
     return null
   } catch (error) {
-    console.error('Failed to smart parse latest reminder data:', error)
     return null
   }
 }

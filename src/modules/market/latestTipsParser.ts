@@ -110,7 +110,6 @@ function parseInstitutionalHoldings(rawData: any): InstitutionalHoldingsData | n
 
     return result.headers?.length || result.rows?.length ? result : null
   } catch (error) {
-    console.error('解析机构持股变化数据失败:', error)
     return null
   }
 }
@@ -163,7 +162,6 @@ function parseConceptSectors(rawData: any): ConceptSectorsData | null {
 
     return result
   } catch (error) {
-    console.error('解析概念板块数据失败:', error)
     return null
   }
 }
@@ -206,7 +204,6 @@ function parseRiskWarning(rawData: any): RiskWarningData | null {
 
     return result
   } catch (error) {
-    console.error('解析风险提示数据失败:', error)
     return null
   }
 }
@@ -477,7 +474,6 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
 
     return result;
   } catch (error) {
-    console.error('解析最新提示数据失败:', error);
     // 即使解析失败，也尝试将原始数据作为最新提醒显示
     try {
       // 尝试从原始响应中解析机构持股数据

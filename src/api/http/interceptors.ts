@@ -58,10 +58,6 @@ export function requestInterceptor(config: InternalAxiosRequestConfig): Internal
     timeout: config.timeout
   })
 
-  // 在开发环境中记录请求
-  if (import.meta.env.DEV) {
-  }
-
   return config
 }
 
@@ -79,10 +75,6 @@ export function responseInterceptor(response: AxiosResponse<ApiResponse>): Axios
     url: response.config.url,
     method: response.config.method
   })
-
-  // 在开发环境中记录响应
-  if (import.meta.env.DEV) {
-  }
 
   // 处理业务逻辑错误
   const { data } = response

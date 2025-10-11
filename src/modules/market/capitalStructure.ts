@@ -41,7 +41,6 @@ export function useCapitalStructure() {
         }
       }
     } catch (error) {
-      console.error('获取股本结构数据失败:', error)
     } finally {
       loading.value = false
     }

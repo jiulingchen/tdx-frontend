@@ -22,7 +22,6 @@ export const initSentry = (app: App, config: Partial<SentryConfig> = {}) => {
 
   // 仅在提供DSN时初始化
   if (!finalConfig.dsn) {
-    console.warn('Sentry DSN not provided, skipping initialization')
     return
   }
 
@@ -81,7 +80,6 @@ export const initSentry = (app: App, config: Partial<SentryConfig> = {}) => {
     }
 
   } catch (error) {
-    console.error('❌ Failed to initialize Sentry:', error)
   }
 }
 
@@ -166,7 +164,6 @@ export const initWebVitalsTracking = () => {
       })
       clsObserver.observe({ entryTypes: ['layout-shift'] })
     } catch (error) {
-      console.warn('Failed to initialize Web Vitals tracking:', error)
     }
   }
 }

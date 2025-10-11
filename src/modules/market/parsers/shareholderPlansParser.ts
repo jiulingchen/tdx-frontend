@@ -43,7 +43,6 @@ export function parseShareholderPlansData(content: string): ShareholderPlansData
       updateDate
     };
   } catch (error) {
-    console.error('解析股东增减持计划数据失败:', error);
     return null;
   }
 }
@@ -110,7 +109,6 @@ function parsePlanInfo(match: RegExpExecArray): ShareholderPlan | null {
       execution: undefined
     };
   } catch (error) {
-    console.error('解析计划信息失败:', error);
     return null;
   }
 }

@@ -35,7 +35,6 @@ export function useIndustryPosition() {
       
     } catch (err) {
       error.value = err instanceof Error ? err.message : '解析数据时发生未知错误'
-      console.error('解析行业地位数据失败:', err)
     } finally {
       loading.value = false
     }
@@ -55,7 +54,6 @@ export function useIndustryPosition() {
       
     } catch (err) {
       error.value = err instanceof Error ? err.message : '解析数据时发生未知错误'
-      console.error('解析行业地位数据失败:', err)
     } finally {
       loading.value = false
     }

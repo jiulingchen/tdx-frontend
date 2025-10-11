@@ -16,7 +16,6 @@ export const addBreadcrumb = (category: string, message: string, data?: Record<s
       timestamp: Date.now() / 1000
     })
   } catch (error) {
-    console.error('Failed to add breadcrumb in Sentry:', error)
   }
 }
 
@@ -29,7 +28,6 @@ export const setTag = (key: string, value: string) => {
   try {
     Sentry.setTag(key, value)
   } catch (error) {
-    console.error('Failed to set tag:', error)
   }
 }
 
@@ -42,7 +40,6 @@ export const setContext = (name: string, context: Record<string, any>) => {
   try {
     Sentry.setContext(name, context)
   } catch (error) {
-    console.error('Failed to set context:', error)
   }
 }
 
@@ -127,7 +124,6 @@ export const initWebVitalsTracking = () => {
       })
       clsObserver.observe({ entryTypes: ['layout-shift'] })
     } catch (error) {
-      console.warn('Failed to initialize Web Vitals tracking:', error)
     }
   }
 }

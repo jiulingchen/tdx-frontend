@@ -42,7 +42,6 @@ export function useShareholderVariations(props: ShareholderVariationsProps) {
         }
       }
     } catch (err) {
-      console.error('获取股东变化数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
       loading.value = false
     }

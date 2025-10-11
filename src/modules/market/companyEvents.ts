@@ -89,7 +89,6 @@ export function useCompanyEvents(props: CompanyEventsProps) {
         const jsonData = JSON.parse(content)
         return parseJsonFormat(jsonData)
       } catch (e) {
-        console.warn('JSON解析失败，尝试文本解析:', e)
       }
     }
 
@@ -631,13 +630,6 @@ export function useCompanyEvents(props: CompanyEventsProps) {
         return
       }
       
-      console.error('获取公司大事数据失败:', err)
-      console.error('错误详情:', {
-        status: err.status,
-        message: err.message,
-        response: err.response?.data,
-        config: err.config
-      })
       error.value = err instanceof Error ? err.message : '获取数据失败'
       data.value = null
     } finally {

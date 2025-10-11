@@ -182,7 +182,6 @@ export function renderKline(params: RenderParams) {
         return { kChart };
       }
     } catch (error) {
-      console.error('初始化ECharts失败:', error);
       return { kChart };
     }
   }
@@ -192,7 +191,6 @@ export function renderKline(params: RenderParams) {
     try {
       kChart = echarts.init(klineRef);
     } catch (error) {
-      console.error('初始化ECharts失败:', error);
       return { kChart };
     }
   }
@@ -248,7 +246,6 @@ export function renderKline(params: RenderParams) {
     if (import.meta.env.MODE === 'development') {
     }
   } catch (error) {
-    console.error('设置ECharts选项失败:', error);
   }
 
   return { kChart };

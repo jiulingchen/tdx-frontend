@@ -134,10 +134,11 @@
 
       <!-- 经营分析 -->
       <el-collapse-item name="businessAnalysis" title="经营分析">
-        <div class="business-analysis-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="经营分析数据待实现" />
-        </div>
+        <BusinessAnalysis 
+          :symbol="symbol" 
+          :market="market" 
+          :limit="1"
+        />
       </el-collapse-item>
 
       <!-- 行业分析 -->
@@ -166,6 +167,7 @@ import { useLatestTipsCollapse } from '@/modules/market/LatestTipsCollapse'
 import CompanyProfileSection from './CompanyProfileSection.vue'
 import ShareholdersSection from './ShareholdersSection/index.vue'
 import ResearchReportsSection from './ResearchReports/index.vue'
+import BusinessAnalysis from './BusinessAnalysis/index.vue'
 
 const props = defineProps<{
   symbol?: string

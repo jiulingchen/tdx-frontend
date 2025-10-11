@@ -175,3 +175,7 @@ export * from './types/shareholderVariationsTypes'
 // 行业地位
 export * from './industryPosition'
 export * from './types/industryPositionTypes'
+
+// 经营分析
+export * from './businessAnalysis'
+export * from './types/businessAnalysisTypes'

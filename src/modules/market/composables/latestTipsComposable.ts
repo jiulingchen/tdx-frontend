@@ -28,7 +28,7 @@ export function useLatestTips(props: { symbol?: string; market?: 'SH' | 'SZ' }) 
       return result
     }
 
-    // 如果没有 symbol，尝试使用默认测试数据
+    // 如果没有 symbol，尝试使用默认数据
     const defaultSymbol = '000001'
     const defaultData = latestTipsStore.getLatestTips(defaultSymbol)
     if (defaultData) {
@@ -356,7 +356,6 @@ export function useLatestTips(props: { symbol?: string; market?: 'SH' | 'SZ' }) 
         }, 100)
         return
       }
-      console.error("获取财务数据失败:", error)
       financialData.value = null
     } finally {
       financialLoading.value = false

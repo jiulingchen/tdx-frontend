@@ -240,10 +240,11 @@
 
       <!-- 11. 经营分析 Tab -->
       <el-tab-pane label="经营分析" name="businessAnalysis">
-        <div class="business-analysis-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="经营分析数据待实现" />
-        </div>
+        <BusinessAnalysis 
+          :symbol="symbol" 
+          :market="market" 
+          :limit="1"
+        />
       </el-tab-pane>
 
       <!-- 12. 主力追踪 Tab -->
@@ -318,6 +319,7 @@ import CapitalOperations from './CapitalOperations/index.vue'
 import IndustryComments from './IndustryComments/index.vue'
 import CompanyEventsSection from './CompanyEvents/index.vue'
 import ResearchReportsSection from './ResearchReports/index.vue'
+import BusinessAnalysis from './BusinessAnalysis/index.vue'
 
 const props = defineProps<{
   symbol?: string
@@ -420,7 +422,6 @@ const fetchIndustryAnalysisAndPositionData = async (symbol: string, market: 'SH'
           industryPositionData: industryPositionData.value
         })
       } else {
-        console.warn('行业分析数据中没有content字段')
         const emptyData = { content: '' }
         industryAnalysisData.value = emptyData
         
@@ -431,7 +432,6 @@ const fetchIndustryAnalysisAndPositionData = async (symbol: string, market: 'SH'
         })
       }
     } else {
-      console.warn('没有获取到行业分析数据')
       const emptyData = { content: '' }
       industryAnalysisData.value = emptyData
       
@@ -442,7 +442,6 @@ const fetchIndustryAnalysisAndPositionData = async (symbol: string, market: 'SH'
       })
     }
   } catch (error) {
-    console.error('获取行业分析数据时出错:', error)
     const emptyData = { content: '' }
     industryAnalysisData.value = emptyData
   }

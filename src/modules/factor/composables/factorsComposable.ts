@@ -38,7 +38,9 @@ export function useFactors() {
         activeFactor.value = groups.value[0].factors[0]
         await loadProfile()
       }
-    } catch (e) { console.error(e) }
+    } catch (error) {
+      // Handle error silently
+    }
   }
 
   async function loadProfile() {
@@ -47,7 +49,9 @@ export function useFactors() {
     try {
       const data = await factorApi.profile(activeFactor.value).catch(() => null)
       profile.value = data || { description: `${activeFactor.value} 因子`, params: null }
-    } catch (e) { console.error(e) }
+    } catch (error) {
+      // Handle error silently
+    }
   }
 
   function renderEquity(dates: string[], eq: number[]) {
@@ -96,8 +100,11 @@ export function useFactors() {
       }
       renderEquity(dates, eq)
       metrics.value = calcMetricsFromEquity(eq)
-    } catch (e) { console.error(e) }
-    finally { btLoading.value = false }
+    } catch (error) {
+      // Handle error silently
+    } finally { 
+      btLoading.value = false 
+    }
   }
 
   function onSelectFactor(f: string) {

@@ -46,7 +46,6 @@ export function useShareholderChanges(props: ShareholderChangesProps) {
         }
       }
     } catch (err) {
-      console.error('获取持股变动数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
       loading.value = false
     }

@@ -59,7 +59,6 @@ export function useIndustryAnalysis() {
         }
       }
     } catch (err) {
-      console.error('获取行业分析数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
       data.value = {
         content: ''

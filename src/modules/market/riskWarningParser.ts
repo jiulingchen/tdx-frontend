@@ -344,7 +344,6 @@ export function parseRiskWarning(content: string): RiskWarningData | null {
 
     return result
   } catch (error) {
-    console.error('解析风险提示数据时出错:', error)
     // 出错时至少返回原始内容
     return {
       content: content,

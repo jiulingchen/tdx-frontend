@@ -58,7 +58,6 @@ export function useKlineChart(props: any, emit: any) {
       try {
         kChart.resize();
       } catch (error) {
-        console.error('调整图表大小失败:', error);
       }
     }
   }

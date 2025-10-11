@@ -158,7 +158,6 @@ export const marketApi = {
       marketCache.set(key, bars, 30000)
       return bars
     } catch (error: any) {
-      console.error('Failed to fetch bars:', error)
       // 检查是否是取消错误，如果是则直接抛出原始错误
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
         throw error
@@ -197,7 +196,6 @@ export const marketApi = {
       marketCache.set(key, bars, 5000)
       return bars
     } catch (error: any) {
-      console.error('Failed to fetch realtime bars:', error)
       // 检查是否是取消错误，如果是则直接抛出原始错误
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
         throw error
@@ -310,7 +308,6 @@ export const marketApi = {
                 total = items.length
               }
             } catch (nonPagedError) {
-              console.warn('获取非分页数据失败:', nonPagedError)
               total = items.length
             }
           } else {
@@ -337,7 +334,6 @@ export const marketApi = {
               total = raw.length
             }
           } catch (nonPagedError) {
-            console.warn('获取非分页数据失败:', nonPagedError)
             total = raw.length
           }
         } else {
@@ -367,7 +363,6 @@ export const marketApi = {
                 total = items.length
               }
             } catch (nonPagedError) {
-              console.warn('获取非分页数据失败:', nonPagedError)
               total = items.length
             }
           } else {
@@ -394,7 +389,6 @@ export const marketApi = {
               total = 0
             }
           } catch (nonPagedError) {
-            console.warn('获取非分页数据失败:', nonPagedError)
             total = 0
           }
         } else {
@@ -469,7 +463,6 @@ export const marketApi = {
       marketCache.set(key, items, 120000)
       return items
     } catch (error: any) {
-      console.error('搜索股票失败:', error)
       // 检查是否是取消错误，如果是则直接抛出原始错误
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
         throw error
@@ -505,7 +498,6 @@ export const marketApi = {
       marketCache.set(key, data, 60000)
       return data
     } catch (error: any) {
-      console.error('Failed to fetch time sharing:', error)
       // 检查是否是取消错误，如果是则直接抛出原始错误
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
         throw error
@@ -567,7 +559,6 @@ export const marketApi = {
       marketCache.set(key, res.data, 300000)
       return res.data
     } catch (error: any) {
-      console.error('Failed to fetch multi-market OHLCV data:', error)
       // 检查是否是取消错误，如果是则直接抛出原始错误
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
         throw error
@@ -585,7 +576,6 @@ export const marketApi = {
       const res = await http.get('/health')
       return res.data
     } catch (error: any) {
-      console.error('Health check failed:', error)
       // 检查是否是取消错误，如果是则直接抛出原始错误
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
         throw error
@@ -619,7 +609,6 @@ export const marketApi = {
       marketCache.set(key, res.data, 3600000)
       return res.data
     } catch (error: any) {
-      console.error('Failed to fetch company profile:', error)
       // 检查是否是取消错误，如果是则直接抛出原始错误
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
         throw error
@@ -654,7 +643,6 @@ export const marketApi = {
       marketCache.set(key, data, 300000)
       return data
     } catch (error: any) {
-      console.error('Failed to fetch latest tips:', error)
       // 检查是否是取消错误，如果是则直接抛出原始错误
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
         throw error
@@ -696,7 +684,6 @@ export const marketApi = {
         totalAmount: 0   // 需要其他API支持
       };
     } catch (error: any) {
-      console.error('Failed to fetch market overview:', error)
       // 检查是否是取消错误，如果是则直接抛出原始错误
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
         throw error
@@ -731,7 +718,6 @@ export const marketApi = {
       marketCache.set(key, res.data, 1800000)
       return res.data
     } catch (error: any) {
-      console.error('Failed to fetch company events:', error)
       // 检查是否是取消错误，如果是则直接抛出原始错误
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
         throw error

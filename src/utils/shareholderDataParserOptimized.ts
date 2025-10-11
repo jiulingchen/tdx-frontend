@@ -110,7 +110,6 @@ export const parseShareholdersDataOptimized = measurePerformance((content: strin
 
     return result
   } catch (error) {
-    console.error('解析股东研究数据失败:', error)
     return createEmptyShareholdersData()
   }
 }, 'parseShareholdersDataOptimized')
@@ -168,7 +167,6 @@ export const parseControllingShareholdersOptimized = measurePerformance((content
     
     return result
   } catch (error) {
-    console.error('解析控股股东数据失败:', error)
     return null
   }
 }, 'parseControllingShareholdersOptimized')
@@ -232,7 +230,6 @@ export const parseShareholderPlansOptimized = measurePerformance((content: strin
     
     return result
   } catch (error) {
-    console.error('解析股东增减持计划失败:', error)
     return null
   }
 }, 'parseShareholderPlansOptimized')
@@ -283,7 +280,6 @@ export const parseShareholderChangesOptimized = measurePerformance((content: str
     
     return result
   } catch (error) {
-    console.error('解析股东持股变动失败:', error)
     return null
   }
 }, 'parseShareholderChangesOptimized')
@@ -334,7 +330,6 @@ export const parseShareholderVariationsOptimized = measurePerformance((content: 
     
     return result
   } catch (error) {
-    console.error('解析股东变化失败:', error)
     return null
   }
 }, 'parseShareholderVariationsOptimized')
@@ -404,7 +399,6 @@ function parseShareholderInfoOptimized(match: RegExpExecArray): ShareholderInfo 
       changeRatio
     }
   } catch (error) {
-    console.error('解析股东信息失败:', error)
     return null
   }
 }

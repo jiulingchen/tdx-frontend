@@ -51,7 +51,6 @@ export function useShareholders(props: ShareholdersSectionProps): ShareholdersSe
         error.value = '未获取到股东数据'
       }
     } catch (err) {
-      console.error('获取股东研究数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
     } finally {
       loading.value = false
@@ -122,7 +121,6 @@ export function useShareholdersReactive(props: ShareholdersSectionProps) {
         error.value = '未获取到股东数据'
       }
     } catch (err) {
-      console.error('获取股东研究数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
     } finally {
       loading.value = false

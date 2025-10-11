@@ -133,7 +133,6 @@ export const parseResearchReports = measurePerformance((content: string): Resear
     
     return result
   } catch (error) {
-    console.error('解析研究报告数据失败:', error)
     return null
   }
 }, 'parseResearchReports')
@@ -565,7 +564,6 @@ export function smartParseResearchReports(apiResponse: any): ResearchReportsData
 
     return null
   } catch (error) {
-    console.error('智能解析研究报告数据失败:', error)
     return null
   }
 }

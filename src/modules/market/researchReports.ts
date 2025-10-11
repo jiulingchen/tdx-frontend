@@ -185,7 +185,6 @@ export function useResearchReports(props: ResearchReportsProps) {
         return
       }
       
-      console.error('获取研究报告数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
     } finally {
       loading.value = false

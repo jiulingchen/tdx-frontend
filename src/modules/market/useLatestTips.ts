@@ -105,7 +105,6 @@ export const useLatestTips = (props: LatestTipsProps) => {
       tipsData.value = Array.isArray(tipsCandidate) ? tipsCandidate : []
 
     } catch (error) {
-      console.error('Failed to fetch latest tips:', error)
       tipsData.value = []
     } finally {
       loading.value = false

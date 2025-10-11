@@ -46,7 +46,6 @@ export function useCapitalOperations(props: CapitalOperationsProps) {
         error.value = '未获取到资本运作数据'
       }
     } catch (err) {
-      console.error('获取资本运作数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
     } finally {
       loading.value = false

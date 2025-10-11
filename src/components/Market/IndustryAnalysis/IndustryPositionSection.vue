@@ -260,7 +260,6 @@ const marketData = computed(() => {
       }
     }).filter(item => item.rank && !isNaN(item.rank)) // 过滤掉无效数据
   } catch (error) {
-    console.error('解析行情数据出错:', error)
     return []
   }
 })
@@ -297,7 +296,6 @@ const marketCapData = computed(() => {
       }
     }).filter(item => item.rank && !isNaN(item.rank)) // 过滤掉无效数据
   } catch (error) {
-    console.error('解析市值数据出错:', error)
     return []
   }
 })
@@ -334,7 +332,6 @@ const financialData = computed(() => {
       }
     }).filter(item => item.rank && !isNaN(item.rank)) // 过滤掉无效数据
   } catch (error) {
-    console.error('解析财务数据出错:', error)
     return []
   }
 })
@@ -373,7 +370,6 @@ const growthData = computed(() => {
       }
     }).filter(item => item.code && item.name) // 过滤掉无效数据
   } catch (error) {
-    console.error('解析成长能力数据出错:', error)
     return []
   }
 })
@@ -412,7 +408,6 @@ const profitabilityData = computed(() => {
       }
     }).filter(item => item.code && item.name) // 过滤掉无效数据
   } catch (error) {
-    console.error('解析收益能力数据出错:', error)
     return []
   }
 })

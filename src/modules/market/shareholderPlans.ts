@@ -46,7 +46,6 @@ export function useShareholderPlans(props: ShareholderPlansProps) {
         }
       }
     } catch (err) {
-      console.error('获取增减持计划数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
       loading.value = false
     }

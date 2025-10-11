@@ -6,7 +6,6 @@ import type {ErrorContext} from './types'
 // 捕获错误并附加上下文
 export const captureError = (error: Error, context?: ErrorContext) => {
   if (!isSentryInitialized()) {
-    console.warn('Sentry not initialized, cannot capture error')
     return
   }
 
@@ -26,14 +25,12 @@ export const captureError = (error: Error, context?: ErrorContext) => {
       }
     })
   } catch (sentryError) {
-    console.error('Failed to capture error in Sentry:', sentryError)
   }
 }
 
 // 捕获消息
 export const captureMessage = (message: string, level: Sentry.SeverityLevel = 'info', context?: Record<string, any>) => {
   if (!isSentryInitialized()) {
-    console.warn('Sentry not initialized, cannot capture message')
     return
   }
 
@@ -53,7 +50,6 @@ export const captureMessage = (message: string, level: Sentry.SeverityLevel = 'i
       }
     })
   } catch (sentryError) {
-    console.error('Failed to capture message in Sentry:', sentryError)
   }
 }
 
@@ -70,7 +66,6 @@ export const setUserContext = (userId: string, username?: string, email?: string
       email
     })
   } catch (error) {
-    console.error('Failed to set user context in Sentry:', error)
   }
 }
 
@@ -83,6 +78,5 @@ export const clearUserContext = () => {
   try {
     Sentry.setUser(null)
   } catch (error) {
-    console.error('Failed to clear user context in Sentry:', error)
   }
 }

@@ -50,7 +50,6 @@ export function useControllingShareholders(props: ControllingShareholdersProps):
         error.value = '未获取到控股股东数据'
       }
     } catch (err) {
-      console.error('获取控股股东数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
     } finally {
       loading.value = false
@@ -124,7 +123,6 @@ export function useControllingShareholdersReactive(props: ControllingShareholder
         }
       }
     } catch (err) {
-      console.error('获取控股股东数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
       loading.value = false
     }

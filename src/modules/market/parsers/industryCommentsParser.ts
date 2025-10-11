@@ -19,7 +19,6 @@ export function parseIndustryComments(content: string): IndustryCommentsData {
     result.industryComments = parseIndustryCommentsSection(content)
 
   } catch (error) {
-    console.error('解析业内点评内容时出错:', error)
   }
 
   return result
@@ -100,7 +99,6 @@ function parseInvestorInteractions(content: string): InvestorInteraction[] {
     }
 
   } catch (error) {
-    console.error('解析投资者互动时出错:', error)
   }
 
   return interactions
@@ -200,7 +198,6 @@ function parseIndustryCommentsSection(content: string): IndustryComment[] {
     }
 
   } catch (error) {
-    console.error('解析业内点评时出错:', error)
   }
 
   return comments

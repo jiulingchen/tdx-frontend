@@ -30,7 +30,7 @@ export function useLatestTips(props: LatestTipsProps) {
       return result
     }
 
-    // 如果没有 symbol，尝试使用默认测试数据
+    // 如果没有 symbol，尝试使用默认数据
     const defaultSymbol = '000001'
     const defaultData = latestTipsStore.getLatestTips(defaultSymbol)
     if (defaultData) {
@@ -309,7 +309,6 @@ export function useLatestTips(props: LatestTipsProps) {
       loading.value = true
       await latestTipsStore.fetchLatestTips(props.symbol, props.market)
     } catch (error) {
-      console.error('获取最新提示失败:', error)
     } finally {
       loading.value = false
     }
@@ -359,7 +358,6 @@ export function useLatestTips(props: LatestTipsProps) {
         }, 100)
         return
       }
-      console.error("获取财务数据失败:", error)
       financialData.value = null
     } finally {
       financialLoading.value = false

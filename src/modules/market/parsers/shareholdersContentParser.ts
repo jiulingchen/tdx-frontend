@@ -80,7 +80,6 @@ export function parseShareholdersContent(content: string): {
 
     return result;
   } catch (error) {
-    console.error('解析股东研究内容失败:', error);
     return {
       controllingShareholders: null,
       shareholderPlans: null,
@@ -170,7 +169,6 @@ function parseControllingShareholders(content: string): ControllingShareholdersD
       updateDate: '--'
     };
   } catch (error) {
-    console.error('解析控股股东数据失败:', error);
     return null;
   }
 }
@@ -237,7 +235,6 @@ function parseShareholderPlans(content: string): ShareholderPlansData | null {
       updateDate: new Date().toISOString().split('T')[0] || '--'
     };
   } catch (error) {
-    console.error('解析股东计划数据失败:', error);
     return null;
   }
 }
@@ -419,7 +416,6 @@ function parseShareholderChanges(content: string): ShareholderChangesData | null
       hasData: true
     };
   } catch (error) {
-    console.error('解析股东变动数据失败:', error);
     return null;
   }
 }
@@ -551,7 +547,6 @@ function parseShareholderVariations(content: string): ShareholderVariationsData 
       updateDate: new Date().toISOString().split('T')[0] || '--'
     };
   } catch (error) {
-    console.error('解析股东变化数据失败:', error);
     return null;
   }
 }
@@ -599,7 +594,6 @@ function parsePlanInfo(planText: string, content: string) {
       description: planText
     };
   } catch (error) {
-    console.error('解析计划信息失败:', error);
     return null;
   }
 }
@@ -649,7 +643,6 @@ function parseChangeInfo(changeText: string, content: string) {
       changeDate
     };
   } catch (error) {
-    console.error('解析变动信息失败:', error);
     return null;
   }
 }
@@ -689,7 +682,6 @@ function parseVariationInfo(variationText: string, content: string) {
       shareholderType: '--'
     };
   } catch (error) {
-    console.error('解析变化信息失败:', error);
     return null;
   }
 }

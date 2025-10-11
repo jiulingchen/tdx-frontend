@@ -52,7 +52,6 @@ export function useIndustryComments(props: IndustryCommentsProps) {
         return
       }
       
-      console.error('获取业内点评数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取数据失败'
       data.value = null
     } finally {

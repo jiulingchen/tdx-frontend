@@ -34,7 +34,6 @@ export function handleApiError(
   }
 
   // 处理其他错误
-  console.error(errorMessage, error)
   if (onError) {
     onError(error)
   }

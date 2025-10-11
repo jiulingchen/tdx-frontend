@@ -65,7 +65,6 @@ export function parseLatestReminderText(textContent: string): ParsedReminderData
 
     return result;
   } catch (error) {
-    console.error('解析最新提醒文本内容失败:', error);
     return null;
   }
 }
@@ -132,7 +131,6 @@ function parseIndicatorsTable(textContent: string): ParsedTableData | null {
       rows
     };
   } catch (error) {
-    console.error('解析主要指标表格失败:', error);
     return null;
   }
 }
@@ -196,7 +194,6 @@ function parseSampleIndicatorLine(line: string): string[] | null {
 
     return null;
   } catch (error) {
-    console.error('解析指标行失败:', error);
     return null;
   }
 }
@@ -242,7 +239,6 @@ function parseEarningsTable(textContent: string): ParsedTableData | null {
       rows
     };
   } catch (error) {
-    console.error('解析每股收益对比表格失败:', error);
     return null;
   }
 }
@@ -290,7 +286,6 @@ function parseRatingsTable(textContent: string): ParsedTableData | null {
       rows
     };
   } catch (error) {
-    console.error('解析评级表格失败:', error);
     return null;
   }
 }
@@ -343,7 +338,6 @@ function parseEvents(textContent: string): ParsedReminderData['events'] {
 
     return events;
   } catch (error) {
-    console.error('解析事件信息失败:', error);
     return {
       announcements: [],
       reports: [],
@@ -423,7 +417,6 @@ function parseMetricsSummary(textContent: string): string[] {
 
     return expandedSummary;
   } catch (error) {
-    console.error('解析关键指标摘要失败:', error);
     return [];
   }
 }
@@ -447,7 +440,6 @@ function extractSection(textContent: string, startMarker: string, endMarker?: st
 
     return textContent.substring(startIndex, endIndex);
   } catch (error) {
-    console.error('提取文本部分失败:', error);
     return null;
   }
 }

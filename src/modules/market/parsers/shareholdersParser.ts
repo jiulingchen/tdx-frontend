@@ -38,7 +38,6 @@ export function parseShareholdersData(content: string): ShareholdersData | null 
       updateDate
     };
   } catch (error) {
-    console.error('解析股东研究数据失败:', error);
     return null;
   }
 }
@@ -115,7 +114,6 @@ function parseShareholderInfo(match: RegExpExecArray): ShareholderInfo | null {
       changeRatio
     };
   } catch (error) {
-    console.error('解析股东信息失败:', error);
     return null;
   }
 }

@@ -85,7 +85,6 @@ export const useMarket = () => {
       } else {
         // 如果没有数据，设置为空数组并记录日志
         klineBars.value = []
-        console.warn(`获取到的K线数据为空: symbol=${symbol}, market=${market}, category=${category}`)
       }
     } catch (error) {
       klineBars.value = []
@@ -134,7 +133,6 @@ export const useMarket = () => {
 
       // 如果没有数据，显示提示信息
       if (data.total === 0) {
-        console.warn(`未找到${listMarket.value === 'SH' ? '沪市' : '深市'}的股票数据`)
       }
     } catch (error) {
       stockListItems.value = []

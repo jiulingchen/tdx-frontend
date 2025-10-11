@@ -79,7 +79,6 @@ export function parseIndustryPosition(content: string): IndustryPositionData {
     result.profitabilityData = parseProfitabilityData(content)
 
   } catch (error) {
-    console.error('解析行业地位内容时出错:', error)
   }
 
   return result

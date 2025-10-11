@@ -170,7 +170,6 @@ export function parseConceptTable(content: string): ConceptTableData | null {
 
     return result.items.length > 0 ? result : null
   } catch (error) {
-    console.error('解析概念板块表格数据时出错:', error)
     return null
   }
 }
@@ -252,7 +251,6 @@ function parseTableRow(line: string): ConceptTableItem | null {
 
     return null
   } catch (error) {
-    console.error('解析表格行时出错:', error)
     return null
   }
 }

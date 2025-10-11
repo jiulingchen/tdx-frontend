@@ -2,7 +2,7 @@
  * 市场数据API服务
  * 统一封装所有市场相关的API调用，使用项目的HTTP客户端
  */
-import http from '@/api/http'
+import http from '../../api/http.js'
 import type { AxiosResponse } from 'axios'
 
 // API响应基础类型
@@ -91,12 +91,37 @@ export class CompanyEventsApiService {
 }
 
 /**
+ * 经营分析API服务
+ */
+export class BusinessAnalysisApiService {
+  /**
+   * 获取经营分析数据
+   */
+  static async getBusinessAnalysis(params: MarketQueryParams): Promise<ApiResponse> {
+    if (!params.symbol || !params.market) {
+      throw new Error('symbol and market are required')
+    }
+    
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/business-analysis', {
+      params: {
+        symbol: params.symbol,
+        market: params.market,
+        limit: params.limit || 1
+      }
+    })
+    
+    return response.data
+  }
+}
+
+/**
  * 市场数据API服务统一入口
  */
 export class MarketApiService {
   static readonly industryComments = IndustryCommentsApiService
   static readonly researchReports = ResearchReportsApiService
   static readonly companyEvents = CompanyEventsApiService
+  static readonly businessAnalysis = BusinessAnalysisApiService
 
   /**
    * 批量获取市场数据

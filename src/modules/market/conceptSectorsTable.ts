@@ -46,7 +46,6 @@ export function useConceptSectorsTable(props: ConceptSectorsTableProps) {
       document.body.removeChild(link)
       ElMessage.success('数据导出成功')
     } catch (error) {
-      console.error('导出失败:', error)
       ElMessage.error('数据导出失败')
     }
   }
@@ -78,7 +77,6 @@ export function useConceptSectorsTable(props: ConceptSectorsTableProps) {
       await new Promise(resolve => setTimeout(resolve, 1000))
       ElMessage.success('数据刷新成功')
     } catch (error) {
-      console.error('刷新失败:', error)
       ElMessage.error('数据刷新失败')
     } finally {
       loading.value = false

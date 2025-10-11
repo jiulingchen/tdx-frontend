@@ -259,7 +259,6 @@ export function parseConceptSectors(content: string): ConceptSectorsData | null 
 
     return result
   } catch (error) {
-    console.error('解析概念板块数据时出错:', error)
     return null
   }
 }

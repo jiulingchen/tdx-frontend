@@ -159,7 +159,6 @@ export async function preloadShareholdersData(symbol: string, market: string, li
     await fetchShareholdersData(symbol, market, limit)
   } catch (error) {
     // 预加载失败不影响用户体验
-    console.warn('预加载股东数据失败:', error)
   }
 }
 

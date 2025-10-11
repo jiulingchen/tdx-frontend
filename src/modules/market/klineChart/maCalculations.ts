@@ -41,15 +41,10 @@ export const calculateMA = (data: any[], period: number): number[] => {
     // 只有当sum有效时才计算平均值
     if (!isNaN(sum)) {
       result[i] = sum / period;
-      // 在开发环境中添加调试信息
-      if (import.meta.env.MODE === 'development' && i < 5) {
-      }
     } else {
       result[i] = NaN;
     }
   }
 
-  if (import.meta.env.MODE === 'development') {
-  }
   return result;
 };

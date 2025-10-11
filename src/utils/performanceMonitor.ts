@@ -37,7 +37,6 @@ class PerformanceMonitor {
   endTimer(name: string): number {
     const startTime = this.timers.get(name)
     if (!startTime) {
-      console.warn(`Timer ${name} was not started`)
       return 0
     }
 
@@ -114,14 +113,6 @@ class PerformanceMonitor {
     // 性能报告功能已禁用，避免控制台输出
     // 如需启用，请取消注释以下代码
     /*
-    console.group('🚀 行业分析性能报告')
-    console.log(`📊 组件加载时间: ${this.metrics.componentLoadTime.toFixed(2)}ms`)
-    console.log(`⚡ 数据解析时间: ${this.metrics.dataParseTime.toFixed(2)}ms`)
-    console.log(`🎨 渲染时间: ${this.metrics.renderTime.toFixed(2)}ms`)
-    console.log(`💾 缓存命中率: ${this.metrics.cacheHitRate.toFixed(1)}%`)
-    console.log(`📡 总请求数: ${this.metrics.totalRequests}`)
-    console.log(`🎯 缓存请求数: ${this.metrics.cachedRequests}`)
-    console.groupEnd()
     */
   }
 }

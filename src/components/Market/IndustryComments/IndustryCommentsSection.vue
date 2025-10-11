@@ -353,7 +353,6 @@ const parseTableData = (tableLines: string[]) => {
     }
     
   } catch (error) {
-    console.error('解析表格数据时出错:', error)
   }
   
   return { headers, data }
