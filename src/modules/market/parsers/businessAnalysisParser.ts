@@ -376,12 +376,9 @@ function parseBusinessInvestment(content: string): BusinessInvestmentData | null
 function parseRelatedCompanies(content: string): RelatedCompaniesData | null {
   try {
     
-    // 检查是否有"暂无数据"的情况
+    // 检查是否有"暂无数据"的情况，直接返回null
     if (content.includes('暂无数据') || content.trim() === '暂无数据') {
-      return {
-        companies: [],
-        summary: '暂无关联企业经营状况数据'
-      }
+      return null
     }
     
     // 首先尝试解析表格格式的数据
@@ -408,20 +405,8 @@ function parseRelatedCompanies(content: string): RelatedCompaniesData | null {
       return result
     }
     
-    // 如果没有找到结构化数据，创建基础数据
-    if (content.length > 100) {
-      return {
-        companies: [
-          {
-            name: '关联企业',
-            revenue: '待分析',
-            profit: '待分析',
-            totalAssets: '待分析'
-          }
-        ],
-        summary: content.length > 200 ? content.substring(0, 200) + '...' : content
-      }
-    }
+    // 如果没有找到结构化数据，返回null而不是创建默认数据
+    // 这样可以避免在没有实际关联企业数据时显示组件
     
     return null
   } catch (error) {

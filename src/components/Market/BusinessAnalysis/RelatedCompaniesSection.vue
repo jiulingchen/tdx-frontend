@@ -118,11 +118,6 @@ const handleCurrentChange = (newPage: number) => {
   currentPage.value = newPage
 }
 
-// 数据验证函数
-const validateData = (data: any) => {
-  return data && data.companies && Array.isArray(data.companies) && data.companies.length > 0
-}
-
 // 监听数据变化，重置分页
 watch(() => props.data.companies, () => {
   currentPage.value = 1
