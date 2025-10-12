@@ -8,7 +8,7 @@
           v-for="(period, index) in timePeriods" 
           :key="index"
           :class="['period-btn', { active: selectedPeriodIndex === index }]"
-          @click="selectedPeriodIndex = index"
+          @click="handlePeriodChange(index)"
         >
           {{ period.date }}
         </button>
@@ -23,7 +23,7 @@
           v-for="(dimension, key) in currentPeriodData.dimensions" 
           :key="key"
           :class="['dimension-btn', { active: selectedDimension === key }]"
-          @click="selectedDimension = key"
+          @click="handleDimensionChange(key)"
         >
           {{ getDimensionLabel(key) }}
         </button>
@@ -37,11 +37,15 @@
         <span class="table-subtitle" v-if="currentPeriodData">{{ currentPeriodData.date }}</span>
       </div>
       <el-table 
-        :data="currentTableData" 
+        :data="paginatedTableData" 
         stripe 
         class="composition-table full-width-table" 
         size="small"
         :header-cell-style="{ background: '#f5f7fa', color: '#606266', fontWeight: '600' }"
+        :row-key="(row, index) => `${row.business}-${index}`"
+        :max-height="400"
+        v-loading="isTableLoading"
+        :default-sort="{ prop: 'revenue', order: 'descending' }"
       >
         <el-table-column prop="business" label="项目名" min-width="150" align="left">
           <template #default="{ row }">
@@ -94,6 +98,18 @@
       </el-table>
     </div>
 
+    <!-- 分页器 -->
+    <div class="pagination-container" v-if="currentTableData.length > pageSize">
+      <el-pagination
+        v-model:current-page="currentPage"
+        :page-size="pageSize"
+        :total="currentTableData.length"
+        layout="prev, pager, next, total"
+        small
+        @current-change="handlePageChange"
+      />
+    </div>
+
     <!-- 构成分析说明 -->
     <div class="analysis-module" v-if="data.analysis">
       <div class="analysis-content">
@@ -104,7 +120,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef, watchEffect } from 'vue'
 import type { BusinessCompositionData } from '@/modules/market/types/businessAnalysisTypes'
 
 // Props
@@ -112,9 +128,20 @@ const props = defineProps<{
   data: BusinessCompositionData
 }>()
 
-// 响应式状态
+// 响应式状态 - 使用shallowRef优化性能
 const selectedPeriodIndex = ref(0)
 const selectedDimension = ref('industry')
+const isTableLoading = ref(false)
+
+// 分页状态
+const currentPage = ref(1)
+const pageSize = ref(20) // 每页显示20条数据
+
+// 防抖处理表格数据变化
+let tableUpdateTimer: NodeJS.Timeout | null = null
+
+// 表格数据缓存 - 使用shallowRef优化性能
+const tableDataCache = shallowRef<Map<string, any[]>>(new Map())
 
 // 解析多时间段和多维度数据
 const timePeriods = computed(() => {
@@ -153,12 +180,22 @@ const currentPeriodData = computed(() => {
   return timePeriods.value[selectedPeriodIndex.value] || null
 })
 
-// 当前表格数据
+
+// 当前表格数据 - 使用缓存优化
 const currentTableData = computed(() => {
-  
   if (!currentPeriodData.value) {
     return []
   }
+  
+  // 生成缓存键
+  const cacheKey = `${selectedPeriodIndex.value}-${selectedDimension.value}`
+  
+  // 检查缓存
+  if (tableDataCache.value.has(cacheKey)) {
+    return tableDataCache.value.get(cacheKey)!
+  }
+  
+  let result: any[] = []
   
   // 如果有timePeriods数据，从对应的时间段和维度获取数据
   if (props.data.timePeriods && props.data.timePeriods.length > 0) {
@@ -168,7 +205,7 @@ const currentTableData = computed(() => {
       const dimensionData = selectedPeriod.dimensions[selectedDimension.value]
       
       if (dimensionData && Array.isArray(dimensionData)) {
-        const result = dimensionData.map((item: any) => ({
+        result = dimensionData.map((item: any) => ({
           business: item.business,
           revenue: item.revenue,
           revenueRatio: item.revenueRatio,
@@ -178,32 +215,51 @@ const currentTableData = computed(() => {
           profitRatio: item.profitRatio,
           margin: item.margin
         }))
-        return result
       }
     }
   }
   
   // 回退到原有的数据结构
-  const result: any[] = []
-  
-  // 使用收入构成数据作为基础
-  props.data.revenueComposition.forEach((revenueItem, index) => {
-    const profitItem = props.data.profitComposition[index] || {}
-    
-    result.push({
-      business: revenueItem.business,
-      revenue: revenueItem.revenue,
-      revenueRatio: revenueItem.ratio,
-      cost: profitItem.cost || '待分析',
-      costRatio: profitItem.costRatio || '待分析',
-      profit: profitItem.profit,
-      profitRatio: profitItem.ratio,
-      margin: profitItem.margin
+  if (result.length === 0) {
+    // 使用收入构成数据作为基础
+    props.data.revenueComposition.forEach((revenueItem, index) => {
+      const profitItem = props.data.profitComposition[index] || {}
+      
+      result.push({
+        business: revenueItem.business,
+        revenue: revenueItem.revenue,
+        revenueRatio: revenueItem.ratio,
+        cost: profitItem.cost || '待分析',
+        costRatio: profitItem.costRatio || '待分析',
+        profit: profitItem.profit,
+        profitRatio: profitItem.ratio,
+        margin: profitItem.margin
+      })
     })
-  })
+  }
+  
+  // 缓存结果
+  tableDataCache.value.set(cacheKey, result)
   
   return result
 })
+
+// 分页数据计算
+const paginatedTableData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  const end = start + pageSize.value
+  return currentTableData.value.slice(start, end)
+})
+
+// 分页变化处理
+const handlePageChange = (page: number) => {
+  currentPage.value = page
+  // 滚动到表格顶部
+  const tableElement = document.querySelector('.composition-table')
+  if (tableElement) {
+    tableElement.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+}
 
 // 获取维度标签
 const getDimensionLabel = (key: string) => {
@@ -240,6 +296,45 @@ const getMarginType = (margin: string) => {
   if (num >= 70) return 'success'
   if (num >= 50) return 'warning'
   return 'info'
+}
+
+// 防抖处理选择器变化
+const handlePeriodChange = (index: number) => {
+  if (tableUpdateTimer) {
+    clearTimeout(tableUpdateTimer)
+  }
+  
+  isTableLoading.value = true
+  tableUpdateTimer = setTimeout(() => {
+    selectedPeriodIndex.value = index
+    currentPage.value = 1 // 重置分页
+    // 清除相关缓存
+    const keysToDelete = Array.from(tableDataCache.value.keys()).filter(key => 
+      key.startsWith(`${index}-`)
+    )
+    keysToDelete.forEach(key => tableDataCache.value.delete(key))
+    
+    isTableLoading.value = false
+  }, 100)
+}
+
+const handleDimensionChange = (dimension: string) => {
+  if (tableUpdateTimer) {
+    clearTimeout(tableUpdateTimer)
+  }
+  
+  isTableLoading.value = true
+  tableUpdateTimer = setTimeout(() => {
+    selectedDimension.value = dimension
+    currentPage.value = 1 // 重置分页
+    // 清除相关缓存
+    const keysToDelete = Array.from(tableDataCache.value.keys()).filter(key => 
+      key.endsWith(`-${dimension}`)
+    )
+    keysToDelete.forEach(key => tableDataCache.value.delete(key))
+    
+    isTableLoading.value = false
+  }, 100)
 }
 </script>
 
@@ -493,6 +588,15 @@ const getMarginType = (margin: string) => {
   line-height: 1.5;
   padding: 12px 16px;
   margin: 0;
+}
+
+/* 分页器样式 */
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  padding: 16px 0;
+  margin-top: 16px;
+  border-top: 1px solid #e0e0e0;
 }
 
 @media (max-width: 768px) {

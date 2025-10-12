@@ -127,17 +127,31 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, computed, watch, nextTick, defineAsyncComponent } from 'vue'
+import { onMounted, onUnmounted, ref, computed, watch, nextTick, shallowRef } from 'vue'
 import { ElSkeleton, ElEmpty, ElAlert, ElIcon } from 'element-plus'
 import { TrendCharts, PieChart, Money, OfficeBuilding, ArrowDown, Loading } from '@element-plus/icons-vue'
 import { useBusinessAnalysis } from '@/modules/market/businessAnalysis'
+import { businessAnalysisPerformanceMonitor } from '@/modules/market/utils/businessAnalysisPerformance'
+import { lazyLoadUtils } from '@/modules/market/utils/componentLazyLoader'
 import type { BusinessAnalysisProps } from '@/modules/market/types/businessAnalysisTypes'
 
-// 异步加载子组件，提高初始加载性能
-const MainBusinessSection = defineAsyncComponent(() => import('./MainBusinessSection.vue'))
-const BusinessCompositionSection = defineAsyncComponent(() => import('./BusinessCompositionSection.vue'))
-const BusinessInvestmentSection = defineAsyncComponent(() => import('./BusinessInvestmentSection.vue'))
-const RelatedCompaniesSection = defineAsyncComponent(() => import('./RelatedCompaniesSection.vue'))
+// 使用智能懒加载管理器创建组件
+const MainBusinessSection = lazyLoadUtils.createHighPriorityComponent(
+  'MainBusinessSection',
+  () => import('./MainBusinessSection.vue')
+)
+const BusinessCompositionSection = lazyLoadUtils.createHighPriorityComponent(
+  'BusinessCompositionSection',
+  () => import('./BusinessCompositionSection.vue')
+)
+const BusinessInvestmentSection = lazyLoadUtils.createMediumPriorityComponent(
+  'BusinessInvestmentSection',
+  () => import('./BusinessInvestmentSection.vue')
+)
+const RelatedCompaniesSection = lazyLoadUtils.createLowPriorityComponent(
+  'RelatedCompaniesSection',
+  () => import('./RelatedCompaniesSection.vue')
+)
 
 // Props
 const props = withDefaults(defineProps<BusinessAnalysisProps>(), {
@@ -155,11 +169,12 @@ const {
   relatedCompaniesData,
   isInitialized,
   fetchData,
-  refreshData
+  refreshData,
+  preloadPopularStocks
 } = useBusinessAnalysis(props)
 
-// 折叠状态管理 - 使用对象统一管理，提高性能
-const collapseStates = ref({
+// 折叠状态管理 - 使用shallowRef优化性能
+const collapseStates = shallowRef({
   mainBusiness: false,
   businessComposition: false,
   businessInvestment: false,
@@ -171,23 +186,90 @@ const toggleCollapse = (section: keyof typeof collapseStates.value) => {
   collapseStates.value[section] = !collapseStates.value[section]
 }
 
-// 计算属性：避免重复计算
+// 使用computed缓存计算结果
 const isMainBusinessCollapsed = computed(() => collapseStates.value.mainBusiness)
 const isBusinessCompositionCollapsed = computed(() => collapseStates.value.businessComposition)
 const isBusinessInvestmentCollapsed = computed(() => collapseStates.value.businessInvestment)
 const isRelatedCompaniesCollapsed = computed(() => collapseStates.value.relatedCompanies)
 
-// 监听数据变化，自动折叠无数据的模块
-watch([mainBusinessData, businessCompositionData, businessInvestmentData, relatedCompaniesData], async () => {
+// 组件可见性检测
+const isVisible = ref(false)
+const observer = ref<IntersectionObserver | null>(null)
+
+// 预加载热门股票数据和组件 - 智能预加载策略
+onMounted(() => {
+  // 延迟预加载，避免影响初始渲染
+  // 只在用户空闲时进行预加载
+  setTimeout(() => {
+    // 检查用户是否在页面上停留足够长时间
+    const startTime = Date.now()
+    const checkUserActivity = () => {
+      const elapsed = Date.now() - startTime
+      if (elapsed > 5000) { // 用户停留超过5秒才开始预加载
+        try {
+          // 并行预加载数据和组件
+          Promise.allSettled([
+            preloadPopularStocks(),
+            lazyLoadUtils.preloadBusinessAnalysisComponents()
+          ])
+        } catch (error) {
+          // 预加载失败不影响主功能
+          console.warn('预加载失败:', error)
+        }
+      } else {
+        // 继续检查
+        setTimeout(checkUserActivity, 1000)
+      }
+    }
+    checkUserActivity()
+  }, 3000) // 初始延迟3秒
+})
+
+// 监听组件可见性
+onMounted(() => {
+  const element = document.querySelector('.business-analysis')
+  if (element) {
+    observer.value = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          isVisible.value = entry.isIntersecting
+          if (entry.isIntersecting && !isInitialized.value) {
+            // 组件可见时才开始加载数据
+            businessAnalysisPerformanceMonitor.startRender()
+            fetchData()
+          }
+        })
+      },
+      { threshold: 0.1 }
+    )
+    observer.value.observe(element)
+  }
+})
+
+onUnmounted(() => {
+  if (observer.value) {
+    observer.value.disconnect()
+  }
+})
+
+// 监听数据变化，自动折叠无数据的模块 - 使用shallow监听优化性能
+watch([mainBusinessData, businessCompositionData, businessInvestmentData, relatedCompaniesData], async (newValues) => {
   await nextTick()
   
+  // 批量更新状态，减少响应式更新次数
+  const newStates = {
+    mainBusiness: !newValues[0],
+    businessComposition: !newValues[1],
+    businessInvestment: !newValues[2],
+    relatedCompanies: !newValues[3]
+  }
   
-  // 自动折叠无数据的模块，展开有数据的模块
-  collapseStates.value.mainBusiness = !mainBusinessData.value
-  collapseStates.value.businessComposition = !businessCompositionData.value
-  collapseStates.value.businessInvestment = !businessInvestmentData.value
-  collapseStates.value.relatedCompanies = !relatedCompaniesData.value
-}, { immediate: true })
+  // 一次性更新所有状态
+  collapseStates.value = newStates
+  
+  // 结束渲染监控
+  businessAnalysisPerformanceMonitor.endRender()
+}, { immediate: true, flush: 'post' })
 
 // 组件挂载时获取数据
 onMounted(() => {

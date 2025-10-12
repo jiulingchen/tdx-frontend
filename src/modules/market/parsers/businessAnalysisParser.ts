@@ -9,24 +9,48 @@ import type {
   RelatedCompaniesData 
 } from '../types/businessAnalysisTypes'
 
-// 缓存解析结果，避免重复解析相同内容
-const parseCache = new Map<string, BusinessAnalysisData>()
-const CACHE_MAX_SIZE = 100 // 最大缓存条目数
-const CACHE_TTL = 5 * 60 * 1000 // 缓存过期时间：5分钟
+// 缓存解析结果，避免重复解析相同内容 - 优化缓存策略
+const parseCache = new Map<string, BusinessAnalysisData & { 
+  timestamp: number;
+  accessCount: number;
+  lastAccess: number;
+}>()
+const CACHE_MAX_SIZE = 200 // 增加最大缓存条目数
+const CACHE_TTL = 10 * 60 * 1000 // 延长缓存过期时间：10分钟
+const ACCESS_THRESHOLD = 2 // 访问次数阈值
 
-// 清理过期缓存的函数
+// 清理过期缓存的函数 - 智能缓存管理
 function cleanExpiredCache() {
   const now = Date.now()
+  const entriesToDelete: string[] = []
+  
   for (const [key, value] of parseCache.entries()) {
-    if (now - (value as any).timestamp > CACHE_TTL) {
-      parseCache.delete(key)
+    const age = now - value.timestamp
+    const lastAccessAge = now - value.lastAccess
+    
+    // 根据访问频率和最后访问时间决定是否删除
+    const shouldDelete = 
+      (value.accessCount < ACCESS_THRESHOLD && age > CACHE_TTL) ||
+      (value.accessCount >= ACCESS_THRESHOLD && age > CACHE_TTL * 2) ||
+      (lastAccessAge > CACHE_TTL * 3) // 超过30分钟未访问
+    
+    if (shouldDelete) {
+      entriesToDelete.push(key)
     }
   }
   
-  // 如果缓存仍然过大，删除最旧的条目
+  // 删除过期条目
+  entriesToDelete.forEach(key => parseCache.delete(key))
+  
+  // 如果缓存仍然过大，删除最不常用的条目
   if (parseCache.size > CACHE_MAX_SIZE) {
     const entries = Array.from(parseCache.entries())
-    entries.sort((a, b) => (a[1] as any).timestamp - (b[1] as any).timestamp)
+    entries.sort((a, b) => {
+      // 优先删除访问次数少、最后访问时间早的条目
+      const scoreA = a[1].accessCount * 1000 - (now - a[1].lastAccess)
+      const scoreB = b[1].accessCount * 1000 - (now - b[1].lastAccess)
+      return scoreA - scoreB
+    })
     const toDelete = entries.slice(0, parseCache.size - CACHE_MAX_SIZE)
     toDelete.forEach(([key]) => parseCache.delete(key))
   }
@@ -47,6 +71,21 @@ function generateContentHash(content: string): string {
 
 
 /**
+ * 异步解析经营分析数据（带缓存优化）
+ * @param content 原始内容
+ * @returns Promise<解析后的经营分析数据>
+ */
+export async function parseBusinessAnalysisAsync(content: string): Promise<BusinessAnalysisData> {
+  return new Promise((resolve) => {
+    // 使用 setTimeout 将解析任务放到下一个事件循环，避免阻塞主线程
+    setTimeout(() => {
+      const result = parseBusinessAnalysis(content)
+      resolve(result)
+    }, 0)
+  })
+}
+
+/**
  * 解析经营分析数据（带缓存优化）
  * @param content 原始内容
  * @returns 解析后的经营分析数据
@@ -65,6 +104,9 @@ export function parseBusinessAnalysis(content: string): BusinessAnalysisData {
   const contentHash = generateContentHash(content)
   const cached = parseCache.get(contentHash)
   if (cached) {
+    // 更新访问统计
+    cached.accessCount++
+    cached.lastAccess = Date.now()
     return cached
   }
 
@@ -85,8 +127,10 @@ export function parseBusinessAnalysis(content: string): BusinessAnalysisData {
       businessComposition,
       businessInvestment,
       relatedCompanies,
-      timestamp: Date.now() // 添加时间戳用于缓存管理
-    } as BusinessAnalysisData & { timestamp: number }
+      timestamp: Date.now(), // 添加时间戳用于缓存管理
+      accessCount: 1,
+      lastAccess: Date.now()
+    } as BusinessAnalysisData & { timestamp: number; accessCount: number; lastAccess: number }
     
     // 如果所有解析都返回null，创建一个包含原始内容的默认数据
     if (!mainBusiness && !businessComposition && !businessInvestment && !relatedCompanies) {
@@ -101,8 +145,10 @@ export function parseBusinessAnalysis(content: string): BusinessAnalysisData {
         businessComposition: null,
         businessInvestment: null,
         relatedCompanies: null,
-        timestamp: Date.now()
-      } as BusinessAnalysisData & { timestamp: number }
+        timestamp: Date.now(),
+        accessCount: 1,
+        lastAccess: Date.now()
+      } as BusinessAnalysisData & { timestamp: number; accessCount: number; lastAccess: number }
       
       // 缓存结果
       parseCache.set(contentHash, fallbackResult)
@@ -124,8 +170,10 @@ export function parseBusinessAnalysis(content: string): BusinessAnalysisData {
       businessComposition: null,
       businessInvestment: null,
       relatedCompanies: null,
-      timestamp: Date.now()
-    } as BusinessAnalysisData & { timestamp: number }
+      timestamp: Date.now(),
+      accessCount: 1,
+      lastAccess: Date.now()
+    } as BusinessAnalysisData & { timestamp: number; accessCount: number; lastAccess: number }
     
     // 缓存错误结果，避免重复解析
     parseCache.set(contentHash, errorResult)
@@ -327,6 +375,7 @@ function parseBusinessInvestment(content: string): BusinessInvestmentData | null
  */
 function parseRelatedCompanies(content: string): RelatedCompaniesData | null {
   try {
+    
     // 检查是否有"暂无数据"的情况
     if (content.includes('暂无数据') || content.trim() === '暂无数据') {
       return {
@@ -340,6 +389,7 @@ function parseRelatedCompanies(content: string): RelatedCompaniesData | null {
     if (tableData && tableData.companies.length > 0) {
       return tableData
     }
+    
     
     // 原有的解析逻辑（保持兼容性）
     const companies = parseRelatedCompaniesList(content)
@@ -440,9 +490,9 @@ function parseAllTables(content: string): BusinessCompositionData[] {
     for (let i = 1; i < dateSections.length; i++) { // 跳过第一个空部分
       const section = dateSections[i]
       if (section) {
-        const tableData = parseSingleTable(section)
-        if (tableData) {
-          tables.push(tableData)
+      const tableData = parseSingleTable(section)
+      if (tableData) {
+        tables.push(tableData)
         }
       }
     }
@@ -969,7 +1019,7 @@ function parseDimensionsFromSection(section: string): any {
     const endPos = tableEnds[i]
     if (startPos !== undefined && endPos !== undefined) {
       const tableContent = section.substring(startPos, endPos)
-      tableMatches.push(tableContent)
+    tableMatches.push(tableContent)
     }
   }
   
@@ -1091,25 +1141,60 @@ function parseBusinessReports(content: string): Array<{
       
       const period = periodMatch[1]
       
-      // 提取总体经营情况
-      const overallMatch = reportMatch.match(/一、总体经营情况([\s\S]*?)(?=二、|$)/)
-      let overallSituation = ''
-      if (overallMatch && overallMatch[1]) {
-        // 清理格式，移除边框字符
-        overallSituation = overallMatch[1]
+      // 清理内容，移除边框字符
+      const cleanContent = reportMatch
           .replace(/[┌┐└┘├┤┬┴┼─｜]/g, '')
           .replace(/\s+/g, ' ')
           .trim()
+      
+      // 提取总体经营情况 - 更灵活的匹配
+      let overallSituation = ''
+      
+      // 尝试多种模式匹配经营情况
+      const patterns = [
+        /报告期内公司从事的主要业务([\s\S]*?)(?=二、|三、|$)/,
+        /报告期经营情况概述([\s\S]*?)(?=二、|三、|$)/,
+        /主营业务分析([\s\S]*?)(?=二、|三、|$)/,
+        /经营情况([\s\S]*?)(?=二、|三、|$)/,
+        /公司从事的主要业务([\s\S]*?)(?=二、|三、|$)/,
+        /主要业务([\s\S]*?)(?=二、|三、|$)/,
+        /经营概述([\s\S]*?)(?=二、|三、|$)/,
+        /业务分析([\s\S]*?)(?=二、|三、|$)/
+      ]
+      
+      for (const pattern of patterns) {
+        const match = cleanContent.match(pattern)
+        if (match && match[1]) {
+          overallSituation = match[1].trim()
+          break
+        }
       }
       
-      // 提取未来展望
-      const outlookMatch = reportMatch.match(/二、[^一]*?(?:展望|未来)([\s\S]*?)(?=三、|$)/)
+      // 如果没有找到特定模式，提取前500字符作为经营情况
+      if (!overallSituation) {
+        const lines = cleanContent.split('\n').filter(line => line.trim())
+        overallSituation = lines.slice(0, 10).join(' ').substring(0, 500)
+      }
+      
+      // 提取未来展望 - 更灵活的匹配
       let outlook = ''
-      if (outlookMatch && outlookMatch[1]) {
-        outlook = outlookMatch[1]
-          .replace(/[┌┐└┘├┤┬┴┼─｜]/g, '')
-          .replace(/\s+/g, ' ')
-          .trim()
+      
+      const outlookPatterns = [
+        /公司未来发展的展望([\s\S]*?)(?=三、|$)/,
+        /未来发展的展望([\s\S]*?)(?=三、|$)/,
+        /发展展望([\s\S]*?)(?=三、|$)/,
+        /未来展望([\s\S]*?)(?=三、|$)/,
+        /发展战略([\s\S]*?)(?=三、|$)/,
+        /经营计划([\s\S]*?)(?=三、|$)/,
+        /资金需求([\s\S]*?)(?=三、|$)/
+      ]
+      
+      for (const pattern of outlookPatterns) {
+        const match = cleanContent.match(pattern)
+        if (match && match[1]) {
+          outlook = match[1].trim()
+          break
+        }
       }
       
       // 提取关键指标
@@ -1144,45 +1229,140 @@ function extractKeyMetrics(content: string): Array<{
 }> {
   const metrics = []
   
-  // 常见的财务指标模式
-  const patterns = [
-    // 营业收入
-    { name: '营业收入', pattern: /营业收入[：:]?\s*([0-9,.]+)\s*亿元/ },
-    { name: '营业收入', pattern: /营业收入[：:]?\s*([0-9,.]+)\s*元/ },
-    // 净利润
-    { name: '净利润', pattern: /净利润[：:]?\s*([0-9,.]+)\s*亿元/ },
-    { name: '净利润', pattern: /净利润[：:]?\s*([0-9,.]+)\s*元/ },
-    // 资产总额
-    { name: '资产总额', pattern: /资产总额[：:]?\s*([0-9,.]+)\s*亿元/ },
-    // 不良贷款率
-    { name: '不良贷款率', pattern: /不良贷款率[：:]?\s*([0-9.]+)%/ },
-    // 拨备覆盖率
-    { name: '拨备覆盖率', pattern: /拨备覆盖率[：:]?\s*([0-9.]+)%/ },
-    // 资本充足率
-    { name: '资本充足率', pattern: /资本充足率[：:]?\s*([0-9.]+)%/ },
-    // 核心一级资本充足率
-    { name: '核心一级资本充足率', pattern: /核心一级资本充足率[：:]?\s*([0-9.]+)%/ }
-  ]
-  
-  for (const { name, pattern } of patterns) {
-    const match = content.match(pattern)
-    if (match && match[1]) {
-      const value = match[1]
-      const unit = pattern.source.includes('亿元') ? '亿元' : 
-                   pattern.source.includes('元') ? '元' : 
-                   pattern.source.includes('%') ? '%' : undefined
-      
-      // 查找变化情况
-      const changeMatch = content.match(new RegExp(`${name}[^，。]*?([上下]降|增长|上升|下降)[^，。]*?([0-9.]+)(?:%|个基点|个百分点)`, 'i'))
-      const change = changeMatch && changeMatch[1] && changeMatch[2] ? `${changeMatch[1]}${changeMatch[2]}${changeMatch[0].includes('%') ? '%' : changeMatch[0].includes('基点') ? '个基点' : '个百分点'}` : undefined
-      
-      metrics.push({
-        name,
-        value,
-        unit,
-        change
-      })
+  try {
+    // 清理内容
+    const cleanContent = content
+      .replace(/[┌┐└┘├┤┬┴┼─｜]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+    
+    // 营业收入模式
+    const revenuePatterns = [
+      /实现营业收入([\d.]+)\s*亿元/,
+      /营业收入([\d.]+)\s*亿元/,
+      /营业收入([\d.]+)\s*万元/,
+      /营业收入([\d.]+)\s*元/,
+      /营收([\d.]+)\s*亿元/,
+      /营收([\d.]+)\s*万元/
+    ]
+    
+    for (const pattern of revenuePatterns) {
+      const match = cleanContent.match(pattern)
+      if (match && match[1]) {
+        metrics.push({
+          name: '营业收入',
+          value: match[1],
+          unit: '亿元'
+        })
+        break
+      }
     }
+    
+    // 净利润模式
+    const profitPatterns = [
+      /实现净利润([\d.]+)\s*亿元/,
+      /净利润([\d.]+)\s*亿元/,
+      /净利润([\d.]+)\s*万元/,
+      /净利润([\d.]+)\s*元/,
+      /净利([\d.]+)\s*亿元/,
+      /净利([\d.]+)\s*万元/
+    ]
+    
+    for (const pattern of profitPatterns) {
+      const match = cleanContent.match(pattern)
+      if (match && match[1]) {
+      metrics.push({
+          name: '净利润',
+          value: match[1],
+          unit: '亿元'
+        })
+        break
+      }
+    }
+    
+    // 归属于上市公司股东的净利润
+    const netProfitPatterns = [
+      /归属于上市公司股东的净利润为([\d.]+)\s*亿元/,
+      /归属于上市公司股东的净利润([\d.]+)\s*亿元/,
+      /归母净利润([\d.]+)\s*亿元/,
+      /归母净利润([\d.]+)\s*万元/
+    ]
+    
+    for (const pattern of netProfitPatterns) {
+      const match = cleanContent.match(pattern)
+      if (match && match[1]) {
+        metrics.push({
+          name: '归母净利润',
+          value: match[1],
+          unit: '亿元'
+        })
+        break
+      }
+    }
+    
+    // 同比增长率模式
+    const growthPatterns = [
+      /同比下降([\d.]+)%/,
+      /同比增长([\d.]+)%/,
+      /下降([\d.]+)%/,
+      /增长([\d.]+)%/,
+      /同比([\d.]+)%/
+    ]
+    
+    for (const pattern of growthPatterns) {
+      const match = cleanContent.match(pattern)
+      if (match && match[1] && match[0]) {
+        metrics.push({
+          name: '同比增长率',
+          value: match[1],
+          unit: '%',
+          change: match[0].includes('下降') ? '下降' : '增长'
+        })
+        break
+      }
+    }
+    
+    // 固定资产投资模式
+    const investmentPatterns = [
+      /固定资产投资([\d.]+)\s*亿元/,
+      /投资([\d.]+)\s*亿元/,
+      /资本性支出([\d.]+)\s*亿元/,
+      /预计资本性支出([\d.]+)\s*亿元/
+    ]
+    
+    for (const pattern of investmentPatterns) {
+      const match = cleanContent.match(pattern)
+      if (match && match[1]) {
+        metrics.push({
+          name: '资本性支出',
+          value: match[1],
+          unit: '亿元'
+        })
+        break
+      }
+    }
+    
+    // 新增装机容量（光伏相关）
+    const capacityPatterns = [
+      /新增装机([\d.]+)\s*GW/,
+      /累计装机([\d.]+)\s*GW/,
+      /装机容量([\d.]+)\s*GW/
+    ]
+    
+    for (const pattern of capacityPatterns) {
+      const match = cleanContent.match(pattern)
+      if (match && match[1]) {
+        metrics.push({
+          name: '装机容量',
+          value: match[1],
+          unit: 'GW'
+        })
+        break
+      }
+    }
+    
+  } catch (error) {
+    // 静默处理错误
   }
   
   return metrics
@@ -1195,38 +1375,116 @@ function extractKeyMetrics(content: string): Array<{
  */
 function parseRelatedCompaniesTable(content: string): RelatedCompaniesData | null {
   try {
-    // 查找【5.关联企业经营状况】部分
+    
+    // 查找【4.关联企业经营状况】或【5.关联企业经营状况】部分
     let sectionContent = ''
-    const sectionMatch = content.match(/【5\.关联企业经营状况】([\s\S]*?)(?=【\d+\.|$)/)
-    if (!sectionMatch) {
-      // 尝试更宽松的匹配
-      const looseMatch = content.match(/【5\.关联企业经营状况】([\s\S]*?)(?=\n\n|$)/)
-      if (!looseMatch || !looseMatch[1]) {
-        return null
+    
+    // 使用更精确的匹配策略
+    const sectionStartIndex = content.indexOf('【4.关联企业经营状况】')
+    if (sectionStartIndex === -1) {
+      return null
+    }
+    
+    
+    // 查找【4.关联企业经营状况】的实际内容位置
+    // 需要跳过目录信息，找到真正的关联企业经营状况内容
+    let actualContentStart = -1
+    
+    // 方法1: 查找【4.关联企业经营状况】后面第一个包含表格数据的位置
+    const afterTitle = content.substring(sectionStartIndex + '【4.关联企业经营状况】'.length)
+    
+    // 查找【截止日期】或表格标题，但要确保是在【4.关联企业经营状况】部分内
+    const datePatternMatch = afterTitle.match(/【截止日期】/)
+    const tableHeaderMatch = afterTitle.match(/关联企业名称/)
+    
+    // 检查找到的【截止日期】是否在【4.关联企业经营状况】部分内
+    if (datePatternMatch) {
+      const potentialStart = sectionStartIndex + '【4.关联企业经营状况】'.length + datePatternMatch.index!
+      const contentAfterDate = content.substring(potentialStart)
+      
+      
+      // 检查这个【截止日期】后面是否跟着"关联企业名称"表格标题（只检查前500个字符）
+      if (contentAfterDate.substring(0, 500).includes('关联企业名称')) {
+        actualContentStart = potentialStart
+      } else {
+        // 继续查找下一个【截止日期】
+        const nextDateMatch = contentAfterDate.substring(100).match(/【截止日期】/)
+        if (nextDateMatch) {
+          const nextPotentialStart = potentialStart + 100 + nextDateMatch.index!
+          const nextContentAfterDate = content.substring(nextPotentialStart)
+          
+          if (nextContentAfterDate.substring(0, 500).includes('关联企业名称')) {
+            actualContentStart = nextPotentialStart
+          } else {
+          }
+        }
       }
-      sectionContent = looseMatch[1]
+    }
+    
+    // 如果通过【截止日期】没找到，尝试直接查找"关联企业名称"表格标题
+    if (actualContentStart === -1 && tableHeaderMatch) {
+      actualContentStart = sectionStartIndex + '【4.关联企业经营状况】'.length + tableHeaderMatch.index!
+    }
+    
+    // 如果都没找到，使用原来的逻辑
+    if (actualContentStart === -1) {
+      actualContentStart = sectionStartIndex + '【4.关联企业经营状况】'.length
+    }
+    
+    
+    // 查找下一个【数字.】部分
+    let nextSectionIndex = -1
+    const patterns = [
+      /【5\./,
+      /【6\./,
+      /【7\./,
+      /【8\./,
+      /【9\./
+    ]
+    
+    for (const pattern of patterns) {
+      const match = content.substring(actualContentStart).match(pattern)
+      if (match && match[0]) {
+        nextSectionIndex = content.indexOf(match[0], actualContentStart)
+        break
+      }
+    }
+    
+    
+    if (nextSectionIndex === -1) {
+      // 如果没有找到下一个部分，取到文件结尾
+      sectionContent = content.substring(actualContentStart)
     } else {
-      sectionContent = sectionMatch[1] || ''
+      // 提取到下一个部分
+      sectionContent = content.substring(actualContentStart, nextSectionIndex)
+    }
+    
+    
+    if (!sectionContent || sectionContent.trim().length <= 10) {
+      return null
     }
     
     // 提取截止日期
     const dateMatch = sectionContent.match(/【截止日期】(\d{4}-\d{2}-\d{2})/)
     const date = dateMatch ? dateMatch[1] : ''
     
-    // 查找表格数据 - 使用直接字符串查找方法
+    // 查找表格数据 - 使用多种方法
     let tableContent = ''
+    let companies: Array<{name: string, revenue: string, profit: string, totalAssets: string}> = []
     
-    // 方法1: 直接查找分隔线后的内容
+    // 方法1: 标准表格格式 - 直接查找分隔线后的内容
     const separatorIndex = sectionContent.indexOf('─────────────────────────────────────────────────────────────')
+    
     if (separatorIndex !== -1) {
       const afterSeparator = sectionContent.substring(separatorIndex + '─────────────────────────────────────────────────────────────'.length)
       const endSeparatorIndex = afterSeparator.indexOf('─────────────────────────────────────────────────────────────')
+      
       if (endSeparatorIndex !== -1) {
         tableContent = afterSeparator.substring(0, endSeparatorIndex)
       } else {
-        // 如果没有结束分隔线，取到字符串末尾
         tableContent = afterSeparator
       }
+    } else {
     }
     
     // 方法2: 如果方法1失败，尝试正则表达式匹配
@@ -1234,12 +1492,10 @@ function parseRelatedCompaniesTable(content: string): RelatedCompaniesData | nul
       let tableMatch = sectionContent.match(/关联企业名称\s+营业收入\(元\)\s+净利润\(元\)\s+总资产\(元\)\s*([\s\S]*?)(?=─────────────────────────────────────────────────────────────|$)/)
       
       if (!tableMatch) {
-        // 尝试更宽松的匹配
         tableMatch = sectionContent.match(/关联企业名称.*?营业收入.*?净利润.*?总资产.*?\s*([\s\S]*?)(?=─────────────────────────────────────────────────────────────|$)/)
       }
       
       if (!tableMatch) {
-        // 尝试最简单的匹配 - 查找表头后的内容
         tableMatch = sectionContent.match(/关联企业名称.*?总资产\(元\)\s*([\s\S]*?)(?=─────────────────────────────────────────────────────────────|$)/)
       }
       
@@ -1257,7 +1513,6 @@ function parseRelatedCompaniesTable(content: string): RelatedCompaniesData | nul
         if (separatorIndex !== -1) {
           const beforeSeparator = afterHeader.substring(0, separatorIndex)
           const lines = beforeSeparator.split(/\r?\n/)
-          // 跳过表头行，取后面的内容
           if (lines.length > 1) {
             tableContent = lines.slice(1).join('\n')
           }
@@ -1265,42 +1520,71 @@ function parseRelatedCompaniesTable(content: string): RelatedCompaniesData | nul
       }
     }
     
+    // 方法4: 尝试解析简化格式（如：关联企业：公司名 | 营业收入：金额 | 净利润：金额 | 总资产：金额）
     if (!tableContent) {
-      return null
+      const simplifiedMatch = sectionContent.match(/关联企业[：:]\s*([^|]+)\s*[|｜]\s*营业收入[：:]\s*([^|]+)\s*[|｜]\s*净利润[：:]\s*([^|]+)\s*[|｜]\s*总资产[：:]\s*([^|]+)/)
+      if (simplifiedMatch && simplifiedMatch[1] && simplifiedMatch[2] && simplifiedMatch[3] && simplifiedMatch[4]) {
+        companies.push({
+          name: simplifiedMatch[1].trim(),
+          revenue: simplifiedMatch[2].trim(),
+          profit: simplifiedMatch[3].trim(),
+          totalAssets: simplifiedMatch[4].trim()
+        })
+      }
     }
     
-    const lines = tableContent.split(/\r?\n/).filter(line => line.trim())
-    
-    const companies = []
-    
-    for (const line of lines) {
-      // 跳过分隔线
-      if (line.includes('─') || line.includes('─')) {
-        continue
+    // 方法5: 尝试解析列表格式（如：公司名，营业收入金额，净利润金额，总资产金额）
+    if (!tableContent && companies.length === 0) {
+      const listMatch = sectionContent.match(/关联企业列表[：:]\s*([\s\S]*?)(?=\n\n|$)/)
+      if (listMatch && listMatch[1]) {
+        const lines = listMatch[1].split(/\r?\n/).filter(line => line.trim())
+        for (const line of lines) {
+          const parts = line.split(/[,，]/).map(part => part.trim()).filter(part => part)
+          if (parts.length >= 4 && parts[0] && parts[1] && parts[2] && parts[3]) {
+            // 提取数字部分
+            const revenueMatch = parts[1].match(/营业收入([\d.万亿]+)/)
+            const profitMatch = parts[2].match(/净利润([\d.万亿]+)/)
+            const assetsMatch = parts[3].match(/总资产([\d.万亿]+)/)
+            
+            if (revenueMatch && profitMatch && assetsMatch && 
+                revenueMatch[1] && profitMatch[1] && assetsMatch[1]) {
+              companies.push({
+                name: parts[0],
+                revenue: revenueMatch[1],
+                profit: profitMatch[1],
+                totalAssets: assetsMatch[1]
+              })
+            }
+          }
+        }
       }
+    }
+    
+    // 如果还没有解析到公司数据，尝试从表格内容中解析
+    if (companies.length === 0 && tableContent) {
+      const lines = tableContent.split(/\r?\n/).filter(line => line.trim())
       
-      // 解析表格行数据 - 使用更宽松的分割方式
-      const parts = line.split(/\s{2,}/).filter(part => part.trim())
-      if (parts.length >= 4) {
-        const name = parts[0] || ''
-        const revenue = parts[1] || ''
-        const profit = parts[2] || ''
-        const totalAssets = parts[3] || ''
+      for (const line of lines) {
+        // 跳过分隔线
+        if (line.includes('─') || line.includes('─')) {
+          continue
+        }
         
-        // 判断经营状况（移除未使用的变量）
-        // let status = '良好'
-        // if (profit.includes('万') && parseFloat(profit.replace(/[万亿]/g, '')) < 0) {
-        //   status = '亏损'
-        // } else if (profit.includes('万') && parseFloat(profit.replace(/[万亿]/g, '')) < 1000) {
-        //   status = '一般'
-        // }
-        
-        companies.push({
-          name,
-          revenue,
-          profit,
-          totalAssets
-        })
+        // 解析表格行数据 - 使用更宽松的分割方式
+        const parts = line.split(/\s{2,}/).filter(part => part.trim())
+        if (parts.length >= 4) {
+          const name = parts[0] || ''
+          const revenue = parts[1] || ''
+          const profit = parts[2] || ''
+          const totalAssets = parts[3] || ''
+          
+          companies.push({
+            name,
+            revenue,
+            profit,
+            totalAssets
+          })
+        }
       }
     }
     

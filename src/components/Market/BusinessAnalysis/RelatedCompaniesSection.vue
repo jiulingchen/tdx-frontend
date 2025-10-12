@@ -24,7 +24,7 @@
             <el-tag type="info" size="small" class="count-tag">{{ data.companies.length }}家</el-tag>
           </div>
           <el-table 
-            :data="data.companies" 
+            :data="paginatedCompanies" 
             stripe 
             class="companies-table full-width-table" 
             size="small"
@@ -46,6 +46,21 @@
               </template>
             </el-table-column>
           </el-table>
+          
+          <!-- 分页组件 -->
+          <div class="pagination-container" v-if="data.companies.length > pageSize">
+            <el-pagination
+              v-model:current-page="currentPage"
+              :page-size="pageSize"
+              :total="data.companies.length"
+              :page-sizes="[5, 10, 20, 50]"
+              layout="total, sizes, prev, pager, next, jumper"
+              background
+              class="companies-pagination"
+              @size-change="handleSizeChange"
+              @current-change="handleCurrentChange"
+            />
+          </div>
         </div>
 
         <!-- 关联企业总结 -->
@@ -63,7 +78,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { OfficeBuilding, Document } from '@element-plus/icons-vue'
 import type { RelatedCompaniesData } from '@/modules/market/types/businessAnalysisTypes'
 
@@ -72,16 +87,46 @@ const props = defineProps<{
   data: RelatedCompaniesData
 }>()
 
+// 分页相关状态
+const currentPage = ref(1)
+const pageSize = ref(5) // 默认每页显示5条
+
 // 计算是否有数据
 const hasData = computed(() => {
   return (props.data.companies && props.data.companies.length > 0) || 
          (props.data.summary && props.data.summary.trim() !== '')
 })
 
+// 计算分页后的数据
+const paginatedCompanies = computed(() => {
+  if (!props.data.companies || props.data.companies.length === 0) {
+    return []
+  }
+  
+  const start = (currentPage.value - 1) * pageSize.value
+  const end = start + pageSize.value
+  return props.data.companies.slice(start, end)
+})
+
+// 分页事件处理
+const handleSizeChange = (newSize: number) => {
+  pageSize.value = newSize
+  currentPage.value = 1 // 重置到第一页
+}
+
+const handleCurrentChange = (newPage: number) => {
+  currentPage.value = newPage
+}
+
 // 数据验证函数
 const validateData = (data: any) => {
   return data && data.companies && Array.isArray(data.companies) && data.companies.length > 0
 }
+
+// 监听数据变化，重置分页
+watch(() => props.data.companies, () => {
+  currentPage.value = 1
+}, { deep: true })
 </script>
 
 <style scoped>
@@ -306,6 +351,96 @@ const validateData = (data: any) => {
   margin: 0;
 }
 
+/* 分页组件样式 */
+.pagination-container {
+  padding: 16px 20px;
+  background: #f8f9fa;
+  border-top: 1px solid #e4e7ed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.companies-pagination {
+  margin: 0;
+}
+
+.companies-pagination :deep(.el-pagination__total) {
+  color: #606266;
+  font-weight: 500;
+  margin-right: 16px;
+}
+
+.companies-pagination :deep(.el-pagination__sizes) {
+  margin-right: 16px;
+}
+
+.companies-pagination :deep(.el-pagination__sizes .el-select .el-input) {
+  width: 100px;
+}
+
+.companies-pagination :deep(.el-pagination__jump) {
+  margin-left: 16px;
+  color: #606266;
+  font-weight: 500;
+}
+
+.companies-pagination :deep(.el-pagination__jump .el-input) {
+  width: 50px;
+  margin: 0 8px;
+}
+
+.companies-pagination :deep(.el-pager li) {
+  background: #ffffff;
+  border: 1px solid #e4e7ed;
+  color: #606266;
+  font-weight: 500;
+  margin: 0 2px;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.companies-pagination :deep(.el-pager li:hover) {
+  background: #f56c6c;
+  color: #ffffff;
+  border-color: #f56c6c;
+  transform: translateY(-1px);
+}
+
+.companies-pagination :deep(.el-pager li.is-active) {
+  background: #f56c6c;
+  color: #ffffff;
+  border-color: #f56c6c;
+  font-weight: 600;
+}
+
+.companies-pagination :deep(.btn-prev),
+.companies-pagination :deep(.btn-next) {
+  background: #ffffff;
+  border: 1px solid #e4e7ed;
+  color: #606266;
+  border-radius: 6px;
+  margin: 0 4px;
+  transition: all 0.3s ease;
+}
+
+.companies-pagination :deep(.btn-prev:hover),
+.companies-pagination :deep(.btn-next:hover) {
+  background: #f56c6c;
+  color: #ffffff;
+  border-color: #f56c6c;
+  transform: translateY(-1px);
+}
+
+.companies-pagination :deep(.btn-prev:disabled),
+.companies-pagination :deep(.btn-next:disabled) {
+  background: #f5f7fa;
+  color: #c0c4cc;
+  border-color: #e4e7ed;
+  cursor: not-allowed;
+  transform: none;
+}
+
 @media (max-width: 768px) {
   .section-content {
     padding: 16px;
@@ -318,6 +453,38 @@ const validateData = (data: any) => {
   .module-title {
     padding: 12px 16px;
     font-size: 14px;
+  }
+  
+  .pagination-container {
+    padding: 12px 16px;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .companies-pagination {
+    width: 100%;
+  }
+  
+  .companies-pagination :deep(.el-pagination) {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  
+  .companies-pagination :deep(.el-pagination__total) {
+    margin-right: 0;
+    margin-bottom: 8px;
+    width: 100%;
+    text-align: center;
+  }
+  
+  .companies-pagination :deep(.el-pagination__sizes) {
+    margin-right: 0;
+    margin-bottom: 8px;
+  }
+  
+  .companies-pagination :deep(.el-pagination__jump) {
+    margin-left: 0;
+    margin-top: 8px;
   }
 }
 </style>
