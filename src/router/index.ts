@@ -17,6 +17,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '文档中心' },
   },
   {
+    path: '/institutional-holdings-demo',
+    name: 'institutional-holdings-demo',
+    component: () => import('../views/InstitutionalHoldingsDemo.vue'),
+    meta: { title: '机构持股汇总演示' },
+  },
+  {
     path: '/settings',
     name: 'settings',
     component: () => import('../views/Settings.vue'),

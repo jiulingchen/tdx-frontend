@@ -115,6 +115,54 @@ export class BusinessAnalysisApiService {
 }
 
 /**
+ * 主力追踪API服务
+ */
+export class MainFundsTrackingApiService {
+  /**
+   * 获取主力追踪数据
+   */
+  static async getMainFundsTracking(params: MarketQueryParams): Promise<ApiResponse> {
+    if (!params.symbol || !params.market) {
+      throw new Error('symbol and market are required')
+    }
+    
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/main-funds-tracking', {
+      params: {
+        symbol: params.symbol,
+        market: params.market,
+        limit: params.limit || 1
+      }
+    })
+    
+    return response.data
+  }
+}
+
+/**
+ * 机构持股明细API服务
+ */
+export class InstitutionalHoldingsApiService {
+  /**
+   * 获取机构持股明细数据
+   */
+  static async getInstitutionalHoldings(params: MarketQueryParams): Promise<ApiResponse> {
+    if (!params.symbol || !params.market) {
+      throw new Error('symbol and market are required')
+    }
+    
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/institutional-holdings', {
+      params: {
+        symbol: params.symbol,
+        market: params.market,
+        limit: params.limit || 1
+      }
+    })
+    
+    return response.data
+  }
+}
+
+/**
  * 市场数据API服务统一入口
  */
 export class MarketApiService {
@@ -122,6 +170,8 @@ export class MarketApiService {
   static readonly researchReports = ResearchReportsApiService
   static readonly companyEvents = CompanyEventsApiService
   static readonly businessAnalysis = BusinessAnalysisApiService
+  static readonly mainFundsTracking = MainFundsTrackingApiService
+  static readonly institutionalHoldings = InstitutionalHoldingsApiService
 
   /**
    * 批量获取市场数据

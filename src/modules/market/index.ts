@@ -179,3 +179,10 @@ export * from './types/industryPositionTypes'
 // 经营分析
 export * from './businessAnalysis'
 export * from './types/businessAnalysisTypes'
+
+// 主力追踪
+export * from './types/mainFundsTrackingTypes'
+
+// 机构持股明细
+export * from './types/institutionalHoldingsTypes'
+export * from './parsers/institutionalHoldingsParser'

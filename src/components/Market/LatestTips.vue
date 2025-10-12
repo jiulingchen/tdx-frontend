@@ -249,10 +249,11 @@
 
       <!-- 12. 主力追踪 Tab -->
       <el-tab-pane label="主力追踪" name="mainFundsTracking">
-        <div class="main-funds-tracking-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="主力追踪数据待实现" />
-        </div>
+        <MainFundsTracking 
+          :symbol="symbol" 
+          :market="market" 
+          :limit="1"
+        />
       </el-tab-pane>
 
       <!-- 13. 分红扩股 Tab -->
@@ -320,6 +321,7 @@ import IndustryComments from './IndustryComments/index.vue'
 import CompanyEventsSection from './CompanyEvents/index.vue'
 import ResearchReportsSection from './ResearchReports/index.vue'
 import BusinessAnalysis from './BusinessAnalysis/index.vue'
+import MainFundsTracking from './MainFundsTracking/index.vue'
 
 const props = defineProps<{
   symbol?: string

@@ -78,6 +78,7 @@ export const useLatestTips = (props: LatestTipsProps) => {
         institutionalHoldingsDate.value = ih?.date ?? ''
         institutionalHoldingsSource.value = ih?.source ?? ''
         institutionalHoldingsOriginal.value = ih?.originalContent ?? ih?.content ?? ih?.text ?? ''
+      } else {
       }
 
       // 解析概念板块数据

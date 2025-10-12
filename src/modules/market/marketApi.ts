@@ -59,6 +59,12 @@ export const marketApi = {
   },
   getCompanyEvents(symbol: string, market: 'SH' | 'SZ', limit: number = 1) {
     return http.get(`/api/market/company-events`, { params: { symbol, market, limit } })
+  },
+  getMainFundsTracking(symbol: string, market: 'SH' | 'SZ', limit: number = 1) {
+    return http.get(`/api/market/main-funds-tracking`, { params: { symbol, market, limit } })
+  },
+  getInstitutionalHoldings(symbol: string, market: 'SH' | 'SZ', limit: number = 1) {
+    return http.get(`/api/market/institutional-holdings`, { params: { symbol, market, limit } })
   }
 }
 

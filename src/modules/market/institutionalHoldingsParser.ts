@@ -1,7 +1,4 @@
-/**
- * 机构持股数据解析器
- * 将原始文本数据解析为结构化数据供组件使用
- */
+import { parseInstitutionalHoldingsData } from './parsers/institutionalHoldingsParser'
 
 export interface InstitutionalHoldingsData {
   headers?: string[]
@@ -42,7 +39,11 @@ export function parseInstitutionalHoldings(content: string): InstitutionalHoldin
     }
 
     // 尝试解析文本格式的数据
-    if (content.includes('报告日期') || content.includes('机构数量')) {
+    if (content.includes('报告日期') || content.includes('机构数量') || content.includes('机构持股明细')) {
+      // 如果是机构持股明细格式，使用专门的解析器
+      if (content.includes('机构持股明细')) {
+        return parseInstitutionalHoldingsTable(content);
+      }
       return parseInstitutionalHoldingsText(content);
     }
 
@@ -61,6 +62,61 @@ export function parseInstitutionalHoldings(content: string): InstitutionalHoldin
       trends: [],
       rawContent: content
     }
+  }
+}
+
+/**
+ * 解析机构持股明细表格数据
+ * @param content 原始文本内容
+ * @returns 解析后的结构化数据
+ */
+function parseInstitutionalHoldingsTable(content: string): InstitutionalHoldingsData {
+  try {
+    // 使用导入的解析器
+    const parsedData = parseInstitutionalHoldingsData(content)
+    
+    if (parsedData.periods.length === 0) {
+      return { headers: [], rows: [], summary: [] }
+    }
+    
+    // 获取最新时期的数据
+    const latestPeriod = parsedData.latest || parsedData.periods[0]
+    
+    // 构建表头
+    const headers = ['股东名称', '持股数(股)', '占流通股比(%)', '股东性质', '增减情况(股)']
+    
+    // 构建数据行
+    const rows = latestPeriod.holdings.map(holding => [
+      holding.name,
+      holding.shares,
+      holding.circulatingRatio,
+      holding.type,
+      holding.change
+    ])
+    
+    // 构建摘要信息
+    const summary = [
+      {
+        label: '机构数量',
+        value: `${latestPeriod.holdings.length}家`,
+        type: 'neutral' as const
+      },
+      {
+        label: '截止日期',
+        value: latestPeriod.endDate,
+        type: 'neutral' as const
+      }
+    ]
+    
+    return {
+      headers,
+      rows,
+      summary,
+      rawContent: content
+    }
+  } catch (error) {
+    console.error('解析机构持股明细表格失败:', error)
+    return { headers: [], rows: [], summary: [] }
   }
 }
 

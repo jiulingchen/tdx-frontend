@@ -5,7 +5,6 @@ import { isCanceledError } from '../../utils/errorHandling.js'
 import { performanceMonitor } from './utils/performanceMonitor.js'
 import { businessAnalysisPerformanceMonitor } from './utils/businessAnalysisPerformance.js'
 import { businessAnalysisCache } from './utils/smartCacheManager.js'
-// import { testBusinessAnalysisApi } from './utils/apiAvailabilityTest.js' // 暂时不使用
 import type { BusinessAnalysisData, BusinessAnalysisProps } from './types/businessAnalysisTypes.js'
 
 // 使用智能缓存管理器
