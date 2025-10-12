@@ -32,33 +32,105 @@
 
       <div v-else class="funds-modules">
         <!-- 机构持股汇总 -->
-        <InstitutionalHoldingsSummary 
-          :data="institutionalData"
-          :raw-content="rawContent"
-          :loading="loading"
-          :error="error"
-        />
+        <div class="funds-section" v-if="institutionalData">
+          <div class="section-header" @click="toggleCollapse('institutionalSummary')">
+            <div class="header-left">
+              <el-icon class="header-icon"><OfficeBuilding /></el-icon>
+              <div class="header-content">
+                <h3 class="header-title">机构持股汇总</h3>
+                <span class="header-subtitle">Institutional Holdings Summary</span>
+              </div>
+            </div>
+            <div class="header-right">
+              <el-icon class="collapse-icon" :class="{ 'collapsed': collapsedComponents.institutionalSummary }">
+                <ArrowDown />
+              </el-icon>
+            </div>
+          </div>
+          <div v-show="!collapsedComponents.institutionalSummary" class="section-content">
+            <InstitutionalHoldingsSummary 
+              :data="institutionalData"
+              :raw-content="rawContent"
+              :loading="loading"
+              :error="error"
+            />
+          </div>
+        </div>
 
         <!-- 股东户数变化 -->
-        <ShareholderCountChanges 
-          :data="shareholderData"
-          :loading="loading"
-          :error="error"
-        />
+        <div class="funds-section" v-if="shareholderData">
+          <div class="section-header" @click="toggleCollapse('shareholderChanges')">
+            <div class="header-left">
+              <el-icon class="header-icon"><User /></el-icon>
+              <div class="header-content">
+                <h3 class="header-title">股东户数变化</h3>
+                <span class="header-subtitle">Shareholder Count Changes</span>
+              </div>
+            </div>
+            <div class="header-right">
+              <el-icon class="collapse-icon" :class="{ 'collapsed': collapsedComponents.shareholderChanges }">
+                <ArrowDown />
+              </el-icon>
+            </div>
+          </div>
+          <div v-show="!collapsedComponents.shareholderChanges" class="section-content">
+            <ShareholderCountChanges 
+              :data="shareholderData"
+              :loading="loading"
+              :error="error"
+            />
+          </div>
+        </div>
 
         <!-- 北向资金持股明细 -->
-        <NorthboundFundsDetails 
-          :data="northboundData"
-          :loading="loading"
-          :error="error"
-        />
+        <div class="funds-section" v-if="northboundData">
+          <div class="section-header" @click="toggleCollapse('northboundFunds')">
+            <div class="header-left">
+              <el-icon class="header-icon"><TrendCharts /></el-icon>
+              <div class="header-content">
+                <h3 class="header-title">北向资金持股明细</h3>
+                <span class="header-subtitle">Northbound Funds Details</span>
+              </div>
+            </div>
+            <div class="header-right">
+              <el-icon class="collapse-icon" :class="{ 'collapsed': collapsedComponents.northboundFunds }">
+                <ArrowDown />
+              </el-icon>
+            </div>
+          </div>
+          <div v-show="!collapsedComponents.northboundFunds" class="section-content">
+            <NorthboundFundsDetails 
+              :data="northboundData"
+              :loading="loading"
+              :error="error"
+            />
+          </div>
+        </div>
 
         <!-- 机构持股明细 -->
-        <InstitutionalHoldingsDetails 
-          :data="institutionalData"
-          :loading="loading"
-          :error="error"
-        />
+        <div class="funds-section" v-if="institutionalData">
+          <div class="section-header" @click="toggleCollapse('institutionalDetails')">
+            <div class="header-left">
+              <el-icon class="header-icon"><PieChart /></el-icon>
+              <div class="header-content">
+                <h3 class="header-title">机构持股明细</h3>
+                <span class="header-subtitle">Institutional Holdings Details</span>
+              </div>
+            </div>
+            <div class="header-right">
+              <el-icon class="collapse-icon" :class="{ 'collapsed': collapsedComponents.institutionalDetails }">
+                <ArrowDown />
+              </el-icon>
+            </div>
+          </div>
+          <div v-show="!collapsedComponents.institutionalDetails" class="section-content">
+            <InstitutionalHoldingsDetails 
+              :data="institutionalData"
+              :loading="loading"
+              :error="error"
+            />
+          </div>
+        </div>
 
         <!-- 数据更新时间 -->
         <div class="update-time" v-if="updateTime">
@@ -71,8 +143,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
-import { Loading, Clock } from '@element-plus/icons-vue'
+import { ref, computed, onMounted, watch, nextTick } from 'vue'
+import { Loading, Clock, ArrowDown, OfficeBuilding, User, TrendCharts, PieChart } from '@element-plus/icons-vue'
 import { marketApi } from '../../../modules/market/marketApi'
 import { parseMainFundsTracking, parseShareholderChanges } from '../../../modules/market/parsers/mainFundsTrackingParser'
 import type { MainFundsTrackingData } from '../../../modules/market/types/mainFundsTrackingTypes'
@@ -101,73 +173,61 @@ const loading = ref(false)
 const error = ref('')
 const data = ref<MainFundsTrackingData | null>(null)
 const rawContent = ref('')
+const parsedData = ref<MainFundsTrackingData | null>(null)
 
-// 计算属性
+// 防抖定时器
+let debounceTimer: number | null = null
+
+// 折叠状态管理
+const collapsedComponents = ref({
+  institutionalSummary: false,
+  shareholderChanges: false,
+  northboundFunds: false,
+  institutionalDetails: false
+})
+
+// 计算属性 - 使用缓存避免重复计算
 const hasData = computed(() => {
-  return data.value && (
-    data.value.fundsFlow ||
-    data.value.institutionalHoldings ||
-    data.value.fundsDistribution
+  return parsedData.value && (
+    parsedData.value.fundsFlow ||
+    parsedData.value.institutionalHoldings ||
+    parsedData.value.fundsDistribution
   )
 })
 
 const institutionalData = computed(() => {
-  console.log('institutionalData computed: rawContent.value:', rawContent.value ? '有内容' : '无内容')
-  console.log('institutionalData computed: rawContent长度:', rawContent.value?.length || 0)
+  const data = parsedData.value?.institutionalHoldings
+  if (!data) return null
   
-  // 使用解析器解析机构持股汇总数据
-  if (!rawContent.value) {
-    console.log('institutionalData computed: rawContent为空，返回null')
-    return null
-  }
+  // 检查是否有有效数据
+  const hasValidData = (
+    data.totalInstitutionalRatio ||
+    data.institutionalTrend ||
+    data.summaryData ||
+    (data.institutions && data.institutions.length > 0)
+  )
   
-  try {
-    // 检查rawContent是否是JSON格式
-    let contentToParse = rawContent.value
-    if (rawContent.value.startsWith('{')) {
-      console.log('institutionalData computed: rawContent是JSON格式')
-      const jsonData = JSON.parse(rawContent.value)
-      if (jsonData.items && jsonData.items[0] && jsonData.items[0].content) {
-        contentToParse = jsonData.items[0].content
-        console.log('institutionalData computed: 从JSON中提取content')
-      } else {
-        console.log('institutionalData computed: JSON格式不符合预期')
-        return null
-      }
-    }
-    
-    console.log('institutionalData computed: 开始解析内容，长度:', contentToParse.length)
-    // 解析机构持股汇总数据
-    const mainFundsData = parseMainFundsTracking(contentToParse)
-    console.log('institutionalData computed: parseMainFundsTracking结果:', mainFundsData)
-    const result = mainFundsData?.institutionalHoldings || null
-    console.log('institutionalData computed: 最终结果:', result)
-    return result
-  } catch (error) {
-    console.error('解析机构持股汇总数据失败:', error)
-    return null
-  }
+  return hasValidData ? data : null
 })
+
 const shareholderData = computed(() => {
-  // 使用解析器解析股东户数变化数据
   if (!rawContent.value) {
     return null
   }
   
   try {
-    // 检查rawContent是否是JSON格式
-    let contentToParse = rawContent.value
-    if (rawContent.value.startsWith('{')) {
-      const jsonData = JSON.parse(rawContent.value)
-      if (jsonData.items && jsonData.items[0] && jsonData.items[0].content) {
-        contentToParse = jsonData.items[0].content
-      } else {
-        return null
-      }
-    }
+    const contentToParse = parseContent(rawContent.value)
+    const data = parseShareholderChanges(contentToParse)
     
-    const result = parseShareholderChanges(contentToParse)
-    return result
+    // 检查是否有有效数据
+    const hasValidData = (
+      data?.latestCount ||
+      data?.latestChange ||
+      (data?.changes && data.changes.length > 0) ||
+      data?.summaryData
+    )
+    
+    return hasValidData ? data : null
   } catch (error) {
     console.error('解析股东户数变化数据失败:', error)
     return null
@@ -175,33 +235,61 @@ const shareholderData = computed(() => {
 })
 
 const northboundData = computed(() => {
-  // 使用解析器解析北向资金持股明细数据
-  if (!rawContent.value) {
-    return null
-  }
+  const data = parsedData.value?.northboundFunds
+  if (!data) return null
   
-  try {
-    // 检查rawContent是否是JSON格式
-    let contentToParse = rawContent.value
-    if (rawContent.value.startsWith('{')) {
-      const jsonData = JSON.parse(rawContent.value)
-      if (jsonData.items && jsonData.items[0] && jsonData.items[0].content) {
-        contentToParse = jsonData.items[0].content
-      } else {
-        return null
-      }
-    }
-    
-    // 解析北向资金持股明细数据
-    const mainFundsData = parseMainFundsTracking(contentToParse)
-    return mainFundsData?.northboundFunds || null
-  } catch (error) {
-    console.error('解析北向资金持股明细数据失败:', error)
-    return null
-  }
+  // 检查是否有有效数据
+  const hasValidData = (
+    (data.funds && data.funds.length > 0) ||
+    data.summaryData ||
+    data.totalShares ||
+    data.totalRatio
+  )
+  
+  return hasValidData ? data : null
 })
 
-const updateTime = computed(() => data.value?.updateTime)
+const updateTime = computed(() => parsedData.value?.updateTime)
+
+// 通用数据解析函数
+const parseContent = (content: string): string => {
+  if (content.startsWith('{')) {
+    const jsonData = JSON.parse(content)
+    if (jsonData.items && jsonData.items[0] && jsonData.items[0].content) {
+      return jsonData.items[0].content
+    }
+  }
+  return content
+}
+
+// 优化的数据解析函数
+const parseDataOptimized = async (content: string) => {
+  try {
+    // 使用 nextTick 确保在下一个事件循环中执行
+    await nextTick()
+    
+    // 解析数据
+    const parsed = parseMainFundsTracking(content)
+    parsedData.value = parsed
+    
+    return parsed
+  } catch (error) {
+    console.error('解析主力追踪数据失败:', error)
+    parsedData.value = null
+    return null
+  }
+}
+
+// 防抖的数据获取函数
+const fetchDataDebounced = async () => {
+  if (debounceTimer) {
+    clearTimeout(debounceTimer)
+  }
+  
+  debounceTimer = setTimeout(async () => {
+    await fetchData()
+  }, 300) // 300ms 防抖
+}
 
 // 方法
 const fetchData = async () => {
@@ -216,47 +304,32 @@ const fetchData = async () => {
   try {
     // 使用真实API获取数据
     const response = await marketApi.getMainFundsTracking(props.symbol, props.market, props.limit)
-    console.log('fetchData: API响应:', response)
-    console.log('fetchData: response.data:', response.data)
+    
+    let contentToParse = ''
     
     if (response.data && response.data.content) {
-      console.log('fetchData: 使用response.data.content')
-      rawContent.value = response.data.content
-      data.value = parseMainFundsTracking(rawContent.value)
+      contentToParse = response.data.content
     } else if (response.data && typeof response.data === 'string') {
-      console.log('fetchData: 使用response.data作为字符串')
-      // 如果data直接是字符串内容
-      rawContent.value = response.data
-      data.value = parseMainFundsTracking(rawContent.value)
+      contentToParse = response.data
     } else if (response.data && response.data.data && response.data.data.content) {
-      console.log('fetchData: 使用嵌套的response.data.data.content')
-      // 如果数据结构是嵌套的 { data: { data: { content: ... } } }
-      rawContent.value = response.data.data.content
-      data.value = parseMainFundsTracking(rawContent.value)
+      contentToParse = response.data.data.content
     } else if (response.data && response.data.items && response.data.items.length > 0) {
-      console.log('fetchData: 使用response.data.items[0]')
-      // 如果数据结构是 { items: [{ content: ... }] }
       const firstItem = response.data.items[0]
-      console.log('fetchData: firstItem:', firstItem)
       if (firstItem && firstItem.content) {
-        console.log('fetchData: 使用firstItem.content')
-        rawContent.value = firstItem.content
-        data.value = parseMainFundsTracking(rawContent.value)
+        contentToParse = firstItem.content
       } else if (firstItem && typeof firstItem === 'string') {
-        console.log('fetchData: 使用firstItem作为字符串')
-        rawContent.value = firstItem
-        data.value = parseMainFundsTracking(rawContent.value)
+        contentToParse = firstItem
       } else {
-        console.warn('items[0]格式不符合预期:', firstItem)
         error.value = '数据格式不符合预期'
+        return
       }
     } else {
-      console.warn('API返回数据格式不符合预期')
       error.value = 'API返回数据格式不符合预期'
+      return
     }
     
-    console.log('fetchData: 最终rawContent长度:', rawContent.value?.length || 0)
-    console.log('fetchData: 最终data:', data.value)
+    rawContent.value = contentToParse
+    data.value = await parseDataOptimized(contentToParse)
   } catch (err: any) {
     console.error('获取主力追踪数据失败:', err)
     error.value = err.message || '网络请求失败'
@@ -269,17 +342,44 @@ const refreshData = () => {
   fetchData()
 }
 
-// 监听props变化
+// 折叠控制方法
+const toggleCollapse = (componentName: keyof typeof collapsedComponents.value) => {
+  collapsedComponents.value[componentName] = !collapsedComponents.value[componentName]
+}
+
+// 监听数据变化，自动管理折叠状态
+watch([institutionalData, shareholderData, northboundData], () => {
+  // 当数据加载完成后，根据数据状态自动管理折叠
+  if (!loading.value) {
+    // 机构持股相关组件 - 有数据时展开，无数据时不显示（由v-if控制）
+    if (institutionalData.value) {
+      collapsedComponents.value.institutionalSummary = false
+      collapsedComponents.value.institutionalDetails = false
+    }
+    
+    // 股东户数变化组件 - 有数据时展开，无数据时不显示（由v-if控制）
+    if (shareholderData.value) {
+      collapsedComponents.value.shareholderChanges = false
+    }
+    
+    // 北向资金持股明细组件 - 有数据时展开，无数据时不显示（由v-if控制）
+    if (northboundData.value) {
+      collapsedComponents.value.northboundFunds = false
+    }
+  }
+}, { immediate: true })
+
+// 监听props变化 - 使用防抖
 watch([() => props.symbol, () => props.market], () => {
   if (props.symbol && props.market) {
-    fetchData()
+    fetchDataDebounced()
   }
 }, { immediate: true })
 
 // 生命周期
 onMounted(() => {
   if (props.symbol && props.market) {
-    fetchData()
+    fetchDataDebounced()
   }
 })
 </script>
@@ -317,158 +417,90 @@ onMounted(() => {
 .funds-modules {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
 }
 
+/* 主力追踪模块样式 */
 .funds-section {
-  border: 1px solid #e4e7ed;
+  background: #ffffff;
   border-radius: 8px;
-  overflow: hidden;
+  border: 1px solid #e0e0e0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
 }
 
 .section-header {
-  background: #f5f7fa;
-  padding: 12px 16px;
-  border-bottom: 1px solid #e4e7ed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e0e0e0;
+  background: #fafafa;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.section-header:hover {
+  background: #f0f0f0;
 }
 
 .header-left {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.header-icon {
-  font-size: 18px;
-  color: #409eff;
+  gap: 12px;
 }
 
 .header-content {
   display: flex;
   flex-direction: column;
+  gap: 2px;
+}
+
+.header-icon {
+  font-size: 20px;
+  color: #409eff;
+  background: #dbeafe;
+  border-radius: 6px;
+  padding: 8px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .header-title {
-  margin: 0;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
-  color: #303133;
+  color: #333;
+  margin: 0;
 }
 
 .header-subtitle {
   font-size: 12px;
-  color: #909399;
+  color: #666;
+  font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.collapse-icon {
+  font-size: 16px;
+  color: #666;
+  transition: transform 0.3s ease;
+}
+
+.collapse-icon.collapsed {
+  transform: rotate(-90deg);
 }
 
 .section-content {
-  padding: 16px;
+  padding: 0;
 }
 
-.funds-flow-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-}
-
-.flow-item {
-  text-align: center;
-  padding: 12px;
-  border: 1px solid #e4e7ed;
-  border-radius: 6px;
-}
-
-.flow-label {
-  font-size: 14px;
-  color: #606266;
-  margin-bottom: 8px;
-}
-
-.flow-value {
-  font-size: 18px;
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-
-.flow-value.positive {
-  color: #67c23a;
-}
-
-.flow-value.negative {
-  color: #f56c6c;
-}
-
-.flow-ratio {
-  font-size: 12px;
-  color: #909399;
-}
-
-.institutional-summary {
-  display: flex;
-  gap: 24px;
-  margin-bottom: 16px;
-  padding: 12px;
-  background: #f9f9f9;
-  border-radius: 6px;
-}
-
-.summary-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.summary-label {
-  font-size: 14px;
-  color: #606266;
-}
-
-.summary-value {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.summary-value.positive {
-  color: #67c23a;
-}
-
-.summary-value.negative {
-  color: #f56c6c;
-}
-
-.institutional-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.institutional-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 12px;
-  border: 1px solid #e4e7ed;
-  border-radius: 4px;
-}
-
-.institution-name {
-  font-weight: 600;
-  color: #303133;
-}
-
-.institution-details {
-  display: flex;
-  gap: 16px;
-  font-size: 12px;
-  color: #606266;
-}
-
-.institution-details .positive {
-  color: #67c23a;
-}
-
-.institution-details .negative {
-  color: #f56c6c;
-}
 
 .update-time {
   display: flex;

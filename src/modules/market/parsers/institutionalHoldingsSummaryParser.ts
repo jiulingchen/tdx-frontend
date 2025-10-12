@@ -24,7 +24,6 @@ export function parseInstitutionalHoldingsSummary(content: string): Institutiona
     // 提取表格数据部分
     const tableMatch = content.match(/【1\.机构持股汇总】([\s\S]*?)注：/);
     if (!tableMatch) {
-      console.warn('未找到机构持股汇总表格数据');
       return null;
     }
 
@@ -33,14 +32,11 @@ export function parseInstitutionalHoldingsSummary(content: string): Institutiona
     // 解析日期行 - 使用字符串搜索方式
     const dateLineStart = tableContent.indexOf('报告日期');
     if (dateLineStart === -1) {
-      console.warn('未找到报告日期数据');
-      console.log('表格内容:', JSON.stringify(tableContent.substring(0, 500)));
       return null;
     }
     
     const dateLineEnd = tableContent.indexOf('\r\n', dateLineStart);
     if (dateLineEnd === -1) {
-      console.warn('未找到日期行结束位置');
       return null;
     }
     

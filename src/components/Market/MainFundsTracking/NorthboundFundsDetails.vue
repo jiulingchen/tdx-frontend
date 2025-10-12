@@ -1,15 +1,5 @@
 <template>
   <div class="northbound-funds-details">
-    <div class="section-header">
-      <div class="header-left">
-        <el-icon class="header-icon"><TrendCharts /></el-icon>
-        <div class="header-content">
-          <h3 class="header-title">北向资金持股明细</h3>
-          <span class="header-subtitle">Northbound Funds Holdings</span>
-        </div>
-      </div>
-    </div>
-    
     <div class="section-content">
       <div v-if="loading" class="loading-state">
         <el-skeleton :rows="3" animated />
@@ -194,7 +184,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { TrendCharts } from '@element-plus/icons-vue'
 
 // Props
 interface Props {
@@ -337,40 +326,6 @@ const toggleTableView = () => {
   border-radius: 8px;
   overflow: hidden;
   margin-bottom: 16px;
-}
-
-.section-header {
-  background: #f5f7fa;
-  padding: 12px 16px;
-  border-bottom: 1px solid #e4e7ed;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.header-icon {
-  font-size: 18px;
-  color: #409eff;
-}
-
-.header-content {
-  display: flex;
-  flex-direction: column;
-}
-
-.header-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-subtitle {
-  font-size: 12px;
-  color: #909399;
 }
 
 .section-content {

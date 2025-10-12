@@ -98,10 +98,10 @@
           </el-table>
           
           <!-- 分页组件 -->
-          <div class="pagination-container" v-if="data.marketData.companies.length > marketDataPageSize">
+          <div class="pagination-container" v-if="data.marketData.companies.length > paginationStates.marketData.pageSize">
             <el-pagination
-              v-model:current-page="marketDataCurrentPage"
-              v-model:page-size="marketDataPageSize"
+              v-model:current-page="paginationStates.marketData.currentPage"
+              v-model:page-size="paginationStates.marketData.pageSize"
               :page-sizes="[5, 10, 20, 50]"
               :total="data.marketData.companies.length"
               layout="total, sizes, prev, pager, next, jumper"
@@ -140,10 +140,10 @@
           </el-table>
           
           <!-- 分页组件 -->
-          <div class="pagination-container" v-if="data.marketCapData.companies.length > marketCapDataPageSize">
+          <div class="pagination-container" v-if="data.marketCapData.companies.length > paginationStates.marketCapData.pageSize">
             <el-pagination
-              v-model:current-page="marketCapDataCurrentPage"
-              v-model:page-size="marketCapDataPageSize"
+              v-model:current-page="paginationStates.marketCapData.currentPage"
+              v-model:page-size="paginationStates.marketCapData.pageSize"
               :page-sizes="[5, 10, 20, 50]"
               :total="data.marketCapData.companies.length"
               layout="total, sizes, prev, pager, next, jumper"
@@ -188,10 +188,10 @@
           </el-table>
           
           <!-- 分页组件 -->
-          <div class="pagination-container" v-if="data.financialData.companies.length > financialDataPageSize">
+          <div class="pagination-container" v-if="data.financialData.companies.length > paginationStates.financialData.pageSize">
             <el-pagination
-              v-model:current-page="financialDataCurrentPage"
-              v-model:page-size="financialDataPageSize"
+              v-model:current-page="paginationStates.financialData.currentPage"
+              v-model:page-size="paginationStates.financialData.pageSize"
               :page-sizes="[5, 10, 20, 50]"
               :total="data.financialData.companies.length"
               layout="total, sizes, prev, pager, next, jumper"
@@ -234,10 +234,10 @@
           </el-table>
 
           <!-- 分页组件 -->
-          <div class="pagination-container" v-if="data.growthData.companies.length > growthDataPageSize">
+          <div class="pagination-container" v-if="data.growthData.companies.length > paginationStates.growthData.pageSize">
             <el-pagination
-              v-model:current-page="growthDataCurrentPage"
-              v-model:page-size="growthDataPageSize"
+              v-model:current-page="paginationStates.growthData.currentPage"
+              v-model:page-size="paginationStates.growthData.pageSize"
               :page-sizes="[5, 10, 20, 50]"
               :total="data.growthData.companies.length"
               layout="total, sizes, prev, pager, next, jumper"
@@ -298,10 +298,10 @@
           </el-table>
 
           <!-- 分页组件 -->
-          <div class="pagination-container" v-if="data.profitabilityData.companies.length > profitabilityDataPageSize">
+          <div class="pagination-container" v-if="data.profitabilityData.companies.length > paginationStates.profitabilityData.pageSize">
             <el-pagination
-              v-model:current-page="profitabilityDataCurrentPage"
-              v-model:page-size="profitabilityDataPageSize"
+              v-model:current-page="paginationStates.profitabilityData.currentPage"
+              v-model:page-size="paginationStates.profitabilityData.pageSize"
               :page-sizes="[5, 10, 20, 50]"
               :total="data.profitabilityData.companies.length"
               layout="total, sizes, prev, pager, next, jumper"
@@ -317,7 +317,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, shallowRef, watchEffect, nextTick } from 'vue'
 import { ArrowDown, TrendCharts } from '@element-plus/icons-vue'
 import type { IndustryPositionData } from '@/modules/market/types/industryPositionTypes'
 
@@ -336,80 +336,85 @@ const props = withDefaults(defineProps<Props>(), {
 // 响应式数据
 const isCollapsed = ref(false)
 
-// 监听数据变化，在暂无数据时默认折叠
-watch(() => props.data, (newData) => {
-  if (!newData) {
+// 监听数据变化，在暂无数据时默认折叠 - 使用watchEffect优化
+watchEffect(async () => {
+  await nextTick()
+  
+  if (!props.data) {
     isCollapsed.value = true
-  } else {
-    // 检查是否有实际数据
-    const hasData = newData.marketData?.companies?.length > 0 ||
-                   newData.marketCapData?.companies?.length > 0 ||
-                   newData.financialData?.companies?.length > 0 ||
-                   newData.growthData?.companies?.length > 0 ||
-                   newData.profitabilityData?.companies?.length > 0
-    
-    if (hasData) {
-      isCollapsed.value = false
-    } else {
-      isCollapsed.value = true
-    }
+    return
   }
-}, { immediate: true })
+  
+  // 检查是否有实际数据
+  const hasData = props.data.marketData?.companies?.length > 0 ||
+                 props.data.marketCapData?.companies?.length > 0 ||
+                 props.data.financialData?.companies?.length > 0 ||
+                 props.data.growthData?.companies?.length > 0 ||
+                 props.data.profitabilityData?.companies?.length > 0
+  
+  if (hasData) {
+    isCollapsed.value = false
+  } else {
+    isCollapsed.value = true
+  }
+})
 
 
 
 
 
-// 分页状态
-const marketDataCurrentPage = ref(1)
-const marketDataPageSize = ref(10)
-const marketCapDataCurrentPage = ref(1)
-const marketCapDataPageSize = ref(10)
-const financialDataCurrentPage = ref(1)
-const financialDataPageSize = ref(10)
-const growthDataCurrentPage = ref(1)
-const growthDataPageSize = ref(10)
-const profitabilityDataCurrentPage = ref(1)
-const profitabilityDataPageSize = ref(10)
+// 分页状态 - 使用shallowRef优化性能
+const paginationStates = shallowRef({
+  marketData: { currentPage: 1, pageSize: 10 },
+  marketCapData: { currentPage: 1, pageSize: 10 },
+  financialData: { currentPage: 1, pageSize: 10 },
+  growthData: { currentPage: 1, pageSize: 10 },
+  profitabilityData: { currentPage: 1, pageSize: 10 }
+})
 
 // 计算属性
 const paginatedMarketData = computed(() => {
   if (!props.data?.marketData?.companies) return []
   
-  const start = (marketDataCurrentPage.value - 1) * marketDataPageSize.value
-  const end = start + marketDataPageSize.value
+  const { currentPage, pageSize } = paginationStates.value.marketData
+  const start = (currentPage - 1) * pageSize
+  const end = start + pageSize
   return props.data.marketData.companies.slice(start, end)
 })
 
 const paginatedMarketCapData = computed(() => {
   if (!props.data?.marketCapData?.companies) return []
   
-  const start = (marketCapDataCurrentPage.value - 1) * marketCapDataPageSize.value
-  const end = start + marketCapDataPageSize.value
+  const { currentPage, pageSize } = paginationStates.value.marketCapData
+  const start = (currentPage - 1) * pageSize
+  const end = start + pageSize
   return props.data.marketCapData.companies.slice(start, end)
 })
 
 const paginatedFinancialData = computed(() => {
   if (!props.data?.financialData?.companies) return []
   
-  const start = (financialDataCurrentPage.value - 1) * financialDataPageSize.value
-  const end = start + financialDataPageSize.value
+  const { currentPage, pageSize } = paginationStates.value.financialData
+  const start = (currentPage - 1) * pageSize
+  const end = start + pageSize
   return props.data.financialData.companies.slice(start, end)
 })
 
 const paginatedGrowthData = computed(() => {
   if (!props.data?.growthData?.companies) return []
   
-  const start = (growthDataCurrentPage.value - 1) * growthDataPageSize.value
-  const end = start + growthDataPageSize.value
+  const { currentPage, pageSize } = paginationStates.value.growthData
+  const start = (currentPage - 1) * pageSize
+  const end = start + pageSize
   return props.data.growthData.companies.slice(start, end)
 })
 
 const paginatedProfitabilityData = computed(() => {
   if (!props.data?.profitabilityData?.companies) return []
   
-  const start = (profitabilityDataCurrentPage.value - 1) * profitabilityDataPageSize.value
-  const end = start + profitabilityDataPageSize.value
+  const { currentPage, pageSize } = paginationStates.value.profitabilityData
+  const start = (currentPage - 1) * pageSize
+  const end = start + pageSize
   return props.data.profitabilityData.companies.slice(start, end)
 })
 
@@ -418,100 +423,135 @@ const toggleCollapse = () => {
   isCollapsed.value = !isCollapsed.value
 }
 
-// 分页处理方法
+// 优化的分页处理方法 - 批量更新状态
+const updatePaginationState = (type: keyof typeof paginationStates.value, updates: Partial<{currentPage: number, pageSize: number}>) => {
+  paginationStates.value[type] = { ...paginationStates.value[type], ...updates }
+}
+
 const handleMarketDataSizeChange = (val: number) => {
-  marketDataPageSize.value = val
-  marketDataCurrentPage.value = 1 // 重置到第一页
+  updatePaginationState('marketData', { pageSize: val, currentPage: 1 })
 }
 
 const handleMarketDataCurrentChange = (val: number) => {
-  marketDataCurrentPage.value = val
+  updatePaginationState('marketData', { currentPage: val })
 }
 
 const handleMarketCapDataSizeChange = (val: number) => {
-  marketCapDataPageSize.value = val
-  marketCapDataCurrentPage.value = 1 // 重置到第一页
+  updatePaginationState('marketCapData', { pageSize: val, currentPage: 1 })
 }
 
 const handleMarketCapDataCurrentChange = (val: number) => {
-  marketCapDataCurrentPage.value = val
+  updatePaginationState('marketCapData', { currentPage: val })
 }
 
 const handleFinancialDataSizeChange = (val: number) => {
-  financialDataPageSize.value = val
-  financialDataCurrentPage.value = 1 // 重置到第一页
+  updatePaginationState('financialData', { pageSize: val, currentPage: 1 })
 }
 
 const handleFinancialDataCurrentChange = (val: number) => {
-  financialDataCurrentPage.value = val
+  updatePaginationState('financialData', { currentPage: val })
 }
 
 const handleGrowthDataSizeChange = (val: number) => {
-  growthDataPageSize.value = val
-  growthDataCurrentPage.value = 1 // 重置到第一页
+  updatePaginationState('growthData', { pageSize: val, currentPage: 1 })
 }
 
 const handleGrowthDataCurrentChange = (val: number) => {
-  growthDataCurrentPage.value = val
+  updatePaginationState('growthData', { currentPage: val })
 }
 
 const handleProfitabilityDataSizeChange = (val: number) => {
-  profitabilityDataPageSize.value = val
-  profitabilityDataCurrentPage.value = 1 // 重置到第一页
+  updatePaginationState('profitabilityData', { pageSize: val, currentPage: 1 })
 }
 
 const handleProfitabilityDataCurrentChange = (val: number) => {
-  profitabilityDataCurrentPage.value = val
+  updatePaginationState('profitabilityData', { currentPage: val })
 }
 
-// 格式化方法
+// 格式化方法 - 使用缓存优化
+const formatCache = shallowRef<Record<string, string>>({})
+
 const formatPercent = (value: number): string => {
   if (isNaN(value)) return '-'
-  return value.toFixed(2) + '%'
+  const key = `percent-${value}`
+  if (formatCache.value[key]) return formatCache.value[key]
+  const result = value.toFixed(2) + '%'
+  formatCache.value[key] = result
+  return result
 }
 
 const formatNumber = (value: number): string => {
   if (isNaN(value)) return '-'
-  return value.toFixed(2)
+  const key = `number-${value}`
+  if (formatCache.value[key]) return formatCache.value[key]
+  const result = value.toFixed(2)
+  formatCache.value[key] = result
+  return result
 }
 
-// 样式类方法
+// 样式类方法 - 使用缓存优化
+const classCache = shallowRef<Record<string, string>>({})
+
 const getChangeClass = (value: number): string => {
-  if (value > 0) return 'positive'
-  if (value < 0) return 'negative'
-  return 'neutral'
+  const key = `change-${value}`
+  if (classCache.value[key]) return classCache.value[key]
+  let result = 'neutral'
+  if (value > 0) result = 'positive'
+  else if (value < 0) result = 'negative'
+  classCache.value[key] = result
+  return result
 }
 
 const getPERatioClass = (value: number): string => {
-  if (value < 0) return 'negative'
-  if (value > 50) return 'warning'
-  return 'normal'
+  const key = `pe-${value}`
+  if (classCache.value[key]) return classCache.value[key]
+  let result = 'normal'
+  if (value < 0) result = 'negative'
+  else if (value > 50) result = 'warning'
+  classCache.value[key] = result
+  return result
 }
 
 const getEarningsClass = (value: number): string => {
-  if (value < 0) return 'negative'
-  if (value > 0) return 'positive'
-  return 'neutral'
+  const key = `earnings-${value}`
+  if (classCache.value[key]) return classCache.value[key]
+  let result = 'neutral'
+  if (value < 0) result = 'negative'
+  else if (value > 0) result = 'positive'
+  classCache.value[key] = result
+  return result
 }
 
 const getGrowthClass = (value: number): string => {
-  if (value > 0) return 'positive'
-  if (value < 0) return 'negative'
-  return 'neutral'
+  const key = `growth-${value}`
+  if (classCache.value[key]) return classCache.value[key]
+  let result = 'neutral'
+  if (value > 0) result = 'positive'
+  else if (value < 0) result = 'negative'
+  classCache.value[key] = result
+  return result
 }
 
 const getMarginClass = (value: number): string => {
-  if (value > 20) return 'excellent'
-  if (value > 10) return 'good'
-  if (value > 0) return 'normal'
-  return 'negative'
+  const key = `margin-${value}`
+  if (classCache.value[key]) return classCache.value[key]
+  let result = 'negative'
+  if (value > 20) result = 'excellent'
+  else if (value > 10) result = 'good'
+  else if (value > 0) result = 'normal'
+  classCache.value[key] = result
+  return result
 }
 
 const getROEClass = (value: number): string => {
-  if (value > 15) return 'excellent'
-  if (value > 10) return 'good'
-  if (value > 0) return 'normal'
-  return 'negative'
+  const key = `roe-${value}`
+  if (classCache.value[key]) return classCache.value[key]
+  let result = 'negative'
+  if (value > 15) result = 'excellent'
+  else if (value > 10) result = 'good'
+  else if (value > 0) result = 'normal'
+  classCache.value[key] = result
+  return result
 }
 </script>
 

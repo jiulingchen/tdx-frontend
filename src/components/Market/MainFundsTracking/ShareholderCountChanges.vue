@@ -1,15 +1,5 @@
 <template>
   <div class="shareholder-count-changes">
-    <div class="section-header">
-      <div class="header-left">
-        <el-icon class="header-icon"><User /></el-icon>
-        <div class="header-content">
-          <h3 class="header-title">股东户数变化</h3>
-          <span class="header-subtitle">Shareholder Count Changes</span>
-        </div>
-      </div>
-    </div>
-    
     <div class="section-content">
       <div v-if="loading" class="loading-state">
         <el-skeleton :rows="3" animated />
@@ -183,8 +173,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { User } from '@element-plus/icons-vue'
+import { computed, ref, watchEffect } from 'vue'
 
 // Props
 interface Props {
@@ -202,19 +191,36 @@ const props = withDefaults(defineProps<Props>(), {
 // 响应式数据
 const showChart = ref(true)
 const showTable = ref(true)
+const cachedData = ref<any>(null)
+const lastDataHash = ref('')
 
-// 计算属性
-const hasData = computed(() => {
-  const result = props.data && (
-    props.data.latestCount ||
-    props.data.latestChange ||
-    (props.data.changes && props.data.changes.length > 0) ||
-    (props.data as any)?.summaryData
-  )
-  return result
+// 优化的计算属性 - 使用缓存
+const shareholderData = computed(() => {
+  if (!props.data) return null
+  
+  // 生成数据哈希
+  const dataHash = JSON.stringify(props.data)
+  
+  // 如果数据没有变化，直接返回缓存
+  if (dataHash === lastDataHash.value && cachedData.value) {
+    return cachedData.value
+  }
+  
+  // 缓存新数据
+  cachedData.value = props.data
+  lastDataHash.value = dataHash
+  
+  return props.data
 })
 
-const shareholderData = computed(() => props.data)
+const hasData = computed(() => {
+  return shareholderData.value && (
+    shareholderData.value.latestCount ||
+    shareholderData.value.latestChange ||
+    (shareholderData.value.changes && shareholderData.value.changes.length > 0) ||
+    (shareholderData.value as any)?.summaryData
+  )
+})
 
 const displayChanges = computed(() => {
   if (!shareholderData.value?.changes) return []
@@ -283,6 +289,15 @@ const getLatestAvgShares = () => {
   }
   return '0'
 }
+
+// 使用 watchEffect 优化响应式更新
+watchEffect(() => {
+  // 当 data 变化时，清除缓存
+  if (props.data !== cachedData.value) {
+    cachedData.value = null
+    lastDataHash.value = ''
+  }
+})
 </script>
 
 <style scoped>
@@ -291,40 +306,6 @@ const getLatestAvgShares = () => {
   border-radius: 8px;
   overflow: hidden;
   margin-bottom: 16px;
-}
-
-.section-header {
-  background: #f5f7fa;
-  padding: 12px 16px;
-  border-bottom: 1px solid #e4e7ed;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.header-icon {
-  font-size: 18px;
-  color: #409eff;
-}
-
-.header-content {
-  display: flex;
-  flex-direction: column;
-}
-
-.header-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-subtitle {
-  font-size: 12px;
-  color: #909399;
 }
 
 .section-content {

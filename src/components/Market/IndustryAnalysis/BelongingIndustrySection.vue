@@ -38,7 +38,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue'
+import { ref, watch, computed, watchEffect, shallowRef, nextTick } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty } from 'element-plus'
 import { OfficeBuilding, ArrowDown } from '@element-plus/icons-vue'
 import type { IndustryAnalysisData } from '../../modules/market/types/industryAnalysisTypes'
@@ -53,28 +53,62 @@ const props = defineProps<Props>()
 
 const isCollapsed = ref(false)
 
+// 使用缓存避免重复解析
+const cachedContent = shallowRef<{
+  content: string
+  lastDataHash: string
+}>({
+  content: '',
+  lastDataHash: ''
+})
+
+// 生成数据哈希
+const generateDataHash = (data: IndustryAnalysisData | null): string => {
+  if (!data?.content) return ''
+  return `${data.content.length}-${data.content.slice(0, 100)}`
+}
+
 const toggleCollapse = () => {
   isCollapsed.value = !isCollapsed.value
 }
 
-watch(() => props.data, (newData) => {
-  if (!newData || !newData.content) {
-    isCollapsed.value = true
-  } else {
-    // 检查解析结果，如果为空则折叠
-    const content = parseBelongingIndustry(newData.content)
-    if (!content || content === '暂无所属行业数据') {
-      isCollapsed.value = true
-    } else {
-      isCollapsed.value = false
-    }
-  }
-}, { immediate: true })
-
+// 优化的计算属性，使用缓存
 const industryContent = computed(() => {
   if (!props.data?.content) return ''
   
-  return parseBelongingIndustry(props.data.content)
+  const dataHash = generateDataHash(props.data)
+  
+  // 如果数据没有变化，返回缓存结果
+  if (cachedContent.value.lastDataHash === dataHash) {
+    return cachedContent.value.content
+  }
+  
+  // 解析新数据并缓存
+  const content = parseBelongingIndustry(props.data.content)
+  cachedContent.value = {
+    content,
+    lastDataHash: dataHash
+  }
+  
+  return content
+})
+
+// 优化的数据监听，使用watchEffect
+watchEffect(async () => {
+  await nextTick()
+  
+  if (!props.data || !props.data.content) {
+    isCollapsed.value = true
+    return
+  }
+  
+  // 检查解析结果，如果为空则折叠
+  const content = industryContent.value
+  if (!content || content === '暂无所属行业数据') {
+    isCollapsed.value = true
+  } else {
+    isCollapsed.value = false
+  }
 })
 </script>
 

@@ -1,15 +1,5 @@
 <template>
   <div class="institutional-holdings-summary">
-    <div class="section-header">
-      <div class="header-left">
-        <el-icon class="header-icon"><OfficeBuilding /></el-icon>
-        <div class="header-content">
-          <h3 class="header-title">机构持股汇总</h3>
-          <span class="header-subtitle">Institutional Holdings Summary</span>
-        </div>
-      </div>
-    </div>
-    
     <div class="section-content">
       <div v-if="loading" class="loading-state">
         <el-skeleton :rows="3" animated />
@@ -167,8 +157,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { OfficeBuilding } from '@element-plus/icons-vue'
+import { computed, ref, watchEffect } from 'vue'
 import type { InstitutionalHoldingsData } from '../../../modules/market/types/mainFundsTrackingTypes'
 import { parseInstitutionalHoldingsSummary, formatNumber, getTrendDescription } from '../../../modules/market/parsers/institutionalHoldingsSummaryParser'
 
@@ -189,13 +178,26 @@ const props = withDefaults(defineProps<Props>(), {
 
 // 响应式数据
 const showTable = ref(true)
+const cachedParsedData = ref<any>(null)
+const lastRawContent = ref('')
 
-// 计算属性
+// 优化的计算属性 - 使用缓存避免重复解析
 const parsedSummaryData = computed(() => {
-  if (props.rawContent) {
-    return parseInstitutionalHoldingsSummary(props.rawContent)
+  if (!props.rawContent) {
+    return null
   }
-  return null
+  
+  // 如果内容没有变化，直接返回缓存的数据
+  if (props.rawContent === lastRawContent.value && cachedParsedData.value) {
+    return cachedParsedData.value
+  }
+  
+  // 解析新数据并缓存
+  const parsed = parseInstitutionalHoldingsSummary(props.rawContent)
+  cachedParsedData.value = parsed
+  lastRawContent.value = props.rawContent
+  
+  return parsed
 })
 
 const hasData = computed(() => {
@@ -261,12 +263,6 @@ const getTotalHolding = () => {
   return '0'
 }
 
-const formatDate = (dateStr?: string) => {
-  if (!dateStr) return ''
-  // 直接返回原始日期字符串，因为已经是YYYY-MM-DD格式
-  return dateStr
-}
-
 const getBarHeight = (value: string, allValues: string[]) => {
   if (!value || !allValues.length) return 0
   
@@ -282,6 +278,21 @@ const getBarHeight = (value: string, allValues: string[]) => {
 const toggleTableView = () => {
   showTable.value = !showTable.value
 }
+
+const formatDate = (dateStr?: string) => {
+  if (!dateStr) return ''
+  // 直接返回原始日期字符串，因为已经是YYYY-MM-DD格式
+  return dateStr
+}
+
+// 使用 watchEffect 优化响应式更新
+watchEffect(() => {
+  // 当 rawContent 变化时，清除缓存
+  if (props.rawContent !== lastRawContent.value) {
+    cachedParsedData.value = null
+  }
+})
+
 </script>
 
 <style scoped>
@@ -290,40 +301,6 @@ const toggleTableView = () => {
   border-radius: 8px;
   overflow: hidden;
   margin-bottom: 16px;
-}
-
-.section-header {
-  background: #f5f7fa;
-  padding: 12px 16px;
-  border-bottom: 1px solid #e4e7ed;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.header-icon {
-  font-size: 18px;
-  color: #409eff;
-}
-
-.header-content {
-  display: flex;
-  flex-direction: column;
-}
-
-.header-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.header-subtitle {
-  font-size: 12px;
-  color: #909399;
 }
 
 .section-content {
@@ -578,6 +555,7 @@ const toggleTableView = () => {
   color: #909399;
   text-align: center;
 }
+
 
 /* 响应式设计 */
 @media (max-width: 768px) {

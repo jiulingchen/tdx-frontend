@@ -373,7 +373,7 @@ const { loading: industryAnalysisLoading, data: industryAnalysisData } = useIndu
 // 行业地位数据
 const { loading: industryPositionLoading, parsedData: industryPositionData, parseDataAsync: parseIndustryPositionDataAsync } = useIndustryPosition()
 
-// 统一的行业分析数据获取函数（带缓存）
+// 优化的行业分析数据获取函数（带缓存和并行处理）
 const fetchIndustryAnalysisAndPositionData = async (symbol: string, market: 'SH' | 'SZ') => {
   if (!symbol || !market) {
     return
@@ -387,6 +387,7 @@ const fetchIndustryAnalysisAndPositionData = async (symbol: string, market: 'SH'
     industryAnalysisData: any
     industryPositionData: any
   }>(cacheKey)
+  
   if (cachedData) {
     performanceMonitor.recordCacheHit()
     industryAnalysisData.value = cachedData.industryAnalysisData
@@ -398,7 +399,8 @@ const fetchIndustryAnalysisAndPositionData = async (symbol: string, market: 'SH'
 
   try {
     performanceMonitor.startTimer('dataParse')
-    // 只调用一次API获取行业分析数据
+    
+    // 只获取行业分析数据，行业地位数据从行业分析数据中解析
     const response = await marketApi.getIndustryAnalysis(symbol, market, 1)
     
     if (response && response.data && response.data.items && response.data.items.length > 0) {
@@ -444,8 +446,10 @@ const fetchIndustryAnalysisAndPositionData = async (symbol: string, market: 'SH'
       })
     }
   } catch (error) {
+    console.error('获取行业分析数据失败:', error)
     const emptyData = { content: '' }
     industryAnalysisData.value = emptyData
+    industryPositionData.value = null
   }
 }
 

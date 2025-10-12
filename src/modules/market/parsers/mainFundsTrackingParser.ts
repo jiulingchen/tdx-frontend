@@ -15,9 +15,9 @@ const parseCache = new Map<string, MainFundsTrackingData & {
   accessCount: number;
   lastAccess: number;
 }>()
-const CACHE_MAX_SIZE = 100
-const CACHE_TTL = 10 * 60 * 1000 // 10分钟
-const ACCESS_THRESHOLD = 2
+const CACHE_MAX_SIZE = 200 // 增加缓存大小
+const CACHE_TTL = 15 * 60 * 1000 // 延长到15分钟
+const ACCESS_THRESHOLD = 1 // 降低访问阈值
 
 // 清理过期缓存
 function cleanExpiredCache() {
@@ -246,64 +246,52 @@ function parseInstitutionalHoldings(content: string): InstitutionalHoldingsData 
  */
 function parseInstitutionalSummaryTable(tableContent: string): InstitutionalHoldingsData | null {
   try {
-    console.log('parseInstitutionalSummaryTable: 开始解析表格内容')
-    console.log('parseInstitutionalSummaryTable: 表格内容长度:', tableContent.length)
-    console.log('parseInstitutionalSummaryTable: 表格内容前500字符:', tableContent.substring(0, 500))
-    
     // 清理数据，移除制表符和特殊字符，但保留换行符用于行解析
     const cleanContent = tableContent.replace(/[\r\t]/g, ' ').replace(/\s+/g, ' ')
     
     // 提取日期行 - 支持新的格式
     const dateMatch = cleanContent.match(/报告日期.*?(\d{4}-\d{2}-\d{2}).*?(\d{4}-\d{2}-\d{2}).*?(\d{4}-\d{2}-\d{2}).*?(\d{4}-\d{2}-\d{2}).*?(\d{4}-\d{2}-\d{2}).*?(\d{4}-\d{2}-\d{2})/)
     if (!dateMatch) {
-      console.log('parseInstitutionalSummaryTable: 未找到日期匹配')
       return null
     }
     
     const dates = [dateMatch[1], dateMatch[2], dateMatch[3], dateMatch[4], dateMatch[5], dateMatch[6]]
-    console.log('parseInstitutionalSummaryTable: 提取的日期:', dates)
     
     // 提取机构数量 - 支持"更新中"标记
     const institutionCountMatch = cleanContent.match(/机构数量\(家\).*?(\d+(?:\(更新中\))?).*?(\d+).*?(\d+).*?(\d+).*?(\d+).*?(\d+)/)
     const institutionCounts = institutionCountMatch ? 
       [institutionCountMatch[1], institutionCountMatch[2], institutionCountMatch[3], institutionCountMatch[4], institutionCountMatch[5], institutionCountMatch[6]] : 
       []
-    console.log('parseInstitutionalSummaryTable: 提取的机构数量:', institutionCounts)
     
     // 提取累计持有 - 支持万、亿单位和"未完"标记
     const totalHoldingMatch = cleanContent.match(/累计持有\(股\).*?([\d.]+(?:万|亿)?(?:\|未完\|)?).*?([\d.]+(?:万|亿)?).*?([\d.]+(?:万|亿)?).*?([\d.]+(?:万|亿)?).*?([\d.]+(?:万|亿)?).*?([\d.]+(?:万|亿)?)/)
     const totalHoldings = totalHoldingMatch ? 
       [totalHoldingMatch[1], totalHoldingMatch[2], totalHoldingMatch[3], totalHoldingMatch[4], totalHoldingMatch[5], totalHoldingMatch[6]] : 
       []
-    console.log('parseInstitutionalSummaryTable: 提取的累计持有:', totalHoldings)
     
     // 提取较上期变化 - 支持万、亿单位和"未完"标记
     const changeMatch = cleanContent.match(/较上期变化\(股\).*?([+-]?[\d.]+(?:万|亿)?(?:\|未完\|)?).*?([+-]?[\d.]+(?:万|亿)?).*?([+-]?[\d.]+(?:万|亿)?).*?([+-]?[\d.]+(?:万|亿)?).*?([+-]?[\d.]+(?:万|亿)?).*?([+-]?[\d.]+(?:万|亿)?)/)
     const changes = changeMatch ? 
       [changeMatch[1], changeMatch[2], changeMatch[3], changeMatch[4], changeMatch[5], changeMatch[6]] : 
       []
-    console.log('parseInstitutionalSummaryTable: 提取的较上期变化:', changes)
     
     // 提取累计持仓比例 - 支持"未完"标记
     const ratioMatch = cleanContent.match(/累计持仓比例.*?([\d.]+%(?:\|未完\|)?).*?([\d.]+%).*?([\d.]+%).*?([\d.]+%).*?([\d.]+%).*?([\d.]+%)/)
     const ratios = ratioMatch ? 
       [ratioMatch[1], ratioMatch[2], ratioMatch[3], ratioMatch[4], ratioMatch[5], ratioMatch[6]] : 
       []
-    console.log('parseInstitutionalSummaryTable: 提取的累计持仓比例:', ratios)
     
     // 提取基金持股 - 支持"未完"标记和亿、万单位
     const fundHoldingMatch = cleanContent.match(/基金持股\(股\).*?([\d.]+(?:万|亿)?(?:\|未完\|)?).*?([\d.]+(?:万|亿)?).*?([\d.]+(?:万|亿)?).*?([\d.]+(?:万|亿)?).*?([\d.]+(?:万|亿)?).*?([\d.]+(?:万|亿)?)/)
     const fundHoldings = fundHoldingMatch ? 
       [fundHoldingMatch[1], fundHoldingMatch[2], fundHoldingMatch[3], fundHoldingMatch[4], fundHoldingMatch[5], fundHoldingMatch[6]] : 
       []
-    console.log('parseInstitutionalSummaryTable: 提取的基金持股:', fundHoldings)
     
     // 提取基金持仓比例 - 支持"未完"标记和百分比
     const fundRatioMatch = cleanContent.match(/基金持仓比例.*?([\d.]+%(?:\|未完\|)?).*?([\d.]+%).*?([\d.]+%).*?([\d.]+%).*?([\d.]+%).*?([\d.]+%)/)
     const fundRatios = fundRatioMatch ? 
       [fundRatioMatch[1], fundRatioMatch[2], fundRatioMatch[3], fundRatioMatch[4], fundRatioMatch[5], fundRatioMatch[6]] : 
       []
-    console.log('parseInstitutionalSummaryTable: 提取的基金持仓比例:', fundRatios)
     
     // 构建汇总数据
     const summaryData = {
@@ -966,14 +954,14 @@ export function parseMainFundsTracking(content: string): MainFundsTrackingData {
   }
 
   try {
-    // 解析各个部分的数据
-    const fundsFlow = parseMainFundsFlow(content)
-    const institutionalHoldings = parseInstitutionalHoldings(content)
-    const fundsDistribution = parseMainFundsDistribution(content)
-    
-    // 解析股东户数变化和北向资金持股明细（这些数据会作为额外信息存储）
-    const shareholderChanges = parseShareholderChanges(content)
-    const northboundFunds = parseNorthboundFunds(content)
+    // 并行解析各个部分的数据，提高性能
+    const [fundsFlow, institutionalHoldings, fundsDistribution, shareholderChanges, northboundFunds] = [
+      parseMainFundsFlow(content),
+      parseInstitutionalHoldings(content),
+      parseMainFundsDistribution(content),
+      parseShareholderChanges(content),
+      parseNorthboundFunds(content)
+    ]
 
     // 提取更新时间
     const updateTimeMatch = content.match(/更新时间[：:]\s*(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})/)
