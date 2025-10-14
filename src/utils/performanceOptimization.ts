@@ -1,14 +1,14 @@
 /**
  * 主力追踪性能优化工具
  */
-import { ref, nextTick } from 'vue'
+import { ref, nextTick, computed } from 'vue'
 
 // 防抖函数
 export function debounce<T extends (...args: any[]) => any>(
   func: T,
   wait: number
 ): (...args: Parameters<T>) => void {
-  let timeout: NodeJS.Timeout | null = null
+  let timeout: ReturnType<typeof setTimeout> | null = null
   
   return (...args: Parameters<T>) => {
     if (timeout) {
@@ -182,7 +182,7 @@ export class PerformanceMonitor {
 export function useLazyComponent(loader: () => Promise<any>) {
   const component = ref(null)
   const loading = ref(false)
-  const error = ref(null)
+  const error = ref<Error | null>(null)
   
   const load = async () => {
     if (component.value || loading.value) return
@@ -194,7 +194,7 @@ export function useLazyComponent(loader: () => Promise<any>) {
       const loadedComponent = await loader()
       component.value = loadedComponent
     } catch (err) {
-      error.value = err
+      error.value = err instanceof Error ? err : new Error(String(err))
     } finally {
       loading.value = false
     }
@@ -211,7 +211,7 @@ export function useLazyComponent(loader: () => Promise<any>) {
 // 批量更新工具
 export function useBatchUpdate() {
   const pendingUpdates = ref(new Set<string>())
-  const updateQueue = ref<Array<() => void>>([]))
+  const updateQueue = ref<Array<() => void>>([])
   
   const scheduleUpdate = (key: string, updateFn: () => void) => {
     if (pendingUpdates.value.has(key)) return

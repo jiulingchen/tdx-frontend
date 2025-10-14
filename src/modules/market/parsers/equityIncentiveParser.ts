@@ -30,6 +30,8 @@ export interface EquityIncentivePlan {
   priceDeterminationMethod: string
   exerciseConditionDescription: string
   progressDescription: string
+  // 添加索引签名以支持动态属性访问
+  [key: string]: any
 }
 
 export interface EquityIncentiveData {
@@ -73,7 +75,6 @@ export const parseIncentivesSection = (content: string): EquityIncentiveData | n
   if (incentivesMatch && incentivesMatch[1]) {
     sectionContent = incentivesMatch[1];
     } else {
-    const allMatches = normalizedContent.match(/【.*股权激励.*】/g);
     // 如果没有找到明确的股权激励部分，尝试从整个内容中查找相关信息
     if (normalizedContent.includes('激励') || normalizedContent.includes('股权') || normalizedContent.includes('限制性股票') ||
         normalizedContent.includes('股票期权') || normalizedContent.includes('员工持股') || normalizedContent.includes('激励计划')) {
@@ -107,14 +108,20 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
   normalizedContent = normalizedContent.replace(/[\uE000-\uF8FF]/g, '');
   // 分割成行
   const lines = normalizedContent.split('\n');
-  const plans = [];
-  let currentPlan: any = null;
+  const plans: EquityIncentivePlan[] = [];
+  let currentPlan: EquityIncentivePlan | null = null;
   let lineProcessingCount = 0; // 用于限制处理行数，避免无限循环
 
   // 遍历每一行
   for (let i = 0; i < lines.length && lineProcessingCount < 1000; i++) {
     lineProcessingCount++;
     let line = lines[i];
+    
+    // 跳过空行或undefined行
+    if (!line) {
+      continue;
+    }
+    
     // 保留原始行用于调试
     const originalLine = line;
     // 清理行内容，但保留分隔符用于分割
@@ -133,13 +140,13 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
         // 从方案说明中提取总股数和占比
         if (currentPlan.planDescription) {
           const totalSharesMatch = currentPlan.planDescription.match(/总额度为([\d.]+万?股)/);
-          if (totalSharesMatch) {
-            currentPlan.totalShares = totalSharesMatch[1];
-          }
+        if (totalSharesMatch) {
+          currentPlan.totalShares = totalSharesMatch[1] || '';
+        }
 
           const totalRatioMatch = currentPlan.planDescription.match(/占.*?股本总额的([\d.]+%)/);
           if (totalRatioMatch) {
-            currentPlan.totalRatio = totalRatioMatch[1];
+            currentPlan.totalRatio = totalRatioMatch[1] || '';
           }
         }
         plans.push(currentPlan);
@@ -169,23 +176,23 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
 
       // 解析发生日期和最新公告日期 - 使用原始行进行分割
       const parts = line.split(/[│｜]/).map(p => p.trim()).filter(p => p);
-      if (parts.length >= 8) { // 表格应该有8列
+      if (parts.length >= 8 && currentPlan) { // 表格应该有8列
         // 修复：确保正确提取各个字段
-        currentPlan.eventDate = parts[0].replace(/(?:发生日期|发 生 日 期)/, '').replace(/[│｜]+/g, '').trim() || parts[0];
-        currentPlan.latestAnnouncementDate = parts[1].replace(/(?:最新公告日期|最 新 公 告 日 期)/, '').replace(/[│｜]+/g, '').trim() || parts[1];
-        currentPlan.eventProcess = parts[2].replace(/(?:事件进程|事 件 进 程)/, '').replace(/[│｜]+/g, '').trim() || parts[2];
-        currentPlan.planType = parts[3].replace(/(?:激励模式|激 励 模 式)/, '').replace(/[│｜]+/g, '').trim() || parts[3];
-        currentPlan.stockSource = parts[4].replace(/(?:股票来源|股 票 来 源)/, '').replace(/[│｜]+/g, '').trim() || parts[4];  // 股票来源
-        currentPlan.validityPeriod = parts[5].replace(/(?:有效期\(年\)|有 效 期 \(年\))/, '').replace(/[│｜]+/g, '').trim() || parts[5];
-        currentPlan.validityStartDate = parts[6].replace(/(?:有效期起始日|有 效 期 起 始 日)/, '').replace(/[│｜]+/g, '').trim() || parts[6];
-        currentPlan.validityEndDate = parts[7].replace(/(?:有效期截止日|有 效 期 截 止 日)/, '').replace(/[│｜]+/g, '').trim() || parts[7];
+        currentPlan.eventDate = (parts[0]?.replace(/(?:发生日期|发 生 日 期)/, '').replace(/[│｜]+/g, '').trim() || parts[0]) || '';
+        currentPlan.latestAnnouncementDate = (parts[1]?.replace(/(?:最新公告日期|最 新 公 告 日 期)/, '').replace(/[│｜]+/g, '').trim() || parts[1]) || '';
+        currentPlan.eventProcess = (parts[2]?.replace(/(?:事件进程|事 件 进 程)/, '').replace(/[│｜]+/g, '').trim() || parts[2]) || '';
+        currentPlan.planType = (parts[3]?.replace(/(?:激励模式|激 励 模 式)/, '').replace(/[│｜]+/g, '').trim() || parts[3]) || '';
+        currentPlan.stockSource = (parts[4]?.replace(/(?:股票来源|股 票 来 源)/, '').replace(/[│｜]+/g, '').trim() || parts[4]) || '';  // 股票来源
+        currentPlan.validityPeriod = (parts[5]?.replace(/(?:有效期\(年\)|有 效 期 \(年\))/, '').replace(/[│｜]+/g, '').trim() || parts[5]) || '';
+        currentPlan.validityStartDate = (parts[6]?.replace(/(?:有效期起始日|有 效 期 起 始 日)/, '').replace(/[│｜]+/g, '').trim() || parts[6]) || '';
+        currentPlan.validityEndDate = (parts[7]?.replace(/(?:有效期截止日|有 效 期 截 止 日)/, '').replace(/[│｜]+/g, '').trim() || parts[7]) || '';
 
         // 特别处理事件进程字段，确保只提取事件进程的值，不包含其他字段
         if (currentPlan.eventProcess && currentPlan.eventProcess.includes('激励模式')) {
           // 如果事件进程字段包含了"激励模式"，说明解析错误，需要重新提取
           const eventProcessMatch = originalLine.match(/事件进程[^│｜]*?([^│｜\n]+?)(?=激励模式|$)/);
           if (eventProcessMatch) {
-            currentPlan.eventProcess = eventProcessMatch[1].trim();
+            currentPlan.eventProcess = eventProcessMatch[1]?.trim() || '';
             }
         }
 
@@ -194,7 +201,7 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
           // 如果股票来源字段为空或只包含标签，尝试从原始行中提取
           const stockSourceMatch = originalLine.match(/股票来源[^│｜]*?([^│｜\n]+)/);
           if (stockSourceMatch) {
-            currentPlan.stockSource = stockSourceMatch[1].trim();
+            currentPlan.stockSource = stockSourceMatch[1]?.trim() || '';
             }
         }
 
@@ -203,7 +210,7 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
           // 如果股票来源字段包含了"有效期(年)"，说明解析错误，需要重新提取
           const stockSourceMatch = originalLine.match(/股票来源[^│｜]*?([^│｜\n]+?)(?=有效期\(年\)|$)/);
           if (stockSourceMatch) {
-            currentPlan.stockSource = stockSourceMatch[1].trim();
+            currentPlan.stockSource = stockSourceMatch[1]?.trim() || '';
             }
         }
 
@@ -212,7 +219,7 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
           // 如果有效期(年)字段为空或只包含标签，尝试从原始行中提取
           const validityPeriodMatch = originalLine.match(/有效期\(年\)[^│｜]*?([^│｜\n]+)/);
           if (validityPeriodMatch) {
-            currentPlan.validityPeriod = validityPeriodMatch[1].trim();
+            currentPlan.validityPeriod = validityPeriodMatch[1]?.trim() || '';
           }
         }
 
@@ -221,7 +228,7 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
           // 如果有效期起始日字段为空或只包含标签，尝试从原始行中提取
           const validityStartDateMatch = originalLine.match(/有效期起始日[^│｜]*?([^│｜\n]+)/);
           if (validityStartDateMatch) {
-            currentPlan.validityStartDate = validityStartDateMatch[1].trim();
+            currentPlan.validityStartDate = validityStartDateMatch[1]?.trim() || '';
             }
         }
 
@@ -230,7 +237,7 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
           // 如果有效期起始日字段包含了"有效期截止日"，说明解析错误，需要重新提取
           const validityStartDateMatch = originalLine.match(/有效期起始日[^│｜]*?([^│｜\n]+?)(?=有效期截止日|$)/);
           if (validityStartDateMatch) {
-            currentPlan.validityStartDate = validityStartDateMatch[1].trim();
+            currentPlan.validityStartDate = validityStartDateMatch[1]?.trim() || '';
             }
         }
 
@@ -239,7 +246,7 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
           // 如果有效期截止日字段为空或只包含标签，尝试从原始行中提取
           const validityEndDateMatch = originalLine.match(/有效期截止日[^│｜]*?([^│｜\n]+)/);
           if (validityEndDateMatch) {
-            currentPlan.validityEndDate = validityEndDateMatch[1].trim();
+            currentPlan.validityEndDate = validityEndDateMatch[1]?.trim() || '';
             }
         }
 
@@ -248,54 +255,53 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
         // 尝试从原始行中提取日期
         const dateMatches = originalLine.match(/(\d{4}-\d{2}-\d{2})/g);
         if (dateMatches && dateMatches.length > 0) {
-          currentPlan.eventDate = dateMatches[0];
+          currentPlan.eventDate = dateMatches[0] || '';
           if (dateMatches.length > 1) {
-            currentPlan.latestAnnouncementDate = dateMatches[1];
+            currentPlan.latestAnnouncementDate = dateMatches[1] || '';
             }
         }
 
         // 尝试提取事件进程
         const eventProcessMatch = originalLine.match(/(?:事件进程|事 件 进 程)\s*[:：]?\s*([^│｜\n]+?)(?=激励模式|$)/);
         if (eventProcessMatch) {
-          currentPlan.eventProcess = eventProcessMatch[1].trim();
+          currentPlan.eventProcess = eventProcessMatch[1]?.trim() || '';
           }
 
         // 尝试提取激励模式
         const planTypeMatch = originalLine.match(/(?:激励模式|激 励 模 式)\s*[:：]?\s*([^│｜\n]+)/);
         if (planTypeMatch) {
-          currentPlan.planType = planTypeMatch[1].trim();
+          currentPlan.planType = planTypeMatch[1]?.trim() || '';
           }
 
         // 尝试提取股票来源
         const stockSourceMatch = originalLine.match(/(?:股票来源|股 票 来 源)\s*[:：]?\s*([^│｜\n]+?)(?=有效期\(年\)|$)/);
         if (stockSourceMatch) {
-          currentPlan.stockSource = stockSourceMatch[1].trim();
+          currentPlan.stockSource = stockSourceMatch[1]?.trim() || '';
           }
 
         // 尝试提取有效期(年)
         const validityPeriodMatch = originalLine.match(/(?:有效期\(年\)|有 效 期 \(年\))\s*[:：]?\s*([^│｜\n]+)/);
         if (validityPeriodMatch) {
-          currentPlan.validityPeriod = validityPeriodMatch[1].trim();
-
+          currentPlan.validityPeriod = validityPeriodMatch[1]?.trim() || '';
         }
 
         // 尝试提取有效期起始日
         const validityStartDateMatch = originalLine.match(/(?:有效期起始日|有 效 期 起 始 日)\s*[:：]?\s*([^│｜\n]+?)(?=有效期截止日|$)/);
         if (validityStartDateMatch) {
-          currentPlan.validityStartDate = validityStartDateMatch[1].trim();
+          currentPlan.validityStartDate = validityStartDateMatch[1]?.trim() || '';
           }
 
         // 尝试提取有效期截止日
         const validityEndDateMatch = originalLine.match(/(?:有效期截止日|有 效 期 截 止 日)\s*[:：]?\s*([^│｜\n]+)/);
         if (validityEndDateMatch) {
-          currentPlan.validityEndDate = validityEndDateMatch[1].trim();
+          currentPlan.validityEndDate = validityEndDateMatch[1]?.trim() || '';
           }
 
         // 如果仍然没有事件进程，尝试从cleanedLine中提取
         if (!currentPlan.eventProcess) {
           const cleanedEventProcessMatch = cleanedLine.match(/(?:事件进程|事 件 进 程)\s*[:：]?\s*([^│｜\n]+?)(?=激励模式|$)/);
           if (cleanedEventProcessMatch) {
-            currentPlan.eventProcess = cleanedEventProcessMatch[1].trim();
+            currentPlan.eventProcess = cleanedEventProcessMatch[1]?.trim() || '';
             }
         }
 
@@ -303,7 +309,7 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
         if (!currentPlan.planType) {
           const cleanedPlanTypeMatch = cleanedLine.match(/(?:激励模式|激 励 模 式)\s*[:：]?\s*([^│｜\n]+)/);
           if (cleanedPlanTypeMatch) {
-            currentPlan.planType = cleanedPlanTypeMatch[1].trim();
+            currentPlan.planType = cleanedPlanTypeMatch[1]?.trim() || '';
             }
         }
 
@@ -311,7 +317,7 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
         if (!currentPlan.stockSource) {
           const cleanedStockSourceMatch = cleanedLine.match(/(?:股票来源|股 票 来 源)\s*[:：]?\s*([^│｜\n]+?)(?=有效期\(年\)|$)/);
           if (cleanedStockSourceMatch) {
-            currentPlan.stockSource = cleanedStockSourceMatch[1].trim();
+            currentPlan.stockSource = cleanedStockSourceMatch[1]?.trim() || '';
             }
         }
 
@@ -319,8 +325,7 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
         if (!currentPlan.validityPeriod) {
           const cleanedValidityPeriodMatch = cleanedLine.match(/(?:有效期\(年\)|有 效 期 \(年\))\s*[:：]?\s*([^│｜\n]+)/);
           if (cleanedValidityPeriodMatch) {
-            currentPlan.validityPeriod = cleanedValidityPeriodMatch[1].trim();
-
+            currentPlan.validityPeriod = cleanedValidityPeriodMatch[1]?.trim() || '';
           }
         }
 
@@ -328,7 +333,7 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
         if (!currentPlan.validityStartDate) {
           const cleanedValidityStartDateMatch = cleanedLine.match(/(?:有效期起始日|有 效 期 起 始 日)\s*[:：]?\s*([^│｜\n]+?)(?=有效期截止日|$)/);
           if (cleanedValidityStartDateMatch) {
-            currentPlan.validityStartDate = cleanedValidityStartDateMatch[1].trim();
+            currentPlan.validityStartDate = cleanedValidityStartDateMatch[1]?.trim() || '';
             }
         }
 
@@ -336,7 +341,7 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
         if (!currentPlan.validityEndDate) {
           const cleanedValidityEndDateMatch = cleanedLine.match(/(?:有效期截止日|有 效 期 截 止 日)\s*[:：]?\s*([^│｜\n]+)/);
           if (cleanedValidityEndDateMatch) {
-            currentPlan.validityEndDate = cleanedValidityEndDateMatch[1].trim();
+            currentPlan.validityEndDate = cleanedValidityEndDateMatch[1]?.trim() || '';
             }
         }
       }
@@ -350,7 +355,7 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
       if (cleanedLine.includes('事件进程') || cleanedLine.includes('事 件 进 程')) {
         const eventProcessMatch = cleanedLine.match(/事件进程\s*[:：]?\s*([^\n]+?)(?=激励模式|$)/) || cleanedLine.match(/事 件 进 程\s*[:：]?\s*([^\n]+?)(?=激励模式|$)/);
         if (eventProcessMatch) {
-          currentPlan.eventProcess = eventProcessMatch[1].replace(/^[│｜]+|[│｜]+$/g, '').trim();
+          currentPlan.eventProcess = eventProcessMatch[1]?.replace(/^[│｜]+|[│｜]+$/g, '').trim() || '';
         } else {
           // 处理在同一行的情况
           const parts = line.split(/[│｜]/).map(p => p.trim()).filter(p => p);
@@ -359,10 +364,10 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
             let eventProcessValue = parts[1];
             if (eventProcessValue && eventProcessValue.includes('激励模式')) {
               // 如果包含了激励模式，只取激励模式之前的部分
-              const eventProcessOnly = eventProcessValue.split('激励模式')[0].trim();
+              const eventProcessOnly = eventProcessValue.split('激励模式')[0]?.trim() || '';
               currentPlan.eventProcess = eventProcessOnly;
             } else {
-              currentPlan.eventProcess = eventProcessValue;
+              currentPlan.eventProcess = eventProcessValue || '';
             }
           }
         }
@@ -372,12 +377,12 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
       if (cleanedLine.includes('激励模式') || cleanedLine.includes('激 励 模 式')) {
         const planTypeMatch = cleanedLine.match(/激励模式\s*[:：]?\s*([^\n]+)/) || cleanedLine.match(/激 励 模 式\s*[:：]?\s*([^\n]+)/);
         if (planTypeMatch) {
-          currentPlan.planType = planTypeMatch[1].replace(/^[│｜]+|[│｜]+$/g, '').trim();
+          currentPlan.planType = planTypeMatch[1]?.replace(/^[│｜]+|[│｜]+$/g, '').trim() || '';
         } else {
           // 处理在同一行的情况
           const parts = line.split(/[│｜]/).map(p => p.trim()).filter(p => p);
           if (parts.length >= 4) {
-            currentPlan.planType = parts[3];
+            currentPlan.planType = parts[3] || '';
           }
         }
         }
@@ -386,7 +391,7 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
       if (cleanedLine.includes('股票来源') || cleanedLine.includes('股 票 来 源')) {
         const stockSourceMatch = cleanedLine.match(/股票来源\s*[:：]?\s*([^\n]+?)(?=有效期\(年\)|$)/) || cleanedLine.match(/股 票 来 源\s*[:：]?\s*([^\n]+?)(?=有效期\(年\)|$)/);
         if (stockSourceMatch) {
-          currentPlan.stockSource = stockSourceMatch[1].replace(/^[│｜]+|[│｜]+$/g, '').trim();
+          currentPlan.stockSource = stockSourceMatch[1]?.replace(/^[│｜]+|[│｜]+$/g, '').trim() || '';
         } else {
           // 处理在同一行的情况
           const parts = line.split(/[│｜]/).map(p => p.trim()).filter(p => p);
@@ -395,10 +400,10 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
             let stockSourceValue = parts[4];
             if (stockSourceValue && stockSourceValue.includes('有效期(年)')) {
               // 如果包含了有效期(年)，只取有效期(年)之前的部分
-              const stockSourceOnly = stockSourceValue.split('有效期(年)')[0].trim();
+              const stockSourceOnly = stockSourceValue.split('有效期(年)')[0]?.trim() || '';
               currentPlan.stockSource = stockSourceOnly;
             } else {
-              currentPlan.stockSource = stockSourceValue;
+              currentPlan.stockSource = stockSourceValue || '';
             }
           }
         }
@@ -408,12 +413,12 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
       if (cleanedLine.includes('有效期(年)') || cleanedLine.includes('有 效 期 (年)')) {
         const validityPeriodMatch = cleanedLine.match(/有效期\(年\)\s*[:：]?\s*([^\n]+)/) || cleanedLine.match(/有 效 期 \(年\)\s*[:：]?\s*([^\n]+)/);
         if (validityPeriodMatch) {
-          currentPlan.validityPeriod = validityPeriodMatch[1].replace(/^[│｜]+|[│｜]+$/g, '').trim();
+          currentPlan.validityPeriod = validityPeriodMatch[1]?.replace(/^[│｜]+|[│｜]+$/g, '').trim() || '';
         } else {
           // 处理在同一行的情况
           const parts = line.split(/[│｜]/).map(p => p.trim()).filter(p => p);
           if (parts.length >= 6) {
-            currentPlan.validityPeriod = parts[5];
+            currentPlan.validityPeriod = parts[5] || '';
           }
         }
 
@@ -423,7 +428,7 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
       if (cleanedLine.includes('有效期起始日') || cleanedLine.includes('有 效 期 起 始 日')) {
         const validityStartDateMatch = cleanedLine.match(/有效期起始日\s*[:：]?\s*([^\n]+?)(?=有效期截止日|$)/) || cleanedLine.match(/有 效 期 起 始 日\s*[:：]?\s*([^\n]+?)(?=有效期截止日|$)/);
         if (validityStartDateMatch) {
-          currentPlan.validityStartDate = validityStartDateMatch[1].replace(/^[│｜]+|[│｜]+$/g, '').trim();
+          currentPlan.validityStartDate = validityStartDateMatch[1]?.replace(/^[│｜]+|[│｜]+$/g, '').trim() || '';
         } else {
           // 处理在同一行的情况
           const parts = line.split(/[│｜]/).map(p => p.trim()).filter(p => p);
@@ -432,10 +437,10 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
             let validityStartDateValue = parts[6];
             if (validityStartDateValue && validityStartDateValue.includes('有效期截止日')) {
               // 如果包含了有效期截止日，只取有效期截止日之前的部分
-              const validityStartDateOnly = validityStartDateValue.split('有效期截止日')[0].trim();
+              const validityStartDateOnly = validityStartDateValue.split('有效期截止日')[0]?.trim() || '';
               currentPlan.validityStartDate = validityStartDateOnly;
             } else {
-              currentPlan.validityStartDate = validityStartDateValue;
+              currentPlan.validityStartDate = validityStartDateValue || '';
             }
           }
         }
@@ -445,12 +450,12 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
       if (cleanedLine.includes('有效期截止日') || cleanedLine.includes('有 效 期 截 止 日')) {
         const validityEndDateMatch = cleanedLine.match(/有效期截止日\s*[:：]?\s*([^\n]+)/) || cleanedLine.match(/有 效 期 截 止 日\s*[:：]?\s*([^\n]+)/);
         if (validityEndDateMatch) {
-          currentPlan.validityEndDate = validityEndDateMatch[1].replace(/^[│｜]+|[│｜]+$/g, '').trim();
+          currentPlan.validityEndDate = validityEndDateMatch[1]?.replace(/^[│｜]+|[│｜]+$/g, '').trim() || '';
         } else {
           // 处理在同一行的情况
           const parts = line.split(/[│｜]/).map(p => p.trim()).filter(p => p);
           if (parts.length >= 8) {
-            currentPlan.validityEndDate = parts[7];
+            currentPlan.validityEndDate = parts[7] || '';
           }
         }
         }
@@ -459,20 +464,21 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
       if (cleanedLine.includes('方案说明') || cleanedLine.includes('方 案 说 明')) {
         const parts = line.split(/[│｜]/).map(p => p.trim()).filter(p => p);
         if (parts.length >= 2) {
-          currentPlan.planDescription = parts[1];
+          currentPlan.planDescription = parts[1] || '';
         } else {
-          currentPlan.planDescription = line.replace(/方案说明\s*[:：]?\s*/, '').replace(/方 案 说 明\s*[:：]?\s*/, '').trim();
+          currentPlan.planDescription = line.replace(/方案说明\s*[:：]?\s*/, '').replace(/方 案 说 明\s*[:：]?\s*/, '').trim() || '';
         }
         // 继续读取下几行作为方案说明的一部分
         let j = i + 1;
-        while (j < lines.length && lines[j].trim().length > 0 &&
-               !lines[j].match(/^(价格确定方法|价 格 确 定 方 法|行权条件说明|行 权 条 件 说 明|进展说明|进 展 说 明)/) &&
-               !(lines[j].includes('发生日期') || lines[j].includes('发 生 日 期'))) {
-          if (!lines[j].includes('├') && !lines[j].includes('┤') && !lines[j].includes('┼') &&
-              !lines[j].includes('└') && !lines[j].includes('┘') && !lines[j].includes('┌') &&
-              !lines[j].includes('┐')) {
+        while (j < lines.length && lines[j] && lines[j]!.trim().length > 0 &&
+               !lines[j]!.match(/^(价格确定方法|价 格 确 定 方 法|行权条件说明|行 权 条 件 说 明|进展说明|进 展 说 明)/) &&
+               !(lines[j]!.includes('发生日期') || lines[j]!.includes('发 生 日 期'))) {
+          const currentLine = lines[j];
+          if (currentLine && !currentLine.includes('├') && !currentLine.includes('┤') && !currentLine.includes('┼') &&
+              !currentLine.includes('└') && !currentLine.includes('┘') && !currentLine.includes('┌') &&
+              !currentLine.includes('┐')) {
             // 清理行内容，去除竖线和多余空格
-            const cleanLine = lines[j].replace(/^[│｜]+|[│｜]+$/g, '').trim();
+            const cleanLine = currentLine.replace(/^[│｜]+|[│｜]+$/g, '').trim();
             if (cleanLine) {
               currentPlan.planDescription += '\n' + cleanLine;
               }
@@ -486,20 +492,21 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
       if (cleanedLine.includes('价格确定方法') || cleanedLine.includes('价 格 确 定 方 法')) {
         const parts = line.split(/[│｜]/).map(p => p.trim()).filter(p => p);
         if (parts.length >= 2) {
-          currentPlan.priceDeterminationMethod = parts[1];
+          currentPlan.priceDeterminationMethod = parts[1] || '';
         } else {
-          currentPlan.priceDeterminationMethod = line.replace(/价格确定方法\s*[:：]?\s*/, '').replace(/价 格 确 定 方 法\s*[:：]?\s*/, '').trim();
+          currentPlan.priceDeterminationMethod = line.replace(/价格确定方法\s*[:：]?\s*/, '').replace(/价 格 确 定 方 法\s*[:：]?\s*/, '').trim() || '';
         }
         // 继续读取下几行作为价格确定方法的一部分
         let j = i + 1;
-        while (j < lines.length && lines[j].trim().length > 0 &&
-               !lines[j].match(/^(行权条件说明|行 权 条 件 说 明|进展说明|进 展 说 明)/) &&
-               !(lines[j].includes('发生日期') || lines[j].includes('发 生 日 期'))) {
-          if (!lines[j].includes('├') && !lines[j].includes('┤') && !lines[j].includes('┼') &&
-              !lines[j].includes('└') && !lines[j].includes('┘') && !lines[j].includes('┌') &&
-              !lines[j].includes('┐')) {
+        while (j < lines.length && lines[j] && lines[j]!.trim().length > 0 &&
+               !lines[j]!.match(/^(行权条件说明|行 权 条 件 说 明|进展说明|进 展 说 明)/) &&
+               !(lines[j]!.includes('发生日期') || lines[j]!.includes('发 生 日 期'))) {
+          const currentLine = lines[j];
+          if (currentLine && !currentLine.includes('├') && !currentLine.includes('┤') && !currentLine.includes('┼') &&
+              !currentLine.includes('└') && !currentLine.includes('┘') && !currentLine.includes('┌') &&
+              !currentLine.includes('┐')) {
             // 清理行内容，去除竖线和多余空格
-            const cleanLine = lines[j].replace(/^[│｜]+|[│｜]+$/g, '').trim();
+            const cleanLine = currentLine.replace(/^[│｜]+|[│｜]+$/g, '').trim();
             if (cleanLine) {
               currentPlan.priceDeterminationMethod += '\n' + cleanLine;
               }
@@ -513,20 +520,21 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
       if (cleanedLine.includes('行权条件说明') || cleanedLine.includes('行 权 条 件 说 明')) {
         const parts = line.split(/[│｜]/).map(p => p.trim()).filter(p => p);
         if (parts.length >= 2) {
-          currentPlan.exerciseConditionDescription = parts[1];
+          currentPlan.exerciseConditionDescription = parts[1] || '';
         } else {
-          currentPlan.exerciseConditionDescription = line.replace(/行权条件说明\s*[:：]?\s*/, '').replace(/行 权 条 件 说 明\s*[:：]?\s*/, '').trim();
+          currentPlan.exerciseConditionDescription = line.replace(/行权条件说明\s*[:：]?\s*/, '').replace(/行 权 条 件 说 明\s*[:：]?\s*/, '').trim() || '';
         }
         // 继续读取下几行作为行权条件说明的一部分
         let j = i + 1;
-        while (j < lines.length && lines[j].trim().length > 0 &&
-               !(lines[j].startsWith('进展说明') || lines[j].startsWith('进 展 说 明')) &&
-               !(lines[j].includes('发生日期') || lines[j].includes('发 生 日 期'))) {
-          if (!lines[j].includes('├') && !lines[j].includes('┤') && !lines[j].includes('┼') &&
-              !lines[j].includes('└') && !lines[j].includes('┘') && !lines[j].includes('┌') &&
-              !lines[j].includes('┐')) {
+        while (j < lines.length && lines[j] && lines[j]!.trim().length > 0 &&
+               !(lines[j]!.startsWith('进展说明') || lines[j]!.startsWith('进 展 说 明')) &&
+               !(lines[j]!.includes('发生日期') || lines[j]!.includes('发 生 日 期'))) {
+          const currentLine = lines[j];
+          if (currentLine && !currentLine.includes('├') && !currentLine.includes('┤') && !currentLine.includes('┼') &&
+              !currentLine.includes('└') && !currentLine.includes('┘') && !currentLine.includes('┌') &&
+              !currentLine.includes('┐')) {
             // 清理行内容，去除竖线和多余空格
-            const cleanLine = lines[j].replace(/^[│｜]+|[│｜]+$/g, '').trim();
+            const cleanLine = currentLine.replace(/^[│｜]+|[│｜]+$/g, '').trim();
             if (cleanLine) {
               currentPlan.exerciseConditionDescription += '\n' + cleanLine;
               }
@@ -540,20 +548,21 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
       if (cleanedLine.includes('进展说明') || cleanedLine.includes('进 展 说 明')) {
         const parts = line.split(/[│｜]/).map(p => p.trim()).filter(p => p);
         if (parts.length >= 2) {
-          currentPlan.progressDescription = parts[1];
+          currentPlan.progressDescription = parts[1] || '';
         } else {
-          currentPlan.progressDescription = line.replace(/进展说明\s*[:：]?\s*/, '').replace(/进 展 说 明\s*[:：]?\s*/, '').trim();
+          currentPlan.progressDescription = line.replace(/进展说明\s*[:：]?\s*/, '').replace(/进 展 说 明\s*[:：]?\s*/, '').trim() || '';
         }
         // 继续读取下几行作为进展说明的一部分
         let j = i + 1;
-        while (j < lines.length && lines[j].trim().length > 0 &&
-               !(lines[j].includes('发生日期') || lines[j].includes('发 生 日 期')) && !lines[j].startsWith('┌') &&
-               !(lines[j].includes('最新公告日期') || lines[j].includes('最 新 公 告 日 期'))) {
-          if (!lines[j].includes('├') && !lines[j].includes('┤') && !lines[j].includes('┼') &&
-              !lines[j].includes('└') && !lines[j].includes('┘') && !lines[j].includes('┌') &&
-              !lines[j].includes('┐')) {
+        while (j < lines.length && lines[j] && lines[j]!.trim().length > 0 &&
+               !(lines[j]!.includes('发生日期') || lines[j]!.includes('发 生 日 期')) && !lines[j]!.startsWith('┌') &&
+               !(lines[j]!.includes('最新公告日期') || lines[j]!.includes('最 新 公 告 日 期'))) {
+          const currentLine = lines[j];
+          if (currentLine && !currentLine.includes('├') && !currentLine.includes('┤') && !currentLine.includes('┼') &&
+              !currentLine.includes('└') && !currentLine.includes('┘') && !currentLine.includes('┌') &&
+              !currentLine.includes('┐')) {
             // 清理行内容，去除竖线和多余空格
-            const cleanLine = lines[j].replace(/^[│｜]+|[│｜]+$/g, '').trim();
+            const cleanLine = currentLine.replace(/^[│｜]+|[│｜]+$/g, '').trim();
             if (cleanLine) {
               currentPlan.progressDescription += '\n' + cleanLine;
               }
@@ -567,14 +576,14 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
       if (cleanedLine.includes('授予日期') || cleanedLine.includes('授 予 日 期')) {
         const grantDateMatch = cleanedLine.match(/授予日期\s*[:：]?\s*(\d{4}-\d{2}-\d{2})/) || cleanedLine.match(/授 予 日 期\s*[:：]?\s*(\d{4}-\d{2}-\d{2})/);
         if (grantDateMatch) {
-          currentPlan.grantDate = grantDateMatch[1];
+          currentPlan.grantDate = grantDateMatch[1] || '';
         } else {
           // 处理在同一行的情况
           const parts = line.split(/[│｜]/).map(p => p.trim()).filter(p => p);
           if (parts.length >= 2) {
-            const dateMatch = parts[1].match(/(\d{4}-\d{2}-\d{2})/);
+            const dateMatch = parts[1]?.match(/(\d{4}-\d{2}-\d{2})/);
             if (dateMatch) {
-              currentPlan.grantDate = dateMatch[1];
+              currentPlan.grantDate = dateMatch[1] || '';
             }
           }
         }
@@ -584,12 +593,12 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
       if (cleanedLine.includes('行权价格') || cleanedLine.includes('行 权 价 格')) {
         const exercisePriceMatch = cleanedLine.match(/行权价格\s*[:：]?\s*(.*)/) || cleanedLine.match(/行 权 价 格\s*[:：]?\s*(.*)/);
         if (exercisePriceMatch) {
-          currentPlan.exercisePrice = exercisePriceMatch[1];
+          currentPlan.exercisePrice = exercisePriceMatch[1] || '';
         } else {
           // 处理在同一行的情况
           const parts = line.split(/[│｜]/).map(p => p.trim()).filter(p => p);
           if (parts.length >= 4) {
-            currentPlan.exercisePrice = parts[3];
+            currentPlan.exercisePrice = parts[3] || '';
           }
         }
         }
@@ -602,12 +611,12 @@ const parseIncentivesContent = (content: string): EquityIncentiveData => {
     if (currentPlan.planDescription) {
       const totalSharesMatch = currentPlan.planDescription.match(/总额度为([\d.]+万?股)/);
       if (totalSharesMatch) {
-        currentPlan.totalShares = totalSharesMatch[1];
+        currentPlan.totalShares = totalSharesMatch[1] || '';
       }
 
       const totalRatioMatch = currentPlan.planDescription.match(/占.*?股本总额的([\d.]+%)/);
       if (totalRatioMatch) {
-        currentPlan.totalRatio = totalRatioMatch[1];
+        currentPlan.totalRatio = totalRatioMatch[1] || '';
       }
     }
     // 设置默认计划名称

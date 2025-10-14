@@ -61,17 +61,15 @@ export const useLatestTipsStore = defineStore('latestTips', {
           } else {
             content = JSON.stringify(response.data);
           }
-        } else if (response.items && response.items.length > 0) {
-          content = response.items[0].content || '';
         } else if (Array.isArray(response) && response.length > 0) {
           // 如果响应本身就是数组
           const firstItem = response[0];
           if (firstItem && firstItem.content) {
             content = firstItem.content;
           }
-        } else if (response.content) {
+        } else if (response && typeof response === 'object' && 'content' in response) {
           // 如果响应直接包含content字段
-          content = response.content;
+          content = (response as any).content;
         } else if (typeof response === 'string') {
           content = response;
         } else {

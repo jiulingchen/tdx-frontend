@@ -1,12 +1,5 @@
 <template>
-  <el-card class="dividends-card" shadow="hover">
-    <template #header>
-      <div class="card-header">
-        <span class="card-title">分红</span>
-        <el-tag type="info" size="small">{{ dividendHistory?.length || 0 }} 次分红</el-tag>
-      </div>
-    </template>
-    
+  <el-card class="dividends-card" shadow="never">
     <div class="dividends-content">
       <!-- 分红概述 -->
       <div v-if="dividendSummary" class="summary-section">
@@ -242,13 +235,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, defineAsyncComponent } from 'vue'
-import { InfoFilled, Calendar, Clock, Money, View, Document, ArrowUp, ArrowDown, CopyDocument, More } from '@element-plus/icons-vue'
+import { ref, computed } from 'vue'
+import { InfoFilled, Calendar, Clock, Money, View } from '@element-plus/icons-vue'
 import type { DividendRecord } from '@/modules/market/parsers/dividendsSplitsParser'
 
 // 异步加载子组件，减少初始加载时间
-const BonusHistory = defineAsyncComponent(() => import('./BonusHistory.vue'))
-const RightsIssueHistory = defineAsyncComponent(() => import('./RightsIssueHistory.vue'))
 
 // Props
 interface Props {
@@ -332,13 +323,15 @@ const formatImportantDates = (record: DividendRecord) => {
 // 格式化年份显示
 const formatYear = (year: string): string => {
   if (!year) return ''
-  return year.split('-')[0] // 只显示年份
+  const yearPart = year.split('-')[0]
+  return yearPart || year // 如果split失败，返回原值
 }
 
 // 获取年份期间
 const getYearPeriod = (year: string): string => {
   if (!year) return ''
-  const month = year.split('-')[1]
+  const parts = year.split('-')
+  const month = parts[1]
   return month === '06' ? '中期' : '年度'
 }
 
@@ -400,22 +393,28 @@ const formatDate = (date: string): string => {
   
   // 如果日期格式是 YYYY-MM-DD，转换为更友好的格式
   if (date.match(/^\d{4}-\d{2}-\d{2}$/)) {
-    const [year, month, day] = date.split('-')
-    return `${month}-${day}`
+    const [, month, day] = date.split('-')
+    if (month && day) {
+      return `${month}-${day}`
+    }
   }
   
   // 如果包含中文日期格式，提取数字部分
   const chineseDateMatch = date.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/)
-  if (chineseDateMatch) {
-    const [, year, month, day] = chineseDateMatch
-    return `${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+  if (chineseDateMatch && chineseDateMatch.length >= 4) {
+    const [, , month, day] = chineseDateMatch
+    if (month && day) {
+      return `${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+    }
   }
   
   // 如果包含其他格式，尝试提取月日
   const monthDayMatch = date.match(/(\d{1,2})月(\d{1,2})日/)
-  if (monthDayMatch) {
+  if (monthDayMatch && monthDayMatch.length >= 3) {
     const [, month, day] = monthDayMatch
-    return `${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+    if (month && day) {
+      return `${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+    }
   }
   
   return date
@@ -427,29 +426,29 @@ const extractMainPlan = (plan: string): string => {
   
   // 提取类似 "10派2.36元(含税)" 这样的主要方案
   const mainPlanMatch = plan.match(/(\d+派[\d.]+元\(含税\))/)
-  if (mainPlanMatch) {
+  if (mainPlanMatch && mainPlanMatch[1]) {
     return mainPlanMatch[1]
   }
   
   // 提取送转股方案
   const bonusMatch = plan.match(/(\d+送[\d]+股)/)
-  if (bonusMatch) {
+  if (bonusMatch && bonusMatch[1]) {
     return bonusMatch[1]
   }
   
   const transferMatch = plan.match(/(\d+转[\d]+股)/)
-  if (transferMatch) {
+  if (transferMatch && transferMatch[1]) {
     return transferMatch[1]
   }
   
   // 提取组合方案（送转股+派现）
   const combinedMatch = plan.match(/(\d+送[\d]+股\s+\d+派[\d.]+元\(含税\))/)
-  if (combinedMatch) {
+  if (combinedMatch && combinedMatch[1]) {
     return combinedMatch[1]
   }
   
   const combinedMatch2 = plan.match(/(\d+转[\d]+股\s+\d+派[\d.]+元\(含税\))/)
-  if (combinedMatch2) {
+  if (combinedMatch2 && combinedMatch2[1]) {
     return combinedMatch2[1]
   }
   
@@ -504,7 +503,7 @@ const parsePlanDetails = (plan: string): Array<{label: string, value: string}> =
   
   patterns.forEach(pattern => {
     const match = plan.match(pattern.regex)
-    if (match) {
+    if (match && match[1]) {
       details.push({
         label: pattern.key,
         value: match[1].trim()
@@ -533,45 +532,6 @@ const formatFullDate = (date: string): string => {
   return date
 }
 
-// 提取日期数量
-const extractDateCount = (content: string): string => {
-  const dateMatches = content.match(/\d{4}-\d{1,2}-\d{1,2}|\d{4}年\d{1,2}月\d{1,2}日/g)
-  return dateMatches ? `${dateMatches.length}个日期` : '1个日期'
-}
-
-// 提取金额数量
-const extractAmountCount = (content: string): string => {
-  const amountMatches = content.match(/[\d.]+亿元|[\d.]+元|[\d.]+%/g)
-  return amountMatches ? `${amountMatches.length}个金额` : '1个金额'
-}
-
-// 提取重要信息类型
-const extractHighlightType = (content: string): string => {
-  if (content.includes('公告')) return '公告'
-  if (content.includes('董事会')) return '董事会'
-  if (content.includes('股东大会')) return '股东大会'
-  if (content.includes('决议')) return '决议'
-  if (content.includes('实施')) return '实施'
-  if (content.includes('发放')) return '发放'
-  return '重要'
-}
-
-// 切换备注展开状态
-const toggleRemarksExpanded = () => {
-  remarksExpanded.value = !remarksExpanded.value
-}
-
-// 复制备注内容
-const copyRemarks = async () => {
-  if (!selectedRecord.value?.remarks) return
-  
-  try {
-    await navigator.clipboard.writeText(selectedRecord.value.remarks)
-    // 这里可以添加成功提示
-  } catch (err) {
-    console.error('复制失败:', err)
-  }
-}
 
 // 格式化备注信息中的竖线符号
 const formatRemarksWithLines = (remarks: string): string => {
@@ -596,51 +556,6 @@ const formatRemarksWithLines = (remarks: string): string => {
     .trim()
 }
 
-// 格式化备注信息
-const formatRemarks = (remarks: string): Array<{type: string, content: string}> => {
-  if (!remarks) return []
-  
-  const paragraphs: Array<{type: string, content: string}> = []
-  
-  // 按句号分割段落
-  const sentences = remarks.split(/[。；]/).filter(s => s.trim())
-  
-  for (const sentence of sentences) {
-    const trimmed = sentence.trim()
-    if (!trimmed) continue
-    
-    // 检测日期信息
-    if (trimmed.match(/\d{4}-\d{1,2}-\d{1,2}/) || trimmed.match(/\d{4}年\d{1,2}月\d{1,2}日/)) {
-      paragraphs.push({
-        type: 'date',
-        content: trimmed
-      })
-    }
-    // 检测金额信息
-    else if (trimmed.match(/[\d.]+亿元/) || trimmed.match(/[\d.]+元/) || trimmed.match(/[\d.]+%/) || trimmed.match(/票面股息率/)) {
-      paragraphs.push({
-        type: 'amount',
-        content: trimmed
-      })
-    }
-    // 检测重要信息（包含关键词）
-    else if (trimmed.match(/公告|董事会|股东大会|决议|实施|发放|登记|除息|派息/)) {
-      paragraphs.push({
-        type: 'highlight',
-        content: trimmed
-      })
-    }
-    // 普通文本
-    else {
-      paragraphs.push({
-        type: 'normal',
-        content: trimmed
-      })
-    }
-  }
-  
-  return paragraphs
-}
 
 // 显示详情
 const showDetails = (record: DividendRecord) => {
@@ -651,26 +566,16 @@ const showDetails = (record: DividendRecord) => {
 
 <style scoped>
 .dividends-card {
-  background: #ffffff;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  margin-bottom: 16px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  margin: 0;
 }
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
+/* Header样式已移动到父组件的折叠面板中 */
 
 .dividends-content {
-  padding: 0;
+  padding: 20px;
 }
 
 .summary-section {

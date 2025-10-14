@@ -3,7 +3,6 @@
     <template #header>
       <div class="card-header">
         <span class="card-title">分红历史</span>
-        <el-tag type="info" size="small">{{ dividendHistory.length }} 次分红</el-tag>
       </div>
     </template>
     
@@ -153,7 +152,7 @@ const selectedRecord = ref<DividendRecord | null>(null)
 const extractMainPlan = (plan: string): string => {
   // 提取类似 "10派2.36元(含税)" 这样的主要方案
   const mainPlanMatch = plan.match(/(\d+派[\d.]+元\(含税\))/)
-  if (mainPlanMatch) {
+  if (mainPlanMatch && mainPlanMatch[1]) {
     return mainPlanMatch[1]
   }
   

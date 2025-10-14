@@ -41,10 +41,38 @@
 
       <div v-else class="dividends-modules">
         <!-- 最新分红扩股组件 -->
-        <LatestDividendsSplits :data="data" />
-
-        <!-- 分红组件 -->
         <el-collapse v-model="activeCollapseItems" class="dividends-collapse">
+          <el-collapse-item 
+            name="latest" 
+            :disabled="!hasLatestData"
+            class="dividends-collapse-item"
+          >
+            <template #title>
+              <div class="collapse-title">
+                <div class="header-left">
+                  <el-icon class="header-icon"><TrendCharts /></el-icon>
+                  <div class="header-content">
+                    <h3 class="header-title">最新分红扩股</h3>
+                    <span class="header-subtitle">Latest Dividends & Stock Splits</span>
+                  </div>
+                </div>
+              </div>
+            </template>
+            <template #default>
+              <div v-if="hasLatestData" class="content-wrapper">
+                <LatestDividendsSplits :data="data" />
+              </div>
+              <div v-else class="empty-state">
+                <el-icon class="empty-state-icon"><TrendCharts /></el-icon>
+                <div class="empty-state-text">
+                  <p>暂无最新分红扩股数据</p>
+                  <p>该股票可能尚未进行分红扩股操作</p>
+                </div>
+              </div>
+            </template>
+          </el-collapse-item>
+
+          <!-- 分红组件 -->
           <el-collapse-item 
             name="dividends" 
             :disabled="!hasDividendData"
@@ -52,63 +80,30 @@
           >
             <template #title>
               <div class="collapse-title">
-                <span class="title-text">分红</span>
-                <el-tag 
-                  v-if="hasDividendData" 
-                  type="info" 
-                  size="small"
-                  class="data-count-tag"
-                >
-                  {{ data?.dividendHistory?.length || 0 }} 次分红
-                </el-tag>
-                <el-tag 
-                  v-else 
-                  type="info" 
-                  size="small"
-                  class="empty-tag"
-                >
-                  暂无数据
-                </el-tag>
+                <div class="header-left">
+                  <el-icon class="header-icon"><Money /></el-icon>
+                  <div class="header-content">
+                    <h3 class="header-title">分红历史</h3>
+                    <span class="header-subtitle">Dividend History</span>
+                  </div>
+                </div>
               </div>
             </template>
-            <Dividends 
-              :dividend-history="data?.dividendHistory || []"
-              :dividend-summary="dividendSummary"
-            />
-          </el-collapse-item>
-
-          <!-- 送转股历史 -->
-          <el-collapse-item 
-            v-if="data?.bonusHistory && data.bonusHistory.length > 0"
-            name="bonus" 
-            class="bonus-collapse-item"
-          >
-            <template #title>
-              <div class="collapse-title">
-                <span class="title-text">送转股历史</span>
-                <el-tag type="success" size="small" class="data-count-tag">
-                  {{ data.bonusHistory.length }} 次送转股
-                </el-tag>
+            <template #default>
+              <div v-if="hasDividendData" class="content-wrapper">
+                <Dividends 
+                  :dividend-history="data?.dividendHistory || []"
+                  :dividend-summary="dividendSummary"
+                />
+              </div>
+              <div v-else class="empty-state">
+                <el-icon class="empty-state-icon"><Money /></el-icon>
+                <div class="empty-state-text">
+                  <p>暂无分红历史数据</p>
+                  <p>该股票可能尚未进行分红操作</p>
+                </div>
               </div>
             </template>
-            <BonusHistory :bonus-history="data.bonusHistory" />
-          </el-collapse-item>
-
-          <!-- 配股历史 -->
-          <el-collapse-item 
-            v-if="data?.rightsIssueHistory && data.rightsIssueHistory.length > 0"
-            name="rights" 
-            class="rights-collapse-item"
-          >
-            <template #title>
-              <div class="collapse-title">
-                <span class="title-text">配股历史</span>
-                <el-tag type="warning" size="small" class="data-count-tag">
-                  {{ data.rightsIssueHistory.length }} 次配股
-                </el-tag>
-              </div>
-            </template>
-            <RightsIssueHistory :rights-issue-history="data.rightsIssueHistory" />
           </el-collapse-item>
         </el-collapse>
       </div>
@@ -118,13 +113,11 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
-import { Loading } from '@element-plus/icons-vue'
+import { Loading, TrendCharts, Money } from '@element-plus/icons-vue'
 import { MarketApiService } from '@/modules/market/marketApiService'
 import { parseDividendsSplits, type DividendsSplitsData } from '@/modules/market/parsers/dividendsSplitsParser'
 import LatestDividendsSplits from './LatestDividendsSplits.vue'
 import Dividends from './Dividends.vue'
-import BonusHistory from './BonusHistory.vue'
-import RightsIssueHistory from './RightsIssueHistory.vue'
 
 // Props
 interface Props {
@@ -148,7 +141,7 @@ const rawContent = ref('')
 // 防抖定时器
 let debounceTimer: number | null = null
 
-// 折叠面板状态
+// 折叠面板状态管理
 const activeCollapseItems = ref<string[]>([])
 
 // 缓存管理
@@ -168,6 +161,20 @@ const hasDividendData = computed(() => {
   return data.value?.dividendHistory && data.value.dividendHistory.length > 0
 })
 
+// 是否有最新分红扩股数据
+const hasLatestData = computed(() => {
+  if (!data.value) return false
+  
+  // 检查是否有任何有效的统计数据
+  return (
+    data.value.dividendCount > 0 ||
+    data.value.bonusCount > 0 ||
+    data.value.additionalIssueCount > 0 ||
+    data.value.rightsIssueCount > 0 ||
+    (data.value.updateDate && data.value.updateDate.trim() !== '')
+  )
+})
+
 // 计算属性
 const hasData = computed(() => {
   if (!data.value) return false
@@ -175,11 +182,8 @@ const hasData = computed(() => {
   // 检查是否有任何有效数据
   return (
     (data.value.dividendHistory && data.value.dividendHistory.length > 0) ||
-    (data.value.bonusHistory && data.value.bonusHistory.length > 0) ||
-    (data.value.rightsIssueHistory && data.value.rightsIssueHistory.length > 0) ||
     data.value.dividendCount > 0 ||
     data.value.bonusCount > 0 ||
-    data.value.rightsIssueCount > 0 ||
     data.value.additionalIssueCount > 0
   )
 })
@@ -291,13 +295,11 @@ const parseDataOptimized = async (content: string) => {
         dividendTotalAmount: '',
         bonusCount: 0,
         capitalExpansionMultiple: '',
-        rightsIssueCount: 0,
-        rightsIssueTotalAmount: '',
         additionalIssueCount: 0,
         additionalIssueTotalAmount: '',
-        dividendHistory: [],
-        bonusHistory: [],
-        rightsIssueHistory: []
+        rightsIssueCount: 0,
+        rightsIssueTotalAmount: '',
+        dividendHistory: []
       }
       performanceMonitor.end('数据解析(空数据)')
       return data.value
@@ -322,13 +324,11 @@ const parseDataOptimized = async (content: string) => {
       dividendTotalAmount: '',
       bonusCount: 0,
       capitalExpansionMultiple: '',
-      rightsIssueCount: 0,
-      rightsIssueTotalAmount: '',
       additionalIssueCount: 0,
       additionalIssueTotalAmount: '',
-      dividendHistory: [],
-      bonusHistory: [],
-      rightsIssueHistory: []
+      rightsIssueCount: 0,
+      rightsIssueTotalAmount: '',
+      dividendHistory: []
     }
     performanceMonitor.end('数据解析(错误)')
     return data.value
@@ -408,9 +408,9 @@ const fetchData = async () => {
         error.value = '数据格式不符合预期'
         return
       }
-    } else if (response && response.content !== undefined) {
+    } else if (response && typeof response === 'object' && 'content' in response) {
       // 直接内容格式，content可能为空字符串
-      contentToParse = response.content || ''
+      contentToParse = (response as any).content || ''
     } else if (response && typeof response === 'string') {
       // 字符串格式
       contentToParse = response
@@ -436,13 +436,11 @@ const fetchData = async () => {
         dividendTotalAmount: '',
         bonusCount: 0,
         capitalExpansionMultiple: '',
-        rightsIssueCount: 0,
-        rightsIssueTotalAmount: '',
         additionalIssueCount: 0,
         additionalIssueTotalAmount: '',
-        dividendHistory: [],
-        bonusHistory: [],
-        rightsIssueHistory: []
+        rightsIssueCount: 0,
+        rightsIssueTotalAmount: '',
+        dividendHistory: []
       }
       
       // 缓存空数据
@@ -485,25 +483,25 @@ watch(data, (newData) => {
     // 根据数据情况决定哪些面板展开
     const activeItems: string[] = []
     
+    // 如果有最新分红扩股数据，展开最新面板
+    if (hasLatestData.value) {
+      activeItems.push('latest')
+    }
+    
     // 如果有分红数据，展开分红面板
     if (hasDividendData.value) {
       activeItems.push('dividends')
     }
     
-    // 如果有送转股数据，展开送转股面板
-    if (newData.bonusHistory && newData.bonusHistory.length > 0) {
-      activeItems.push('bonus')
-    }
-    
-    // 如果有配股数据，展开配股面板
-    if (newData.rightsIssueHistory && newData.rightsIssueHistory.length > 0) {
-      activeItems.push('rights')
+    // 如果两个面板都没有数据，默认展开第一个面板显示空状态
+    if (activeItems.length === 0) {
+      activeItems.push('latest')
     }
     
     activeCollapseItems.value = activeItems
   } else {
-    // 没有数据时，所有面板都折叠
-    activeCollapseItems.value = []
+    // 没有数据时，默认展开第一个面板
+    activeCollapseItems.value = ['latest']
   }
 }, { immediate: true })
 
@@ -604,57 +602,189 @@ onMounted(() => {
   }
 }
 
-.dividends-collapse-item,
-.bonus-collapse-item,
-.rights-collapse-item {
+/* 折叠面板样式 */
+.dividends-collapse {
+  border: none;
+  background: transparent;
+}
+
+.dividends-collapse-item {
   margin-bottom: 16px;
   border: 1px solid #e4e7ed;
   border-radius: 8px;
   overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
 }
 
-.dividends-collapse-item:last-child,
-.bonus-collapse-item:last-child,
-.rights-collapse-item:last-child {
+.dividends-collapse-item:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+
+.dividends-collapse-item:last-child {
   margin-bottom: 0;
+}
+
+/* 折叠面板展开状态的特殊样式 */
+.dividends-collapse-item.is-active {
+  border-color: #409eff;
+  box-shadow: 0 4px 20px rgba(64, 158, 255, 0.15);
+}
+
+.dividends-collapse-item.is-active:hover {
+  box-shadow: 0 6px 24px rgba(64, 158, 255, 0.2);
+}
+
+/* 覆盖Element Plus的默认折叠面板样式 */
+.dividends-collapse-item :deep(.el-collapse-item__header) {
+  background: #fafbfc;
+  border-bottom: 1px solid #f0f2f5;
+  padding: 0;
+  height: auto;
+  line-height: normal;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+.dividends-collapse-item :deep(.el-collapse-item__header):hover {
+  background: #f0f0f0;
+}
+
+.dividends-collapse-item :deep(.el-collapse-item__content) {
+  padding: 0;
+  background: #ffffff;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dividends-collapse-item :deep(.el-collapse-item__wrap) {
+  border: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 折叠箭头样式优化 */
+.dividends-collapse-item :deep(.el-collapse-item__arrow) {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #909399;
+  font-size: 16px;
+  margin-right: 16px;
+}
+
+.dividends-collapse-item.is-active :deep(.el-collapse-item__arrow) {
+  color: #409eff;
+  transform: rotate(90deg);
+}
+
+.dividends-collapse-item :deep(.el-collapse-item__arrow):hover {
+  color: #409eff;
 }
 
 .collapse-title {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   width: 100%;
-  padding-right: 16px;
+  padding: 16px 20px;
 }
 
-.title-text {
-  font-size: 16px;
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-icon {
+  font-size: 20px;
+  color: #409eff;
+  background: #dbeafe;
+  border-radius: 6px;
+  padding: 8px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.header-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.header-title {
+  font-size: 18px;
   font-weight: 600;
-  color: #303133;
+  color: #333;
+  margin: 0;
 }
 
-.data-count-tag {
-  font-weight: 500;
+.header-subtitle {
+  font-size: 12px;
+  color: #666;
+  font-weight: 400;
 }
 
-.empty-tag {
-  color: #909399;
-  background-color: #f5f7fa;
-  border-color: #e4e7ed;
-}
 
 /* 禁用状态的样式 */
-.dividends-collapse-item.is-disabled .collapse-title {
-  opacity: 0.6;
+.dividends-collapse-item.is-disabled :deep(.el-collapse-item__header) {
+  opacity: 0.7;
+  cursor: not-allowed;
+  background: #f8f9fa;
 }
 
-.dividends-collapse-item.is-disabled .title-text {
+.dividends-collapse-item.is-disabled :deep(.el-collapse-item__header):hover {
+  background: #f8f9fa;
+}
+
+.dividends-collapse-item.is-disabled .header-title {
   color: #c0c4cc;
 }
 
-.dividends-collapse-item.is-disabled .empty-tag {
-  background-color: #f5f7fa;
-  color: #c0c4cc;
-  border-color: #e4e7ed;
+.dividends-collapse-item.is-disabled .header-subtitle {
+  color: #d3d4d6;
+}
+
+.dividends-collapse-item.is-disabled .header-icon {
+  color: #d3d4d6;
+  background: #f0f0f0;
+}
+
+.dividends-collapse-item.is-disabled :deep(.el-collapse-item__arrow) {
+  color: #d3d4d6;
+}
+
+/* 内容包装器样式 */
+.content-wrapper {
+  padding: 0;
+}
+
+/* 空状态提示样式 */
+.empty-state {
+  padding: 40px 20px;
+  text-align: center;
+  color: #909399;
+}
+
+.empty-state-icon {
+  font-size: 48px;
+  color: #e4e7ed;
+  margin-bottom: 16px;
+}
+
+.empty-state-text {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.empty-state-text p {
+  margin: 8px 0;
+}
+
+.empty-state-text p:first-child {
+  font-weight: 500;
+  color: #606266;
 }
 </style>

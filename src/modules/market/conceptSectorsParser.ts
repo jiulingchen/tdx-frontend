@@ -16,6 +16,7 @@ export interface ConceptSectorsData {
     change: string
     details: string[]
   }>
+  rawContent?: string
 }
 
 /**
@@ -89,6 +90,7 @@ export function parseConceptSectors(content: string): ConceptSectorsData | null 
     
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i]
+      if (!line) continue
       // 查找包含常见表头关键词的行
       if (line.includes('概念名称') && line.includes('概念解析')) {
         // 提取表头
@@ -113,8 +115,8 @@ export function parseConceptSectors(content: string): ConceptSectorsData | null 
       
       // 从表头下一行开始查找数据行
       for (let i = tableStartIndex; i < lines.length; i++) {
-        const line = lines[i].trim()
-        if (line === '') continue
+        const line = lines[i]?.trim()
+        if (!line || line === '') continue
         
         // 跳过分隔行（只有空格或特殊字符的行）
         if (/^[─\-_\s]+$/.test(line)) continue
@@ -163,8 +165,8 @@ export function parseConceptSectors(content: string): ConceptSectorsData | null 
       
       // 遍历所有行，查找概念数据
       for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim()
-        if (line === '' || line.includes('概念名称') || line.includes('概念解析')) continue
+        const line = lines[i]?.trim()
+        if (!line || line === '' || line.includes('概念名称') || line.includes('概念解析')) continue
         
         // 匹配概念格式，如"跨境支付(CIPS)  CIPS是我国重要的..."
         const conceptPattern = /^([\u4e00-\u9fa5]+\([^)]+\)|[\u4e00-\u9fa5]+)\s{2,}(.+)$/
@@ -200,7 +202,7 @@ export function parseConceptSectors(content: string): ConceptSectorsData | null 
         const change = changeMatch ? changeMatch[0] : '无变化'
         
         return {
-          concept,
+          concept: concept as string,
           change,
           details: [line.trim()]
         }

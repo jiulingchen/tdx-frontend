@@ -17,23 +17,19 @@ export interface DividendsSplitsData {
   consecutiveNoDividendPeriods: number
   
   // 统计数据
-  rightsIssueCount: number
   additionalIssueCount: number
-  rightsIssueTotalAmount: string
   additionalIssueTotalAmount: string
   dividendCount: number
   dividendTotalAmount: string
   bonusCount: number
   capitalExpansionMultiple: string
+  rightsIssueCount: number
+  rightsIssueTotalAmount: string
   
   // 分红历史
   dividendHistory: DividendRecord[]
   
-  // 送转股历史
-  bonusHistory: BonusRecord[]
   
-  // 配股历史
-  rightsIssueHistory: RightsIssueRecord[]
 }
 
 // 分红记录
@@ -51,26 +47,7 @@ export interface DividendRecord {
   remarks?: string
 }
 
-// 送转股记录
-export interface BonusRecord {
-  year: string
-  bonusPlan: string
-  registrationDate?: string
-  announcementDate?: string
-  exDividendDate?: string
-  listingDate?: string
-  remarks?: string
-}
 
-// 配股记录
-export interface RightsIssueRecord {
-  year: string
-  rightsPlan: string
-  registrationDate?: string
-  announcementDate?: string
-  exDividendDate?: string
-  remarks?: string
-}
 
 /**
  * 解析分红扩股数据
@@ -92,13 +69,11 @@ export function parseDividendsSplits(content: string): DividendsSplitsData {
       dividendTotalAmount: '',
       bonusCount: 0,
       capitalExpansionMultiple: '',
-      rightsIssueCount: 0,
-      rightsIssueTotalAmount: '',
       additionalIssueCount: 0,
       additionalIssueTotalAmount: '',
-      dividendHistory: [],
-      bonusHistory: [],
-      rightsIssueHistory: []
+      rightsIssueCount: 0,
+      rightsIssueTotalAmount: '',
+      dividendHistory: []
     }
   }
 
@@ -120,23 +95,17 @@ export function parseDividendsSplits(content: string): DividendsSplitsData {
   const noDividendMatch = normalizedContent.match(/已连续几期未分红\s*[｜\s]*(\d+)/)
 
   // 提取统计数据 - 根据实际表格格式调整
-  const rightsIssueCountMatch = normalizedContent.match(/配股次数\s*[｜\s]*(\d+)/)
   const additionalIssueCountMatch = normalizedContent.match(/增发次数\s*[｜\s]*(\d+)/)
-  const rightsIssueAmountMatch = normalizedContent.match(/配股募资总额\(元\)\s*[｜\s]*([^｜\n]+)/)
   const additionalIssueAmountMatch = normalizedContent.match(/增发募资总额\(元\)\s*[｜\s]*([^｜\n]+)/)
   const dividendCountMatch = normalizedContent.match(/派现次数\s*[｜\s]*(\d+)/)
   const dividendAmountMatch = normalizedContent.match(/派现总额\(元\)\s*[｜\s]*([^｜\n]+)/)
   const bonusCountMatch = normalizedContent.match(/送转股次数\s*[｜\s]*(\d+)/)
   const capitalExpansionMatch = normalizedContent.match(/股本扩张倍数\s*[｜\s]*([^｜\n]+)/)
+  const rightsIssueCountMatch = normalizedContent.match(/配股次数\s*[｜\s]*(\d+)/)
+  const rightsIssueAmountMatch = normalizedContent.match(/配股募资总额\(元\)\s*[｜\s]*([^｜\n]+)/)
 
   // 解析分红历史
   const dividendHistory = parseDividendHistory(normalizedContent)
-  
-  // 解析送转股历史
-  const bonusHistory = parseBonusHistory(normalizedContent)
-  
-  // 解析配股历史
-  const rightsIssueHistory = parseRightsIssueHistory(normalizedContent)
 
   return {
     symbol,
@@ -146,17 +115,15 @@ export function parseDividendsSplits(content: string): DividendsSplitsData {
     potentialDividendAbility: potentialDividendMatch?.[1] === '是',
     potentialRightsIssueAbility: potentialRightsMatch?.[1] === '是',
     consecutiveNoDividendPeriods: parseInt(noDividendMatch?.[1] || '0'),
-    rightsIssueCount: parseInt(rightsIssueCountMatch?.[1] || '0'),
     additionalIssueCount: parseInt(additionalIssueCountMatch?.[1] || '0'),
-    rightsIssueTotalAmount: rightsIssueAmountMatch?.[1]?.trim() || '',
     additionalIssueTotalAmount: additionalIssueAmountMatch?.[1]?.trim() || '',
     dividendCount: parseInt(dividendCountMatch?.[1] || '0'),
     dividendTotalAmount: dividendAmountMatch?.[1]?.trim() || '',
     bonusCount: parseInt(bonusCountMatch?.[1] || '0'),
     capitalExpansionMultiple: capitalExpansionMatch?.[1]?.trim() || '',
-    dividendHistory,
-    bonusHistory,
-    rightsIssueHistory
+    rightsIssueCount: parseInt(rightsIssueCountMatch?.[1] || '0'),
+    rightsIssueTotalAmount: rightsIssueAmountMatch?.[1]?.trim() || '',
+    dividendHistory
   }
 }
 
@@ -173,14 +140,14 @@ function parseDividendHistory(content: string): DividendRecord[] {
   const tableContent = dividendTableMatch[1]
   
   // 解析表格行 - 修正分割模式，处理所有行
-  const rows = tableContent.split('├──────┼').filter(row => row.trim() && !row.includes('分红年度'))
+  const rows = tableContent?.split('├──────┼').filter(row => row.trim() && !row.includes('分红年度')) || []
   
   for (const row of rows) {
     // 提取年份
     const yearMatch = row.match(/｜\s*(\d{4}-\d{2}-\d{2})\s*｜/)
     if (!yearMatch) continue
     
-    const year = yearMatch[1]
+    const year = yearMatch[1] || ''
     
     // 提取分红方案 - 可能跨多行
     const planLines = row.split('\n').filter(line => line.trim())
@@ -232,7 +199,7 @@ function parseDividendHistory(content: string): DividendRecord[] {
     
     records.push({
       year,
-      dividendPlan: dividendPlan.trim(),
+      dividendPlan: dividendPlan.trim() || '',
       roe,
       eps,
       dividendPayoutRatio: payoutRatio,
@@ -243,96 +210,6 @@ function parseDividendHistory(content: string): DividendRecord[] {
       paymentDate: paymentMatch?.[1]?.trim(),
       remarks: dividendPlan.includes('备注:') ? dividendPlan.split('备注:')[1]?.trim() : undefined
     })
-  }
-  
-  return records
-}
-
-/**
- * 解析送转股历史
- */
-function parseBonusHistory(content: string): BonusRecord[] {
-  const records: BonusRecord[] = []
-  
-  // 查找送转股表格
-  const bonusTableMatch = content.match(/【送转股】[\s\S]*?┌──────┬([\s\S]*?)└──────┴/)
-  if (!bonusTableMatch) return records
-  
-  const tableContent = bonusTableMatch[1]
-  
-  // 解析表格行
-  const rows = tableContent.split('├──────┼').filter(row => row.trim())
-  
-  for (const row of rows) {
-    if (!row.includes('送转股年度')) {
-      const yearMatch = row.match(/｜\s*(\d{4}-\d{2}-\d{2})\s*｜/)
-      const planMatch = row.match(/｜\s*([^｜]+)\s*｜/)
-      
-      if (yearMatch && planMatch) {
-        const year = yearMatch[1]
-        const plan = planMatch[1].trim()
-        
-        // 提取日期信息
-        const registrationMatch = plan.match(/股权登记日:([^｜]+)/)
-        const announcementMatch = plan.match(/实施公告日:([^｜]+)/)
-        const exDividendMatch = plan.match(/除权除息日:([^｜]+)/)
-        const listingMatch = plan.match(/送转股上市日:([^｜]+)/)
-        
-        records.push({
-          year,
-          bonusPlan: plan,
-          registrationDate: registrationMatch?.[1]?.trim(),
-          announcementDate: announcementMatch?.[1]?.trim(),
-          exDividendDate: exDividendMatch?.[1]?.trim(),
-          listingDate: listingMatch?.[1]?.trim(),
-          remarks: plan.includes('备注:') ? plan.split('备注:')[1]?.trim() : undefined
-        })
-      }
-    }
-  }
-  
-  return records
-}
-
-/**
- * 解析配股历史
- */
-function parseRightsIssueHistory(content: string): RightsIssueRecord[] {
-  const records: RightsIssueRecord[] = []
-  
-  // 查找配股表格
-  const rightsTableMatch = content.match(/【配股】[\s\S]*?┌──────┬([\s\S]*?)└──────┴/)
-  if (!rightsTableMatch) return records
-  
-  const tableContent = rightsTableMatch[1]
-  
-  // 解析表格行
-  const rows = tableContent.split('├──────┼').filter(row => row.trim())
-  
-  for (const row of rows) {
-    if (!row.includes('配股年度')) {
-      const yearMatch = row.match(/｜\s*(\d{4}-\d{2}-\d{2})\s*｜/)
-      const planMatch = row.match(/｜\s*([^｜]+)\s*｜/)
-      
-      if (yearMatch && planMatch) {
-        const year = yearMatch[1]
-        const plan = planMatch[1].trim()
-        
-        // 提取日期信息
-        const registrationMatch = plan.match(/股权登记日:([^｜]+)/)
-        const announcementMatch = plan.match(/实施公告日:([^｜]+)/)
-        const exDividendMatch = plan.match(/除权除息日:([^｜]+)/)
-        
-        records.push({
-          year,
-          rightsPlan: plan,
-          registrationDate: registrationMatch?.[1]?.trim(),
-          announcementDate: announcementMatch?.[1]?.trim(),
-          exDividendDate: exDividendMatch?.[1]?.trim(),
-          remarks: plan.includes('备注:') ? plan.split('备注:')[1]?.trim() : undefined
-        })
-      }
-    }
   }
   
   return records

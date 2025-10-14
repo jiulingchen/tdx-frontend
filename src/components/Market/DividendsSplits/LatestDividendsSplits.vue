@@ -1,12 +1,5 @@
 <template>
-  <el-card class="latest-dividends-splits-card" shadow="hover">
-    <template #header>
-      <div class="card-header">
-        <span class="card-title">最新分红扩股</span>
-        <span class="update-time">更新日期: {{ data?.updateDate }}</span>
-      </div>
-    </template>
-    
+  <el-card class="latest-dividends-splits-card" shadow="never">
     <div class="content">
       <!-- 基本信息 -->
       <div class="info-section">
@@ -92,31 +85,16 @@ defineProps<Props>()
 
 <style scoped>
 .latest-dividends-splits-card {
-  background: #ffffff;
-  border-radius: 8px;
-  border: 1px solid #e0e0e0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  margin: 0;
 }
 
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333;
-}
-
-.update-time {
-  font-size: 12px;
-  color: #666;
-}
+/* Header样式已移动到父组件的折叠面板中 */
 
 .content {
-  padding: 16px 0;
+  padding: 20px;
 }
 
 .section-title {

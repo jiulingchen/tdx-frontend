@@ -7,7 +7,7 @@ import {parseLatestReminder} from './latestReminderParser'
 import {parseLatestReminderText} from './latestReminderTextParser'
 import {parseInstitutionalHoldings as parseInstitutionalHoldingsData} from './institutionalHoldingsParser'
 import type {InstitutionalHoldingsData} from './institutionalHoldingsParser'
-import type {ConceptSectorsData} from './conceptSectorsTableParser'
+import type {ConceptSectorsData} from './conceptSectorsParser'
 import type {RiskWarningData} from './riskWarningParser'
 
 // 定义LatestReminderData类型
@@ -225,10 +225,10 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
     let contentData = apiResponse;
 
     // 如果有content字段且是字符串，尝试解析
-    if (typeof apiResponse === 'object' && apiResponse.content) {
-      if (typeof apiResponse.content === 'string') {
+    if (typeof apiResponse === 'object' && 'content' in apiResponse) {
+      if (typeof (apiResponse as any).content === 'string') {
         try {
-          contentData = JSON.parse(apiResponse.content);
+          contentData = JSON.parse((apiResponse as any).content);
         } catch (e) {
           // 如果解析失败，保留原始字符串作为最新提醒的原始内容
           result.latestReminder = {
@@ -252,10 +252,20 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
             if (parsedTextData.earningsTable || parsedTextData.ratingsTable) {
               convertedData.additionalTables = [];
               if (parsedTextData.earningsTable) {
-                convertedData.additionalTables.push(parsedTextData.earningsTable);
+                convertedData.additionalTables.push({
+                  title: parsedTextData.earningsTable.title || 'Earnings Table',
+                  type: 'earnings',
+                  headers: parsedTextData.earningsTable.headers,
+                  rows: parsedTextData.earningsTable.rows
+                });
               }
               if (parsedTextData.ratingsTable) {
-                convertedData.additionalTables.push(parsedTextData.ratingsTable);
+                convertedData.additionalTables.push({
+                  title: parsedTextData.ratingsTable.title || 'Ratings Table',
+                  type: 'ratings',
+                  headers: parsedTextData.ratingsTable.headers,
+                  rows: parsedTextData.ratingsTable.rows
+                });
               }
             }
 
@@ -385,11 +395,11 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
     if (!result.conceptSectors && contentData && typeof contentData === 'string') {
 
       // 提取概念板块部分
-      const conceptSectorsMatch = contentData.match(/【3.概念板块】([\s\S]*?)(?=【4.风险提示】|$)/);
+      const conceptSectorsMatch = contentData?.match(/【3.概念板块】([\s\S]*?)(?=【4.风险提示】|$)/);
       if (conceptSectorsMatch) {
-        const conceptSectorsContent = conceptSectorsMatch[1].trim();
+        const conceptSectorsContent = conceptSectorsMatch[1]?.trim();
 
-        if (conceptSectorsContent.includes('概念名称') && conceptSectorsContent.includes('概念解析')) {
+        if (conceptSectorsContent && conceptSectorsContent.includes('概念名称') && conceptSectorsContent.includes('概念解析')) {
           result.conceptSectors = {
             data: null,
             importance: 'high',
@@ -399,10 +409,10 @@ export function parseLatestTips(apiResponse: any): LatestTipsData | null {
           };
         }
       }
-    } else if (!result.conceptSectors && apiResponse && apiResponse.content && typeof apiResponse.content === 'string') {
+    } else if (!result.conceptSectors && apiResponse && typeof apiResponse === 'object' && 'content' in apiResponse && typeof (apiResponse as any).content === 'string') {
 
       // 提取概念板块部分
-      const conceptSectorsMatch = apiResponse.content.match(/【3.概念板块】([\s\S]*?)(?=【4.风险提示】|$)/);
+      const conceptSectorsMatch = (apiResponse as any).content.match(/【3.概念板块】([\s\S]*?)(?=【4.风险提示】|$)/);
       if (conceptSectorsMatch) {
         const conceptSectorsContent = conceptSectorsMatch[1].trim();
 
