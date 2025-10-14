@@ -256,10 +256,18 @@ const formatDate = (dateStr?: string) => {
   return `${date.getMonth() + 1}/${date.getDate()}`
 }
 
-const getBarHeight = (value?: string) => {
-  if (!value || !displayChanges.value.length) return 0
+const getBarHeight = (value?: string, allValues?: any[]) => {
+  if (!value) return 0
   
-  const values = displayChanges.value.map(c => parseFloat(c.shareholderCount.replace(/,/g, '')))
+  let values: number[]
+  if (allValues && allValues.length > 0) {
+    values = allValues.map(v => parseFloat(v.shareholderCount.replace(/,/g, '')))
+  } else if (displayChanges.value.length > 0) {
+    values = displayChanges.value.map(c => parseFloat(c.shareholderCount.replace(/,/g, '')))
+  } else {
+    return 0
+  }
+  
   const max = Math.max(...values)
   const min = Math.min(...values)
   const current = parseFloat(value.replace(/,/g, ''))
@@ -293,9 +301,10 @@ const getLatestAvgShares = () => {
 // 使用 watchEffect 优化响应式更新
 watchEffect(() => {
   // 当 data 变化时，清除缓存
-  if (props.data !== cachedData.value) {
+  const currentDataHash = JSON.stringify(props.data)
+  if (currentDataHash !== lastDataHash.value) {
     cachedData.value = null
-    lastDataHash.value = ''
+    lastDataHash.value = currentDataHash
   }
 })
 </script>
