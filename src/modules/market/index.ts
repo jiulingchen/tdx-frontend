@@ -148,6 +148,10 @@ export * from './relatedCompanyParser'
 // API服务
 export * from './marketApiService'
 
+// 分红扩股组件和解析器
+export { default as DividendsSplits } from '../../components/Market/DividendsSplits/index.vue'
+export * from './parsers/dividendsSplitsParser'
+
 // Composables
 export * from './composables/marketComposable'
 

@@ -258,10 +258,11 @@
 
       <!-- 13. 分红扩股 Tab -->
       <el-tab-pane label="分红扩股" name="dividendsSplits">
-        <div class="dividends-splits-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="分红扩股数据待实现" />
-        </div>
+        <DividendsSplits 
+          :symbol="symbol" 
+          :market="market" 
+          :limit="1"
+        />
       </el-tab-pane>
 
       <!-- 14. 高层治理 Tab -->
@@ -322,6 +323,13 @@ import CompanyEventsSection from './CompanyEvents/index.vue'
 import ResearchReportsSection from './ResearchReports/index.vue'
 import BusinessAnalysis from './BusinessAnalysis/index.vue'
 import MainFundsTracking from './MainFundsTracking/index.vue'
+import DividendsSplits from './DividendsSplits/index.vue'
+
+// 懒加载其他组件，减少初始加载时间
+// 注意：只对不常用的组件进行懒加载，避免影响核心功能
+// const CapitalStructureLazy = defineAsyncComponent(() => import('./CapitalStructure/index.vue'))
+// const ShareholdersSectionLazy = defineAsyncComponent(() => import('./ShareholdersSection/index.vue'))
+// const CapitalOperationsLazy = defineAsyncComponent(() => import('./CapitalOperations/index.vue'))
 
 const props = defineProps<{
   symbol?: string

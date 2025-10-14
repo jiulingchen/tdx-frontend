@@ -71,10 +71,7 @@ npm run lint
 
 ## 组件文档
 
-- [研究报告组件](./src/components/Market/ResearchReports/README.md)
-- [公司大事组件](./src/components/Market/CompanyEvents/README.md)
-- [行业地位组件](./src/components/Market/IndustryPosition/README.md)
-- [样式文件组织](./src/assets/styles/README.md)
+组件文档正在完善中，敬请期待。
 
 ## 性能优化
 

@@ -163,6 +163,30 @@ export class InstitutionalHoldingsApiService {
 }
 
 /**
+ * 分红扩股API服务
+ */
+export class DividendsSplitsApiService {
+  /**
+   * 获取分红扩股数据
+   */
+  static async getDividendsSplits(params: MarketQueryParams): Promise<ApiResponse> {
+    if (!params.symbol || !params.market) {
+      throw new Error('symbol and market are required')
+    }
+    
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/dividends-splits', {
+      params: {
+        symbol: params.symbol,
+        market: params.market,
+        limit: params.limit || 1
+      }
+    })
+    
+    return response.data
+  }
+}
+
+/**
  * 市场数据API服务统一入口
  */
 export class MarketApiService {
@@ -172,6 +196,7 @@ export class MarketApiService {
   static readonly businessAnalysis = BusinessAnalysisApiService
   static readonly mainFundsTracking = MainFundsTrackingApiService
   static readonly institutionalHoldings = InstitutionalHoldingsApiService
+  static readonly dividendsSplits = DividendsSplitsApiService
 
   /**
    * 批量获取市场数据
