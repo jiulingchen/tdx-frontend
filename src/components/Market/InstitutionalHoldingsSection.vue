@@ -215,16 +215,16 @@ const refresh = async () => {
         const parsedData = parseInstitutionalHoldingsData(firstItem)
         data.value = parsedData
       } else {
-        console.warn('items[0]格式不符合预期:', firstItem)
+('items[0]格式不符合预期:', firstItem)
         error.value = '数据格式不符合预期'
       }
     } else {
       // 如果API返回的数据格式不符合预期
-      console.warn('API返回数据格式不符合预期')
+('API返回数据格式不符合预期')
       error.value = 'API返回数据格式不符合预期'
     }
   } catch (err) {
-    console.error('获取机构持股数据失败:', err)
+('获取机构持股数据失败:', err)
     error.value = err instanceof Error ? err.message : '获取数据失败'
   } finally {
     loading.value = false

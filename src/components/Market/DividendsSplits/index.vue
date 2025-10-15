@@ -114,7 +114,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import { Loading, TrendCharts, Money } from '@element-plus/icons-vue'
-import { MarketApiService } from '@/modules/market/marketApiService'
+import MarketApiService from '@/modules/market/marketApiService'
 import { parseDividendsSplits, type DividendsSplitsData } from '@/modules/market/parsers/dividendsSplitsParser'
 import LatestDividendsSplits from './LatestDividendsSplits.vue'
 import Dividends from './Dividends.vue'
@@ -248,7 +248,7 @@ const performanceMonitor = {
     
     // 如果耗时超过1秒，发出警告
     if (duration > 1000) {
-      console.warn(`[性能警告] ${label} 耗时过长: ${duration.toFixed(2)}ms`)
+(`[性能警告] ${label} 耗时过长: ${duration.toFixed(2)}ms`)
     }
   }
 }
@@ -310,7 +310,7 @@ const parseDataOptimized = async (content: string) => {
     performanceMonitor.end('数据解析')
     return parsed
   } catch (error) {
-    console.error('解析分红扩股数据失败:', error)
+('解析分红扩股数据失败:', error)
     // 解析失败时也返回空数据结构，而不是null
     data.value = {
       symbol: props.symbol || '',
@@ -404,7 +404,7 @@ const fetchData = async () => {
       } else if (firstItem && typeof firstItem === 'string') {
         contentToParse = firstItem
       } else {
-        console.error('第一个item格式不符合预期:', firstItem)
+('第一个item格式不符合预期:', firstItem)
         error.value = '数据格式不符合预期'
         return
       }
@@ -415,7 +415,7 @@ const fetchData = async () => {
       // 字符串格式
       contentToParse = response
     } else {
-      console.error('响应格式不符合预期:', response)
+('响应格式不符合预期:', response)
       error.value = 'API返回数据格式不符合预期'
       return
     }
@@ -457,7 +457,7 @@ const fetchData = async () => {
     performanceMonitor.end('数据获取(API)')
     
   } catch (err: any) {
-    console.error('获取分红扩股数据失败:', err)
+('获取分红扩股数据失败:', err)
     error.value = err.message || '网络请求失败'
     performanceMonitor.end('数据获取(错误)')
   } finally {

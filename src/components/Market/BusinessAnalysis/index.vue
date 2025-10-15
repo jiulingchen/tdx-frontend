@@ -214,7 +214,7 @@ onMounted(() => {
           ])
         } catch (error) {
           // 预加载失败不影响主功能
-          console.warn('预加载失败:', error)
+('预加载失败:', error)
         }
       } else {
         // 继续检查

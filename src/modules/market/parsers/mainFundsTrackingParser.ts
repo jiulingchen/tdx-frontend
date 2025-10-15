@@ -96,7 +96,7 @@ function parseMainFundsFlow(content: string): MainFundsFlowData | null {
       }
     }
   } catch (error) {
-    console.error('解析主力资金流向数据失败:', error)
+('解析主力资金流向数据失败:', error)
     return null
   }
 }
@@ -182,7 +182,7 @@ function parseInstitutionalHoldings(content: string): InstitutionalHoldingsData 
             return result
           }
         } catch (error) {
-          console.error('解析机构持股明细表格失败:', error)
+('解析机构持股明细表格失败:', error)
         }
       } else {
       }
@@ -236,7 +236,7 @@ function parseInstitutionalHoldings(content: string): InstitutionalHoldingsData 
       institutionalTrend: '未知'
     }
   } catch (error) {
-    console.error('解析机构持股数据失败:', error)
+('解析机构持股数据失败:', error)
     return null
   }
 }
@@ -317,7 +317,7 @@ function parseInstitutionalSummaryTable(tableContent: string): InstitutionalHold
       summaryData: summaryData
     } as any
   } catch (error) {
-    console.error('解析机构持股汇总表格失败:', error)
+('解析机构持股汇总表格失败:', error)
     return null
   }
 }
@@ -432,7 +432,7 @@ export function parseShareholderChanges(content: string): any | null {
 
     return null
   } catch (error) {
-    console.error('解析股东户数变化数据失败:', error)
+('解析股东户数变化数据失败:', error)
     return null
   }
 }
@@ -498,7 +498,7 @@ function parseShareholderChangesText(content: string): any | null {
     
     return null
   } catch (error) {
-    console.error('解析股东户数变化文本数据失败:', error)
+('解析股东户数变化文本数据失败:', error)
     return null
   }
 }
@@ -558,7 +558,7 @@ function parseShareholderChangesTable(tableContent: string): any | null {
     
     return result
   } catch (error) {
-    console.error('解析股东户数变化表格失败:', error)
+('解析股东户数变化表格失败:', error)
     return null
   }
 }
@@ -625,7 +625,7 @@ function parseNorthboundFundsText(content: string): any | null {
     
     return null
   } catch (error) {
-    console.error('解析北向资金持股明细文本数据失败:', error)
+('解析北向资金持股明细文本数据失败:', error)
     return null
   }
 }
@@ -700,7 +700,7 @@ function parseNorthboundFundsTable(tableContent: string): any | null {
     
     return result
   } catch (error) {
-    console.error('解析北向资金持股明细表格失败:', error)
+('解析北向资金持股明细表格失败:', error)
     return null
   }
 }
@@ -848,7 +848,7 @@ function parseNorthboundFunds(content: string): any | null {
 
     return null
   } catch (error) {
-    console.error('解析北向资金持股明细失败:', error)
+('解析北向资金持股明细失败:', error)
     return null
   }
 }
@@ -917,7 +917,7 @@ function parseMainFundsDistribution(content: string): MainFundsDistributionData 
       priceDistribution
     }
   } catch (error) {
-    console.error('解析主力资金分布数据失败:', error)
+('解析主力资金分布数据失败:', error)
     return null
   }
 }
@@ -1000,7 +1000,7 @@ export function parseMainFundsTracking(content: string): MainFundsTrackingData {
 
     return result
   } catch (error) {
-    console.error('解析主力追踪数据失败:', error)
+('解析主力追踪数据失败:', error)
     return {
       fundsFlow: null,
       institutionalHoldings: null,

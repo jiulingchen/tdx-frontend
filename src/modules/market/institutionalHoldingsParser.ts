@@ -115,7 +115,7 @@ function parseInstitutionalHoldingsTable(content: string): InstitutionalHoldings
       rawContent: content
     }
   } catch (error) {
-    console.error('解析机构持股明细表格失败:', error)
+('解析机构持股明细表格失败:', error)
     return { headers: [], rows: [], summary: [] }
   }
 }

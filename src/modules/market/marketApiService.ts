@@ -187,6 +187,30 @@ export class DividendsSplitsApiService {
 }
 
 /**
+ * 高层治理API服务
+ */
+export class ExecutiveGovernanceApiService {
+  /**
+   * 获取高层治理数据
+   */
+  static async getExecutiveGovernance(params: MarketQueryParams): Promise<ApiResponse> {
+    if (!params.symbol || !params.market) {
+      throw new Error('symbol and market are required')
+    }
+    
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/executive-governance', {
+      params: {
+        symbol: params.symbol,
+        market: params.market,
+        limit: params.limit || 1
+      }
+    })
+    
+    return response.data
+  }
+}
+
+/**
  * 市场数据API服务统一入口
  */
 export class MarketApiService {
@@ -197,6 +221,7 @@ export class MarketApiService {
   static readonly mainFundsTracking = MainFundsTrackingApiService
   static readonly institutionalHoldings = InstitutionalHoldingsApiService
   static readonly dividendsSplits = DividendsSplitsApiService
+  static readonly executiveGovernance = ExecutiveGovernanceApiService
 
   /**
    * 批量获取市场数据

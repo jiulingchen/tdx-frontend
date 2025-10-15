@@ -33,7 +33,7 @@ class PerformanceMonitor {
     
     const entry = this.entries.get(name)
     if (!entry) {
-      console.warn(`Performance entry "${name}" not found`)
+(`Performance entry "${name}" not found`)
       return undefined
     }
 

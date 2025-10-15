@@ -98,7 +98,7 @@ export function parseInstitutionalHoldingsSummary(content: string): Institutiona
     };
 
   } catch (error) {
-    console.error('解析机构持股汇总数据失败:', error);
+('解析机构持股汇总数据失败:', error);
     return null;
   }
 }

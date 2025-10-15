@@ -190,3 +190,13 @@ export * from './types/mainFundsTrackingTypes'
 // 机构持股明细
 export * from './types/institutionalHoldingsTypes'
 export * from './parsers/institutionalHoldingsParser'
+
+// 高层治理
+export * from './types/executiveGovernanceTypes'
+export * from './parsers/executiveGovernanceParser'
+export * from './ExecutiveGovernanceSection'
+export * from './composables/useExecutiveGovernance'
+
+// 高层治理组件
+export { default as ExecutiveGovernance } from '../../components/Market/ExecutiveGovernance/index.vue'
+export * from '../../components/Market/ExecutiveGovernance'

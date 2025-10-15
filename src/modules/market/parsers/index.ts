@@ -42,6 +42,7 @@ export { parseShareholderPlansData } from './shareholderPlansParser'
 export { parseIndustryPosition } from './industryPositionParser'
 export { parseMainFundsTracking, parseMainFundsTrackingAsync, parseShareholderChanges } from './mainFundsTrackingParser'
 export { parseInstitutionalHoldingsData, formatShares, formatRatio, formatChange } from './institutionalHoldingsParser'
+export { parseExecutiveGovernance, formatDate, formatAmount } from './executiveGovernanceParser'
 
 // 导出类型
 export type * from '../types/capitalStructureTypes'
@@ -52,3 +53,4 @@ export type * from '../types/shareholderChangesTypes'
 export type * from '../types/shareholderVariationsTypes'
 export type * from '../types/industryPositionTypes'
 export type * from '../types/institutionalHoldingsTypes'
+export type * from '../types/executiveGovernanceTypes'

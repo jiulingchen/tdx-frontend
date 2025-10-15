@@ -267,10 +267,11 @@
 
       <!-- 14. 高层治理 Tab -->
       <el-tab-pane label="高层治理" name="executiveGovernance">
-        <div class="executive-governance-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="高层治理数据待实现" />
-        </div>
+        <ExecutiveGovernance 
+          :symbol="symbol" 
+          :market="market" 
+          :limit="1"
+        />
       </el-tab-pane>
 
       <!-- 15. 龙虎榜单 Tab -->
@@ -324,6 +325,11 @@ import ResearchReportsSection from './ResearchReports/index.vue'
 import BusinessAnalysis from './BusinessAnalysis/index.vue'
 import MainFundsTracking from './MainFundsTracking/index.vue'
 import DividendsSplits from './DividendsSplits/index.vue'
+
+// 懒加载高层治理组件
+const ExecutiveGovernance = defineAsyncComponent(() => 
+  import('./ExecutiveGovernance/index.vue')
+)
 
 // 懒加载其他组件，减少初始加载时间
 // 注意：只对不常用的组件进行懒加载，避免影响核心功能
@@ -454,7 +460,7 @@ const fetchIndustryAnalysisAndPositionData = async (symbol: string, market: 'SH'
       })
     }
   } catch (error) {
-    console.error('获取行业分析数据失败:', error)
+('获取行业分析数据失败:', error)
     const emptyData = { content: '' }
     industryAnalysisData.value = emptyData
     industryPositionData.value = null

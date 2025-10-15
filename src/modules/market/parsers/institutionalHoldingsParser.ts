@@ -78,7 +78,7 @@ const parsePeriodData = (endDate: string, content: string): InstitutionalHolding
     // 查找表格数据部分
     const tableMatch = content.match(/┌.*?┐([\s\S]*?)└.*?┘/)
     if (!tableMatch) {
-      console.warn('未找到表格数据:', endDate)
+('未找到表格数据:', endDate)
       return null
     }
 
@@ -143,7 +143,7 @@ const parsePeriodData = (endDate: string, content: string): InstitutionalHolding
       totalCirculatingRatio: calculateTotalCirculatingRatio(holdings)
     }
   } catch (error) {
-    console.error('解析机构持股明细数据失败:', error)
+('解析机构持股明细数据失败:', error)
     return null
   }
 }
@@ -175,7 +175,7 @@ const parseHoldingLine = (line: string): InstitutionalHolding | null => {
 
     return holding
   } catch (error) {
-    console.error('解析持股行数据失败:', error, line)
+('解析持股行数据失败:', error, line)
     return null
   }
 }
