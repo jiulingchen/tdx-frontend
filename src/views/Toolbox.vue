@@ -11,10 +11,11 @@ const {
   dataQuality,
   errorTrend,
   refreshing,
+  loading,
+  error,
   qualityChart,
   trendChart,
   sourceChart,
-  genMock,
   renderCharts,
   refresh,
   resize

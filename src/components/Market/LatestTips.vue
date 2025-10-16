@@ -285,10 +285,11 @@
 
       <!-- 16. 关联个股 Tab -->
       <el-tab-pane label="关联个股" name="relatedStocks">
-        <div class="related-stocks-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="关联个股数据待实现" />
-        </div>
+        <RelatedStocks 
+          :symbol="symbol" 
+          :market="market" 
+          :limit="1"
+        />
       </el-tab-pane>
     </el-tabs>
   </el-card>
@@ -303,6 +304,7 @@ import { marketApi } from '@/modules/market/marketApi'
 import { industryAnalysisCache, CACHE_KEYS } from '@/utils/industryAnalysisCache'
 import { debounce } from '@/utils/asyncParser'
 import { performanceMonitor } from '@/utils/performanceMonitor'
+import RelatedStocks from './RelatedStocks/index.vue'
 
 // 懒加载行业分析组件
 const IndustryAnalysisComponents = defineAsyncComponent(() => 

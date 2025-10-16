@@ -1,7 +1,7 @@
 <template>
   <el-card class="ipo-info-card" shadow="never">
     <template #header>
-      <div class="card-header">
+      <div class="card-header" @click="toggleCollapse">
         <div class="header-left">
           <el-icon class="header-icon"><TrendCharts /></el-icon>
           <div class="header-content">
@@ -11,10 +11,15 @@
             </span>
           </div>
         </div>
+        <div class="header-right">
+          <el-icon class="collapse-icon" :class="{ 'collapsed': isCollapsed }">
+            <ArrowDown />
+          </el-icon>
+        </div>
       </div>
     </template>
 
-    <div class="card-content">
+    <div v-show="!isCollapsed" class="card-content">
       <div class="ipo-sections">
         <!-- 基本信息 -->
         <div class="ipo-section">
@@ -184,7 +189,8 @@
 </template>
 
 <script setup lang="ts">
-import {Calendar, Money, OfficeBuilding, TrendCharts, User, Wallet} from '@element-plus/icons-vue'
+import { ref, watch } from 'vue'
+import { Calendar, Money, OfficeBuilding, TrendCharts, User, Wallet, ArrowDown } from '@element-plus/icons-vue'
 import type {IpoInfo} from '@/modules/market/companyProfile'
 import { useIpoInfo } from '@/modules/market/companyProfileSection/ipoInfo'
 
@@ -200,6 +206,36 @@ const {
   formatVolume,
   formatMoney
 } = useIpoInfo(props)
+
+// 折叠状态管理
+const isCollapsed = ref(true)
+
+// 切换折叠状态
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+}
+
+// 监听发行上市数据变化，动态调整折叠状态
+watch(() => props.ipoInfo, (newIpoInfo) => {
+  const hasIpoData = newIpoInfo && (
+    newIpoInfo.listDate || 
+    newIpoInfo.issuePrice || 
+    newIpoInfo.method || 
+    newIpoInfo.underwriter ||
+    newIpoInfo.firstOpen ||
+    newIpoInfo.firstClose ||
+    newIpoInfo.issueVolume ||
+    newIpoInfo.totalMv
+  )
+  
+  if (hasIpoData) {
+    // 有发行上市数据时，展开组件
+    isCollapsed.value = false
+  } else {
+    // 无发行上市数据时，折叠组件
+    isCollapsed.value = true
+  }
+}, { immediate: true })
 </script>
 
 <style scoped>
@@ -223,6 +259,12 @@ const {
   padding: 16px 20px;
   border-bottom: 1px solid #f0f2f5;
   background: #fafbfc;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.card-header:hover {
+  background: #f0f2f5;
 }
 
 .header-left {
@@ -256,6 +298,21 @@ const {
   font-size: 12px;
   color: #909399;
   font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.collapse-icon {
+  font-size: 16px;
+  color: #666;
+  transition: transform 0.3s ease;
+}
+
+.collapse-icon.collapsed {
+  transform: rotate(-90deg);
 }
 
 .card-content {

@@ -1,5 +1,6 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import echarts from '@/utils/echarts'
+import { MarketApiService } from '../../market/marketApiService'
 
 // 类型定义
 export interface IntegrityMetric { 
@@ -32,6 +33,8 @@ export function useToolbox() {
   const dataQuality = ref<DataQuality[]>([])
   const errorTrend = ref<Array<{ date: string; count: number; level: string }>>([])
   const refreshing = ref(false)
+  const loading = ref(false)
+  const error = ref<string | null>(null)
 
   // 图表引用
   const qualityChart = ref<HTMLDivElement | null>(null)
@@ -43,50 +46,32 @@ export function useToolbox() {
   let trendChartInstance: echarts.ECharts | null = null
   let sourceChartInstance: echarts.ECharts | null = null
 
-  // 生成模拟数据
-  function genMock() {
-    integrity.value = [
-      { key: '记录总数', value: 100000 },
-      { key: '缺失字段条数', value: 1234 },
-      { key: '异常值条数', value: 356 },
-      { key: '重复记录条数', value: 210 },
-      { key: '格式错误条数', value: 89 },
-      { key: '时间范围异常', value: 156 },
-    ]
-    missingRate.value = 1.234
-    duplicateRate.value = 0.21
+  // 获取数据质量数据
+  const fetchDataQuality = async () => {
+    loading.value = true
+    error.value = null
 
-    const info = Math.floor(200 + Math.random() * 50)
-    const warn = Math.floor(40 + Math.random() * 20)
-    const error = Math.floor(10 + Math.random() * 10)
-    logStats.value = { INFO: info, WARN: warn, ERROR: error }
-
-    logs.value = Array.from({ length: 30 }).map((_, i) => ({
-      time: new Date(Date.now() - i * 60000).toISOString(),
-      level: (['INFO', 'WARN', 'ERROR'] as const)[Math.floor(Math.random() * 3)],
-      message: `示例日志 ${i + 1}: 处理任务 ${Math.floor(Math.random() * 1000)}`,
-      source: ['factor_engine', 'data_provider', 'strategy_runner', 'backtest_engine'][Math.floor(Math.random() * 4)]
-    }))
-
-    // Generate 30 days of data quality metrics
-    dataQuality.value = Array.from({ length: 30 }, (_, i) => {
-      const date = new Date(Date.now() - (29 - i) * 86400000).toISOString().slice(0, 10)
-      const total = 100000 + Math.floor(Math.random() * 50000)
-      const missing = Math.floor(Math.random() * 2000)
-      const duplicate = Math.floor(Math.random() * 500)
-      const invalid = Math.floor(Math.random() * 800)
-      return { date, missing, duplicate, invalid, total }
-    })
-
-    // Generate error trend data
-    errorTrend.value = Array.from({ length: 24 }, (_, i) => {
-      const date = `${Math.floor(i / 2)}:${(i % 2) * 30}`
-      const count = Math.floor(Math.random() * 20)
-      const level = ['ERROR', 'WARN'][Math.floor(Math.random() * 2)]
-      return { date, count, level }
-    })
-
-    renderCharts()
+    try {
+      const response = await MarketApiService.toolbox.getDataQuality()
+      
+      if (response.success && response.data) {
+        integrity.value = response.data.integrity || []
+        missingRate.value = response.data.missingRate || 0
+        duplicateRate.value = response.data.duplicateRate || 0
+        logStats.value = response.data.logStats || { INFO: 0, WARN: 0, ERROR: 0 }
+        logs.value = response.data.logs || []
+        dataQuality.value = response.data.dataQuality || []
+        errorTrend.value = response.data.errorTrend || []
+        
+        renderCharts()
+      } else {
+        error.value = response.message || '获取数据质量信息失败'
+      }
+    } catch (err: any) {
+      error.value = err.message || '获取数据质量信息失败'
+    } finally {
+      loading.value = false
+    }
   }
 
   // 渲染图表
@@ -154,8 +139,7 @@ export function useToolbox() {
   // 刷新数据
   async function refresh() {
     refreshing.value = true
-    await new Promise(r => setTimeout(r, 300))
-    genMock()
+    await fetchDataQuality()
     refreshing.value = false
   }
 
@@ -168,7 +152,7 @@ export function useToolbox() {
 
   // 生命周期钩子
   onMounted(() => {
-    genMock()
+    fetchDataQuality()
     window.addEventListener('resize', resize)
   })
 
@@ -189,6 +173,8 @@ export function useToolbox() {
     dataQuality,
     errorTrend,
     refreshing,
+    loading,
+    error,
     
     // 图表引用
     qualityChart,
@@ -196,7 +182,7 @@ export function useToolbox() {
     sourceChart,
     
     // 方法
-    genMock,
+    fetchDataQuality,
     renderCharts,
     refresh,
     resize

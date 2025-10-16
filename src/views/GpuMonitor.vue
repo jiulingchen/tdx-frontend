@@ -6,10 +6,11 @@ const {
   nodes,
   tasks,
   refreshing,
+  loading,
+  error,
   overviewChart,
   gpuTrendChart,
   queueChart,
-  genMock,
   renderCharts,
   refresh,
   resize

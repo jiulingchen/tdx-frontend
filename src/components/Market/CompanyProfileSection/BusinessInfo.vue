@@ -1,7 +1,7 @@
 <template>
   <el-card class="business-info-card" shadow="never">
     <template #header>
-      <div class="card-header">
+      <div class="card-header" @click="toggleCollapse">
         <div class="header-left">
           <el-icon class="header-icon"><OfficeBuilding /></el-icon>
           <div class="header-content">
@@ -9,10 +9,15 @@
             <span class="header-subtitle">企业运营信息</span>
           </div>
         </div>
+        <div class="header-right">
+          <el-icon class="collapse-icon" :class="{ 'collapsed': isCollapsed }">
+            <ArrowDown />
+          </el-icon>
+        </div>
       </div>
     </template>
 
-    <div class="card-content">
+    <div v-show="!isCollapsed" class="card-content">
       <div class="business-sections">
         <!-- 经营范围 -->
         <div class="business-section" v-if="businessInfo.scope">
@@ -72,8 +77,8 @@
 </template>
 
 <script setup lang="ts">
-import {computed} from 'vue'
-import {Briefcase, Clock, Document, OfficeBuilding, TrendCharts} from '@element-plus/icons-vue'
+import { ref, watch } from 'vue'
+import { Briefcase, Clock, Document, OfficeBuilding, TrendCharts, ArrowDown } from '@element-plus/icons-vue'
 import BusinessScope from './BusinessScope.vue'
 import MainBusiness from './MainBusiness.vue'
 import CompanyIntro from './CompanyIntro.vue'
@@ -90,6 +95,32 @@ const props = defineProps<{
 }>()
 
 const { hasAnyData } = useBusinessInfo(props)
+
+// 折叠状态管理
+const isCollapsed = ref(true)
+
+// 切换折叠状态
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+}
+
+// 监听经营信息数据变化，动态调整折叠状态
+watch(() => props.businessInfo, (newBusinessInfo) => {
+  const hasBusinessData = newBusinessInfo && (
+    newBusinessInfo.scope || 
+    newBusinessInfo.main || 
+    newBusinessInfo.intro || 
+    newBusinessInfo.history
+  )
+  
+  if (hasBusinessData) {
+    // 有经营信息数据时，展开组件
+    isCollapsed.value = false
+  } else {
+    // 无经营信息数据时，折叠组件
+    isCollapsed.value = true
+  }
+}, { immediate: true })
 </script>
 
 <style scoped>
@@ -113,6 +144,12 @@ const { hasAnyData } = useBusinessInfo(props)
   padding: 16px 20px;
   border-bottom: 1px solid #f0f2f5;
   background: #fafbfc;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.card-header:hover {
+  background: #f0f2f5;
 }
 
 .header-left {
@@ -146,6 +183,21 @@ const { hasAnyData } = useBusinessInfo(props)
   font-size: 12px;
   color: #909399;
   font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.collapse-icon {
+  font-size: 16px;
+  color: #666;
+  transition: transform 0.3s ease;
+}
+
+.collapse-icon.collapsed {
+  transform: rotate(-90deg);
 }
 
 .card-content {

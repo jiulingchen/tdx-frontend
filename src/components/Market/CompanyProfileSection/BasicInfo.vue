@@ -1,7 +1,7 @@
 <template>
   <el-card class="basic-info-card" shadow="never">
     <template #header>
-      <div class="card-header">
+      <div class="card-header" @click="toggleCollapse">
         <div class="header-left">
           <el-icon class="header-icon"><Document /></el-icon>
           <div class="header-content">
@@ -9,10 +9,15 @@
             <span class="header-subtitle">公司基本信息</span>
           </div>
         </div>
+        <div class="header-right">
+          <el-icon class="collapse-icon" :class="{ 'collapsed': isCollapsed }">
+            <ArrowDown />
+          </el-icon>
+        </div>
       </div>
     </template>
 
-    <div class="card-content">
+    <div v-show="!isCollapsed" class="card-content">
       <div class="info-sections">
         <!-- 公司基本信息 -->
         <div class="info-section">
@@ -213,7 +218,8 @@
 </template>
 
 <script setup lang="ts">
-import {Clock, Document, Location, OfficeBuilding, Phone, TrendCharts, User} from '@element-plus/icons-vue'
+import { ref, watch } from 'vue'
+import { Clock, Document, Location, OfficeBuilding, Phone, TrendCharts, User, ArrowDown } from '@element-plus/icons-vue'
 import { useBasicInfo } from '@/modules/market/companyProfileSection/basicInfo'
 
 const props = defineProps<{
@@ -246,6 +252,35 @@ const props = defineProps<{
 }>()
 
 const { hasAnyData } = useBasicInfo(props)
+
+// 折叠状态管理
+const isCollapsed = ref(true)
+
+// 切换折叠状态
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+}
+
+// 监听基本资料数据变化，动态调整折叠状态
+watch(() => props.basicInfo, (newBasicInfo) => {
+  const hasBasicData = newBasicInfo && (
+    newBasicInfo.companyName || 
+    newBasicInfo.code || 
+    newBasicInfo.industry || 
+    newBasicInfo.listDate ||
+    newBasicInfo.foundDate ||
+    newBasicInfo.legal ||
+    newBasicInfo.secretary
+  )
+  
+  if (hasBasicData) {
+    // 有基本资料数据时，展开组件
+    isCollapsed.value = false
+  } else {
+    // 无基本资料数据时，折叠组件
+    isCollapsed.value = true
+  }
+}, { immediate: true })
 </script>
 
 <style scoped>
@@ -269,6 +304,12 @@ const { hasAnyData } = useBasicInfo(props)
   padding: 16px 20px;
   border-bottom: 1px solid #f0f2f5;
   background: #fafbfc;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.card-header:hover {
+  background: #f0f2f5;
 }
 
 .header-left {
@@ -302,6 +343,21 @@ const { hasAnyData } = useBasicInfo(props)
   font-size: 12px;
   color: #909399;
   font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.collapse-icon {
+  font-size: 16px;
+  color: #666;
+  transition: transform 0.3s ease;
+}
+
+.collapse-icon.collapsed {
+  transform: rotate(-90deg);
 }
 
 .card-content {

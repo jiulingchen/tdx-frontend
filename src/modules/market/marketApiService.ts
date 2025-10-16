@@ -235,6 +235,28 @@ export class DragonTigerListApiService {
 }
 
 /**
+ * 关联个股API服务
+ */
+export class RelatedStocksApiService {
+  /**
+   * 获取关联个股数据
+   */
+  static async getRelatedStocks(params: MarketQueryParams): Promise<ApiResponse> {
+    if (!params.symbol || !params.market) {
+      throw new Error('symbol and market are required')
+    }
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/related-stocks', {
+      params: {
+        symbol: params.symbol,
+        market: params.market,
+        limit: params.limit || 1
+      }
+    })
+    return response.data
+  }
+}
+
+/**
  * 市场数据API服务统一入口
  */
 export class MarketApiService {
@@ -247,6 +269,7 @@ export class MarketApiService {
   static readonly dividendsSplits = DividendsSplitsApiService
   static readonly executiveGovernance = ExecutiveGovernanceApiService
   static readonly dragonTigerList = DragonTigerListApiService
+  static readonly relatedStocks = RelatedStocksApiService
 
   /**
    * 批量获取市场数据

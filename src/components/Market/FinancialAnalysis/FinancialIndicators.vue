@@ -1,6 +1,6 @@
 <template>
   <div class="financial-indicators-container">
-    <div class="indicators-header">
+    <div class="indicators-header" @click="toggleCollapse">
       <div class="header-left">
         <el-icon class="header-icon"><TrendCharts /></el-icon>
         <div class="header-content">
@@ -8,9 +8,14 @@
           <span class="header-subtitle">Financial Indicators</span>
         </div>
       </div>
+      <div class="header-right">
+        <el-icon class="collapse-icon" :class="{ 'collapsed': isCollapsed }">
+          <ArrowDown />
+        </el-icon>
+      </div>
     </div>
 
-    <div class="indicators-content">
+    <div v-show="!isCollapsed" class="indicators-content">
       <el-skeleton v-if="loading" :rows="3" animated />
       <div v-else-if="hasIndicators" class="indicators-sections">
         <!-- 主要财务指标 -->
@@ -472,7 +477,8 @@
 </template>
 
 <script setup lang="ts">
-import { TrendCharts, DataAnalysis, Money, Operation, Calendar, Clock } from '@element-plus/icons-vue'
+import { ref, watch } from 'vue'
+import { TrendCharts, DataAnalysis, Money, Operation, Calendar, Clock, ArrowDown } from '@element-plus/icons-vue'
 import { useFinancialIndicators } from '@/modules/market/financialIndicators'
 import type { FinancialIndicators } from '@/utils/financialDataParser'
 
@@ -496,6 +502,33 @@ const {
   formatNumber,
   formatChange
 } = useFinancialIndicators(props)
+
+// 折叠状态管理
+const isCollapsed = ref(true)
+
+// 切换折叠状态
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+}
+
+// 监听财务指标数据变化，动态调整折叠状态
+watch(() => props.indicators, (newIndicators) => {
+  const hasFinancialData = newIndicators && (
+    (newIndicators.mainIndicators && newIndicators.mainIndicators.length > 0) ||
+    (newIndicators.solvencyIndicators && newIndicators.solvencyIndicators.length > 0) ||
+    (newIndicators.operationalIndicators && newIndicators.operationalIndicators.length > 0) ||
+    (newIndicators.profitabilityIndicators && newIndicators.profitabilityIndicators.length > 0) ||
+    (newIndicators.growthIndicators && newIndicators.growthIndicators.length > 0)
+  )
+  
+  if (hasFinancialData) {
+    // 有财务指标数据时，展开组件
+    isCollapsed.value = false
+  } else {
+    // 无财务指标数据时，折叠组件
+    isCollapsed.value = true
+  }
+}, { immediate: true })
 </script>
 
 <style scoped>
@@ -529,6 +562,12 @@ const {
   padding: 20px 24px;
   border-bottom: 1px solid rgba(228, 231, 237, 0.9);
   background: rgba(250, 252, 255, 0.7);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.indicators-header:hover {
+  background: rgba(240, 247, 255, 0.9);
 }
 
 .header-left {
@@ -579,6 +618,21 @@ const {
   font-size: 14px;
   color: #909399;
   font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.collapse-icon {
+  font-size: 16px;
+  color: #666;
+  transition: transform 0.3s ease;
+}
+
+.collapse-icon.collapsed {
+  transform: rotate(-90deg);
 }
 
 .indicators-content {

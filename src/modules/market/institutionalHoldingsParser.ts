@@ -28,17 +28,7 @@ export function parseInstitutionalHoldings(content: string): InstitutionalHoldin
       content = JSON.stringify(content, null, 2)
     }
 
-    // 如果是模拟数据，直接返回预设数据
-    if (content.includes('模拟数据') || content.includes('sample') || content.includes('机构数量(家)')) {
-      // 如果包含实际的机构持股数据格式，则尝试解析
-      if (content.includes('报告日期')) {
-        return parseInstitutionalHoldingsText(content);
-      }
-      // 否则返回模拟数据
-      return getMockData()
-    }
-
-    // 尝试解析文本格式的数据
+    // 检查是否为有效的机构持股数据格式
     if (content.includes('报告日期') || content.includes('机构数量') || content.includes('机构持股明细')) {
       // 如果是机构持股明细格式，使用专门的解析器
       if (content.includes('机构持股明细')) {
@@ -46,6 +36,7 @@ export function parseInstitutionalHoldings(content: string): InstitutionalHoldin
       }
       return parseInstitutionalHoldingsText(content);
     }
+
 
     return {
       headers: [],
@@ -321,65 +312,4 @@ function buildTrends(headers: string[], rows: string[][]): InstitutionalHoldings
   }
   
   return trends
-}
-
-/**
- * 获取模拟数据
- * @returns 模拟的机构持股数据
- */
-function getMockData(): InstitutionalHoldingsData {
-  return {
-    headers: ['指标', '2025-06-30', '2025-03-31', '2024-12-31', '2024-09-30', '2024-06-30', '2024-03-31'],
-    rows: [
-      ['机构数量(家)', '1670', '1199', '1680', '1247', '1900', '1525'],
-      ['累计持有(股)', '9.4747亿', '9.5294亿', '9.5972亿', '9.6737亿', '9.5626亿', '9.6513亿'],
-      ['较上期变化(股)', '-547.0389万', '-677.5206万', '-764.9209万', '+1110.2682万', '-886.8924万', '-835.8592万'],
-      ['累计持仓比例', '75.42%', '75.86%', '76.40%', '77.01%', '76.12%', '76.83%'],
-      ['基金持股(股)', '9211.1693万', '9065.0256万', '9417.6755万', '9256.9152万', '8464.4055万', '8685.659万'],
-      ['基金持仓比例', '7.33%', '7.22%', '7.50%', '7.37%', '6.74%', '6.91%']
-    ],
-    summary: [
-      {
-        label: '机构数量变化',
-        value: '+471',
-        type: 'positive'
-      },
-      {
-        label: '最新持仓比例',
-        value: '75.42%',
-        type: 'neutral'
-      },
-      {
-        label: '较上期变化',
-        value: '-547.0389万',
-        type: 'negative'
-      }
-    ],
-    trends: [
-      {
-        period: '2025-06-30',
-        change: '减少',
-        details: [
-          '机构数量增加471家',
-          '持仓比例下降0.44%',
-          '持股数量减少547.0389万'
-        ]
-      }
-    ],
-    rawContent: `报告日期                  2025-06-30    2025-03-31    2024-12-31    2024-09-30    2024-06-30    2024-03-31
-
-机构数量(家)                    1670          1199          1680          1247          1900          1525
-
-累计持有(股)                9.4747亿      9.5294亿      9.5972亿      9.6737亿      9.5626亿      9.6513亿
-
-较上期变化(股)           -547.0389万   -677.5206万   -764.9209万   +1110.2682万   -886.8924万   -835.8592万
-
-累计持仓比例                  75.42%        75.86%        76.40%        77.01%        76.12%        76.83%
-
-基金持股(股)             9211.1693万   9065.0256万   9417.6755万   9256.9152万   8464.4055万    8685.659万
-
-基金持仓比例                   7.33%         7.22%         7.50%         7.37%         6.74%         6.91%
-
-注：以上数据取自基金持股和公司十大流通股东，季度数据未包含基金持股明细最近一期数据可能因为基金投资组合或公司定期报告未披露完毕，导致汇总数据不够完整。`
-  }
 }

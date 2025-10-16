@@ -1,6 +1,6 @@
 <template>
   <div class="report-summary-container">
-    <div class="summary-header">
+    <div class="summary-header" @click="toggleCollapse">
       <div class="header-left">
         <el-icon class="header-icon"><Document /></el-icon>
         <div class="header-content">
@@ -8,9 +8,14 @@
           <span class="header-subtitle">Report Summary</span>
         </div>
       </div>
+      <div class="header-right">
+        <el-icon class="collapse-icon" :class="{ 'collapsed': isCollapsed }">
+          <ArrowDown />
+        </el-icon>
+      </div>
     </div>
 
-    <div class="summary-content">
+    <div v-show="!isCollapsed" class="summary-content">
       <el-skeleton v-if="loading" :rows="3" animated />
       <div v-else-if="summary" class="summary-sections">
         <div class="report-date" v-if="summary.reportDate">
@@ -267,14 +272,17 @@
 </template>
 
 <script setup lang="ts">
-import { Document, Calendar, ScaleToOriginal, TrendCharts, Money, Clock } from '@element-plus/icons-vue'
+import { ref, watch } from 'vue'
+import { Document, Calendar, ScaleToOriginal, TrendCharts, Money, Clock, ArrowDown } from '@element-plus/icons-vue'
 import { useReportSummary } from '@/modules/market/reportSummary'
 import type { ReportSummary } from '@/utils/financialDataParser'
 
-const props = defineProps<{
+interface Props {
   loading?: boolean
   summary?: ReportSummary
-}>()
+}
+
+const props = defineProps<Props>()
 
 const {
   isAnnualDate,
@@ -288,6 +296,26 @@ const {
   getValueClass,
   formatNumber
 } = useReportSummary(props)
+
+// 折叠状态
+const isCollapsed = ref(true)
+
+// 切换折叠
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+}
+
+// 监听数据变化
+watch(() => props.summary, (newSummary) => {
+  const hasData = newSummary && (
+    newSummary.reportDate ||
+    (newSummary.balanceSheet && newSummary.balanceSheet.length > 0) ||
+    (newSummary.incomeStatement && newSummary.incomeStatement.length > 0) ||
+    (newSummary.cashFlowStatement && newSummary.cashFlowStatement.length > 0)
+  )
+  
+  isCollapsed.value = !hasData
+}, { immediate: true })
 </script>
 
 <style scoped>
@@ -321,6 +349,12 @@ const {
   padding: 20px 24px;
   border-bottom: 1px solid rgba(228, 231, 237, 0.9);
   background: rgba(250, 252, 255, 0.7);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.summary-header:hover {
+  background: rgba(240, 247, 255, 0.9);
 }
 
 .header-left {
@@ -371,6 +405,21 @@ const {
   font-size: 14px;
   color: #909399;
   font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.collapse-icon {
+  font-size: 16px;
+  color: #666;
+  transition: transform 0.3s ease;
+}
+
+.collapse-icon.collapsed {
+  transform: rotate(-90deg);
 }
 
 .summary-content {

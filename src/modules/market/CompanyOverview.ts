@@ -1,4 +1,4 @@
-import {computed, ref} from 'vue'
+import {computed, ref, watch} from 'vue'
 import {parseCompanyProfileContent, type ParsedProfile} from '@/modules/market'
 
 export interface CompanyOverviewProps {
@@ -146,6 +146,98 @@ export function useCompanyOverview(props: CompanyOverviewProps) {
     const m = c.match(/【4\.关联企业】[\s\S]*?(?=【\d+\.|$)/)
     return m ? m[0] : ''
   })
+
+  // 监听关联企业数据变化，动态调整折叠状态
+  watch(companies, (newCompanies) => {
+    const hasRelatedCompanies = newCompanies && newCompanies.length > 0
+    
+    if (hasRelatedCompanies) {
+      // 有关联企业数据时，展开关联企业部分
+      if (!activeCollapseItems.value.includes('related')) {
+        activeCollapseItems.value.push('related')
+      }
+    } else {
+      // 无关联企业数据时，折叠关联企业部分
+      const index = activeCollapseItems.value.indexOf('related')
+      if (index > -1) {
+        activeCollapseItems.value.splice(index, 1)
+      }
+    }
+  }, { immediate: true })
+
+  // 监听发行上市数据变化，动态调整折叠状态
+  watch(ipoInfo, (newIpoInfo) => {
+    const hasIpoData = newIpoInfo && (
+      newIpoInfo.listDate || 
+      newIpoInfo.issuePrice || 
+      newIpoInfo.method || 
+      newIpoInfo.underwriter ||
+      newIpoInfo.firstOpen ||
+      newIpoInfo.firstClose
+    )
+    
+    if (hasIpoData) {
+      // 有发行上市数据时，展开发行上市部分
+      if (!activeCollapseItems.value.includes('ipo')) {
+        activeCollapseItems.value.push('ipo')
+      }
+    } else {
+      // 无发行上市数据时，折叠发行上市部分
+      const index = activeCollapseItems.value.indexOf('ipo')
+      if (index > -1) {
+        activeCollapseItems.value.splice(index, 1)
+      }
+    }
+  }, { immediate: true })
+
+  // 监听经营信息数据变化，动态调整折叠状态
+  watch(businessInfo, (newBusinessInfo) => {
+    const hasBusinessData = newBusinessInfo && (
+      newBusinessInfo.scope || 
+      newBusinessInfo.main || 
+      newBusinessInfo.intro || 
+      newBusinessInfo.history
+    )
+    
+    if (hasBusinessData) {
+      // 有经营信息数据时，展开经营信息部分
+      if (!activeCollapseItems.value.includes('business')) {
+        activeCollapseItems.value.push('business')
+      }
+    } else {
+      // 无经营信息数据时，折叠经营信息部分
+      const index = activeCollapseItems.value.indexOf('business')
+      if (index > -1) {
+        activeCollapseItems.value.splice(index, 1)
+      }
+    }
+  }, { immediate: true })
+
+  // 监听基本资料数据变化，动态调整折叠状态
+  watch(basicInfo, (newBasicInfo) => {
+    const hasBasicData = newBasicInfo && (
+      newBasicInfo.companyName || 
+      newBasicInfo.code || 
+      newBasicInfo.industry || 
+      newBasicInfo.listDate ||
+      newBasicInfo.foundDate ||
+      newBasicInfo.legal ||
+      newBasicInfo.secretary
+    )
+    
+    if (hasBasicData) {
+      // 有基本资料数据时，展开基本资料部分
+      if (!activeCollapseItems.value.includes('basic')) {
+        activeCollapseItems.value.push('basic')
+      }
+    } else {
+      // 无基本资料数据时，折叠基本资料部分
+      const index = activeCollapseItems.value.indexOf('basic')
+      if (index > -1) {
+        activeCollapseItems.value.splice(index, 1)
+      }
+    }
+  }, { immediate: true })
 
   // URL格式化
   const formatUrl = (url: string): string => {

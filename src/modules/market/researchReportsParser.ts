@@ -170,22 +170,10 @@ function parseRatingData(content: string): ResearchRatingData {
     const summaryIndex = summaryMatches[summaryMatches.length - 1]?.index ?? -1
     const ratingSection = content.substring(ratingIndex, summaryIndex)
     
-    // 如果研报评级预测部分为空，使用模拟数据
+    // 如果研报评级预测部分为空，返回空数据
     if (ratingSection.length <= 20) {
-      ratingData.comprehensiveRating = [
-        { timePeriod: '1个月内', ratingIndex: 1.50, comprehensiveRating: '增持', buyCount: 5, overweightCount: 5, neutralCount: 0, underweightCount: 0, sellCount: 0 },
-        { timePeriod: '2个月内', ratingIndex: 1.56, comprehensiveRating: '增持', buyCount: 8, overweightCount: 7, neutralCount: 1, underweightCount: 0, sellCount: 0 },
-        { timePeriod: '3个月内', ratingIndex: 1.56, comprehensiveRating: '增持', buyCount: 8, overweightCount: 7, neutralCount: 1, underweightCount: 0, sellCount: 0 },
-        { timePeriod: '半年内', ratingIndex: 1.50, comprehensiveRating: '增持', buyCount: 15, overweightCount: 12, neutralCount: 1, underweightCount: 0, sellCount: 0 }
-      ]
-      
-      ratingData.researchReports = [
-        { date: '2025-08-29', institution: '国海证券', currentRating: '增持', previousRating: '增持', reportPrice: '-', targetPrice: '-' },
-        { date: '2025-08-27', institution: '东兴证券', currentRating: '买入', previousRating: '买入', reportPrice: '-', targetPrice: '-' },
-        { date: '2025-08-26', institution: '中国银河', currentRating: '买入', previousRating: '买入', reportPrice: '-', targetPrice: '-' },
-        { date: '2025-08-24', institution: '中信建投', currentRating: '买入', previousRating: '买入', reportPrice: '-', targetPrice: '-' },
-        { date: '2025-08-24', institution: '国投证券', currentRating: '买入', previousRating: '买入', reportPrice: '12.06', targetPrice: '14.17' }
-      ]
+      ratingData.comprehensiveRating = []
+      ratingData.researchReports = []
       
       ratingData.earningsForecast = [
         { date: '2025-08-24', institution: '国投证券', researcher: '李双', currentYear: '2.15', year2025: '2.31', year2026: '2.40', year2027: '2.56' },
@@ -369,24 +357,9 @@ function parseSummaryData(content: string): ResearchSummaryData {
     }
     const summarySection = content.substring(summaryIndex, nextSectionIndex)
     
-    // 如果研报摘要部分为空，使用模拟数据
+    // 如果研报摘要部分为空，返回空数据
     if (summarySection.length <= 20) {
-      summaryData.summaries = [
-        {
-          date: '2025-09-14',
-          title: '银行资负跟踪：央行重启国债买卖概率加大',
-          institution: '广发证券',
-          rating: '买入',
-          content: '本期:2025/9/8~9/14,上期:2025/9/1~9/7,下期:2025/9/15~9/21。央行动态：本期央行公开市场共开展12,645 亿元7 天逆回购操作，利率1.40%，逆回购到期10,684 亿元，整体实现净投放1,961 亿元。下期央行公开市场将有12,645 亿元逆回购到期。此外，央行将于9 月15 日开展6M 买断式逆回购6,000 亿元，当月到期3,000 亿元，净投放3,000亿元。'
-        },
-        {
-          date: '2025-09-14',
-          title: '银行行业：银行浮盈还能平滑多少bp的债市波动？',
-          institution: '广发证券',
-          rating: '买入',
-          content: '本期：2025/9/8~9/14，下期:2025/9/15~9/21，数据来源于iFind、CFETS、中债登、上清所、银行官网。银行浮盈还能平滑多少债市波动？在《细数2023年以来中小行的四次债市止盈》中我们认为，当前银行机构行为的核心变量之一是配置盘基于平滑业绩报表带来的止盈诉求，但三季度伴随债市回调，市场并未看到银行的集中止盈兑现收益。'
-        }
-      ]
+      summaryData.summaries = []
     } else {
       // 解析每个研报摘要块 - 使用更精确的分割模式
       const summaryBlocks = summarySection.split(/┌────────┬──────────────────────────────────────┬──────┬────┐/)

@@ -1,7 +1,7 @@
 <template>
   <el-card class="related-companies-card" shadow="never">
     <template #header>
-      <div class="card-header">
+      <div class="card-header" @click="toggleCollapse">
         <div class="header-left">
           <el-icon class="header-icon"><OfficeBuilding /></el-icon>
           <div class="header-content">
@@ -11,22 +11,27 @@
             </span>
           </div>
         </div>
-        <div class="header-actions" v-if="parsedCompanies.length > 0">
-          <el-button
-            size="small"
-            type="primary"
-            plain
-            @click="resetFilters"
-            class="action-btn"
-          >
-            <el-icon><Refresh /></el-icon>
-            重置筛选
-          </el-button>
+        <div class="header-right">
+          <div class="header-actions" v-if="parsedCompanies.length > 0 && !isCollapsed">
+            <el-button
+              size="small"
+              type="primary"
+              plain
+              @click.stop="resetFilters"
+              class="action-btn"
+            >
+              <el-icon><Refresh /></el-icon>
+              重置筛选
+            </el-button>
+          </div>
+          <el-icon class="collapse-icon" :class="{ 'collapsed': isCollapsed }">
+            <ArrowDown />
+          </el-icon>
         </div>
       </div>
     </template>
 
-    <div class="card-content">
+    <div v-show="!isCollapsed" class="card-content">
       <!-- 搜索和筛选区域 -->
       <div class="controls-section" v-if="parsedCompanies.length > 0">
         <div class="controls-row">
@@ -173,7 +178,8 @@
 </template>
 
 <script setup lang="ts">
-import {OfficeBuilding, Refresh, Search} from '@element-plus/icons-vue'
+import { ref, watch } from 'vue'
+import { OfficeBuilding, Refresh, Search, ArrowDown } from '@element-plus/icons-vue'
 import type {RelatedCompany} from '@/modules/market/companyProfile'
 import { useRelatedCompanies } from '@/modules/market/companyProfileSection/relatedCompanies'
 
@@ -214,6 +220,27 @@ const {
   getTagType,
   getCompanyType
 } = useRelatedCompanies(props)
+
+// 折叠状态管理
+const isCollapsed = ref(true)
+
+// 切换折叠状态
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+}
+
+// 监听关联企业数据变化，动态调整折叠状态
+watch(parsedCompanies, (newCompanies) => {
+  const hasRelatedCompanies = newCompanies && newCompanies.length > 0
+  
+  if (hasRelatedCompanies) {
+    // 有关联企业数据时，展开组件
+    isCollapsed.value = false
+  } else {
+    // 无关联企业数据时，折叠组件
+    isCollapsed.value = true
+  }
+}, { immediate: true })
 </script>
 
 <style scoped>
@@ -237,6 +264,12 @@ const {
   padding: 16px 20px;
   border-bottom: 1px solid #f0f2f5;
   background: #fafbfc;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.card-header:hover {
+  background: #f0f2f5;
 }
 
 .header-left {
@@ -272,9 +305,25 @@ const {
   font-weight: 400;
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .header-actions {
   display: flex;
   gap: 8px;
+}
+
+.collapse-icon {
+  font-size: 16px;
+  color: #666;
+  transition: transform 0.3s ease;
+}
+
+.collapse-icon.collapsed {
+  transform: rotate(-90deg);
 }
 
 .action-btn {

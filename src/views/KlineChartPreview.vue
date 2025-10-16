@@ -11,7 +11,9 @@
         :symbol="symbol"
         :name="stockName"
         :k-category="kCategory"
-        :bars="mockBars"
+        :bars="klineData"
+        :loading="loading"
+        :error="error"
         @update:k-category="handleCategoryChange"
       />
     </div>
@@ -27,8 +29,9 @@ const {
   symbol,
   stockName,
   kCategory,
-  mockBars,
-  generateMockBars,
+  klineData,
+  loading,
+  error,
   goBack,
   handleCategoryChange
 } = useKlineChartPreview()
