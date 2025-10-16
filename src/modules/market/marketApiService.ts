@@ -211,6 +211,30 @@ export class ExecutiveGovernanceApiService {
 }
 
 /**
+ * 龙虎榜单API服务
+ */
+export class DragonTigerListApiService {
+  /**
+   * 获取龙虎榜单数据
+   */
+  static async getDragonTigerList(params: MarketQueryParams): Promise<ApiResponse> {
+    if (!params.symbol || !params.market) {
+      throw new Error('symbol and market are required')
+    }
+    
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/dragon-tiger-list', {
+      params: {
+        symbol: params.symbol,
+        market: params.market,
+        limit: params.limit || 1
+      }
+    })
+    
+    return response.data
+  }
+}
+
+/**
  * 市场数据API服务统一入口
  */
 export class MarketApiService {
@@ -222,6 +246,7 @@ export class MarketApiService {
   static readonly institutionalHoldings = InstitutionalHoldingsApiService
   static readonly dividendsSplits = DividendsSplitsApiService
   static readonly executiveGovernance = ExecutiveGovernanceApiService
+  static readonly dragonTigerList = DragonTigerListApiService
 
   /**
    * 批量获取市场数据

@@ -276,10 +276,11 @@
 
       <!-- 15. 龙虎榜单 Tab -->
       <el-tab-pane label="龙虎榜单" name="dragonTigerList">
-        <div class="dragon-tiger-list-content">
-          <el-skeleton v-if="loading" :rows="5" animated />
-          <el-empty v-else description="龙虎榜单数据待实现" />
-        </div>
+        <DragonTigerList 
+          :symbol="symbol" 
+          :market="market" 
+          :limit="1"
+        />
       </el-tab-pane>
 
       <!-- 16. 关联个股 Tab -->
@@ -329,6 +330,11 @@ import DividendsSplits from './DividendsSplits/index.vue'
 // 懒加载高层治理组件
 const ExecutiveGovernance = defineAsyncComponent(() => 
   import('./ExecutiveGovernance/index.vue')
+)
+
+// 懒加载龙虎榜单组件
+const DragonTigerList = defineAsyncComponent(() => 
+  import('./DragonTigerList/index.vue')
 )
 
 // 懒加载其他组件，减少初始加载时间

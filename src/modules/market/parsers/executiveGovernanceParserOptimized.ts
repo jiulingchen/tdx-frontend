@@ -104,7 +104,7 @@ export function parseExecutiveGovernanceOptimized(content: string): ExecutiveGov
   // 性能监控
   const endTime = performance.now()
   if (endTime - startTime > 100) {
-    console.warn(`高层治理数据解析耗时过长: ${(endTime - startTime).toFixed(2)}ms`)
+    // 静默记录性能问题
   }
 
   return result

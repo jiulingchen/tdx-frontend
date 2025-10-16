@@ -39,12 +39,27 @@ export function useExecutiveGovernance(props: ExecutiveGovernanceSectionProps): 
 
       if (response.success && response.data?.content) {
         data.value = parseExecutiveGovernance(response.data.content)
+      } else if (response.success && !response.data?.content) {
+        // API返回成功但content为空，返回空数据而不是错误
+        const emptyData = {
+          symbol: props.symbol || '',
+          companyName: '',
+          updateDate: '',
+          executives: [],
+          boardMembers: [],
+          supervisoryMembers: [],
+          boardSize: 0,
+          independentDirectorCount: 0,
+          supervisorySize: 0,
+          averageAge: 0,
+          averageSalary: ''
+        }
+        data.value = emptyData
       } else {
         error.value = response.message || '获取高层治理数据失败'
       }
     } catch (err) {
       error.value = err instanceof Error ? err.message : '获取高层治理数据时发生未知错误'
-('获取高层治理数据失败:', err)
     } finally {
       loading.value = false
     }

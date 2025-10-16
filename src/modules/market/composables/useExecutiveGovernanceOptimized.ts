@@ -273,12 +273,31 @@ export function useExecutiveGovernanceOptimized(props: ExecutiveGovernanceSectio
           
           // 缓存数据
           cache.set(props.symbol, props.market, props.limit, parsedData, unifiedContent)
+        } else if (unifiedOk && !unifiedContent) {
+          // API返回成功但content为空，返回空数据而不是错误
+          const emptyData = {
+            symbol: props.symbol || '',
+            companyName: '',
+            updateDate: '',
+            executives: [],
+            boardMembers: [],
+            supervisoryMembers: [],
+            boardSize: 0,
+            independentDirectorCount: 0,
+            supervisorySize: 0,
+            averageAge: 0,
+            averageSalary: ''
+          }
+          data.value = emptyData
+          rawContent.value = ''
+          
+          // 缓存空数据
+          cache.set(props.symbol, props.market, props.limit, emptyData, '')
         } else {
           error.value = respAny?.message || '获取高层治理数据失败'
         }
       })
     } catch (err) {
-      console.error('获取高层治理数据失败:', err)
       error.value = err instanceof Error ? err.message : '获取高层治理数据时发生未知错误'
     } finally {
       loading.value = false
@@ -323,7 +342,6 @@ export function useExecutiveGovernanceOptimized(props: ExecutiveGovernanceSectio
     if (props.symbol && props.market) {
       nextTick(() => {
         fetchData().catch(err => {
-          console.error('组件挂载时获取数据失败:', err)
           error.value = '数据加载失败'
         })
       })
