@@ -7,7 +7,17 @@
     
     <!-- 空状态 -->
     <div v-else-if="!priceChangeData || (!priceChangeData.priceChanges?.length && !priceChangeData.buyRankings?.length && !priceChangeData.sellRankings?.length)" class="empty-state">
-      <el-empty description="暂无涨跌幅异动数据" />
+      <el-empty description="暂无涨跌幅异动数据">
+        <template #image>
+          <el-icon class="empty-state-icon"><TrendCharts /></el-icon>
+        </template>
+        <template #description>
+          <div class="empty-state-text">
+            <p>该股票暂无涨跌幅异动相关信息</p>
+            <p class="empty-subtitle">包括涨跌幅异动记录、买入金额排名、卖出金额排名等信息</p>
+          </div>
+        </template>
+      </el-empty>
     </div>
     
     <!-- 数据展示 -->
@@ -106,7 +116,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ElTable, ElTableColumn, ElSkeleton, ElEmpty, ElPagination } from 'element-plus'
+import { ElTable, ElTableColumn, ElSkeleton, ElEmpty, ElPagination, ElIcon } from 'element-plus'
+import { TrendCharts } from '@element-plus/icons-vue'
 import type { PriceChangeData } from '../../../modules/market/dragonTigerListParser'
 
 interface Props {
@@ -198,17 +209,57 @@ const handleSellRankingCurrentChange = (val: number) => {
 <style scoped>
 .price-change {
   width: 100%;
-  padding: 20px;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
 }
 
 .loading-container {
   padding: 20px;
+  min-height: 200px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 .empty-state {
   padding: 40px 20px;
   text-align: center;
+  min-height: 400px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #e4e7ed;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.empty-state-icon {
+  font-size: 48px;
+  color: #c0c4cc;
+  margin-bottom: 16px;
+}
+
+.empty-state-text {
+  color: #606266;
+  line-height: 1.6;
+}
+
+.empty-state-text p {
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.empty-subtitle {
+  color: #909399;
+  font-size: 12px;
 }
 
 .price-change-content {
@@ -217,6 +268,8 @@ const handleSellRankingCurrentChange = (val: number) => {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  padding: 20px;
+  min-height: 100%;
 }
 
 .table-container {

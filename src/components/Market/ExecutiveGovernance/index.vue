@@ -117,7 +117,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, defineAsyncComponent } from 'vue'
+import { ref, computed, watch, defineAsyncComponent, nextTick } from 'vue'
 import { Loading, TrendCharts, User, OfficeBuilding, ArrowDown, Document } from '@element-plus/icons-vue'
 import { useExecutiveGovernanceOptimized } from '@/modules/market/composables/useExecutiveGovernanceOptimized'
 
@@ -161,91 +161,210 @@ const toggleCollapse = (key: 'changes' | 'list' | 'partTime') => {
   if (key === 'partTime') isPartTimeCollapsed.value = !isPartTimeCollapsed.value
 }
 
-// 优化的数据检查计算属性 - 使用缓存和更高效的检查
+// 优化的数据检查计算属性 - 与ExecutiveChanges组件逻辑保持一致
 const hasExecutiveChangesData = computed(() => {
-  if (!data.value && !rawContent.value) return false
+  if (!rawContent.value) return false
   
-  // 优先检查结构化数据
-  if (data.value) {
-    const currentData = data.value
-    const hasShareChanges = currentData.executives.some(exec => 
-      exec.shares && exec.shares.trim() !== '' && exec.shares !== '0'
-    )
-    return hasShareChanges || currentData.executives.length > 0
-  }
-  
-  // 回退到原始内容检查
-  if (rawContent.value) {
-    const noDataKeywords = ['无数据', '暂无数据', '无变动', '暂无变动', '无记录', '暂无记录']
-    if (noDataKeywords.some(keyword => rawContent.value.includes(keyword))) {
+  // 更精确的无数据检测 - 检查整个表格区域是否真的无数据
+  const sectionMatch = rawContent.value.match(/【1\.高管及相关持股变动】[\s\S]*?┌[\s\S]*?\n([\s\S]*?)\n└/)
+  if (sectionMatch) {
+    const tableContent = sectionMatch[1] || ''
+    const noDataKeywords = ['无数据', '暂无数据', '无变动', '暂无变动', '无记录', '暂无记录', '无持股变动', '暂无持股变动']
+    
+    // 只有在表格内容中检测到无数据关键词时才返回false
+    if (noDataKeywords.some(keyword => tableContent.includes(keyword))) {
       return false
     }
-    
-    return rawContent.value.includes('【1.高管及相关持股变动】') && 
-           rawContent.value.includes('┌') && 
-           rawContent.value.includes('└')
   }
   
-  return false
+  // 检查是否包含持股变动表格结构
+  const hasStructure = rawContent.value.includes('【1.高管及相关持股变动】') && 
+                      rawContent.value.includes('┌') && 
+                      rawContent.value.includes('└')
+  
+  if (!hasStructure) {
+    return false
+  }
+  
+  // 解析表格内容，检查是否有实际数据行
+  const normalized = rawContent.value
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u3000\t]+/g, ' ')
+  
+  const sectionMatch2 = normalized.match(/【1\.高管及相关持股变动】[\s\S]*?┌[\s\S]*?\n([\s\S]*?)\n└/)
+  if (!sectionMatch2) {
+    return false
+  }
+  
+  const tableContent = sectionMatch2[1] || ''
+  const lines = tableContent.split('\n').filter(line => {
+    // 必须包含分隔符
+    if (!line.includes('｜')) return false
+    
+    // 排除分隔线
+    if (/^\s*[├─┼┴┬]+/.test(line.trim())) return false
+    
+    // 必须有数字（表示是数据行）
+    if (!/\d/.test(line)) return false
+    
+    return true
+  })
+  
+  // 检查是否有实际的数据行
+  return lines.length > 0
 })
 
 const hasExecutiveListData = computed(() => {
-  if (!data.value && !rawContent.value) return false
+  if (!rawContent.value) return false
   
-  // 优先检查结构化数据
-  if (data.value) {
-    const currentData = data.value
-    return currentData.executives.length > 0 || 
-           currentData.boardMembers.length > 0 || 
-           currentData.supervisoryMembers.length > 0
-  }
-  
-  // 回退到原始内容检查
-  if (rawContent.value) {
-    const noDataKeywords = ['无数据', '暂无数据', '无高管', '暂无高管', '无董事', '暂无董事']
-    if (noDataKeywords.some(keyword => rawContent.value.includes(keyword))) {
+  // 更精确的无数据检测 - 检查整个表格区域是否真的无数据
+  const sectionMatch = rawContent.value.match(/【2\.高管列表】[\s\S]*?┌[\s\S]*?\n([\s\S]*?)\n└/)
+  if (sectionMatch) {
+    const tableContent = sectionMatch[1] || ''
+    const noDataKeywords = ['无数据', '暂无数据', '无高管', '暂无高管', '无董事', '暂无董事', '无高管信息', '暂无高管信息']
+    
+    // 只有在表格内容中检测到无数据关键词时才返回false
+    if (noDataKeywords.some(keyword => tableContent.includes(keyword))) {
       return false
     }
-    
-    return rawContent.value.includes('【2.高管列表】') && 
-           rawContent.value.includes('┌') && 
-           rawContent.value.includes('└')
   }
   
-  return false
+  // 检查是否包含高管列表表格结构
+  const hasStructure = rawContent.value.includes('【2.高管列表】') && 
+                      rawContent.value.includes('┌') && 
+                      rawContent.value.includes('└')
+  
+  if (!hasStructure) {
+    return false
+  }
+  
+  // 解析表格内容，检查是否有实际数据行
+  const normalized = rawContent.value
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u3000\t]+/g, ' ')
+  
+  const sectionMatch2 = normalized.match(/【2\.高管列表】[\s\S]*?┌[\s\S]*?\n([\s\S]*?)\n└/)
+  if (!sectionMatch2) {
+    return false
+  }
+  
+  const tableContent = sectionMatch2[1] || ''
+  const lines = tableContent.split('\n').filter(line => {
+    // 必须包含分隔符
+    if (!line.includes('｜')) return false
+    
+    // 排除分隔线
+    if (/^\s*[├─┼┴┬]+/.test(line.trim())) return false
+    
+    // 排除表头（包含多个关键词的行）
+    const headerKeywords = ['姓名', '性别', '公司职务', '学历', '薪酬', '持股数']
+    const headerCount = headerKeywords.filter(keyword => line.includes(keyword)).length
+    if (headerCount >= 3) return false
+    
+    // 必须有实际内容（不是空行或只有分隔符）
+    const cols = line.split('｜').map(s => s.trim()).filter(Boolean)
+    return cols.length >= 5 && !cols.join('').includes('合计')
+  })
+  
+  // 检查是否有实际的数据行
+  return lines.length > 0
 })
 
 const hasExecutivePartTimeData = computed(() => {
   if (!rawContent.value) return false
   
-  const noDataKeywords = ['无数据', '暂无数据', '无兼职', '暂无兼职', '无高管兼职', '暂无高管兼职']
-  if (noDataKeywords.some(keyword => rawContent.value.includes(keyword))) {
+  // 更精确的无数据检测 - 检查整个表格区域是否真的无数据
+  const sectionMatch = rawContent.value.match(/【3\.高管兼职】[\s\S]*?┌[\s\S]*?\n([\s\S]*?)\n└/)
+  if (sectionMatch) {
+    const tableContent = sectionMatch[1] || ''
+    const noDataKeywords = ['无数据', '暂无数据', '无兼职', '暂无兼职', '无高管兼职', '暂无高管兼职']
+    
+    // 只有在表格内容中检测到无数据关键词时才返回false
+    if (noDataKeywords.some(keyword => tableContent.includes(keyword))) {
+      return false
+    }
+  }
+  
+  // 检查是否包含高管兼职表格结构
+  const hasStructure = rawContent.value.includes('【3.高管兼职】') && 
+                      rawContent.value.includes('┌') && 
+                      rawContent.value.includes('└')
+  
+  if (!hasStructure) {
     return false
   }
   
-  return rawContent.value.includes('【3.高管兼职】') && 
-         rawContent.value.includes('┌') && 
-         rawContent.value.includes('└')
+  // 解析表格内容，检查是否有实际数据行
+  const normalized = rawContent.value
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u3000\t]+/g, ' ')
+  
+  const sectionMatch2 = normalized.match(/【3\.高管兼职】[\s\S]*?┌[\s\S]*?\n([\s\S]*?)\n└/)
+  if (!sectionMatch2) {
+    return false
+  }
+  
+  const tableContent = sectionMatch2[1] || ''
+  const lines = tableContent.split('\n').filter(line => {
+    // 必须包含分隔符
+    if (!line.includes('｜')) return false
+    
+    // 排除分隔线
+    if (/^\s*[├─┼┴┬]+/.test(line.trim())) return false
+    
+    // 排除表头（包含多个关键词的行）
+    const headerKeywords = ['姓名', '兼职单位', '兼职职务', '任期', '报酬']
+    const headerCount = headerKeywords.filter(keyword => line.includes(keyword)).length
+    if (headerCount >= 3) return false
+    
+    // 必须有实际内容（不是空行或只有分隔符）
+    const cols = line.split('｜').map(s => s.trim()).filter(Boolean)
+    return cols.length >= 3 && !cols.join('').includes('合计')
+  })
+  
+  // 检查是否有实际的数据行
+  return lines.length > 0
 })
 
-// 监听数据变化，自动展开有数据的模块
-watch(hasExecutiveChangesData, (hasData) => {
-  if (hasData) {
-    isChangesCollapsed.value = false
-  }
+// 简化的折叠状态管理
+const updateCollapseStates = () => {
+  // 等待下一个tick确保数据更新完成
+  nextTick(() => {
+    if (!loading.value) {
+      if (!hasData.value) {
+        // 如果整体没有数据，确保所有模块都折叠
+        isChangesCollapsed.value = true
+        isListCollapsed.value = true
+        isPartTimeCollapsed.value = true
+      } else {
+        // 如果有数据，根据各模块的数据状态设置折叠状态
+        // 有数据时展开，无数据时折叠
+        isChangesCollapsed.value = !hasExecutiveChangesData.value
+        isListCollapsed.value = !hasExecutiveListData.value
+        isPartTimeCollapsed.value = !hasExecutivePartTimeData.value
+      }
+    }
+  })
+}
+
+// 监听股票切换
+watch([() => props.symbol, () => props.market], () => {
+  // 切换股票时，重置所有模块为折叠状态
+  isChangesCollapsed.value = true
+  isListCollapsed.value = true
+  isPartTimeCollapsed.value = true
 })
 
-watch(hasExecutiveListData, (hasData) => {
-  if (hasData) {
-    isListCollapsed.value = false
-  }
-})
+// 监听数据变化 - 这是最关键的监听器
+watch([rawContent, data, loading], () => {
+  // 当数据或加载状态变化时，更新折叠状态
+  updateCollapseStates()
+}, { immediate: true, deep: true })
 
-watch(hasExecutivePartTimeData, (hasData) => {
-  if (hasData) {
-    isPartTimeCollapsed.value = false
-  }
-})
+// 监听各个数据检测结果
+watch([hasExecutiveChangesData, hasExecutiveListData, hasExecutivePartTimeData], () => {
+  updateCollapseStates()
+}, { immediate: true })
 
 // 刷新数据方法
 const refreshData = () => {
