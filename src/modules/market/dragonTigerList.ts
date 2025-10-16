@@ -153,19 +153,39 @@ export function useDragonTigerList(props: DragonTigerListProps) {
         }
 
         if (!content) {
-          // 检查是否是content为空或不存在的情况
-          if (result.items && result.items.length > 0 && !result.items[0].content) {
-            error.value = 'API返回的数据中没有content字段'
-            return null
+          // API返回成功但content为空，返回空数据而不是错误
+          const emptyData: DragonTigerListData = {
+            marginTradingData: {
+              marginBalance: [],
+              shortBalance: [],
+              totalBalance: [],
+              records: []
+            },
+            fundFlowData: {
+              mainFundFlow: [],
+              superLargeOrderFlow: [],
+              largeOrderFlow: [],
+              mediumOrderFlow: [],
+              smallOrderFlow: [],
+              records: []
+            },
+            priceChangeData: {
+              priceChanges: [],
+              consecutiveLimitUpDown: []
+            },
+            blockTradeData: {
+              blockTrades: [],
+              blockTradeStats: []
+            }
           }
           
-          if (result.data && !(result.data as any).content) {
-            error.value = 'API返回的数据中没有content字段'
-            return null
-          }
+          // 更新缓存
+          cache.set(cacheKey, {
+            data: emptyData,
+            timestamp: Date.now()
+          })
           
-          error.value = '无法从API响应中提取content数据'
-          return null
+          return emptyData
         }
 
         // 解析content数据
@@ -297,13 +317,25 @@ export function useDragonTigerList(props: DragonTigerListProps) {
   const hasMarginTradingData = computed(() => {
     if (!data.value?.marginTradingData) return false
     const marginTradingData = data.value.marginTradingData
-    return marginTradingData.records?.length > 0
+    return (
+      marginTradingData.marginBalance?.length > 0 ||
+      marginTradingData.shortBalance?.length > 0 ||
+      marginTradingData.totalBalance?.length > 0 ||
+      marginTradingData.records?.length > 0
+    )
   })
 
   const hasFundFlowData = computed(() => {
     if (!data.value?.fundFlowData) return false
     const fundFlowData = data.value.fundFlowData
-    return fundFlowData.records?.length > 0
+    return (
+      fundFlowData.mainFundFlow?.length > 0 ||
+      fundFlowData.superLargeOrderFlow?.length > 0 ||
+      fundFlowData.largeOrderFlow?.length > 0 ||
+      fundFlowData.mediumOrderFlow?.length > 0 ||
+      fundFlowData.smallOrderFlow?.length > 0 ||
+      fundFlowData.records?.length > 0
+    )
   })
 
   const hasPriceChangeData = computed(() => {
@@ -311,6 +343,8 @@ export function useDragonTigerList(props: DragonTigerListProps) {
     const priceChangeData = data.value.priceChangeData
     return (
       priceChangeData.priceChanges?.length > 0 ||
+      priceChangeData.buyRankings?.length > 0 ||
+      priceChangeData.sellRankings?.length > 0 ||
       priceChangeData.consecutiveLimitUpDown?.length > 0
     )
   })
