@@ -46,27 +46,40 @@ export interface ConvertibleBondQuote {
   lastPrice: number                 // 最新价
   change: number                    // 涨跌额
   changePercent: number             // 涨跌幅
+  
+  // 交易数据
   volume: number                    // 成交量
   turnover: number                  // 成交额
-  
-  // 价格信息
   open: number                      // 开盘价
   high: number                      // 最高价
   low: number                       // 最低价
   prevClose: number                 // 昨收价
   
-  // 转债特有指标
+  // 可转债特有数据
   conversionPremium: number         // 转股溢价率
   bondYield: number                 // 债券收益率
   impliedVolatility: number         // 隐含波动率
-  
-  // 正股信息
   underlyingPrice: number           // 正股价格
   underlyingChange: number          // 正股涨跌额
   underlyingChangePercent: number   // 正股涨跌幅
   
-  // 时间信息
+  // 时间戳
   updateTime: string                // 更新时间
+}
+
+// API返回的数据结构
+export interface CbQuoteApiResponse {
+  symbol: string
+  market: 'SH' | 'SZ'
+  name: string
+  last: string
+  open: string
+  high: string
+  low: string
+  pre_close: string
+  volume: string
+  amount: string
+  timestamp: string
 }
 
 // 转股条款

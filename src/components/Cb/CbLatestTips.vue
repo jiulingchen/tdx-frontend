@@ -1,15 +1,14 @@
 <template>
-  <el-card class="latest-tips-card" shadow="hover">
-    <template #header>
-      <div class="card-header">
-        <div class="header-left">
-          <el-icon class="header-icon"><Bell /></el-icon>
-          <span class="header-title">最新提示</span>
+  <div class="cb-component-card">
+    <div class="cb-component-header">
+      <div class="cb-header-left">
+        <el-icon class="cb-header-icon"><Bell /></el-icon>
+        <div class="cb-header-text">
+          <span class="cb-header-title">最新提示</span>
         </div>
       </div>
-    </template>
-    
-    <div class="tips-content">
+    </div>
+    <div class="cb-component-content">
       <el-tabs v-model="activeTab" type="border-card">
         <el-tab-pane label="主要指标" name="mainIndicators">
           <div v-if="mainIndicators.length > 0" class="tips-list">
@@ -111,7 +110,7 @@
         </el-tab-pane>
       </el-tabs>
     </div>
-  </el-card>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -218,7 +217,6 @@ watch(() => [props.symbol, props.market], ([newSymbol, newMarket]) => {
 
 const handleTipClick = (tip: MainIndicator | TermsChange | RatingAdjustment | CallNotice) => {
   // 这里可以添加查看详情的逻辑
-  console.log('Tip clicked:', tip)
   // 可以根据实际需求添加更多逻辑，比如：
   // - 显示详细信息弹窗
   // - 跳转到详情页面
@@ -227,73 +225,7 @@ const handleTipClick = (tip: MainIndicator | TermsChange | RatingAdjustment | Ca
 </script>
 
 <style scoped>
-.latest-tips-card {
-  border-radius: 18px;
-  border: none;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  position: relative;
-  overflow: hidden;
-}
-
-.latest-tips-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #409eff, #409eff);
-  border-radius: 18px 18px 0 0;
-}
-
-.latest-tips-card:hover {
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
-  transform: translateY(-4px);
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(228, 231, 237, 0.8);
-  margin-bottom: 20px;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.header-icon {
-  font-size: 22px;
-  color: #409eff;
-  background: rgba(64, 158, 255, 0.1);
-  border-radius: 10px;
-  padding: 10px;
-  width: 42px;
-  height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-.header-title {
-  font-size: 20px;
-  font-weight: 800;
-  color: #2c3e50;
-  letter-spacing: 0.5px;
-}
-
-.tips-content {
-  padding: 20px 0;
-}
+@import '@/assets/styles/components/CbComponents.css';
 
 :deep(.el-tabs--border-card) {
   border: none;

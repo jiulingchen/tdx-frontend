@@ -25,6 +25,8 @@
       </el-page-header>
     </div>
 
+
+
     <div class="market-content">
       <!-- 快速查询区域 -->
       <CbQuickQuerySection
@@ -35,10 +37,12 @@
       />
 
       <!-- 实时报价显示 -->
+      
       <CbRealTimeQuoteSection
         v-if="currentQuote"
         :symbol="currentQuote.symbol"
-        :market="queryMarket"
+        :market="currentQuote.market"
+        :quote="currentQuote"
         @close="currentQuote = null"
       />
 
@@ -105,14 +109,14 @@
             <el-table-column label="涨跌额" width="100" align="right">
               <template #default="{ row }">
                 <span :class="getPriceChangeClass(row.changePercent)">
-                  {{ formatChangeFromPercent(row.lastPrice, row.changePercent) }}
+                  {{ formatChangeAmount(row) }}
                 </span>
               </template>
             </el-table-column>
             <el-table-column prop="changePercent" label="涨跌幅" width="100" align="right">
               <template #default="{ row }">
                 <span :class="getPriceChangeClass(row.changePercent)">
-                  {{ formatChangePercent(row.lastPrice || 0, (row.lastPrice || 0) / (1 + (row.changePercent || 0) / 100)) }}
+                  {{ formatChangePercent(row) }}
                 </span>
               </template>
             </el-table-column>
@@ -153,7 +157,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { CaretTop, TrendCharts, Refresh, Search, List } from '@element-plus/icons-vue'
 import CbQuickQuerySection from '../components/Cb/QuickQuerySection.vue'
 import CbRealTimeQuoteSection from '../components/Cb/CbRealTimeQuoteSection.vue'
@@ -191,6 +195,12 @@ const {
   handleViewCbDetails
 } = useConvertibleBond()
 
+
+// 监听currentQuote变化
+watch(currentQuote, (newQuote) => {
+  // 监控currentQuote变化
+}, { immediate: true, deep: true });
+
 // 搜索关键词
 const searchKeyword = ref('')
 
@@ -205,21 +215,20 @@ const formatPrice = (price: number) => {
 }
 
 // 格式化涨跌幅
-const formatChangePercent = (last: number, preClose: number) => {
-  if (last === undefined || preClose === undefined || preClose === 0) return '--'
-  const changePercent = ((last - preClose) / preClose) * 100
+const formatChangePercent = (row: any) => {
+  const changePercent = row.changePercent;
+  if (changePercent === undefined) return '--'
   const sign = changePercent > 0 ? '+' : ''
   return `${sign}${changePercent.toFixed(2)}%`
 }
 
 // 根据最新价和涨跌幅计算涨跌额
-const formatChangeFromPercent = (lastPrice: number | undefined, changePercent: number | undefined) => {
+const formatChangeAmount = (row: any) => {
+  const lastPrice = row.lastPrice;
+  const changePercent = row.changePercent;
   if (lastPrice === undefined || changePercent === undefined) return '--'
-  // 根据公式: 涨跌额 = 最新价 - 昨收价, 涨跌幅 = (最新价 - 昨收价) / 昨收价 * 100%
-  // 可得: 昨收价 = 最新价 / (1 + 涨跌幅/100)
-  // 涨跌额 = 最新价 - 昨收价 = 最新价 - 最新价 / (1 + 涨跌幅/100)
-  const preClose = lastPrice / (1 + changePercent / 100)
-  const change = lastPrice - preClose
+  // 根据公式计算涨跌额
+  const change = (lastPrice * changePercent) / 100
   const sign = change > 0 ? '+' : ''
   return `${sign}${change.toFixed(2)}`
 }

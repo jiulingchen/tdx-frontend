@@ -1,42 +1,41 @@
 <template>
-  <div class="cb-list-section">
-    <el-card class="list-card" shadow="never">
-      <template #header>
-        <div class="card-header">
-          <div class="header-left">
-            <el-icon class="header-icon"><Coin /></el-icon>
-            <span class="header-title">可转债列表</span>
-          </div>
-          <div class="header-right">
-            <el-select v-model="listMarket" placeholder="选择市场" size="small" style="width: 120px; margin-right: 10px;">
-              <el-option label="全部市场" value="ALL"></el-option>
-              <el-option label="沪市 (SH)" value="SH"></el-option>
-              <el-option label="深市 (SZ)" value="SZ"></el-option>
-            </el-select>
-            <el-input
-              v-model="searchKeyword"
-              placeholder="搜索可转债"
-              size="small"
-              style="width: 200px; margin-right: 10px;"
-              clearable
-              @keyup.enter="handleSearch"
-            >
-              <template #prefix>
-                <el-icon><Search /></el-icon>
-              </template>
-            </el-input>
-            <el-button type="primary" size="small" @click="handleSearch">
-              <el-icon><Search /></el-icon>
-              搜索
-            </el-button>
-            <el-button type="success" size="small" @click="handleRefresh" :loading="loading">
-              <el-icon><Refresh /></el-icon>
-              刷新
-            </el-button>
-          </div>
+  <div class="cb-component-card">
+    <div class="cb-component-header">
+      <div class="cb-header-left">
+        <el-icon class="cb-header-icon"><Coin /></el-icon>
+        <div class="cb-header-text">
+          <span class="cb-header-title">可转债列表</span>
         </div>
-      </template>
-
+      </div>
+      <div class="cb-header-right">
+        <el-select v-model="listMarket" placeholder="选择市场" size="small" style="width: 120px; margin-right: 10px;">
+          <el-option label="全部市场" value="ALL"></el-option>
+          <el-option label="沪市 (SH)" value="SH"></el-option>
+          <el-option label="深市 (SZ)" value="SZ"></el-option>
+        </el-select>
+        <el-input
+          v-model="searchKeyword"
+          placeholder="搜索可转债"
+          size="small"
+          style="width: 200px; margin-right: 10px;"
+          clearable
+          @keyup.enter="handleSearch"
+        >
+          <template #prefix>
+            <el-icon><Search /></el-icon>
+          </template>
+        </el-input>
+        <el-button type="primary" size="small" @click="handleSearch">
+          <el-icon><Search /></el-icon>
+          搜索
+        </el-button>
+        <el-button type="success" size="small" @click="handleRefresh" :loading="loading">
+          <el-icon><Refresh /></el-icon>
+          刷新
+        </el-button>
+      </div>
+    </div>
+    <div class="cb-component-content">
       <el-table
         :data="listItems"
         v-loading="loading"
@@ -97,7 +96,7 @@
           @current-change="handleCurrentChange"
         />
       </div>
-    </el-card>
+    </div>
   </div>
 </template>
 
@@ -196,35 +195,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.cb-list-section {
-  padding: 20px 0;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-}
-
-.header-icon {
-  margin-right: 8px;
-  color: #409eff;
-}
-
-.header-title {
-  font-size: 16px;
-  font-weight: bold;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-}
+@import '@/assets/styles/components/CbComponents.css';
 
 .pagination-container {
   display: flex;

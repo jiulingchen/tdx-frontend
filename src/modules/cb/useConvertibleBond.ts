@@ -3,7 +3,8 @@ import { useRouter } from 'vue-router'
 import { CbApiService } from './cbApiService'
 import type { 
   ConvertibleBondQuote, 
-  ConvertibleBondListItem
+  ConvertibleBondListItem,
+  CbQuoteApiResponse
 } from './types/cbTypes'
 
 // 可转债数据服务组合式函数
@@ -67,7 +68,10 @@ export function useConvertibleBond() {
   const handleQuery = async () => {
     // 确保querySymbol.value是字符串且不为空
     const symbol = typeof querySymbol.value === 'string' ? querySymbol.value.trim() : '';
-    if (!symbol) return
+    
+    if (!symbol) {
+      return;
+    }
     
     try {
       const response = await CbApiService.quote.getQuote({
@@ -75,11 +79,77 @@ export function useConvertibleBond() {
         market: queryMarket.value
       })
       
-      if (response.success && response.data) {
-        currentQuote.value = response.data
+      // 检查响应结构
+      if (response && typeof response === 'object') {
+        // 情况1: 标准的CbApiResponse格式 (有success和data属性)
+        if ('success' in response) {
+          if (response.success && response.data) {
+            // 将API返回的数据转换为前端需要的格式
+            const apiData = response.data as unknown as CbQuoteApiResponse
+            const quoteData = {
+              symbol: apiData.symbol,
+              name: apiData.name,
+              market: apiData.market,
+              lastPrice: parseFloat(apiData.last || '0'),
+              change: parseFloat(apiData.last || '0') - parseFloat(apiData.pre_close || '0'),
+              changePercent: parseFloat(apiData.last || '0') && parseFloat(apiData.pre_close || '0') 
+                ? ((parseFloat(apiData.last || '0') - parseFloat(apiData.pre_close || '0')) / parseFloat(apiData.pre_close || '1')) * 100
+                : 0,
+              volume: parseInt(apiData.volume || '0'),
+              turnover: parseFloat(apiData.amount || '0'),
+              open: parseFloat(apiData.open || '0'),
+              high: parseFloat(apiData.high || '0'),
+              low: parseFloat(apiData.low || '0'),
+              prevClose: parseFloat(apiData.pre_close || '0'),
+              conversionPremium: 0, // API未提供，设置默认值
+              bondYield: 0, // API未提供，设置默认值
+              impliedVolatility: 0, // API未提供，设置默认值
+              underlyingPrice: 0, // API未提供，设置默认值
+              underlyingChange: 0, // API未提供，设置默认值
+              underlyingChangePercent: 0, // API未提供，设置默认值
+              updateTime: apiData.timestamp || new Date().toISOString()
+            };
+            
+            currentQuote.value = quoteData;
+          }
+        } 
+        // 情况2: 直接返回数据对象格式 (没有success属性，但有symbol等数据属性)
+        else if ('symbol' in response && 'name' in response && 'last' in response) {
+          // 直接返回了数据对象，而不是包装在data属性中
+          const apiData = response as unknown as CbQuoteApiResponse
+          const quoteData = {
+            symbol: apiData.symbol,
+            name: apiData.name,
+            market: apiData.market,
+            lastPrice: parseFloat(apiData.last || '0'),
+            change: parseFloat(apiData.last || '0') - parseFloat(apiData.pre_close || '0'),
+            changePercent: parseFloat(apiData.last || '0') && parseFloat(apiData.pre_close || '0') 
+              ? ((parseFloat(apiData.last || '0') - parseFloat(apiData.pre_close || '0')) / parseFloat(apiData.pre_close || '1')) * 100
+              : 0,
+            volume: parseInt(apiData.volume || '0'),
+            turnover: parseFloat(apiData.amount || '0'),
+            open: parseFloat(apiData.open || '0'),
+            high: parseFloat(apiData.high || '0'),
+            low: parseFloat(apiData.low || '0'),
+            prevClose: parseFloat(apiData.pre_close || '0'),
+            conversionPremium: 0, // API未提供，设置默认值
+            bondYield: 0, // API未提供，设置默认值
+            impliedVolatility: 0, // API未提供，设置默认值
+            underlyingPrice: 0, // API未提供，设置默认值
+            underlyingChange: 0, // API未提供，设置默认值
+            underlyingChangePercent: 0, // API未提供，设置默认值
+            updateTime: apiData.timestamp || new Date().toISOString()
+          };
+          
+          currentQuote.value = quoteData;
+        }
       }
-    } catch (error) {
-      console.error('查询可转债行情失败:', error)
+    } catch (error: any) {
+      // 忽略请求取消错误，这是正常现象
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        return;
+      }
+      console.error('❌ [可转债查询] 查询失败:', error);
     }
   }
   
@@ -91,7 +161,7 @@ export function useConvertibleBond() {
       // 这里应该调用实际的K线图API，暂时用模拟数据
 
     } catch (error) {
-      console.error('获取K线图数据失败:', error)
+      // 获取K线图数据失败，静默处理
     }
   }
   
@@ -103,8 +173,7 @@ export function useConvertibleBond() {
         overview.value = response.data
       }
     } catch (error) {
-      console.error('获取市场概览失败:', error)
-      // 使用模拟数据作为后备方案
+      // 获取市场概览失败，使用模拟数据作为后备方案
       overview.value = {
         totalCount: 0,
         marketDistribution: [],
@@ -153,9 +222,10 @@ export function useConvertibleBond() {
       }
     } catch (error: any) {
       // 忽略取消的请求错误
-      if (error.name !== 'CanceledError' && error.code !== 'ERR_CANCELED') {
-        console.error('获取可转债列表失败:', error)
+      if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
+        return;
       }
+      console.error('获取可转债列表失败:', error)
     } finally {
       cbListLoading.value = false
     }
@@ -197,7 +267,7 @@ export function useConvertibleBond() {
         cbListTotal.value = response.data.length
       }
     } catch (error) {
-      console.error('搜索可转债失败:', error)
+      // 搜索可转债失败，静默处理
     } finally {
       cbListLoading.value = false
     }

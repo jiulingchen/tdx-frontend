@@ -1,104 +1,88 @@
 <template>
-  <div class="cb-real-time-quote-card">
-    <div v-if="quoteData && !loading" class="quote-content">
-      <div class="quote-header">
-        <div class="symbol-info">
-          <span class="symbol">{{ quoteData.symbol }}</span>
-          <span class="name">{{ quoteData.name }}</span>
-        </div>
-        <div class="update-time">{{ quoteData.updateTime }}</div>
-      </div>
-      
-      <div class="price-info">
-        <div class="current-price">
-          <span class="label">最新价</span>
-          <span class="value" :class="quoteData.change >= 0 ? 'up' : 'down'">
-            {{ quoteData.lastPrice.toFixed(3) }}
-          </span>
-        </div>
-        
-        <div class="price-change">
-          <div class="change-item">
-            <span class="label">涨跌额</span>
-            <span class="value" :class="quoteData.change >= 0 ? 'up' : 'down'">
-              {{ quoteData.change >= 0 ? '+' : '' }}{{ quoteData.change.toFixed(3) }}
-            </span>
-          </div>
-          <div class="change-item">
-            <span class="label">涨跌幅</span>
-            <span class="value" :class="quoteData.changePercent >= 0 ? 'up' : 'down'">
-              {{ quoteData.changePercent >= 0 ? '+' : '' }}{{ quoteData.changePercent.toFixed(2) }}%
-            </span>
-          </div>
+  <div class="cb-real-time-quote-card" :class="{ 'loading': loading, 'error': error }">
+    <div class="card-header">
+      <div class="symbol-info">
+        <div class="symbol-main">
+          <span class="symbol">{{ quoteData?.symbol }}</span>
+          <span v-if="quoteData?.name" class="name">{{ quoteData.name }}</span>
+          <span class="market" :class="quoteData?.market">{{ quoteData?.market }}</span>
         </div>
       </div>
-      
-      <div class="quote-details">
-        <div class="detail-row">
-          <div class="detail-item">
-            <span class="label">开盘价</span>
-            <span class="value">{{ quoteData.open.toFixed(3) }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">最高价</span>
-            <span class="value high">{{ quoteData.high.toFixed(3) }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">最低价</span>
-            <span class="value low">{{ quoteData.low.toFixed(3) }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">昨收价</span>
-            <span class="value">{{ quoteData.prevClose.toFixed(3) }}</span>
-          </div>
-        </div>
-        
-        <div class="detail-row">
-          <div class="detail-item">
-            <span class="label">成交量</span>
-            <span class="value">{{ formatVolume(quoteData.volume) }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">成交额</span>
-            <span class="value">{{ formatTurnover(quoteData.turnover) }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">正股价格</span>
-            <span class="value">{{ quoteData.underlyingPrice.toFixed(2) }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="label">正股涨跌</span>
-            <span class="value" :class="quoteData.underlyingChangePercent >= 0 ? 'up' : 'down'">
-              {{ quoteData.underlyingChangePercent >= 0 ? '+' : '' }}{{ quoteData.underlyingChangePercent.toFixed(2) }}%
-            </span>
-          </div>
-        </div>
-        
-        <div class="detail-row">
-          <div class="detail-item">
-            <span class="label">转股溢价率</span>
-            <span class="value" :class="quoteData.conversionPremium >= 0 ? 'up' : 'down'">
-              {{ quoteData.conversionPremium.toFixed(2) }}%
-            </span>
-          </div>
-          <div class="detail-item">
-            <span class="label">债券收益率</span>
-            <span class="value" :class="quoteData.bondYield >= 0 ? 'up' : 'down'">
-              {{ quoteData.bondYield.toFixed(2) }}%
-            </span>
-          </div>
-          <div class="detail-item">
-            <span class="label">隐含波动率</span>
-            <span class="value">{{ quoteData.impliedVolatility.toFixed(2) }}%</span>
-          </div>
-        </div>
+      <div class="refresh-controls" v-if="showRefreshControls">
+        <el-switch
+          v-model="autoRefresh"
+          active-text="自动"
+          inactive-text="手动"
+          @change="toggleAutoRefresh"
+          class="auto-switch"
+        />
       </div>
     </div>
-    
-    <div v-else-if="loading" class="loading">
+
+    <div v-if="loading" class="loading-state">
       <el-skeleton :rows="5" animated />
     </div>
-    
+
+    <div v-else-if="error" class="error-state">
+      <el-alert
+        :title="error"
+        type="error"
+        :closable="false"
+        show-icon
+      >
+        <template #default>
+          <el-button size="small" @click="refreshQuote">重试</el-button>
+        </template>
+      </el-alert>
+    </div>
+
+    <div v-else-if="quoteData" class="quote-content">
+      <div class="price-section">
+        <div class="current-price">
+          <span class="price" :class="[quoteData.change >= 0 ? 'up' : 'down', priceAnimationClass]">
+            {{ formatNumber(quoteData.lastPrice, 3) }}
+          </span>
+          <span class="change" :class="quoteData.change >= 0 ? 'up' : 'down'">
+            {{ quoteData.change >= 0 ? '+' : '' }}{{ formatNumber(quoteData.change, 3) }}
+            ({{ quoteData.changePercent >= 0 ? '+' : '' }}{{ formatNumber(quoteData.changePercent, 2) }}%)
+          </span>
+        </div>
+        <div class="price-details">
+          <div class="detail-row">
+            <span class="label">今开:</span>
+            <span class="value">{{ formatNumber(quoteData.open, 3) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">最高:</span>
+            <span class="value">{{ formatNumber(quoteData.high, 3) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">最低:</span>
+            <span class="value">{{ formatNumber(quoteData.low, 3) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">昨收:</span>
+            <span class="value">{{ formatNumber(quoteData.prevClose, 3) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="volume-section">
+        <div class="detail-row">
+          <span class="label">成交量:</span>
+          <span class="value">{{ formatVolume(quoteData.volume) }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">成交额:</span>
+          <span class="value">{{ formatTurnover(quoteData.turnover) }}</span>
+        </div>
+      </div>
+      
+      <div class="timestamp">
+        更新时间: {{ formatUpdateTime(quoteData?.updateTime) }}
+      </div>
+    </div>
+
     <div v-else class="no-data">
       <el-empty description="暂无行情数据" />
     </div>
@@ -108,20 +92,43 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { CbApiService } from '@/modules/cb/cbApiService'
-import type { ConvertibleBondQuote } from '@/modules/cb/types/cbTypes'
+import type { ConvertibleBondQuote, CbQuoteApiResponse } from '@/modules/cb/types/cbTypes'
+import axios from 'axios'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   symbol?: string
   market?: 'SH' | 'SZ'
+  quote?: ConvertibleBondQuote
   autoRefreshInterval?: number
-}>()
+  showRefreshControls?: boolean
+}>(), {
+  autoRefreshInterval: 5000,
+  showRefreshControls: true
+})
+
 
 const quoteData = ref<ConvertibleBondQuote | null>(null)
 const loading = ref(false)
+const priceAnimationClass = ref('')
 let refreshTimer: number | null = null
+const error = ref<string | null>(null)
+const autoRefresh = ref(true)
+const showRefreshControls = props.showRefreshControls !== false
+
+// 如果传入了报价数据，直接使用
+if (props.quote) {
+  quoteData.value = props.quote
+}
+
+// 格式化数字
+const formatNumber = (value: number | undefined, decimals: number, defaultValue: string = '0'): string => {
+  if (value === undefined || isNaN(value)) return defaultValue
+  return value.toFixed(decimals)
+}
 
 // 格式化成交量
-const formatVolume = (volume: number): string => {
+const formatVolume = (volume: number | undefined): string => {
+  if (volume === undefined || isNaN(volume)) return '--'
   if (volume >= 100000000) {
     return `${(volume / 100000000).toFixed(2)}亿`
   } else if (volume >= 10000) {
@@ -131,7 +138,8 @@ const formatVolume = (volume: number): string => {
 }
 
 // 格式化成交额
-const formatTurnover = (turnover: number): string => {
+const formatTurnover = (turnover: number | undefined): string => {
+  if (turnover === undefined || isNaN(turnover)) return '--'
   if (turnover >= 100000000) {
     return `${(turnover / 100000000).toFixed(2)}亿`
   } else if (turnover >= 10000) {
@@ -140,24 +148,163 @@ const formatTurnover = (turnover: number): string => {
   return turnover.toString()
 }
 
+// 格式化更新时间
+const formatUpdateTime = (timeString: string | undefined): string => {
+  if (!timeString) return '--'
+  
+  try {
+    // 创建日期对象
+    const date = new Date(timeString)
+    
+    // 检查日期是否有效
+    if (isNaN(date.getTime())) {
+      // 如果是无效日期，尝试直接解析字符串
+      const match = timeString.match(/^\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2}/)
+      if (match) {
+        const parts = match[0].split(/[-T:\s]/)
+        if (parts.length >= 6) {
+          return `${parts[0]}/${parts[1]}/${parts[2]} ${parts[3]}:${parts[4]}:${parts[5]}`
+        }
+      }
+      return timeString
+    }
+    
+    // 格式化为 YYYY/MM/DD hh:mm:ss
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+    const hours = String(date.getHours()).padStart(2, '0')
+    const minutes = String(date.getMinutes()).padStart(2, '0')
+    const seconds = String(date.getSeconds()).padStart(2, '0')
+    
+    return `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`
+  } catch (error) {
+    // 出现错误时返回原始字符串
+    return timeString
+  }
+}
+
 const fetchQuote = async () => {
-  if (!props.symbol || !props.market) return
+  
+  if (!props.symbol || !props.market) {
+    return
+  }
   
   try {
     loading.value = true
+    
     const response = await CbApiService.quote.getQuote({
       symbol: props.symbol,
       market: props.market
     })
     
-    if (response.success && response.data) {
-      quoteData.value = response.data
+    // 更详细的判断逻辑
+    if (response && typeof response === 'object') {
+      // 情况1: 标准的CbApiResponse格式 (有success和data属性)
+      if ('success' in response) {
+        if (response.success && response.data) {
+          // 将API返回的数据转换为前端需要的格式
+          const apiData = response.data as unknown as CbQuoteApiResponse
+          const convertedData = {
+            symbol: apiData.symbol,
+            name: apiData.name,
+            market: apiData.market,
+            lastPrice: parseFloat(apiData.last || '0'),
+            change: parseFloat(apiData.last || '0') - parseFloat(apiData.pre_close || '0'),
+            changePercent: parseFloat(apiData.last || '0') && parseFloat(apiData.pre_close || '0') 
+              ? ((parseFloat(apiData.last || '0') - parseFloat(apiData.pre_close || '0')) / parseFloat(apiData.pre_close || '1')) * 100
+              : 0,
+            volume: parseInt(apiData.volume || '0'),
+            turnover: parseFloat(apiData.amount || '0'),
+            open: parseFloat(apiData.open || '0'),
+            high: parseFloat(apiData.high || '0'),
+            low: parseFloat(apiData.low || '0'),
+            prevClose: parseFloat(apiData.pre_close || '0'),
+            conversionPremium: 0, // API未提供，设置默认值
+            bondYield: 0, // API未提供，设置默认值
+            impliedVolatility: 0, // API未提供，设置默认值
+            underlyingPrice: 0, // API未提供，设置默认值
+            underlyingChange: 0, // API未提供，设置默认值
+            underlyingChangePercent: 0, // API未提供，设置默认值
+            updateTime: apiData.timestamp || new Date().toISOString()
+          }
+          
+          // 添加价格动画效果
+          if (quoteData.value) {
+            if (convertedData.lastPrice > quoteData.value.lastPrice) {
+              priceAnimationClass.value = 'price-up'
+            } else if (convertedData.lastPrice < quoteData.value.lastPrice) {
+              priceAnimationClass.value = 'price-down'
+            }
+            
+            // 清除动画类名
+            setTimeout(() => {
+              priceAnimationClass.value = ''
+            }, 500)
+          }
+          
+          quoteData.value = convertedData
+        }
+      } 
+      // 情况2: 直接返回数据对象格式 (没有success属性，但有symbol等数据属性)
+      else if ('symbol' in response && 'name' in response && 'last' in response) {
+        // 直接返回了数据对象，而不是包装在data属性中
+        const apiData = response as unknown as CbQuoteApiResponse
+        const convertedData = {
+          symbol: apiData.symbol,
+          name: apiData.name,
+          market: apiData.market,
+          lastPrice: parseFloat(apiData.last || '0'),
+          change: parseFloat(apiData.last || '0') - parseFloat(apiData.pre_close || '0'),
+          changePercent: parseFloat(apiData.last || '0') && parseFloat(apiData.pre_close || '0') 
+            ? ((parseFloat(apiData.last || '0') - parseFloat(apiData.pre_close || '0')) / parseFloat(apiData.pre_close || '1')) * 100
+            : 0,
+          volume: parseInt(apiData.volume || '0'),
+          turnover: parseFloat(apiData.amount || '0'),
+          open: parseFloat(apiData.open || '0'),
+          high: parseFloat(apiData.high || '0'),
+          low: parseFloat(apiData.low || '0'),
+          prevClose: parseFloat(apiData.pre_close || '0'),
+          conversionPremium: 0, // API未提供，设置默认值
+          bondYield: 0, // API未提供，设置默认值
+          impliedVolatility: 0, // API未提供，设置默认值
+          underlyingPrice: 0, // API未提供，设置默认值
+          underlyingChange: 0, // API未提供，设置默认值
+          underlyingChangePercent: 0, // API未提供，设置默认值
+          updateTime: apiData.timestamp || new Date().toISOString()
+        }
+        
+        // 添加价格动画效果
+        if (quoteData.value) {
+          if (convertedData.lastPrice > quoteData.value.lastPrice) {
+            priceAnimationClass.value = 'price-up'
+          } else if (convertedData.lastPrice < quoteData.value.lastPrice) {
+            priceAnimationClass.value = 'price-down'
+          }
+          
+          // 清除动画类名
+          setTimeout(() => {
+            priceAnimationClass.value = ''
+          }, 500)
+        }
+        
+        quoteData.value = convertedData
+      }
     }
-  } catch (error) {
-    console.error('获取可转债行情失败:', error)
+  } catch (error: any) {
+    // 忽略请求取消错误，这是正常现象
+    if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED' || axios.isCancel(error)) {
+      return;
+    }
+    console.error('❌ [CbRealTimeQuoteCard] 获取报价失败:', error)
+    error.value = error.message || '获取报价失败'
   } finally {
     loading.value = false
   }
+}
+
+const refreshQuote = () => {
+  fetchQuote()
 }
 
 // 开始自动刷新
@@ -177,16 +324,35 @@ const stopAutoRefresh = () => {
   }
 }
 
+const toggleAutoRefresh = (enabled: boolean) => {
+  if (enabled) {
+    startAutoRefresh()
+  } else {
+    stopAutoRefresh()
+  }
+}
+
 // 监听参数变化，重新获取数据
 watch(() => [props.symbol, props.market], () => {
   stopAutoRefresh()
   fetchQuote()
-  startAutoRefresh()
+  if (autoRefresh.value) {
+    startAutoRefresh()
+  }
+}, { immediate: true })
+
+// 监听报价数据变化
+watch(() => props.quote, (newQuote) => {
+  if (newQuote) {
+    quoteData.value = newQuote
+  }
 }, { immediate: true })
 
 // 组件挂载时启动自动刷新
 onMounted(() => {
-  startAutoRefresh()
+  if (autoRefresh.value) {
+    startAutoRefresh()
+  }
 })
 
 // 组件卸载时停止自动刷新
@@ -196,121 +362,5 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.cb-real-time-quote-card {
-  padding: 20px;
-}
-
-.quote-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 15px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #ebeef5;
-}
-
-.symbol-info .symbol {
-  font-size: 18px;
-  font-weight: bold;
-  margin-right: 10px;
-}
-
-.symbol-info .name {
-  color: #909399;
-}
-
-.update-time {
-  font-size: 12px;
-  color: #909399;
-}
-
-.price-info {
-  margin-bottom: 20px;
-}
-
-.current-price {
-  display: flex;
-  align-items: baseline;
-  margin-bottom: 10px;
-}
-
-.current-price .label {
-  font-size: 14px;
-  color: #606266;
-  margin-right: 10px;
-}
-
-.current-price .value {
-  font-size: 24px;
-  font-weight: bold;
-}
-
-.price-change {
-  display: flex;
-  gap: 20px;
-}
-
-.change-item .label {
-  font-size: 12px;
-  color: #606266;
-  margin-right: 5px;
-}
-
-.change-item .value {
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.quote-details {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.detail-row {
-  display: flex;
-  justify-content: space-between;
-}
-
-.detail-item {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.detail-item .label {
-  font-size: 12px;
-  color: #606266;
-  margin-bottom: 3px;
-}
-
-.detail-item .value {
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.detail-item .value.up {
-  color: #f56c6c;
-}
-
-.detail-item .value.down {
-  color: #409eff;
-}
-
-.detail-item .value.high {
-  color: #f56c6c;
-}
-
-.detail-item .value.low {
-  color: #409eff;
-}
-
-.loading {
-  padding: 20px;
-}
-
-.no-data {
-  padding: 40px 0;
-  text-align: center;
-}
+@import '@/assets/styles/components/TrulyUnifiedRealTimeQuoteCard.css';
 </style>

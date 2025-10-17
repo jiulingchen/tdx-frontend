@@ -93,7 +93,7 @@
 import type {RealTimeQuoteCardProps} from '@/modules/market/RealTimeQuoteCard'
 // 使用默认导入方式导入模块
 import realTimeQuoteCardModule from '@/modules/market/RealTimeQuoteCard'
-import '@/assets/styles/components/RealTimeQuoteCard.css'
+import '@/assets/styles/components/TrulyUnifiedRealTimeQuoteCard.css'
 
 // 从默认导出的模块中解构出需要的函数
 const { useRealTimeQuoteCard } = realTimeQuoteCardModule
@@ -111,13 +111,10 @@ const {
   loading,
   error,
   autoRefresh,
-  stockName,
   quote,
   displayName,
   priceChangeClass,
   priceAnimationClass,
-  fetchStockName,
-  fetchQuote,
   refreshQuote,
   toggleAutoRefresh,
   formatPrice,

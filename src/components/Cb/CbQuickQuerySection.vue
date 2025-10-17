@@ -1,14 +1,14 @@
 <template>
-  <el-card class="quick-query-card" shadow="hover">
-    <template #header>
-      <div class="card-header">
-        <div class="header-left">
-          <el-icon class="header-icon"><Search /></el-icon>
-          <span class="header-title">快速查询</span>
+  <div class="cb-component-card">
+    <div class="cb-component-header">
+      <div class="cb-header-left">
+        <el-icon class="cb-header-icon"><Search /></el-icon>
+        <div class="cb-header-text">
+          <span class="cb-header-title">快速查询</span>
         </div>
       </div>
-    </template>
-    <div class="query-content">
+    </div>
+    <div class="cb-component-content">
       <el-form :model="form" label-position="left" label-width="80px">
         <el-row :gutter="20">
           <el-col :span="8">
@@ -45,7 +45,7 @@
         </el-row>
       </el-form>
     </div>
-  </el-card>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -107,73 +107,7 @@ const handleClear = () => {
 </script>
 
 <style scoped>
-.quick-query-card {
-  border-radius: 18px;
-  border: none;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  position: relative;
-  overflow: hidden;
-}
-
-.quick-query-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #409eff, #409eff);
-  border-radius: 18px 18px 0 0;
-}
-
-.quick-query-card:hover {
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
-  transform: translateY(-4px);
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(228, 231, 237, 0.8);
-  margin-bottom: 20px;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.header-icon {
-  font-size: 22px;
-  color: #409eff;
-  background: rgba(64, 158, 255, 0.1);
-  border-radius: 10px;
-  padding: 10px;
-  width: 42px;
-  height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-.header-title {
-  font-size: 20px;
-  font-weight: 800;
-  color: #2c3e50;
-  letter-spacing: 0.5px;
-}
-
-.query-content {
-  padding: 20px 0;
-}
+@import '@/assets/styles/components/CbComponents.css';
 
 .button-group {
   display: flex;
