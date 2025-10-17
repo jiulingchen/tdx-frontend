@@ -54,7 +54,7 @@ export function usePriceMonitorSection() {
   const addSymbol = () => {
     showAddForm.value = true
     newSymbol.value = ''
-    newMarket.value = 'SZ'
+    newMarket.value = 'SH'
   }
 
   const addSymbolToList = () => {
@@ -110,13 +110,13 @@ export function usePriceMonitorSection() {
     // 重置表单
     showAddForm.value = false
     newSymbol.value = ''
-    newMarket.value = 'SZ'
+    newMarket.value = 'SH'
   }
 
   const cancelAdd = () => {
     showAddForm.value = false
     newSymbol.value = ''
-    newMarket.value = 'SZ'
+    newMarket.value = 'SH'
   }
 
   const removeSymbol = (symbol: string) => {

@@ -14,7 +14,7 @@ interface RealTimeQuoteCardProps {
 // 定义默认props
 const defaultProps = {
   symbol: '',
-  market: 'SZ',
+  market: 'SH',
   autoRefreshInterval: 5000,
   showRefreshControls: true
 }

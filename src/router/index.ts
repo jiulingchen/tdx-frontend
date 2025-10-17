@@ -39,7 +39,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/cb',
     name: 'cb',
-    component: () => import('../views/ConvertibleBond.vue'),
+    component: () => import('../views/ConvertibleBondData.vue'),
     meta: { title: '可转债数据服务' },
   },
   {
@@ -263,4 +263,3 @@ router.beforeEach(async (to) => {
   }
   return true
 })
-

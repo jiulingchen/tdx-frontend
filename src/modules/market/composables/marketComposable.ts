@@ -11,7 +11,7 @@ export const useMarket = () => {
 
   // 响应式状态
   const querySymbol = ref('')
-  const queryMarket = ref<'SH' | 'SZ'>('SZ')
+  const queryMarket = ref<'SH' | 'SZ'>('SH')
   const currentQuote = ref<Quote | null>(null)
   const showMonitor = ref(false)
   const overview = ref({
@@ -39,7 +39,7 @@ export const useMarket = () => {
   const klineBars = ref<Bar[]>([])
 
   // /api/market/list 显示状态
-  const listMarket = ref<'SH'|'SZ'>('SZ')
+  const listMarket = ref<'SH'|'SZ'>('SH')
 
   // K线参数
   const kCategory = ref<'1m'|'5m'|'15m'|'30m'|'60m'|'day'|'week'|'month'>('day')

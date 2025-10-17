@@ -5,7 +5,7 @@ export interface MarketSelectorProps {
 }
 
 export function useMarketSelector(props: MarketSelectorProps, emit: any) {
-  const localQueryMarket = ref<'SH' | 'SZ'>(props.modelValue || 'SZ')
+  const localQueryMarket = ref<'SH' | 'SZ'>(props.modelValue || 'SH')
 
   // 监听props变化，同步到本地状态
   watch(() => props.modelValue, (newValue) => {

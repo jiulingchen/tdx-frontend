@@ -58,7 +58,7 @@ const props = withDefaults(defineProps<{
   pageSize?: number
   total?: number
 }>(), {
-  listMarket: 'SZ',
+  listMarket: 'SH',
   loading: false,
   items: () => [],
   page: 1,

@@ -91,7 +91,9 @@ const {
 
 // 计算属性：判断查询是否有效
 const isQueryValid = computed(() => {
-  const symbol = localQuerySymbol.value.trim()
+  // 确保localQuerySymbol.value是字符串
+  const symbolValue = typeof localQuerySymbol.value === 'string' ? localQuerySymbol.value : '';
+  const symbol = symbolValue.trim()
   if (!symbol) return false
 
   // 如果是6位数字，认为是股票代码

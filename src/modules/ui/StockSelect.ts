@@ -17,7 +17,7 @@ export interface StockItem {
 
 export const defaultProps = {
   modelValue: '',
-  market: 'SZ' as 'SH' | 'SZ',
+  market: 'SH' as 'SH' | 'SZ',
   placeholder: '搜索股票代码/名称',
   limit: undefined  // 不传 limit 时获取所有数据
 }

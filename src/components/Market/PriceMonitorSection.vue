@@ -86,7 +86,7 @@ const {
 const formRef = ref()
 const formModel = ref({
   symbol: '',
-  market: 'SZ' as 'SH' | 'SZ'
+  market: 'SH' as 'SH' | 'SZ'
 })
 
 // 处理股票选择事件
@@ -108,8 +108,8 @@ const handleAddSymbol = async () => {
       if (market === 'SH' || market === 'SZ') {
         newMarket.value = market
       } else {
-        // 如果不是有效值，使用默认值 'SZ'
-        newMarket.value = 'SZ'
+        // 如果不是有效值，使用默认值 'SH'
+        newMarket.value = 'SH'
       }
       addSymbolToList()
     } catch (error) {
