@@ -62,16 +62,116 @@ export class CbQuoteApiService {
       throw new Error('symbol and market are required')
     }
 
-    // 为行情查询设置较短的超时时间，避免长时间等待
-    const response: AxiosResponse<CbApiResponse<ConvertibleBondQuote>> = await http.get('/api/cb/quote', {
-      params: {
-        symbol: params.symbol,
-        market: params.market
-      },
-      timeout: 10000 // 设置10秒超时，比默认的30秒更短
-    })
+    try {
+      // 为行情查询设置合理的超时时间，避免长时间等待
+      const response: AxiosResponse<any> = await http.get('/api/cb/quote', {
+        params: {
+          symbol: params.symbol,
+          market: params.market
+        },
+        timeout: 30000 // 增加到30秒超时
+      })
+      
+      // 检查响应结构
+      if (response.data && typeof response.data === 'object') {
+        // 如果响应数据直接包含symbol等字段，说明是直接返回的数据格式
+        if ('symbol' in response.data && 'name' in response.data) {
+          // 确保数值字段是数值类型
+          const data = {
+            ...response.data,
+            lastPrice: parseFloat(response.data.lastPrice || response.data.last || 0),
+            change: parseFloat(response.data.change || 0),
+            changePercent: parseFloat(response.data.changePercent || 0),
+            volume: parseInt(response.data.volume || 0),
+            turnover: parseFloat(response.data.turnover || response.data.amount || 0),
+            open: parseFloat(response.data.open || 0),
+            high: parseFloat(response.data.high || 0),
+            low: parseFloat(response.data.low || 0),
+            prevClose: parseFloat(response.data.prevClose || response.data.pre_close || 0)
+          };
+          
+          return {
+            success: true,
+            data: data
+          }
+        }
+        // 如果响应数据包含success字段，说明是标准的API响应格式
+        else if ('success' in response.data) {
+          // 如果有data字段且data中有我们需要的字段
+          if (response.data.data && typeof response.data.data === 'object' && 'symbol' in response.data.data) {
+            // 确保数值字段是数值类型
+            const data = {
+              ...response.data.data,
+              lastPrice: parseFloat(response.data.data.lastPrice || response.data.data.last || 0),
+              change: parseFloat(response.data.data.change || 0),
+              changePercent: parseFloat(response.data.data.changePercent || 0),
+              volume: parseInt(response.data.data.volume || 0),
+              turnover: parseFloat(response.data.data.turnover || response.data.data.amount || 0),
+              open: parseFloat(response.data.data.open || 0),
+              high: parseFloat(response.data.data.high || 0),
+              low: parseFloat(response.data.data.low || 0),
+              prevClose: parseFloat(response.data.data.prevClose || response.data.data.pre_close || 0)
+            };
+            
+            return {
+              success: response.data.success,
+              message: response.data.message,
+              data: data
+            }
+          }
+          return response.data
+        }
+        // 否则，假设是直接返回的数据
+        else {
+          return {
+            success: true,
+            data: response.data
+          }
+        }
+      }
 
-    return response.data
+      return {
+        success: false,
+        message: '无效的响应格式'
+      }
+    } catch (error: any) {
+      // 如果是取消错误，重新抛出
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        throw error
+      }
+      
+      // 处理不同类型的错误
+      let errorMessage = '网络错误';
+      
+      if (error?.code === 'ECONNABORTED') {
+        errorMessage = '请求超时，请稍后重试';
+      } else if (error?.response?.status) {
+        switch (error.response.status) {
+          case 404:
+            errorMessage = '未找到可转债数据';
+            break;
+          case 500:
+            errorMessage = '服务器内部错误，请稍后重试';
+            break;
+          case 502:
+          case 503:
+          case 504:
+            errorMessage = '服务暂时不可用，请稍后重试';
+            break;
+          default:
+            errorMessage = `请求失败 (${error.response.status})`;
+        }
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
+      // 其他错误返回失败响应
+      console.error('[CbApiService] 请求失败:', error);
+      return {
+        success: false,
+        message: errorMessage
+      }
+    }
   }
 
   /**
@@ -152,7 +252,7 @@ export class CbListApiService {
   /**
    * 获取可转债列表
    */
-  static async getCbList(params: Partial<CbPaginationParams> & { market?: 'SH' | 'SZ' }): Promise<CbApiResponse<CbPaginationResponse>> {
+  static async getCbList(params: Partial<CbPaginationParams> & { market?: 'SH' | 'SZ' }, signal?: AbortSignal): Promise<CbApiResponse<CbPaginationResponse>> {
     // 构造请求参数，只添加实际提供的参数
     const requestParams: any = {};
     
@@ -177,27 +277,109 @@ export class CbListApiService {
       requestParams.market = params.market;
     }
 
-    const response: AxiosResponse<CbApiResponse<CbPaginationResponse>> = await http.get('/api/cb/list', {
-      params: requestParams
-    })
+    try {
+      const response: AxiosResponse<CbApiResponse<CbPaginationResponse>> = await http.get('/api/cb/list', {
+        params: requestParams,
+        timeout: 30000, // 增加到30秒超时，给服务器更多时间处理
+        signal // 传递AbortSignal
+      })
+      
+      console.log('[CbApiService] 获取可转债列表响应:', response.data);
 
-    return response.data
+      return response.data
+    } catch (error: any) {
+      // 如果请求被取消，直接重新抛出错误
+      if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
+        console.log('[CbApiService] 可转债列表请求被取消');
+        throw error;
+      }
+      
+      // 处理不同类型的错误
+      let errorMessage = '网络错误';
+      
+      if (error?.code === 'ECONNABORTED') {
+        errorMessage = '请求超时，请稍后重试';
+      } else if (error?.response?.status) {
+        switch (error.response.status) {
+          case 404:
+            errorMessage = '未找到可转债列表数据';
+            break;
+          case 500:
+            errorMessage = '服务器内部错误，请稍后重试';
+            break;
+          case 502:
+          case 503:
+          case 504:
+            errorMessage = '服务暂时不可用，请稍后重试';
+            break;
+          default:
+            errorMessage = `请求失败 (${error.response.status})`;
+        }
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
+      console.error('[CbApiService] 获取可转债列表失败:', error);
+      return {
+        success: false,
+        message: errorMessage
+      }
+    }
   }
 
   /**
    * 搜索可转债
    */
-  static async searchCb(params: { keyword: string; limit?: number }): Promise<CbApiResponse<ConvertibleBondListItem[]>> {
-    // 为搜索设置较短的超时时间
-    const response: AxiosResponse<CbApiResponse<ConvertibleBondListItem[]>> = await http.get('/api/cb/search', {
-      params: {
-        keyword: params.keyword,
-        limit: params.limit || 20
-      },
-      timeout: 10000 // 设置10秒超时
-    })
+  static async searchCb(params: { keyword: string; limit?: number }, signal?: AbortSignal): Promise<CbApiResponse<ConvertibleBondListItem[]>> {
+    try {
+      // 为搜索设置合理的超时时间
+      const response: AxiosResponse<CbApiResponse<ConvertibleBondListItem[]>> = await http.get('/api/cb/search', {
+        params: {
+          keyword: params.keyword,
+          limit: params.limit || 20
+        },
+        timeout: 30000, // 增加到30秒超时
+        signal // 传递AbortSignal
+      })
 
-    return response.data
+      return response.data
+    } catch (error: any) {
+      // 如果请求被取消，直接重新抛出错误
+      if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
+        throw error;
+      }
+      
+      // 处理不同类型的错误
+      let errorMessage = '网络错误';
+      
+      if (error?.code === 'ECONNABORTED') {
+        errorMessage = '请求超时，请稍后重试';
+      } else if (error?.response?.status) {
+        switch (error.response.status) {
+          case 404:
+            errorMessage = '未找到匹配的可转债数据';
+            break;
+          case 500:
+            errorMessage = '服务器内部错误，请稍后重试';
+            break;
+          case 502:
+          case 503:
+          case 504:
+            errorMessage = '服务暂时不可用，请稍后重试';
+            break;
+          default:
+            errorMessage = `请求失败 (${error.response.status})`;
+        }
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
+      console.error('[CbApiService] 搜索可转债失败:', error);
+      return {
+        success: false,
+        message: errorMessage
+      }
+    }
   }
 
   /**
@@ -216,7 +398,7 @@ export class CbListApiService {
   /**
    * 获取分页可转债列表
    */
-  static async listPaged(params: CbPaginationParams & { market?: 'SH' | 'SZ' }): Promise<CbApiResponse<CbPaginationResponse>> {
+  static async listPaged(params: CbPaginationParams & { market?: 'SH' | 'SZ' }, signal?: AbortSignal): Promise<CbApiResponse<CbPaginationResponse>> {
     // 构造请求参数，只添加实际提供的参数
     const requestParams: any = {};
     
@@ -241,11 +423,51 @@ export class CbListApiService {
       requestParams.market = params.market;
     }
 
-    const response: AxiosResponse<CbApiResponse<CbPaginationResponse>> = await http.get('/api/cb/list-paged', {
-      params: requestParams
-    })
+    try {
+      const response: AxiosResponse<CbApiResponse<CbPaginationResponse>> = await http.get('/api/cb/list-paged', {
+        params: requestParams,
+        timeout: 30000, // 增加到30秒超时
+        signal // 传递AbortSignal
+      })
 
-    return response.data
+      return response.data
+    } catch (error: any) {
+      // 如果请求被取消，直接重新抛出错误
+      if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
+        throw error;
+      }
+      
+      // 处理不同类型的错误
+      let errorMessage = '网络错误';
+      
+      if (error?.code === 'ECONNABORTED') {
+        errorMessage = '请求超时，请稍后重试';
+      } else if (error?.response?.status) {
+        switch (error.response.status) {
+          case 404:
+            errorMessage = '未找到可转债列表数据';
+            break;
+          case 500:
+            errorMessage = '服务器内部错误，请稍后重试';
+            break;
+          case 502:
+          case 503:
+          case 504:
+            errorMessage = '服务暂时不可用，请稍后重试';
+            break;
+          default:
+            errorMessage = `请求失败 (${error.response.status})`;
+        }
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
+      console.error('[CbApiService] 获取分页可转债列表失败:', error);
+      return {
+        success: false,
+        message: errorMessage
+      }
+    }
   }
 }
 
@@ -265,7 +487,8 @@ export class CbDataApiService {
       params: {
         symbol: params.symbol,
         market: params.market
-      }
+      },
+      timeout: 30000 // 增加到30秒超时
     })
 
     return response.data

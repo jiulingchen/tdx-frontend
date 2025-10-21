@@ -1,0 +1,223 @@
+/* 市场概览项目基础样式 */
+.market-overview-item {
+  text-align: center;
+  padding: 30px 24px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #ffffff 0%, #fafbff 100%);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: 1px solid rgba(228, 231, 237, 0.7);
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+
+.market-overview-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #409eff, #36D9FF);
+  border-radius: 18px 18px 0 0;
+}
+
+.market-overview-item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(64, 158, 255, 0.03) 0%, rgba(54, 217, 255, 0.03) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.market-overview-item:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+.market-overview-item:hover::after {
+  opacity: 1;
+}
+
+/* 可转债主题样式 */
+.market-overview-item--cb::before {
+  background: linear-gradient(90deg, #67c23a, #95de64);
+}
+
+.market-overview-item--cb::after {
+  background: linear-gradient(135deg, rgba(103, 194, 58, 0.03) 0%, rgba(149, 222, 100, 0.03) 100%);
+}
+
+/* ETF主题样式 */
+.market-overview-item--etf::before {
+  background: linear-gradient(90deg, #e6a23c, #f3d19e);
+}
+
+.market-overview-item--etf::after {
+  background: linear-gradient(135deg, rgba(230, 162, 60, 0.03) 0%, rgba(243, 209, 158, 0.03) 100%);
+}
+
+/* 项目头部样式 */
+.item-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.item-icon {
+  font-size: 26px;
+  color: #409eff;
+  background: linear-gradient(135deg, rgba(64, 158, 255, 0.15), rgba(54, 217, 255, 0.15));
+  border-radius: 14px;
+  padding: 14px;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(64, 158, 255, 0.15);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.item-icon::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transform: rotate(45deg);
+  transition: all 0.6s ease;
+}
+
+.market-overview-item:hover .item-icon::before {
+  transform: rotate(45deg) translate(20%, 20%);
+}
+
+.market-overview-item:hover .item-icon {
+  transform: scale(1.1) rotate(5deg);
+  box-shadow: 0 8px 24px rgba(64, 158, 255, 0.25);
+}
+
+.market-overview-item--cb .item-icon {
+  color: #67c23a;
+  background: linear-gradient(135deg, rgba(103, 194, 58, 0.15), rgba(149, 222, 100, 0.15));
+  box-shadow: 0 6px 16px rgba(103, 194, 58, 0.15);
+}
+
+.market-overview-item--cb:hover .item-icon {
+  box-shadow: 0 8px 24px rgba(103, 194, 58, 0.25);
+}
+
+.market-overview-item--etf .item-icon {
+  color: #e6a23c;
+  background: linear-gradient(135deg, rgba(230, 162, 60, 0.15), rgba(243, 209, 158, 0.15));
+  box-shadow: 0 6px 16px rgba(230, 162, 60, 0.15);
+}
+
+.market-overview-item--etf:hover .item-icon {
+  box-shadow: 0 8px 24px rgba(230, 162, 60, 0.25);
+}
+
+.item-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #475569;
+  letter-spacing: 0.4px;
+  line-height: 1.4;
+}
+
+/* 项目内容样式 */
+.item-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item-value {
+  font-size: 28px;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.2;
+  background: linear-gradient(90deg, #1e293b, #475569);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.item-description {
+  font-size: 14px;
+  color: #94a3b8;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* 趋势指示器样式 */
+.item-trend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  margin-top: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(241, 245, 249, 0.8);
+  align-self: center;
+  transition: all 0.3s ease;
+}
+
+.market-overview-item:hover .item-trend {
+  background: rgba(226, 232, 240, 0.9);
+}
+
+.trend-icon {
+  font-size: 18px;
+}
+
+.up {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.down {
+  color: #3b82f6;
+  font-weight: 600;
+
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .market-overview-item {
+    padding: 24px 20px;
+  }
+  
+  .item-value {
+    font-size: 24px;
+  }
+  
+  .item-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 24px;
+    padding: 12px;
+  }
+  
+  .item-title {
+    font-size: 15px;
+  }
+}

@@ -279,7 +279,7 @@ export function useConvertibleBond() {
   // 列表处理
   let fetchController: AbortController | null = null;
   
-  const handleFetchCbList = async () => {
+  const handleFetchCbList = async (retryCount = 0) => {
     try {
       cbListLoading.value = true
       
@@ -302,21 +302,94 @@ export function useConvertibleBond() {
       
       requestParams.market = listMarket.value;
       
+      console.log(`[useConvertibleBond] 获取可转债列表，参数:`, requestParams);
 
-      const response = await CbApiService.list.getCbList(requestParams)
+      // 使用正确的接口 /api/cb/list-paged
+      const response = await CbApiService.list.listPaged({
+        ...requestParams,
+        page: requestParams.page,
+        pageSize: requestParams.pageSize,
+        market: requestParams.market
+      } as any, fetchController.signal)
       
-      if (response.success && response.data) {
-        cbListItems.value = response.data.items
-        cbListTotal.value = response.data.total
-      }
-    } catch (error: any) {
-      // 忽略取消的请求错误
-      if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
+      // 检查请求是否已被取消
+      if (fetchController.signal.aborted) {
+        console.log('[useConvertibleBond] 可转债列表请求被取消');
         return;
       }
-      console.error('获取可转债列表失败:', error)
+      
+      console.log('[useConvertibleBond] API响应:', response);
+      
+      // 处理不同格式的API响应
+      if (response.success !== undefined) {
+        // 标准格式: { success: boolean, data: {...}, message?: string }
+        if (response.success && response.data) {
+          cbListItems.value = response.data.items
+          cbListTotal.value = response.data.total
+          console.log(`[useConvertibleBond] 成功获取可转债列表，共${response.data.total}条数据`);
+        } else {
+          // 即使success为false，也可能是有数据的，比如部分数据获取成功
+          if (response.data && response.data.items) {
+            cbListItems.value = response.data.items
+            cbListTotal.value = response.data.total || 0
+            console.log(`[useConvertibleBond] 成功获取可转债列表，共${response.data.total || 0}条数据`);
+          } else {
+            const errorMessage = response.message || '获取数据失败';
+            console.error('[useConvertibleBond] API返回错误:', errorMessage, '响应数据:', response);
+            throw new Error(errorMessage);
+          }
+        }
+      } else if (response.items !== undefined) {
+        // 直接返回数据格式: { items: [...], total: number, ... }
+        cbListItems.value = response.items
+        cbListTotal.value = response.total || response.count || 0
+        console.log(`[useConvertibleBond] 成功获取可转债列表，共${response.total || response.count || 0}条数据`);
+      } else {
+        // 无法识别的响应格式
+        const errorMessage = 'API响应格式不正确';
+        console.error('[useConvertibleBond] API响应格式错误:', errorMessage, '响应数据:', response);
+        throw new Error(errorMessage);
+      }
+    } catch (error: any) {
+      // 检查请求是否已被取消
+      if (fetchController?.signal?.aborted) {
+        console.log('[useConvertibleBond] 可转债列表请求被取消');
+        return;
+      }
+      
+      // 忽略取消的请求错误
+      if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
+        console.log('[useConvertibleBond] 可转债列表请求被取消');
+        return;
+      }
+      
+      console.error(`[useConvertibleBond] 获取可转债列表失败 (重试次数: ${retryCount}):`, error);
+      
+      // 如果是超时错误且还有重试机会，延迟后重试
+      if (error?.code === 'ECONNABORTED' && retryCount < 2) {
+        // 指数退避策略：等待 1秒 * 2^retryCount
+        const delay = Math.pow(2, retryCount) * 1000;
+        console.log(`[useConvertibleBond] 将在 ${delay}ms 后重试获取可转债列表`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+        return handleFetchCbList(retryCount + 1);
+      }
+      
+      // 只有在不是取消错误的情况下才输出这个错误日志
+      console.error('获取可转债列表失败:', error);
+      // 显示用户友好的错误信息
+      // 这里可以考虑使用 Element Plus 的消息提示组件
+      // 例如: ElMessage.error('获取可转债列表失败，请稍后重试');
     } finally {
-      cbListLoading.value = false
+      // 只有当请求没有被取消时才设置loading为false
+      if (fetchController?.signal?.aborted === false) {
+        cbListLoading.value = false
+      } else if (fetchController?.signal?.aborted === undefined) {
+        // 如果没有控制器或信号未定义，也更新loading状态
+        cbListLoading.value = false
+      } else if (fetchController?.signal?.aborted === true) {
+        // 请求被取消时确保loading状态被清除
+        cbListLoading.value = false
+      }
     }
   }
   
@@ -337,7 +410,7 @@ export function useConvertibleBond() {
     handleFetchCbList()
   }
   
-  const handleCbListSearch = async (keyword: string) => {
+  const handleCbListSearch = async (keyword: string, retryCount = 0) => {
     if (!keyword) {
       // 如果搜索关键词为空，重新获取列表
       handleFetchCbList()
@@ -346,17 +419,42 @@ export function useConvertibleBond() {
     
     try {
       cbListLoading.value = true
+      console.log(`[useConvertibleBond] 搜索可转债，关键词: ${keyword}`);
+      
+      // 创建新的控制器
+      const searchController = new AbortController();
+      
       const response = await CbApiService.list.searchCb({
         keyword,
         limit: cbListPageSize.value
-      })
+      }, searchController.signal)
       
       if (response.success && response.data) {
         cbListItems.value = response.data
         cbListTotal.value = response.data.length
+        console.log(`[useConvertibleBond] 成功搜索到${response.data.length}条可转债数据`);
+      } else {
+        throw new Error(response.message || '搜索失败');
       }
-    } catch (error) {
-      // 搜索可转债失败，静默处理
+    } catch (error: any) {
+      // 忽略取消的请求错误
+      if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
+        console.log('[useConvertibleBond] 可转债搜索请求被取消');
+        return;
+      }
+      
+      console.error(`[useConvertibleBond] 搜索可转债失败 (重试次数: ${retryCount}):`, error);
+      
+      // 如果是超时错误且还有重试机会，延迟后重试
+      if (error?.code === 'ECONNABORTED' && retryCount < 2) {
+        // 指数退避策略：等待 1秒 * 2^retryCount
+        const delay = Math.pow(2, retryCount) * 1000;
+        console.log(`[useConvertibleBond] 将在 ${delay}ms 后重试搜索可转债`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+        return handleCbListSearch(keyword, retryCount + 1);
+      }
+      
+      // 只有在不是取消错误的情况下才输出这个错误日志
       console.error('搜索可转债失败:', error)
     } finally {
       cbListLoading.value = false

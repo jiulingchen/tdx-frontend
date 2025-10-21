@@ -132,13 +132,8 @@
 .page-title {
   font-size: 36px;
   font-weight: 800;
-  color: #2c3e50;
+  color: #303133;
   letter-spacing: 1.5px;
-  background: linear-gradient(135deg, #409eff, #667eea, #8a6de9);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  text-fill-color: transparent;
   margin: 0;
   line-height: 1.2;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);

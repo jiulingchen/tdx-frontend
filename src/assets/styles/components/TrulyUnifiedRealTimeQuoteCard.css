@@ -194,20 +194,20 @@
 }
 
 .positive {
-  color: #ef5350 !important;
-  background: linear-gradient(135deg, rgba(239, 83, 80, 0.2), rgba(247, 107, 104, 0.2)) !important;
-  border-color: rgba(239, 83, 80, 0.4) !important;
+  color: #f56c6c !important;
+  background: transparent !important;
+  border-color: rgba(245, 108, 108, 0.4) !important;
 }
 
 .negative {
-  color: #26a69a !important;
-  background: linear-gradient(135deg, rgba(38, 166, 154, 0.2), rgba(58, 186, 174, 0.2)) !important;
-  border-color: rgba(38, 166, 154, 0.4) !important;
+  color: #67c23a !important;
+  background: transparent !important;
+  border-color: rgba(103, 194, 58, 0.4) !important;
 }
 
 .neutral {
   color: #909399 !important;
-  background: linear-gradient(135deg, rgba(144, 147, 153, 0.2), rgba(164, 167, 173, 0.2)) !important;
+  background: transparent !important;
   border-color: rgba(144, 147, 153, 0.4) !important;
 }
 

@@ -1,0 +1,54 @@
+<template>
+  <RealTimeQuoteCard 
+    :symbol="symbol" 
+    :market="market" 
+    :quote="quote" 
+    :auto-refresh-interval="autoRefreshInterval"
+    :show-refresh-controls="showRefreshControls"
+    :fetch-data="fetchStockQuote"
+    @update:quote="onQuoteUpdate"
+  />
+</template>
+
+<script setup lang="ts">
+import { RealTimeQuoteCard } from '@/components/Common/RealTimeQuote'
+import { fetchStockQuote } from '@/components/Common/RealTimeQuote/adapters/stockAdapter'
+import type { RealTimeQuoteCardProps } from '@/modules/market/RealTimeQuoteCard'
+
+const props = withDefaults(defineProps<RealTimeQuoteCardProps>(), {
+  symbol: '',
+  market: 'SZ',
+  autoRefreshInterval: 5000,
+  showRefreshControls: true
+})
+
+const emit = defineEmits<{
+  (e: 'update:quote', quote: any): void
+}>()
+
+// 从默认导出的模块中解构出需要的函数
+// const { useRealTimeQuoteCard } = realTimeQuoteCardModule
+
+// 使用组合式函数
+// const {
+//   loading,
+//   error,
+//   autoRefresh,
+//   quote,
+//   displayName,
+//   priceChangeClass,
+//   priceAnimationClass,
+//   refreshQuote,
+//   toggleAutoRefresh,
+//   formatPrice,
+//   formatChange,
+//   formatChangePercent,
+//   formatVolume,
+//   formatAmount,
+//   formatTimestamp
+// } = useRealTimeQuoteCard(props)
+
+const onQuoteUpdate = (quote: any) => {
+  emit('update:quote', quote)
+}
+</script>

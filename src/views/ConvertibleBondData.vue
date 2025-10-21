@@ -25,8 +25,6 @@
       </el-page-header>
     </div>
 
-
-
     <div class="market-content">
       <!-- 快速查询区域 -->
       <CbQuickQuerySection
@@ -36,13 +34,14 @@
       />
 
       <!-- 实时报价显示 -->
-      
-      <CbRealTimeQuoteSection
+      <RealTimeQuoteWrapper
         v-if="currentQuote"
         :symbol="currentQuote.symbol"
         :market="currentQuote.market"
         :quote="currentQuote"
+        :fetch-data="fetchCbQuote"
         @close="currentQuote = null"
+        @update:quote="onQuoteUpdate"
       />
 
       <!-- K线图表显示 -->
@@ -53,8 +52,11 @@
         :k-category="kCategory"
         :bars="klineBars"
         @update:k-category="kCategory = $event as any"
-        @fetch-kline="(symbol, market, category, adjust) => fetchKlineData(symbol, category, adjust)"
+        @fetch-kline="(symbol, _market, category, adjust) => fetchKlineData(symbol, category, adjust)"
       />
+
+      <!-- 价格监控 -->
+      <PriceMonitorSection :is-cb-mode="true" />
 
       <div class="market-grid">
         <!-- 可转债列表 -->
@@ -167,11 +169,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted } from 'vue'
 import { CaretTop, TrendCharts, Refresh, Search, List } from '@element-plus/icons-vue'
 import CbQuickQuerySection from '../components/Cb/QuickQuerySection.vue'
-import CbRealTimeQuoteSection from '../components/Cb/CbRealTimeQuoteSection.vue'
+import { RealTimeQuoteWrapper } from '@/components/Common/RealTimeQuote'
+import { fetchCbQuote } from '@/components/Common/RealTimeQuote/adapters/cbAdapter'
 import { KlineChartSection } from '@/components/Common/KlineChart'
+import { PriceMonitorSection } from '@/components/Common/PriceMonitor'
 import { useConvertibleBond } from '@/modules/cb/useConvertibleBond'
 import '@/assets/styles/views/Market.css'
 
@@ -210,15 +214,16 @@ const {
 } = useConvertibleBond()
 
 // 新增：创建一个适配器函数来处理CbQuickQuerySection的query事件
+// 忽略未使用的market参数，因为市场参数通过代码前缀自动推断
 const handleQueryEvent = (symbol: string) => {
   // 调用原有的handleQuery函数，传入symbol参数
   handleQuery(symbol)
 }
 
-// 监听currentQuote变化
-watch(currentQuote, () => {
-  // 监控currentQuote变化
-}, { immediate: true, deep: true });
+// 实时报价更新处理
+const onQuoteUpdate = () => {
+  // 可以在这里处理报价更新逻辑
+}
 
 // 搜索关键词
 const searchKeyword = ref('')
@@ -277,7 +282,7 @@ const formatTurnover = (turnover: number) => {
 // 搜索处理
 const handleSearch = () => {
   if (searchKeyword.value.trim()) {
-    handleCbListSearch(searchKeyword.value.trim())
+    handleCbListSearch(searchKeyword.value.trim(), 0) // 添加重试次数参数
   } else {
     handleFetchCbList()
   }

@@ -9,14 +9,10 @@ export interface QuoteState {
   quotes: Record<string, Quote>
   // 股票列表
   stockList: StockItem[]
-  // 加载状态
-  loading: {
-    quote: boolean
-  }
-  // 错误信息
-  errors: {
-    quote: string | null
-  }
+  // 加载状态 - 为每个标的维护独立的状态
+  loading: Record<string, boolean>
+  // 错误信息 - 为每个标的维护独立的错误信息
+  errors: Record<string, string | null>
 }
 
 let quotePoller: Poller | null = null
@@ -25,12 +21,8 @@ export const useQuoteStore = defineStore('quote', {
   state: (): QuoteState => ({
     quotes: {},
     stockList: [],
-    loading: {
-      quote: false
-    },
-    errors: {
-      quote: null
-    }
+    loading: {},
+    errors: {}
   }),
 
   getters: {
@@ -46,15 +38,16 @@ export const useQuoteStore = defineStore('quote', {
      * 根据开发计划：/api/market/quote - 获取单只标的实时报价
      */
     async fetchQuote(symbol: string, market: 'SH' | 'SZ' = 'SZ') {
-      this.loading.quote = true
-      this.errors.quote = null
+      const key = `${symbol}:${market}`;
+      this.loading[key] = true
+      this.errors[key] = null
 
       try {
         const quote = await marketApi.getQuote(symbol, market)
-        this.quotes[symbol] = quote
+        this.quotes[key] = quote
 
         // 清除错误
-        this.errors.quote = null
+        this.errors[key] = null
         return quote
       } catch (error: any) {
         // 检查是否是取消错误，如果是则直接重新抛出，不设置错误状态
@@ -63,10 +56,10 @@ export const useQuoteStore = defineStore('quote', {
         }
 
         const errorMessage = error?.message || '获取实时报价失败'
-        this.errors.quote = errorMessage
+        this.errors[key] = errorMessage
         throw error
       } finally {
-        this.loading.quote = false
+        this.loading[key] = false
       }
     },
 
@@ -102,7 +95,7 @@ export const useQuoteStore = defineStore('quote', {
           try {
             await this.fetchQuote(symbol, market)
             // 成功获取数据，清除错误状态
-            this.errors.quote = null
+            this.errors[`${symbol}:${market}`] = null
           } catch (error: any) {
             // 检查是否是取消错误，如果是则不设置错误状态
             if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
@@ -110,7 +103,7 @@ export const useQuoteStore = defineStore('quote', {
             }
 
             // 设置错误信息，但不中断轮询
-            this.errors.quote = error?.message || '轮询获取报价失败'
+            this.errors[`${symbol}:${market}`] = error?.message || '轮询获取报价失败'
             // 对于超时错误，增加重试间隔
             if (error?.message?.includes('timeout')) {
             }
@@ -128,27 +121,28 @@ export const useQuoteStore = defineStore('quote', {
     },
 
     // 缓存管理
-    invalidateSymbol(symbol: string) {
-      delete this.quotes[symbol]
+    invalidateSymbol(symbol: string, market: 'SH' | 'SZ' = 'SZ') {
+      const key = `${symbol}:${market}`;
+      delete this.quotes[key]
 
       // 清除缓存
-      marketCache.delete({ t: 'quote', symbol })
+      marketCache.delete({ t: 'quote', symbol, market })
     },
 
     clearAll() {
       this.quotes = {}
       this.stockList = []
-      this.errors = {
-        quote: null
-      }
+      this.loading = {}
+      this.errors = {}
 
       // 清除缓存
       marketCache.clear()
     },
 
     // 错误管理
-    clearError() {
-      this.errors.quote = null
+    clearError(symbol: string, market: 'SH' | 'SZ' = 'SZ') {
+      const key = `${symbol}:${market}`;
+      this.errors[key] = null
     }
   }
 })

@@ -222,18 +222,18 @@
 }
 
 .positive {
-  color: #ef5350;
-  background: rgba(239, 83, 80, 0.15);
+  color: #f56c6c;
+  background: transparent;
 }
 
 .negative {
-  color: #26a69a;
-  background: rgba(38, 166, 154, 0.15);
+  color: #67c23a;
+  background: transparent;
 }
 
 .neutral {
   color: #909399;
-  background: rgba(144, 147, 153, 0.15);
+  background: transparent;
 }
 
 /* 响应式设计 */

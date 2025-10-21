@@ -35,32 +35,15 @@
       />
 
       <!-- 实时报价显示 -->
-      <transition name="slide-fade">
-      <el-card v-if="currentQuote" class="quote-display" shadow="hover">
-        <template #header>
-          <div class="card-header">
-            <div class="header-left">
-              <el-icon class="header-icon"><TrendCharts /></el-icon>
-                <div class="header-text">
-              <span class="header-title">实时报价</span>
-                  <span class="header-subtitle">{{ currentQuote.name }} ({{ currentQuote.symbol }})</span>
-                </div>
-                <el-tag :type="currentQuote.market === 'SH' ? 'success' : 'warning'" class="market-tag">{{ currentQuote.market === 'SH' ? '沪市' : '深市' }}</el-tag>
-            </div>
-            <el-button size="small" type="danger" plain @click="currentQuote = null">
-              <el-icon><Close /></el-icon>
-              关闭
-            </el-button>
-          </div>
-        </template>
-        <RealTimeQuoteCard
-            v-if="currentQuote"
-          :symbol="currentQuote.symbol"
-          :market="currentQuote.market"
-          :auto-refresh-interval="5000"
-        />
-      </el-card>
-      </transition>
+      <RealTimeQuoteWrapper
+        v-if="currentQuote"
+        :symbol="currentQuote.symbol"
+        :market="currentQuote.market"
+        :quote="adaptedQuote"
+        :fetch-data="fetchStockQuote"
+        @close="currentQuote = null"
+        @update:quote="onQuoteUpdate"
+      />
 
       <!-- K线图展示 -->
       <transition name="slide-fade">
@@ -76,7 +59,7 @@
       </transition>
 
       <!-- 价格监控 -->
-      <PriceMonitorSection v-model:show-monitor="showMonitor" />
+      <PriceMonitorSection />
 
       <div class="market-grid">
       <!-- 市场概览 -->
@@ -120,14 +103,17 @@
 </template>
 
 <script setup lang="ts">
-import {CaretTop, Close, TrendCharts} from '@element-plus/icons-vue'
+import { computed } from 'vue'
+import {CaretTop, TrendCharts} from '@element-plus/icons-vue'
 import QuickQuerySection from '../components/Market/QuickQuerySection.vue'
 import { KlineChartSection } from '@/components/Common/KlineChart'
-import PriceMonitorSection from '../components/Market/PriceMonitorSection.vue'
+import { PriceMonitorSection } from '@/components/Common/PriceMonitor'
 import MarketOverviewSection from '../components/Market/MarketOverviewSection.vue'
 import StockListSection from '../components/Market/StockListSection.vue'
 import LatestTips from '../components/Market/LatestTips.vue'
-import RealTimeQuoteCard from '../components/RealTimeQuoteCard.vue'
+import { RealTimeQuoteWrapper } from '@/components/Common/RealTimeQuote'
+import { fetchStockQuote } from '@/components/Common/RealTimeQuote/adapters/stockAdapter'
+import { adaptMarketQuote } from '@/components/Common/RealTimeQuote/adapters/marketAdapter'
 import {useMarket} from '@/modules/market'
 import '@/assets/styles/views/Market.css'
 
@@ -137,7 +123,6 @@ const {
   querySymbol,
   queryMarket,
   currentQuote,
-  showMonitor,
   overview,
   stockListLoading,
   stockListItems,
@@ -167,5 +152,16 @@ const {
   handleStockListRefresh,
   handleViewStockDetails
 } = useMarket()
+
+// 计算适配后的报价数据
+const adaptedQuote = computed(() => {
+  return currentQuote.value ? adaptMarketQuote(currentQuote.value) : undefined
+})
+
+// 实时报价更新处理
+const onQuoteUpdate = () => {
+  // 可以在这里处理报价更新逻辑
+  // 当前未使用参数，如需处理报价更新可添加相应逻辑
+}
 
 </script>
