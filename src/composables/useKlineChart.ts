@@ -3,9 +3,9 @@ import {onMounted, onUnmounted, ref} from 'vue'
 import type {EChartsType} from 'echarts'
 import * as echarts from 'echarts'
 import {useBarStore} from '../stores'
-import {calculateBOLL, calculateEMA, calculateMACD, calculateRSI, calculateSMA} from '../utils/indicatorCalculations'
+import {calculateBOLL, calculateEMA, calculateSMA} from '../utils/indicatorCalculations'
 
-export function useKlineChart(symbol: string, market: 'SH' | 'SZ' = 'SZ') {
+export function useKlineChart(symbol: string) {
   const barStore = useBarStore()
   const chartRef = ref<HTMLElement | null>(null)
   let chartInstance: EChartsType | null = null
@@ -19,7 +19,7 @@ export function useKlineChart(symbol: string, market: 'SH' | 'SZ' = 'SZ') {
   }
 
   // 渲染图表
-  const renderChart = (period: string = 'day', adjust: 'none' | 'qfq' | 'hfq' = 'none') => {
+  const renderChart = (period: string = 'day') => {
     if (!chartInstance) return
 
     // 获取K线数据
@@ -30,19 +30,14 @@ export function useKlineChart(symbol: string, market: 'SH' | 'SZ' = 'SZ') {
     const sma10 = calculateSMA(bars, 10)
     const sma20 = calculateSMA(bars, 20)
     const ema12 = calculateEMA(bars, 12)
-    const ema26 = calculateEMA(bars, 26)
     const boll = calculateBOLL(bars, 20, 2)
-    const macd = calculateMACD(bars, 12, 26, 9)
-    const rsi6 = calculateRSI(bars, 6)
-    const rsi12 = calculateRSI(bars, 12)
-    const rsi24 = calculateRSI(bars, 24)
+    // const macd = calculateMACD(bars, 12, 26, 9)
+    // const rsi6 = calculateRSI(bars, 6)
+    // const rsi12 = calculateRSI(bars, 12)
+    // const rsi24 = calculateRSI(bars, 24)
 
     // 准备图表数据
     const dates = bars.map((bar) => bar.time)
-    const opens = bars.map((bar) => bar.open)
-    const highs = bars.map((bar) => bar.high)
-    const lows = bars.map((bar) => bar.low)
-    const closes = bars.map((bar) => bar.close)
     const volumes = bars.map((bar) => bar.volume)
 
     // 图表配置
@@ -58,7 +53,7 @@ export function useKlineChart(symbol: string, market: 'SH' | 'SZ' = 'SZ') {
         }
       },
       legend: {
-        data: ['日K', 'MA5', 'MA10', 'MA20'],
+        data: ['日K', 'MA5', 'MA10', 'MA20', 'EMA12', 'BOLL Upper', 'BOLL Middle', 'BOLL Lower'],
         top: 30
       },
       grid: [
@@ -174,6 +169,50 @@ export function useKlineChart(symbol: string, market: 'SH' | 'SZ' = 'SZ') {
           showSymbol: false,
           lineStyle: {
             width: 1
+          }
+        },
+        {
+          name: 'EMA12',
+          type: 'line',
+          data: ema12,
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            width: 1,
+            color: '#ff7f00'
+          }
+        },
+        {
+          name: 'BOLL Upper',
+          type: 'line',
+          data: boll.upper,
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            width: 1,
+            color: '#ff0000'
+          }
+        },
+        {
+          name: 'BOLL Middle',
+          type: 'line',
+          data: boll.middle,
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            width: 1,
+            color: '#0000ff'
+          }
+        },
+        {
+          name: 'BOLL Lower',
+          type: 'line',
+          data: boll.lower,
+          smooth: true,
+          showSymbol: false,
+          lineStyle: {
+            width: 1,
+            color: '#00ff00'
           }
         },
         {

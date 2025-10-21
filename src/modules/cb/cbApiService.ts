@@ -13,6 +13,7 @@ import type {
   CallTerms,
   PutTerms
 } from './types/cbTypes'
+import type { Bar } from '../market/market'
 
 /**
  * 可转债基础信息API服务
@@ -61,11 +62,13 @@ export class CbQuoteApiService {
       throw new Error('symbol and market are required')
     }
 
+    // 为行情查询设置较短的超时时间，避免长时间等待
     const response: AxiosResponse<CbApiResponse<ConvertibleBondQuote>> = await http.get('/api/cb/quote', {
       params: {
         symbol: params.symbol,
         market: params.market
-      }
+      },
+      timeout: 10000 // 设置10秒超时，比默认的30秒更短
     })
 
     return response.data
@@ -149,7 +152,7 @@ export class CbListApiService {
   /**
    * 获取可转债列表
    */
-  static async getCbList(params: Partial<CbPaginationParams> & { market?: 'SH' | 'SZ' | 'ALL' }): Promise<CbApiResponse<CbPaginationResponse>> {
+  static async getCbList(params: Partial<CbPaginationParams> & { market?: 'SH' | 'SZ' }): Promise<CbApiResponse<CbPaginationResponse>> {
     // 构造请求参数，只添加实际提供的参数
     const requestParams: any = {};
     
@@ -185,11 +188,13 @@ export class CbListApiService {
    * 搜索可转债
    */
   static async searchCb(params: { keyword: string; limit?: number }): Promise<CbApiResponse<ConvertibleBondListItem[]>> {
+    // 为搜索设置较短的超时时间
     const response: AxiosResponse<CbApiResponse<ConvertibleBondListItem[]>> = await http.get('/api/cb/search', {
       params: {
         keyword: params.keyword,
         limit: params.limit || 20
-      }
+      },
+      timeout: 10000 // 设置10秒超时
     })
 
     return response.data
@@ -211,7 +216,7 @@ export class CbListApiService {
   /**
    * 获取分页可转债列表
    */
-  static async listPaged(params: CbPaginationParams & { market?: 'SH' | 'SZ' | 'ALL' }): Promise<CbApiResponse<CbPaginationResponse>> {
+  static async listPaged(params: CbPaginationParams & { market?: 'SH' | 'SZ' }): Promise<CbApiResponse<CbPaginationResponse>> {
     // 构造请求参数，只添加实际提供的参数
     const requestParams: any = {};
     
@@ -275,6 +280,30 @@ export class CbDataApiService {
     })
 
     return response.data
+  }
+
+  /**
+   * 获取可转债K线数据
+   */
+  static async getCbBars(symbol: string, market: 'SH' | 'SZ', period: string = 'day', limit: number = 200, adjust: 'none'|'qfq'|'hfq' = 'none'): Promise<CbApiResponse<Bar[]>> {
+    const response: AxiosResponse<any> = await http.get('/api/cb/realtime-bars', {
+      params: {
+        symbol,
+        market,
+        category: period,
+        limit,
+        adjust
+      }
+    })
+
+    // 根据项目规范"可转债K线API响应格式转换"，需要将原始数据格式转换为标准的CbApiResponse格式
+    // 原始格式: {symbol, market, category, count, bars, name}
+    // 目标格式: {success: true, data: bars, message?: string}
+    return {
+      success: true,
+      data: response.data.bars || [],
+      message: 'success'
+    }
   }
 }
 

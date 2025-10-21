@@ -4,7 +4,7 @@
       <div class="cb-header-left">
         <el-icon class="cb-header-icon"><TrendCharts /></el-icon>
         <div class="cb-header-text">
-          <span class="cb-header-title">K线图</span>
+          <span class="cb-header-title">K线图表</span>
           <span class="cb-header-subtitle">{{ name }} ({{ symbol }})</span>
         </div>
       </div>
@@ -15,9 +15,9 @@
           style="width: 120px"
           @change="handleCategoryChange"
         >
-          <el-option label="日K" value="daily" />
-          <el-option label="周K" value="weekly" />
-          <el-option label="月K" value="monthly" />
+          <el-option label="日K" value="day" />
+          <el-option label="周K" value="week" />
+          <el-option label="月K" value="month" />
         </el-select>
       </div>
     </div>
@@ -44,23 +44,24 @@ import type { EChartsType } from 'echarts'
 const props = defineProps<{
   symbol?: string
   name?: string
+  market?: 'SH' | 'SZ'
   kCategory?: string
   bars?: any[]
 }>()
 
 const emit = defineEmits<{
   (e: 'update:k-category', value: string): void
-  (e: 'fetch-kline'): void
+  (e: 'fetch-kline', symbol: string, market: 'SH' | 'SZ', category: string, adjust: string): void
 }>()
 
 const chartRef = ref<HTMLDivElement | null>(null)
 const chart = ref<EChartsType | null>(null)
 const loading = ref(false)
-const localKCategory = ref(props.kCategory || 'daily')
+const localKCategory = ref(props.kCategory || 'day')
 
 // 监听props变化
 watch(() => props.kCategory, (newVal) => {
-  localKCategory.value = newVal || 'daily'
+  localKCategory.value = newVal || 'day'
 })
 
 // 监听数据变化并更新图表
@@ -73,7 +74,10 @@ watch(() => props.bars, () => {
 // 处理分类变化
 const handleCategoryChange = (value: string) => {
   emit('update:k-category', value)
-  emit('fetch-kline')
+  // 确保传递所有必要的参数
+  // 从props中获取market参数，如果没有则默认为'SH'
+  const market = props.market || 'SH'
+  emit('fetch-kline', props.symbol || '', market as 'SH' | 'SZ', value, 'none')
 }
 
 // 初始化图表
@@ -105,7 +109,7 @@ const updateChart = () => {
     },
     xAxis: {
       type: 'category',
-      data: props.bars.map((item: any) => item.date),
+      data: props.bars.map((item: any) => item.time || item.date),
       scale: true,
       boundaryGap: false,
       axisLine: { onZero: false },
@@ -137,10 +141,10 @@ const updateChart = () => {
       {
         type: 'candlestick',
         data: props.bars.map((item: any) => [
-          item.open,
-          item.close,
-          item.low,
-          item.high
+          item.open !== undefined ? item.open : 0,
+          item.close !== undefined ? item.close : 0,
+          item.low !== undefined ? item.low : 0,
+          item.high !== undefined ? item.high : 0
         ]),
         itemStyle: {
           color: '#ec0000',

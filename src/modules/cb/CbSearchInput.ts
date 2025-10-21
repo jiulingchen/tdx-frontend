@@ -2,7 +2,7 @@ import { ref, watch } from 'vue'
 
 export interface CbSearchInputProps {
   modelValue?: string
-  market?: 'SH' | 'SZ' | 'ALL'
+  market?: 'SH' | 'SZ'
   placeholder?: string
 }
 

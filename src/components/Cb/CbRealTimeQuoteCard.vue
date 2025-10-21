@@ -39,12 +39,12 @@
     <div v-else-if="quoteData" class="quote-content">
       <div class="price-section">
         <div class="current-price">
-          <span class="price" :class="[quoteData.change >= 0 ? 'up' : 'down', priceAnimationClass]">
+          <span class="price" :class="[quoteData.change > 0 ? 'positive' : quoteData.change < 0 ? 'negative' : 'neutral', priceAnimationClass]">
             {{ formatNumber(quoteData.lastPrice, 3) }}
           </span>
-          <span class="change" :class="quoteData.change >= 0 ? 'up' : 'down'">
-            {{ quoteData.change >= 0 ? '+' : '' }}{{ formatNumber(quoteData.change, 3) }}
-            ({{ quoteData.changePercent >= 0 ? '+' : '' }}{{ formatNumber(quoteData.changePercent, 2) }}%)
+          <span class="change" :class="quoteData.change > 0 ? 'positive' : quoteData.change < 0 ? 'negative' : 'neutral'">
+            {{ quoteData.change > 0 ? '+' : '' }}{{ formatNumber(quoteData.change, 3) }}
+            ({{ quoteData.changePercent > 0 ? '+' : '' }}{{ formatNumber(quoteData.changePercent, 2) }}%)
           </span>
         </div>
         <div class="price-details">
@@ -184,27 +184,78 @@ const formatUpdateTime = (timeString: string | undefined): string => {
   }
 }
 
-const fetchQuote = async () => {
+// 添加带重试机制的获取报价函数
+const fetchQuoteWithRetry = async (maxRetries = 3) => {
   
   if (!props.symbol || !props.market) {
     return
   }
   
-  try {
-    loading.value = true
-    
-    const response = await CbApiService.quote.getQuote({
-      symbol: props.symbol,
-      market: props.market
-    })
-    
-    // 更详细的判断逻辑
-    if (response && typeof response === 'object') {
-      // 情况1: 标准的CbApiResponse格式 (有success和data属性)
-      if ('success' in response) {
-        if (response.success && response.data) {
-          // 将API返回的数据转换为前端需要的格式
-          const apiData = response.data as unknown as CbQuoteApiResponse
+  let lastError: any = null;
+  
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      loading.value = true
+      
+      const response = await CbApiService.quote.getQuote({
+        symbol: props.symbol,
+        market: props.market
+      })
+      
+      // 更详细的判断逻辑
+      if (response && typeof response === 'object') {
+        // 情况1: 标准的CbApiResponse格式 (有success和data属性)
+        if ('success' in response) {
+          if (response.success && response.data) {
+            // 将API返回的数据转换为前端需要的格式
+            const apiData = response.data as unknown as CbQuoteApiResponse
+            const convertedData = {
+              symbol: apiData.symbol,
+              name: apiData.name,
+              market: apiData.market,
+              lastPrice: parseFloat(apiData.last || '0'),
+              change: parseFloat(apiData.last || '0') - parseFloat(apiData.pre_close || '0'),
+              changePercent: parseFloat(apiData.last || '0') && parseFloat(apiData.pre_close || '0') 
+                ? ((parseFloat(apiData.last || '0') - parseFloat(apiData.pre_close || '0')) / parseFloat(apiData.pre_close || '1')) * 100
+                : 0,
+              volume: parseInt(apiData.volume || '0'),
+              turnover: parseFloat(apiData.amount || '0'),
+              open: parseFloat(apiData.open || '0'),
+              high: parseFloat(apiData.high || '0'),
+              low: parseFloat(apiData.low || '0'),
+              prevClose: parseFloat(apiData.pre_close || '0'),
+              conversionPremium: 0, // API未提供，设置默认值
+              bondYield: 0, // API未提供，设置默认值
+              impliedVolatility: 0, // API未提供，设置默认值
+              underlyingPrice: 0, // API未提供，设置默认值
+              underlyingChange: 0, // API未提供，设置默认值
+              underlyingChangePercent: 0, // API未提供，设置默认值
+              updateTime: apiData.timestamp || new Date().toISOString()
+            }
+            
+            // 添加价格动画效果
+            if (quoteData.value) {
+              if (convertedData.lastPrice > quoteData.value.lastPrice) {
+                priceAnimationClass.value = 'price-up'
+              } else if (convertedData.lastPrice < quoteData.value.lastPrice) {
+                priceAnimationClass.value = 'price-down'
+              }
+              
+              // 清除动画类名
+              setTimeout(() => {
+                priceAnimationClass.value = ''
+              }, 500)
+            }
+            
+            quoteData.value = convertedData
+            error.value = null // 清除错误信息
+            return // 成功获取数据，退出重试循环
+          }
+        } 
+        // 情况2: 直接返回数据对象格式 (没有success属性，但有symbol等数据属性)
+        else if ('symbol' in response && 'name' in response && 'last' in response) {
+          // 直接返回了数据对象，而不是包装在data属性中
+          const apiData = response as unknown as CbQuoteApiResponse
           const convertedData = {
             symbol: apiData.symbol,
             name: apiData.name,
@@ -244,64 +295,32 @@ const fetchQuote = async () => {
           }
           
           quoteData.value = convertedData
+          error.value = null // 清除错误信息
+          return // 成功获取数据，退出重试循环
         }
-      } 
-      // 情况2: 直接返回数据对象格式 (没有success属性，但有symbol等数据属性)
-      else if ('symbol' in response && 'name' in response && 'last' in response) {
-        // 直接返回了数据对象，而不是包装在data属性中
-        const apiData = response as unknown as CbQuoteApiResponse
-        const convertedData = {
-          symbol: apiData.symbol,
-          name: apiData.name,
-          market: apiData.market,
-          lastPrice: parseFloat(apiData.last || '0'),
-          change: parseFloat(apiData.last || '0') - parseFloat(apiData.pre_close || '0'),
-          changePercent: parseFloat(apiData.last || '0') && parseFloat(apiData.pre_close || '0') 
-            ? ((parseFloat(apiData.last || '0') - parseFloat(apiData.pre_close || '0')) / parseFloat(apiData.pre_close || '1')) * 100
-            : 0,
-          volume: parseInt(apiData.volume || '0'),
-          turnover: parseFloat(apiData.amount || '0'),
-          open: parseFloat(apiData.open || '0'),
-          high: parseFloat(apiData.high || '0'),
-          low: parseFloat(apiData.low || '0'),
-          prevClose: parseFloat(apiData.pre_close || '0'),
-          conversionPremium: 0, // API未提供，设置默认值
-          bondYield: 0, // API未提供，设置默认值
-          impliedVolatility: 0, // API未提供，设置默认值
-          underlyingPrice: 0, // API未提供，设置默认值
-          underlyingChange: 0, // API未提供，设置默认值
-          underlyingChangePercent: 0, // API未提供，设置默认值
-          updateTime: apiData.timestamp || new Date().toISOString()
-        }
-        
-        // 添加价格动画效果
-        if (quoteData.value) {
-          if (convertedData.lastPrice > quoteData.value.lastPrice) {
-            priceAnimationClass.value = 'price-up'
-          } else if (convertedData.lastPrice < quoteData.value.lastPrice) {
-            priceAnimationClass.value = 'price-down'
-          }
-          
-          // 清除动画类名
-          setTimeout(() => {
-            priceAnimationClass.value = ''
-          }, 500)
-        }
-        
-        quoteData.value = convertedData
       }
+    } catch (error: any) {
+      // 忽略请求取消错误，这是正常现象
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED' || axios.isCancel(error)) {
+        return;
+      }
+      lastError = error;
+      
+      // 如果不是最后一次尝试，等待一段时间再重试
+      if (attempt < maxRetries) {
+        await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+      }
+    } finally {
+      loading.value = false
     }
-  } catch (error: any) {
-    // 忽略请求取消错误，这是正常现象
-    if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED' || axios.isCancel(error)) {
-      return;
-    }
-    console.error('❌ [CbRealTimeQuoteCard] 获取报价失败:', error)
-    error.value = error.message || '获取报价失败'
-  } finally {
-    loading.value = false
   }
+  
+  // 所有重试都失败了，设置错误信息
+  console.error('❌ [CbRealTimeQuoteCard] 获取报价失败:', lastError)
+  error.value = lastError?.message || '获取报价失败'
 }
+
+const fetchQuote = fetchQuoteWithRetry; // 使用带重试机制的函数
 
 const refreshQuote = () => {
   fetchQuote()

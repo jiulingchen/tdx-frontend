@@ -4,7 +4,7 @@ import http from '../../api/http'
 // 将 Props 接口改为类型别名
 export type Props = {
   modelValue: string
-  market: 'SH' | 'SZ' | 'ALL'
+  market: 'SH' | 'SZ'
   placeholder?: string
   limit?: number
 }
@@ -17,7 +17,7 @@ export interface CbItem {
 
 export const defaultProps = {
   modelValue: '',
-  market: 'SH' as 'SH' | 'SZ' | 'ALL',
+  market: 'SH' as 'SH' | 'SZ',
   placeholder: '搜索可转债代码/名称',
   limit: undefined  // 不传 limit 时获取所有数据
 }
@@ -59,8 +59,7 @@ export const useCbSelect = (props: Props, emit: (e: any, ...args: any[]) => void
     try {
       loading.value = true
       // 构建请求参数，只有当 limit 有值时才传递
-      // 当market为'ALL'时，使用'SH'作为默认值，避免API错误
-      const marketValue = props.market === 'ALL' ? 'SH' : props.market;
+      const marketValue = props.market;
       const params: any = { market: marketValue }
       if (props.limit !== undefined) {
         params.limit = props.limit

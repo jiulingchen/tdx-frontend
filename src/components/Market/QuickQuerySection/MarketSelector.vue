@@ -7,7 +7,6 @@
       placeholder="选择市场"
       @change="onMarketChange"
     >
-      <el-option label="全部市场" value="ALL"></el-option>
       <el-option label="沪市 (SH)" value="SH"></el-option>
       <el-option label="深市 (SZ)" value="SZ"></el-option>
     </el-select>

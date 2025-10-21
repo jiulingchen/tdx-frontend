@@ -5,7 +5,6 @@
     class="market-selector"
     @change="handleChange"
   >
-    <el-option label="全部市场" value="ALL"></el-option>
     <el-option label="沪市 (SH)" value="SH"></el-option>
     <el-option label="深市 (SZ)" value="SZ"></el-option>
   </el-select>
@@ -15,21 +14,21 @@
 import { computed } from 'vue'
 
 const props = defineProps<{
-  modelValue?: 'SH' | 'SZ' | 'ALL'
+  modelValue?: 'SH' | 'SZ'
 }>()
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: 'SH' | 'SZ' | 'ALL'): void
-  (e: 'change', value: 'SH' | 'SZ' | 'ALL'): void
+  (e: 'update:modelValue', value: 'SH' | 'SZ'): void
+  (e: 'change', value: 'SH' | 'SZ'): void
 }>()
 
 const model = computed({
   get: () => props.modelValue || 'SH',
-  set: (value) => emit('update:modelValue', value as 'SH' | 'SZ' | 'ALL')
+  set: (value) => emit('update:modelValue', value as 'SH' | 'SZ')
 })
 
 const handleChange = (value: string) => {
-  emit('change', value as 'SH' | 'SZ' | 'ALL')
+  emit('change', value as 'SH' | 'SZ')
 }
 </script>
 

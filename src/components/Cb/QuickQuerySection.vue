@@ -62,7 +62,7 @@ import QuickActions from './QuickQuerySection/QuickActions.vue'
 
 const props = withDefaults(defineProps<{
   querySymbol?: string
-  queryMarket?: 'SH' | 'SZ' | 'ALL'
+  queryMarket?: 'SH' | 'SZ'
   loading?: boolean
 }>(), {
   querySymbol: '',
@@ -72,8 +72,8 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   (e: 'update:querySymbol', value: string): void
-  (e: 'update:queryMarket', value: 'SH' | 'SZ' | 'ALL'): void
-  (e: 'query', symbol: string, market: 'SH' | 'SZ' | 'ALL'): void
+  (e: 'update:queryMarket', value: 'SH' | 'SZ'): void
+  (e: 'query', symbol: string, market: 'SH' | 'SZ'): void
   (e: 'clear'): void
 }>()
 

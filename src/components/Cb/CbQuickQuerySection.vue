@@ -24,7 +24,6 @@
           <el-col :span="8">
             <el-form-item label="交易市场">
               <el-select v-model="form.market" placeholder="请选择市场" style="width: 100%">
-                <el-option label="全部市场" value="ALL"></el-option>
                 <el-option label="沪市 (SH)" value="SH"></el-option>
                 <el-option label="深市 (SZ)" value="SZ"></el-option>
               </el-select>
@@ -56,19 +55,19 @@ import type { CbItem } from '@/modules/cb/CbSelect'
 
 const props = defineProps<{
   querySymbol?: string
-  queryMarket?: 'SH' | 'SZ' | 'ALL'
+  queryMarket?: 'SH' | 'SZ'
 }>()
 
 const emit = defineEmits<{
   (e: 'update:querySymbol', value: string): void
-  (e: 'update:queryMarket', value: 'SH' | 'SZ' | 'ALL'): void
+  (e: 'update:queryMarket', value: 'SH' | 'SZ'): void
   (e: 'query'): void
   (e: 'clear'): void
 }>()
 
 const form = reactive({
   symbol: props.querySymbol || '',
-  market: (props.queryMarket || 'SH') as 'SH' | 'SZ' | 'ALL'
+  market: (props.queryMarket || 'SH') as 'SH' | 'SZ'
 })
 
 // 处理可转债选择
@@ -85,14 +84,13 @@ watch(() => props.querySymbol, (newVal) => {
 })
 
 watch(() => props.queryMarket, (newVal) => {
-  form.market = (newVal || 'SH') as 'SH' | 'SZ' | 'ALL'
+  form.market = (newVal || 'SH') as 'SH' | 'SZ'
 })
 
 // 处理查询
 const handleQuery = () => {
   emit('update:querySymbol', form.symbol)
-  // 当市场为ALL时，传递SH作为默认市场给父组件
-  emit('update:queryMarket', form.market === 'ALL' ? 'SH' : form.market)
+  emit('update:queryMarket', form.market)
   emit('query')
 }
 

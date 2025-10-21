@@ -1,8 +1,5 @@
 import { ref, watch } from 'vue'
-
-export interface PeriodSelectorProps {
-  modelValue?: '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'
-}
+import type { PeriodSelectorProps } from './types'
 
 export function usePeriodSelector(props: PeriodSelectorProps, emit: any) {
   const localKCategory = ref<'1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'>(props.modelValue || 'day')

@@ -8,29 +8,19 @@
           </template>
         </el-skeleton>
       </div>
-      <div v-show="isChartReady" ref="chartRef" class="kline-chart"></div>
+      <!-- 始终渲染图表容器，通过条件控制显示内容 -->
+      <div ref="chartRef" class="kline-chart"></div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
-import { useKlineChart } from '@/modules/market/KlineChartSection/klineChart'
-import '@/assets/styles/components/Market/KlineChartSection/KlineChart.css'
+import { useKlineChart } from './useKlineChart'
+import type { KlineChartProps, KlineChartEmits } from './types'
 
-const props = defineProps<{
-  symbol?: string
-  name?: string
-  kCategory?: '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'
-  kAdjust?: 'none' | 'qfq' | 'hfq'
-  bars?: any[]
-  isDark?: boolean
-}>()
-
-const emit = defineEmits<{
-  (e: 'update:kCategory', value: '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'): void
-  (e: 'fetch-kline', symbol: string, market: string, category: string, adjust: string): void
-}>()
+const props = defineProps<KlineChartProps>()
+const emit = defineEmits<KlineChartEmits>()
 
 // 使用模板引用
 const chartContainerRef = ref<HTMLDivElement | null>(null)
@@ -38,9 +28,7 @@ const chartRef = ref<HTMLDivElement | null>(null)
 
 // 使用组合式函数，传递所有必要的props
 const {
-  localKCategory,
   isChartReady,
-  onCategoryChange,
   renderKline,
   resizeChart
 } = useKlineChart(props, emit)
@@ -48,7 +36,9 @@ const {
 // 监听数据变化并重新渲染
 watch(() => [props.bars, props.isDark], () => {
   nextTick(() => {
-    renderKline(chartRef.value)
+    if (chartRef.value) {
+      renderKline(chartRef.value)
+    }
   })
 }, { deep: true })
 
@@ -62,11 +52,12 @@ watch(chartRef, () => {
 })
 
 // 窗口大小变化处理函数
+let resizeTimeoutId: number | null = null
 const handleResize = () => {
   if (isChartReady.value && resizeChart) {
     // 使用防抖处理，避免频繁调用
-    clearTimeout(window.resizeTimeout)
-    window.resizeTimeout = setTimeout(() => {
+    if (resizeTimeoutId) clearTimeout(resizeTimeoutId)
+    resizeTimeoutId = window.setTimeout(() => {
       resizeChart()
     }, 100)
   }
@@ -80,16 +71,18 @@ onMounted(() => {
   nextTick(() => {
     // 延迟一段时间确保DOM完全渲染
     setTimeout(() => {
-      renderKline(chartRef.value)
+      if (chartRef.value) {
+        renderKline(chartRef.value)
+      }
       
       // 初始化ResizeObserver监听容器大小变化
       if (chartContainerRef.value && window.ResizeObserver) {
         resizeObserver = new ResizeObserver((entries) => {
-          for (const entry of entries) {
+          for (const _ of entries) {
             // 当容器大小变化时，调整图表大小
             if (isChartReady.value && resizeChart) {
-              clearTimeout(window.resizeTimeout)
-              window.resizeTimeout = setTimeout(() => {
+              if (resizeTimeoutId) clearTimeout(resizeTimeoutId)
+              resizeTimeoutId = window.setTimeout(() => {
                 resizeChart()
               }, 50) // 更短的延迟，因为ResizeObserver更精确
             }
@@ -105,11 +98,11 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  // 清理资源的操作在useKlineChartSection中已经处理
+  // 清理资源的操作在useKlineChart中已经处理
   // 移除窗口大小变化监听
   window.removeEventListener('resize', handleResize)
-  if (window.resizeTimeout) {
-    clearTimeout(window.resizeTimeout)
+  if (resizeTimeoutId) {
+    clearTimeout(resizeTimeoutId)
   }
   
   // 清理ResizeObserver
@@ -119,3 +112,83 @@ onUnmounted(() => {
   }
 })
 </script>
+
+<style scoped>
+.kline-chart-container {
+  width: 100%;
+  height: 100%;
+}
+
+.kline-chart-wrapper {
+  width: 100%;
+  height: 720px;
+}
+
+.kline-chart {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(228, 231, 237, 0.6);
+  background: rgba(255, 255, 255, 0.8); /* 白色背景，80%透明度 */
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0.2, 1, 1);
+}
+
+.kline-chart::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #409eff, #6495ed, #87ceeb);
+  opacity: 0.8;
+  z-index: 1;
+}
+
+.kline-chart:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+  border-color: rgba(64, 158, 255, 0.4);
+}
+
+.kline-chart:hover::before {
+  opacity: 1;
+}
+
+.kline-chart-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.8); /* 白色背景，80%透明度 */
+}
+
+/* 响应式高度 */
+@media (max-width: 1200px) {
+  .kline-chart-wrapper {
+    height: 560px;
+  }
+}
+
+@media (max-width: 992px) {
+  .kline-chart-wrapper {
+    height: 480px;
+  }
+}
+
+@media (max-width: 768px) {
+  .kline-chart-wrapper {
+    height: 420px;
+  }
+}
+
+@media (max-width: 576px) {
+  .kline-chart-wrapper {
+    height: 360px;
+  }
+}
+</style>

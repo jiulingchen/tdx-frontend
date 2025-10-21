@@ -191,7 +191,7 @@ export interface ConvertibleBondListItem {
 
 // 可转债筛选条件
 export interface CbFilterConditions {
-  market?: 'SH' | 'SZ' | 'ALL'      // 市场筛选
+  market?: 'SH' | 'SZ'      // 市场筛选
   conversionPremiumRange?: [number, number]  // 转股溢价率范围
   bondYieldRange?: [number, number]          // 债券收益率范围
   volumeRange?: [number, number]             // 成交量范围

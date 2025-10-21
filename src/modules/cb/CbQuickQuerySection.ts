@@ -3,14 +3,14 @@ import { ElMessage } from 'element-plus'
 
 export interface Props {
   querySymbol?: string
-  queryMarket?: 'SH' | 'SZ' | 'ALL'
+  queryMarket?: 'SH' | 'SZ'
   loading?: boolean
 }
 
 export interface Emits {
   (e: 'update:querySymbol', value: string): void
-  (e: 'update:queryMarket', value: 'SH' | 'SZ' | 'ALL'): void
-  (e: 'query', symbol: string, market: 'SH' | 'SZ' | 'ALL'): void
+  (e: 'update:queryMarket', value: 'SH' | 'SZ'): void
+  (e: 'query', symbol: string, market: 'SH' | 'SZ'): void
   (e: 'clear'): void
 }
 
@@ -57,8 +57,8 @@ export const useQuickQuerySection = (props: Props, emit: (e: any, ...args: any[]
 
   // 方法
   const onMarketChange = (value: string) => {
-    localQueryMarket.value = value as 'SH' | 'SZ' | 'ALL'
-    emit('update:queryMarket', value as 'SH' | 'SZ' | 'ALL')
+    localQueryMarket.value = value as 'SH' | 'SZ'
+    emit('update:queryMarket', value as 'SH' | 'SZ')
   }
 
   const onCbSelect = (item: any) => {
@@ -102,7 +102,7 @@ export const useQuickQuerySection = (props: Props, emit: (e: any, ...args: any[]
     emit('clear')
   }
 
-  const setQuickQuery = (symbol: string, market: 'SH' | 'SZ' | 'ALL') => {
+  const setQuickQuery = (symbol: string, market: 'SH' | 'SZ') => {
     localQuerySymbol.value = symbol
     localQueryMarket.value = market
     emit('update:querySymbol', symbol)

@@ -83,7 +83,10 @@ const retryConfig: RetryConfig = {
       !error.status ||
       (error.status >= 500 && error.status < 600) ||
       error.status === 429 ||
-      error.message.includes('Network Error')
+      error.status === 408 || // Add explicit retry for request timeout
+      error.message.includes('Network Error') ||
+      error.message.includes('timeout') ||
+      error.code === 'ECONNABORTED' // Add explicit retry for connection timeout
     )
   }
 }
@@ -93,7 +96,7 @@ const createHttpClient = (): AxiosInstance => {
   return axios.create({
     // 使用相对路径，让Vite代理处理
     baseURL: '',  // 修改为使用空字符串，不添加任何前缀
-    timeout: 30000, // 增加超时时间到30秒
+    timeout: 15000, // 减少超时时间到15秒，平衡用户体验和服务器响应
     headers: {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
@@ -260,8 +263,14 @@ const errorInterceptor = async (error: AxiosError | any): Promise<never> => {
   // Get error information from error code mapping
   const errorInfo = getErrorInfo(businessCode)
 
-  // Create enhanced error object
-  const safeMessage = redactSensitive(responseData?.message || error.message || '')
+  // Create enhanced error object with better timeout handling
+  let safeMessage = redactSensitive(responseData?.message || error.message || '')
+  
+  // Special handling for timeout errors
+  if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
+    safeMessage = '请求超时，请稍后重试'
+  }
+
   const httpError: HttpError = {
     status,
     message: safeMessage || errorInfo.message || i18nStore.getTranslation()('common.error'),

@@ -1,5 +1,6 @@
-import { ref } from 'vue'
-import { renderKline as renderKlineFunction } from '../klineChart/chartRenderer'
+import { ref, onUnmounted } from 'vue'
+import * as echarts from 'echarts'
+import { renderKline as renderKlineFunction } from '@/modules/market/klineChart/chartRenderer'
 
 export function useKlineChart(props: any, emit: any) {
   // 响应式状态
@@ -7,7 +8,9 @@ export function useKlineChart(props: any, emit: any) {
   const isChartReady = ref(false)
 
   // 图表实例引用
-  let kChart: any = null
+  let kChart: echarts.ECharts | null = null
+  let chartRef: HTMLDivElement | null = null
+  let renderPending = false
 
   // 方法
   const onCategoryChange = (name: string) => {
@@ -38,29 +41,70 @@ export function useKlineChart(props: any, emit: any) {
 
   // 渲染K线图
   const renderKlineFunc = (klineRef: HTMLDivElement | null = null) => {
+    // 保存图表引用
+    if (klineRef) {
+      chartRef = klineRef
+    }
+    
+    // 确保有有效的DOM元素
+    if (!chartRef) {
+      return
+    }
+    
+    // 防止重复渲染
+    if (renderPending) {
+      return
+    }
+    
+    renderPending = true
+    
+    // 检查DOM元素尺寸
+    if (chartRef.clientWidth === 0 || chartRef.clientHeight === 0) {
+      // DOM元素尺寸为0，等待下一帧再尝试
+      requestAnimationFrame(() => {
+        renderPending = false
+        renderKlineFunc(chartRef)
+      });
+      return
+    }
+    
     // 调用实际的渲染逻辑
     const result = renderKlineFunction({
       kChart,
-      klineRef: klineRef || null,
+      klineRef: chartRef,
       props,
       localKCategory: localKCategory.value,
       isDark: props.isDark || false
-    });
+    })
 
     // 更新图表实例
-    kChart = result.kChart;
-    isChartReady.value = true;
+    kChart = result.kChart
+    isChartReady.value = true
+    renderPending = false
   }
 
   // 调整图表大小
   const resizeChartFunc = () => {
     if (kChart) {
       try {
-        kChart.resize();
+        kChart.resize()
       } catch (error) {
+        // 忽略调整大小时的错误
       }
     }
   }
+
+  // 组件卸载时清理资源
+  onUnmounted(() => {
+    if (kChart) {
+      try {
+        kChart.dispose()
+      } catch (error) {
+        // 忽略处置错误
+      }
+      kChart = null
+    }
+  })
 
   return {
     localKCategory,

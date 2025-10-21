@@ -19,7 +19,7 @@ import { useCbSearchInput } from '../../../modules/cb/CbSearchInput'
 
 const props = withDefaults(defineProps<{
   modelValue?: string
-  market?: 'SH' | 'SZ' | 'ALL'
+  market?: 'SH' | 'SZ'
   placeholder?: string
 }>(), {
   modelValue: '',

@@ -31,8 +31,7 @@
       <!-- 快速查询区域 -->
       <CbQuickQuerySection
         v-model:querySymbol="querySymbol"
-        v-model:queryMarket="queryMarket"
-        @query="handleQuery"
+        @query="handleQueryEvent"
         @clear="clearQuery"
       />
 
@@ -44,6 +43,17 @@
         :market="currentQuote.market"
         :quote="currentQuote"
         @close="currentQuote = null"
+      />
+
+      <!-- K线图表显示 -->
+      <KlineChartSection
+        v-if="currentQuote"
+        :symbol="currentQuote.symbol"
+        :name="currentQuote.name"
+        :k-category="kCategory"
+        :bars="klineBars"
+        @update:k-category="kCategory = $event as any"
+        @fetch-kline="(symbol, category, adjust) => fetchKlineData(symbol, category, adjust)"
       />
 
       <div class="market-grid">
@@ -161,6 +171,7 @@ import { ref, onMounted, watch } from 'vue'
 import { CaretTop, TrendCharts, Refresh, Search, List } from '@element-plus/icons-vue'
 import CbQuickQuerySection from '../components/Cb/QuickQuerySection.vue'
 import CbRealTimeQuoteSection from '../components/Cb/CbRealTimeQuoteSection.vue'
+import { KlineChartSection } from '@/components/Common/KlineChart'
 import { useConvertibleBond } from '@/modules/cb/useConvertibleBond'
 import '@/assets/styles/views/Market.css'
 
@@ -168,7 +179,7 @@ import '@/assets/styles/views/Market.css'
 const {
   // 响应式状态
   querySymbol,
-  queryMarket,
+
   currentQuote,
   cbListLoading,
   cbListItems,
@@ -178,11 +189,14 @@ const {
   showBackTop,
   isIconRotating,
   listMarket,
+  kCategory,
+  klineBars,
 
   // 方法
   goBack,
   clearQuery,
   handleQuery,
+  fetchKlineData,
   handleIconHover,
   handleIconLeave,
   scrollToTop,
@@ -195,9 +209,14 @@ const {
   handleViewCbDetails
 } = useConvertibleBond()
 
+// 新增：创建一个适配器函数来处理CbQuickQuerySection的query事件
+const handleQueryEvent = (symbol: string) => {
+  // 调用原有的handleQuery函数，传入symbol参数
+  handleQuery(symbol)
+}
 
 // 监听currentQuote变化
-watch(currentQuote, (newQuote) => {
+watch(currentQuote, () => {
   // 监控currentQuote变化
 }, { immediate: true, deep: true });
 

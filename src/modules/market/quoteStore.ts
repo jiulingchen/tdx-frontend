@@ -77,7 +77,7 @@ export const useQuoteStore = defineStore('quote', {
      * 参数: market, limit (可选)
      * 返回: 股票列表
      */
-    async fetchStockList(market?: 'SH' | 'SZ', limit?: number): Promise<{ market: string; count: number; items: StockItem[] }> {
+    async fetchStockList(market?: 'SZ' | 'SH', limit?: number): Promise<{ market: string; count: number; items: StockItem[] }> {
       try {
         const result = await marketApi.getStockList(market, limit)
         // 更新store中的stockList
@@ -87,7 +87,7 @@ export const useQuoteStore = defineStore('quote', {
         // 忽略所有错误，包括取消错误，这是正常现象
         // 返回空的结果而不是抛出错误
         return {
-          market: market || 'ALL',
+          market: market || 'SZ',  // 确保始终返回字符串
           count: 0,
           items: []
         }
@@ -95,7 +95,7 @@ export const useQuoteStore = defineStore('quote', {
     },
 
     // 轮询相关方法
-    startPollingQuote(symbol: string, market: 'SH' | 'SZ' = 'SZ', intervalMs = 5000) {
+    startPollingQuote(symbol: string, market: 'SZ' | 'SH' = 'SH', intervalMs = 5000) {
       if (quotePoller) quotePoller.dispose()
       quotePoller = new Poller(
         async () => {

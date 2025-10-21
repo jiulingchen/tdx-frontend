@@ -122,7 +122,7 @@
 <script setup lang="ts">
 import {CaretTop, Close, TrendCharts} from '@element-plus/icons-vue'
 import QuickQuerySection from '../components/Market/QuickQuerySection.vue'
-import KlineChartSection from '../components/Market/KlineChartSection.vue'
+import { KlineChartSection } from '@/components/Common/KlineChart'
 import PriceMonitorSection from '../components/Market/PriceMonitorSection.vue'
 import MarketOverviewSection from '../components/Market/MarketOverviewSection.vue'
 import StockListSection from '../components/Market/StockListSection.vue'
