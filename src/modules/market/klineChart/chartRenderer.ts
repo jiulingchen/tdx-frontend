@@ -4,18 +4,9 @@
 
 import * as echarts from 'echarts';
 import {detectGaps} from './gapDetection';
+import type { GapData } from './gapDetection';
 import {createChartOptions} from './chartConfig';
 import type { Bar } from '@/modules/market/market';
-
-interface GapData {
-  startIndex: number;
-  endIndex: number;
-  low: number;
-  high: number;
-  type: 'up' | 'down';
-  size: number;
-  strength: 'weak' | 'medium' | 'strong';
-}
 
 interface RenderParams {
   kChart: echarts.ECharts | null;

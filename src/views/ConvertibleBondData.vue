@@ -53,7 +53,7 @@
         :k-category="kCategory"
         :bars="klineBars"
         @update:k-category="kCategory = $event as any"
-        @fetch-kline="(symbol, category, adjust) => fetchKlineData(symbol, category, adjust)"
+        @fetch-kline="(symbol, market, category, adjust) => fetchKlineData(symbol, category, adjust)"
       />
 
       <div class="market-grid">

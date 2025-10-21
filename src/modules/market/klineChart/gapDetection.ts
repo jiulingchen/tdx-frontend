@@ -3,7 +3,7 @@
  */
 
 // 定义缺口数据类型
-interface GapData {
+export interface GapData {
   startIndex: number;
   endIndex: number;
   low: number;
