@@ -21,14 +21,14 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #409eff, #36D9FF);
+  background: linear-gradient(90deg, rgb(149, 212, 117), rgb(149, 212, 117));
   border-radius: 16px 16px 0 0;
 }
 
 .cb-real-time-quote-card:hover {
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
   transform: translateY(-4px);
-  border-color: rgba(64, 158, 255, 0.4);
+  border-color: rgba(149, 212, 117, 0.4);
 }
 
 .cb-real-time-quote-card .quote-header {
@@ -77,12 +77,12 @@
 }
 
 .market-tag.SH {
-  background: linear-gradient(135deg, #67c23a, #85ce61);
+  background: linear-gradient(135deg, rgb(149, 212, 117), rgb(149, 212, 117));
   color: white;
 }
 
 .market-tag.SZ {
-  background: linear-gradient(135deg, #409eff, #36D9FF);
+  background: linear-gradient(135deg, rgb(149, 212, 117), rgb(149, 212, 117));
   color: white;
 }
 
@@ -96,9 +96,9 @@
   display: flex;
   gap: 36px;
   padding: 36px;
-  background: linear-gradient(135deg, rgba(64, 158, 255, 0.08), rgba(54, 217, 255, 0.08));
+  background: linear-gradient(135deg, rgba(149, 212, 117, 0.08), rgba(149, 212, 117, 0.08));
   border-radius: 18px;
-  border: 1px solid rgba(64, 158, 255, 0.3);
+  border: 1px solid rgba(149, 212, 117, 0.3);
   backdrop-filter: blur(12px);
 }
 
@@ -146,10 +146,10 @@
 }
 
 .cb-real-time-quote-card .detail-row:hover {
-  background: linear-gradient(135deg, rgba(64, 158, 255, 0.15), rgba(54, 217, 255, 0.15));
+  background: linear-gradient(135deg, rgba(149, 212, 117, 0.15), rgba(149, 212, 117, 0.15));
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  border-color: rgba(64, 158, 255, 0.4);
+  border-color: rgba(149, 212, 117, 0.4);
 }
 
 .cb-real-time-quote-card .label {
@@ -184,10 +184,10 @@
 }
 
 .detail-item:hover {
-  background: linear-gradient(135deg, rgba(64, 158, 255, 0.15), rgba(54, 217, 255, 0.15));
+  background: linear-gradient(135deg, rgba(149, 212, 117, 0.15), rgba(149, 212, 117, 0.15));
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  border-color: rgba(64, 158, 255, 0.4);
+  border-color: rgba(149, 212, 117, 0.4);
 }
 
 .detail-item .label {
@@ -208,7 +208,7 @@
 }
 
 .detail-item .value.down {
-  color: #409eff;
+  color: #67c23a;
 }
 
 .detail-item .value.high {
@@ -216,7 +216,7 @@
 }
 
 .detail-item .value.low {
-  color: #409eff;
+  color: #67c23a;
 }
 
 .loading-state, .no-data {

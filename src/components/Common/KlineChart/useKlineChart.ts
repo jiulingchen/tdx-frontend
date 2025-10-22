@@ -41,6 +41,13 @@ export function useKlineChart(props: any, emit: any) {
 
   // 渲染K线图
   const renderKlineFunc = (klineRef: HTMLDivElement | null = null) => {
+    console.log('开始渲染K线图', { 
+      hasChartRef: !!klineRef, 
+      hasProps: !!props,
+      symbol: props.symbol,
+      barsLength: props.bars ? props.bars.length : 0
+    });
+    
     // 保存图表引用
     if (klineRef) {
       chartRef = klineRef
@@ -48,11 +55,13 @@ export function useKlineChart(props: any, emit: any) {
     
     // 确保有有效的DOM元素
     if (!chartRef) {
+      console.log('没有有效的图表引用');
       return
     }
     
     // 防止重复渲染
     if (renderPending) {
+      console.log('渲染正在进行中，跳过重复渲染');
       return
     }
     
@@ -60,6 +69,7 @@ export function useKlineChart(props: any, emit: any) {
     
     // 检查DOM元素尺寸
     if (chartRef.clientWidth === 0 || chartRef.clientHeight === 0) {
+      console.log('图表容器尺寸为0，等待下一帧再尝试');
       // DOM元素尺寸为0，等待下一帧再尝试
       requestAnimationFrame(() => {
         renderPending = false
@@ -69,6 +79,7 @@ export function useKlineChart(props: any, emit: any) {
     }
     
     // 调用实际的渲染逻辑
+    console.log('调用渲染函数');
     const result = renderKlineFunction({
       kChart,
       klineRef: chartRef,
@@ -81,6 +92,8 @@ export function useKlineChart(props: any, emit: any) {
     kChart = result.kChart
     isChartReady.value = true
     renderPending = false
+    
+    console.log('K线图渲染完成', { isChartReady: isChartReady.value });
   }
 
   // 调整图表大小

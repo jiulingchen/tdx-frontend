@@ -78,7 +78,6 @@ const {
   filteredGroups,
   profile,
   paramSchema,
-  paramsState,
   btRange,
   btSymbol,
   btLoading,

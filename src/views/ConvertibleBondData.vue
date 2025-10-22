@@ -1,5 +1,5 @@
 <template>
-  <div class="convertible-bond-page">
+  <div class="market-page">
     <div class="page-header-wrapper">
       <el-page-header @back="goBack">
         <template #content>
@@ -51,111 +51,39 @@
         :name="currentQuote.name"
         :k-category="kCategory"
         :bars="klineBars"
-        @update:k-category="kCategory = $event as any"
-        @fetch-kline="(symbol, _market, category, adjust) => fetchKlineData(symbol, category, adjust)"
+        @update:k-category="kCategory = $event"
+        @fetch-kline="(symbol, market, category) => fetchKlineData(symbol, category as any, market as 'SH' | 'SZ' | undefined)"
       />
 
       <!-- 价格监控 -->
       <PriceMonitorSection :is-cb-mode="true" />
 
       <div class="market-grid">
-        <!-- 可转债列表 -->
-        <el-card class="cb-list-section" shadow="never">
-          <template #header>
-            <div class="section-header">
-              <div class="header-left">
-                <el-icon class="header-icon"><List /></el-icon>
-                <span class="header-title">可转债列表</span>
-              </div>
-              <div class="header-controls">
-                <el-select
-                  v-model="listMarket"
-                  size="small"
-                  @change="handleListMarketChange"
-                  class="market-select"
-                >
-                  <el-option label="全部市场" value="ALL"></el-option>
-                  <el-option label="沪市 (SH)" value="SH"></el-option>
-                  <el-option label="深市 (SZ)" value="SZ"></el-option>
-                </el-select>
-                <el-input
-                  v-model="searchKeyword"
-                  size="small"
-                  placeholder="搜索可转债"
-                  clearable
-                  class="search-input"
-                  @clear="handleSearchClear"
-                  @keyup.enter="handleSearch"
-                >
-                  <template #suffix>
-                    <el-icon><Search /></el-icon>
-                  </template>
-                </el-input>
-                <el-button
-                  size="small"
-                  type="primary"
-                  :icon="Refresh"
-                  @click="handleCbListRefresh"
-                  :loading="cbListLoading"
-                >
-                  刷新
-                </el-button>
-              </div>
-            </div>
-          </template>
-
-          <el-table
-            :data="cbListItems"
-            v-loading="cbListLoading"
-            stripe
-            class="cb-list-table"
-            @row-click="handleViewCbDetails"
-          >
-            <el-table-column prop="symbol" label="代码" width="80" />
-            <el-table-column prop="name" label="名称" min-width="120" />
-            <el-table-column prop="lastPrice" label="最新价" width="100" align="right">
-              <template #default="{ row }">
-                {{ formatPrice(row.lastPrice) }}
-              </template>
-            </el-table-column>
-            <el-table-column label="涨跌额" width="100" align="right">
-              <template #default="{ row }">
-                <span :class="getPriceChangeClass(row.changePercent)">
-                  {{ formatChangeAmount(row) }}
-                </span>
-              </template>
-            </el-table-column>
-            <el-table-column prop="changePercent" label="涨跌幅" width="100" align="right">
-              <template #default="{ row }">
-                <span :class="getPriceChangeClass(row.changePercent)">
-                  {{ formatChangePercent(row) }}
-                </span>
-              </template>
-            </el-table-column>
-            <el-table-column prop="volume" label="成交量" width="120" align="right">
-              <template #default="{ row }">
-                {{ formatVolume(row.volume) }}
-              </template>
-            </el-table-column>
-            <el-table-column prop="turnover" label="成交额" width="120" align="right">
-              <template #default="{ row }">
-                {{ formatTurnover(row.turnover) }}
-              </template>
-            </el-table-column>
-          </el-table>
-
-          <div class="pagination-container">
-            <el-pagination
-              v-model:current-page="cbListPage"
-              v-model:page-size="cbListPageSize"
-              :total="cbListTotal"
-              :page-sizes="[10, 20, 50, 100]"
-              layout="total, sizes, prev, pager, next, jumper"
-              @size-change="handleCbListSizeChange"
-              @current-change="handleCbListPageChange"
-            />
-          </div>
-        </el-card>
+        <!-- 可转债市场概览和列表 -->
+        <FinancialOverviewSection 
+          :overview="overview"
+          type="cb"
+          @refresh="fetchMarketOverview"
+        />
+        <!-- 可转债列表（使用通用金融产品列表组件） -->
+        <FinancialList
+          title="可转债列表"
+          type="cb"
+          :list-market="listMarket"
+          :loading="cbListLoading"
+          :items="cbListItems"
+          :page="cbListPage"
+          :page-size="cbListPageSize"
+          :total="cbListTotal"
+          :show-market-selector="true"
+          @update:list-market="handleListMarketChange"
+          @fetch-list="handleFetchCbList"
+          @page-change="handleCbListPageChange"
+          @size-change="handleCbListSizeChange"
+          @search="handleCbListSearch"
+          @refresh="handleCbListRefresh"
+          @view-details="handleViewCbDetails"
+        />
       </div>
     </div>
 
@@ -169,13 +97,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { CaretTop, TrendCharts, Refresh, Search, List } from '@element-plus/icons-vue'
+import { onMounted } from 'vue'
+import { CaretTop, TrendCharts } from '@element-plus/icons-vue'
 import CbQuickQuerySection from '../components/Cb/QuickQuerySection.vue'
 import { RealTimeQuoteWrapper } from '@/components/Common/RealTimeQuote'
 import { fetchCbQuote } from '@/components/Common/RealTimeQuote/adapters/cbAdapter'
 import { KlineChartSection } from '@/components/Common/KlineChart'
 import { PriceMonitorSection } from '@/components/Common/PriceMonitor'
+import FinancialOverviewSection from '@/components/Market/FinancialOverviewSection.vue'
+import { FinancialList } from '@/components/Common/FinancialList'
 import { useConvertibleBond } from '@/modules/cb/useConvertibleBond'
 import '@/assets/styles/views/Market.css'
 
@@ -195,6 +125,7 @@ const {
   listMarket,
   kCategory,
   klineBars,
+  overview,
 
   // 方法
   goBack,
@@ -210,7 +141,8 @@ const {
   handleListMarketChange,
   handleCbListSearch,
   handleCbListRefresh,
-  handleViewCbDetails
+  handleViewCbDetails,
+  fetchMarketOverview
 } = useConvertibleBond()
 
 // 新增：创建一个适配器函数来处理CbQuickQuerySection的query事件
@@ -225,77 +157,10 @@ const onQuoteUpdate = () => {
   // 可以在这里处理报价更新逻辑
 }
 
-// 搜索关键词
-const searchKeyword = ref('')
-
-// 获取价格变化类
-const getPriceChangeClass = (change: number) => {
-  return change > 0 ? 'positive' : change < 0 ? 'negative' : ''
-}
-
-// 格式化价格
-const formatPrice = (price: number) => {
-  return price !== undefined ? price.toFixed(2) : '--'
-}
-
-// 格式化涨跌幅
-const formatChangePercent = (row: any) => {
-  const changePercent = row.changePercent;
-  if (changePercent === undefined) return '--'
-  const sign = changePercent > 0 ? '+' : ''
-  return `${sign}${changePercent.toFixed(2)}%`
-}
-
-// 根据最新价和涨跌幅计算涨跌额
-const formatChangeAmount = (row: any) => {
-  const lastPrice = row.lastPrice;
-  const changePercent = row.changePercent;
-  if (lastPrice === undefined || changePercent === undefined) return '--'
-  // 根据公式计算涨跌额
-  const change = (lastPrice * changePercent) / 100
-  const sign = change > 0 ? '+' : ''
-  return `${sign}${change.toFixed(2)}`
-}
-
-// 格式化成交量
-const formatVolume = (volume: number) => {
-  if (volume === undefined) return '--'
-  if (volume >= 100000000) {
-    return `${(volume / 100000000).toFixed(2)}亿`
-  } else if (volume >= 10000) {
-    return `${(volume / 10000).toFixed(2)}万`
-  }
-  return volume.toString()
-}
-
-// 格式化成交额
-const formatTurnover = (turnover: number) => {
-  if (turnover === undefined) return '--'
-  if (turnover >= 100000000) {
-    return `${(turnover / 100000000).toFixed(2)}亿`
-  } else if (turnover >= 10000) {
-    return `${(turnover / 10000).toFixed(2)}万`
-  }
-  return turnover.toString()
-}
-
-// 搜索处理
-const handleSearch = () => {
-  if (searchKeyword.value.trim()) {
-    handleCbListSearch(searchKeyword.value.trim(), 0) // 添加重试次数参数
-  } else {
-    handleFetchCbList()
-  }
-}
-
-// 清空搜索
-const handleSearchClear = () => {
-  handleFetchCbList()
-}
-
 // 组件挂载时初始化
 onMounted(() => {
   handleFetchCbList()
+  fetchMarketOverview()
 })
 </script>
 
@@ -369,37 +234,8 @@ onMounted(() => {
   color: #333;
 }
 
-.cb-list-section {
+.market-grid {
   margin-top: 20px;
-}
-
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.header-controls {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.market-select,
-.search-input {
-  width: 120px;
-}
-
-.cb-list-table {
-  width: 100%;
-}
-
-.pagination-container {
-  margin-top: 20px;
-  display: flex;
-  justify-content: center;
 }
 
 .positive {
@@ -444,21 +280,6 @@ onMounted(() => {
   .price-section {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .section-header {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .header-controls {
-    justify-content: stretch;
-  }
-
-  .market-select,
-  .search-input {
-    flex: 1;
-    width: auto;
   }
 }
 </style>

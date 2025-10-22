@@ -37,6 +37,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: 'K线图预览' },
   },
   {
+    path: '/kline-test',
+    name: 'kline-test',
+    component: () => import('../views/KlineChartTest.vue'),
+    meta: { title: 'K线图测试' },
+  },
+  {
     path: '/cb',
     name: 'cb',
     component: () => import('../views/ConvertibleBondData.vue'),

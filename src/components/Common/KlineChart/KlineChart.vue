@@ -26,6 +26,11 @@ const emit = defineEmits<KlineChartEmits>()
 const chartContainerRef = ref<HTMLDivElement | null>(null)
 const chartRef = ref<HTMLDivElement | null>(null)
 
+console.log('KlineChart组件初始化', { 
+  symbol: props.symbol,
+  barsLength: props.bars ? props.bars.length : 0
+});
+
 // 使用组合式函数，传递所有必要的props
 const {
   isChartReady,
@@ -35,6 +40,11 @@ const {
 
 // 监听数据变化并重新渲染
 watch(() => [props.bars, props.isDark], () => {
+  console.log('数据变化监听触发', {
+    barsLength: props.bars ? props.bars.length : 0,
+    isDark: props.isDark
+  });
+  
   nextTick(() => {
     if (chartRef.value) {
       renderKline(chartRef.value)
@@ -44,6 +54,8 @@ watch(() => [props.bars, props.isDark], () => {
 
 // 监听DOM变化并重新渲染
 watch(chartRef, () => {
+  console.log('图表引用变化监听触发', { hasChartRef: !!chartRef.value });
+  
   if (chartRef.value) {
     nextTick(() => {
       renderKline(chartRef.value)
@@ -67,11 +79,14 @@ const handleResize = () => {
 let resizeObserver: ResizeObserver | null = null
 
 onMounted(() => {
+  console.log('KlineChart组件挂载');
+  
   // 确保DOM已渲染后再初始化图表
   nextTick(() => {
     // 延迟一段时间确保DOM完全渲染
     setTimeout(() => {
       if (chartRef.value) {
+        console.log('组件挂载后渲染K线图');
         renderKline(chartRef.value)
       }
       
@@ -98,6 +113,8 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  console.log('KlineChart组件卸载');
+  
   // 清理资源的操作在useKlineChart中已经处理
   // 移除窗口大小变化监听
   window.removeEventListener('resize', handleResize)

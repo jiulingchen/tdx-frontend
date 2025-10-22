@@ -1,5 +1,8 @@
-import type { Quote } from '@/modules/market/market'
+import type { Schemas } from '@/types/generated/api-types'
 import type { RealTimeQuoteData } from '../types'
+
+// 使用API生成的Quote类型
+type Quote = Schemas.Quote
 
 /**
  * 股票市场数据适配器
@@ -8,7 +11,7 @@ import type { RealTimeQuoteData } from '../types'
 export function adaptMarketQuote(quote: Quote): RealTimeQuoteData {
   return {
     symbol: quote.symbol,
-    name: quote.name || '',
+    name: '', // Quote接口中没有name属性，所以设置为空字符串
     market: quote.market,
     lastPrice: quote.last,
     change: quote.last - quote.pre_close,

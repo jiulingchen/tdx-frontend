@@ -8,10 +8,7 @@ const {
   heatmap,
   icSeries,
   corr,
-  varChart,
-  gen,
-  renderVaR,
-  resize
+  varChart
 } = useFactorRisk()
 </script>
 

@@ -6,7 +6,7 @@ import type {
   ConvertibleBondListItem,
   CbQuoteApiResponse
 } from './types/cbTypes'
-import type { Bar } from '../market/market'
+import type { Schemas } from '../../types/generated/api-types'
 
 // 可转债数据服务组合式函数
 export function useConvertibleBond() {
@@ -32,7 +32,7 @@ export function useConvertibleBond() {
   
   // K线图相关状态
   const kCategory = ref<'1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'>('day')
-  const klineBars = ref<Bar[]>([])
+  const klineBars = ref<Schemas.Bar[]>([])
   const klineLoading = ref(false)
   let klineController: AbortController | null = null
 
@@ -198,299 +198,252 @@ export function useConvertibleBond() {
     kCategory.value = category
     if (currentQuote.value) {
       // 根据可转债代码前缀自动推断市场参数
-      fetchKlineData(currentQuote.value.symbol, category)
+      const market = getMarketFromSymbol(currentQuote.value.symbol)
+      fetchKlineData(currentQuote.value.symbol, category, market)
     }
   }
-
-  // 根据可转债代码前缀推断市场参数
-  const getMarketFromSymbol = (symbol: string): 'SH' | 'SZ' => {
-    // 沪市可转债代码以"11"开头
-    if (symbol.startsWith('11')) {
-      return 'SH'
-    }
-    // 深市可转债代码以"12"开头
-    else if (symbol.startsWith('12')) {
-      return 'SZ'
-    }
-    // 如果无法根据前缀判断，默认使用SZ
-    else {
-      return 'SZ'
-    }
-  }
-
-  // K线图数据获取
-  const fetchKlineData = async (symbol: string, category: string = 'day', adjust: string = 'none') => {
-    // 根据可转债代码前缀自动推断市场参数
-    const correctMarket = getMarketFromSymbol(symbol)
-    
-    if (!symbol || !correctMarket) return
+  
+  // 获取K线图数据
+  const fetchKlineData = async (
+    symbol: string, 
+    category: '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month' = 'day',
+    market?: 'SH' | 'SZ'
+  ) => {
+    // 如果没有指定市场，则根据代码推断
+    const actualMarket = market || getMarketFromSymbol(symbol)
     
     try {
-      klineLoading.value = true
-      
       // 取消之前的请求
       if (klineController) {
-        klineController.abort();
+        klineController.abort()
       }
       
       // 创建新的控制器
-      klineController = new AbortController();
+      klineController = new AbortController()
       
-      // 调用可转债K线图API
-      const response = await CbApiService.data.getCbBars(symbol, correctMarket as 'SH' | 'SZ', category, 200, adjust as 'none' | 'qfq' | 'hfq')
+      klineLoading.value = true
+      const response = await CbApiService.data.getCbBars(symbol, actualMarket, category, 200, 'none')
+      
       if (response.success && response.data) {
-        klineBars.value = response.data
-      } else {
-        klineBars.value = []
+        klineBars.value = response.data.map((item: any) => ({
+          symbol: symbol,
+          market: actualMarket,
+          category: category,
+          time: item.time || item.timestamp || '',
+          open: item.open !== undefined ? parseFloat(item.open) : 0,
+          high: item.high !== undefined ? parseFloat(item.high) : 0,
+          low: item.low !== undefined ? parseFloat(item.low) : 0,
+          close: item.close !== undefined ? parseFloat(item.close) : 0,
+          volume: item.volume !== undefined ? parseInt(item.volume) : 0,
+          amount: item.amount !== undefined ? parseFloat(item.amount) : 0
+        })).filter((item: any) => 
+          item.open !== undefined && 
+          item.high !== undefined && 
+          item.low !== undefined && 
+          item.close !== undefined &&
+          !isNaN(item.open) &&
+          !isNaN(item.high) &&
+          !isNaN(item.low) &&
+          !isNaN(item.close)
+        )
       }
     } catch (error: any) {
-      // 忽略取消的请求错误
-      if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
-        return;
+      // 忽略请求取消错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        return
       }
-      // 获取K线图数据失败，静默处理
-      console.error('获取可转债K线数据失败:', error)
+      
+      console.error('❌ [K线图] 获取数据失败:', error)
       klineBars.value = []
     } finally {
       klineLoading.value = false
     }
   }
   
-  // 市场概览数据获取
-  const refreshOverview = async () => {
-    try {
-      const response = await CbApiService.getMarketOverview()
-      if (response.success && response.data) {
-        overview.value = response.data
-      }
-    } catch (error) {
-      // 获取市场概览失败，使用模拟数据作为后备方案
-      overview.value = {
-        totalCount: 0,
-        marketDistribution: [],
-        avgConversionPremium: 0,
-        avgBondYield: 0,
-        topGainers: [],
-        topLosers: []
-      }
+  // 根据代码前缀获取市场
+  const getMarketFromSymbol = (symbol: string): 'SH' | 'SZ' => {
+    if (!symbol) return 'SH'
+    
+    // 沪市可转债代码以11开头
+    if (symbol.startsWith('11')) {
+      return 'SH'
     }
+    
+    // 深市可转债代码以12开头
+    if (symbol.startsWith('12')) {
+      return 'SZ'
+    }
+    
+    // 默认返回沪市
+    return 'SH'
   }
   
-  // 列表处理
-  let fetchController: AbortController | null = null;
-  
+  // 获取可转债列表
   const handleFetchCbList = async (retryCount = 0) => {
-    try {
-      cbListLoading.value = true
-      
-      // 取消之前的请求
-      if (fetchController) {
-        fetchController.abort();
-      }
-      
-      // 创建新的控制器
-      fetchController = new AbortController();
-      
-      // 构造请求参数
-      const requestParams: any = {
-        page: cbListPage.value,
-        pageSize: cbListPageSize.value
-      };
-
-      // 只有当市场不是'ALL'时才传递市场参数
-      // 修复：API要求必须传递市场参数，当为'ALL'时默认使用'SZ'
-      
-      requestParams.market = listMarket.value;
-      
-      console.log(`[useConvertibleBond] 获取可转债列表，参数:`, requestParams);
-
-      // 使用正确的接口 /api/cb/list-paged
-      const response = await CbApiService.list.listPaged({
-        ...requestParams,
-        page: requestParams.page,
-        pageSize: requestParams.pageSize,
-        market: requestParams.market
-      } as any, fetchController.signal)
-      
-      // 检查请求是否已被取消
-      if (fetchController.signal.aborted) {
-        console.log('[useConvertibleBond] 可转债列表请求被取消');
-        return;
-      }
-      
-      console.log('[useConvertibleBond] API响应:', response);
-      
-      // 处理不同格式的API响应
-      if (response.success !== undefined) {
-        // 标准格式: { success: boolean, data: {...}, message?: string }
-        if (response.success && response.data) {
-          cbListItems.value = response.data.items
-          cbListTotal.value = response.data.total
-          console.log(`[useConvertibleBond] 成功获取可转债列表，共${response.data.total}条数据`);
-        } else {
-          // 即使success为false，也可能是有数据的，比如部分数据获取成功
-          if (response.data && response.data.items) {
-            cbListItems.value = response.data.items
-            cbListTotal.value = response.data.total || 0
-            console.log(`[useConvertibleBond] 成功获取可转债列表，共${response.data.total || 0}条数据`);
-          } else {
-            const errorMessage = response.message || '获取数据失败';
-            console.error('[useConvertibleBond] API返回错误:', errorMessage, '响应数据:', response);
-            throw new Error(errorMessage);
-          }
-        }
-      } else if (response.items !== undefined) {
-        // 直接返回数据格式: { items: [...], total: number, ... }
-        cbListItems.value = response.items
-        cbListTotal.value = response.total || response.count || 0
-        console.log(`[useConvertibleBond] 成功获取可转债列表，共${response.total || response.count || 0}条数据`);
-      } else {
-        // 无法识别的响应格式
-        const errorMessage = 'API响应格式不正确';
-        console.error('[useConvertibleBond] API响应格式错误:', errorMessage, '响应数据:', response);
-        throw new Error(errorMessage);
-      }
-    } catch (error: any) {
-      // 检查请求是否已被取消
-      if (fetchController?.signal?.aborted) {
-        console.log('[useConvertibleBond] 可转债列表请求被取消');
-        return;
-      }
-      
-      // 忽略取消的请求错误
-      if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
-        console.log('[useConvertibleBond] 可转债列表请求被取消');
-        return;
-      }
-      
-      console.error(`[useConvertibleBond] 获取可转债列表失败 (重试次数: ${retryCount}):`, error);
-      
-      // 如果是超时错误且还有重试机会，延迟后重试
-      if (error?.code === 'ECONNABORTED' && retryCount < 2) {
-        // 指数退避策略：等待 1秒 * 2^retryCount
-        const delay = Math.pow(2, retryCount) * 1000;
-        console.log(`[useConvertibleBond] 将在 ${delay}ms 后重试获取可转债列表`);
-        await new Promise(resolve => setTimeout(resolve, delay));
-        return handleFetchCbList(retryCount + 1);
-      }
-      
-      // 只有在不是取消错误的情况下才输出这个错误日志
-      console.error('获取可转债列表失败:', error);
-      // 显示用户友好的错误信息
-      // 这里可以考虑使用 Element Plus 的消息提示组件
-      // 例如: ElMessage.error('获取可转债列表失败，请稍后重试');
-    } finally {
-      // 只有当请求没有被取消时才设置loading为false
-      if (fetchController?.signal?.aborted === false) {
-        cbListLoading.value = false
-      } else if (fetchController?.signal?.aborted === undefined) {
-        // 如果没有控制器或信号未定义，也更新loading状态
-        cbListLoading.value = false
-      } else if (fetchController?.signal?.aborted === true) {
-        // 请求被取消时确保loading状态被清除
-        cbListLoading.value = false
-      }
-    }
-  }
-  
-  const handleCbListPageChange = (page: number) => {
-    cbListPage.value = page
-    handleFetchCbList()
-  }
-  
-  const handleCbListSizeChange = (size: number) => {
-    cbListPageSize.value = size
-    cbListPage.value = 1
-    handleFetchCbList()
-  }
-  
-  const handleListMarketChange = (market: 'SH' | 'SZ') => {
-    listMarket.value = market
-    cbListPage.value = 1
-    handleFetchCbList()
-  }
-  
-  const handleCbListSearch = async (keyword: string, retryCount = 0) => {
-    if (!keyword) {
-      // 如果搜索关键词为空，重新获取列表
-      handleFetchCbList()
-      return
-    }
+    if (cbListLoading.value) return
     
     try {
       cbListLoading.value = true
-      console.log(`[useConvertibleBond] 搜索可转债，关键词: ${keyword}`);
       
-      // 创建新的控制器
-      const searchController = new AbortController();
+      const response = await CbApiService.list.listPaged({
+        market: listMarket.value,
+        page: cbListPage.value,
+        size: cbListPageSize.value
+      })
       
-      const response = await CbApiService.list.searchCb({
-        keyword,
-        limit: cbListPageSize.value
-      }, searchController.signal)
+      console.log('[useConvertibleBond] API响应:', response)
       
-      if (response.success && response.data) {
-        cbListItems.value = response.data
-        cbListTotal.value = response.data.length
-        console.log(`[useConvertibleBond] 成功搜索到${response.data.length}条可转债数据`);
+      // 修复判断逻辑，正确处理API响应
+      if (response && response.success !== false && response.data) {
+        // API返回的是{success: boolean, data: CbPaginationResponse}结构
+        cbListItems.value = response.data.items || []
+        // 修复：API返回的是count字段而不是total字段
+        cbListTotal.value = response.data.count !== undefined ? response.data.count : (response.data.total || 0)
+        console.log('[useConvertibleBond] 设置total值:', response.data.count !== undefined ? response.data.count : response.data.total)
       } else {
-        throw new Error(response.message || '搜索失败');
+        // 如果没有数据，设置为空数组
+        cbListItems.value = []
+        cbListTotal.value = 0
+        console.log('[useConvertibleBond] 设置total值为0')
       }
     } catch (error: any) {
-      // 忽略取消的请求错误
-      if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
-        console.log('[useConvertibleBond] 可转债搜索请求被取消');
-        return;
+      // 忽略请求取消错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        return
       }
       
-      console.error(`[useConvertibleBond] 搜索可转债失败 (重试次数: ${retryCount}):`, error);
+      console.error('❌ [可转债列表] 获取数据失败:', error)
+      cbListItems.value = []
+      cbListTotal.value = 0
       
-      // 如果是超时错误且还有重试机会，延迟后重试
-      if (error?.code === 'ECONNABORTED' && retryCount < 2) {
-        // 指数退避策略：等待 1秒 * 2^retryCount
-        const delay = Math.pow(2, retryCount) * 1000;
-        console.log(`[useConvertibleBond] 将在 ${delay}ms 后重试搜索可转债`);
-        await new Promise(resolve => setTimeout(resolve, delay));
-        return handleCbListSearch(keyword, retryCount + 1);
+      // 重试机制
+      if (retryCount < 3) {
+        setTimeout(() => {
+          handleFetchCbList(retryCount + 1)
+        }, 1000 * (retryCount + 1))
       }
-      
-      // 只有在不是取消错误的情况下才输出这个错误日志
-      console.error('搜索可转债失败:', error)
     } finally {
       cbListLoading.value = false
     }
   }
   
+  // 处理页码变化
+  const handleCbListPageChange = (page: number) => {
+    cbListPage.value = page
+    handleFetchCbList()
+  }
+  
+  // 处理页面大小变化
+  const handleCbListSizeChange = (size: number) => {
+    cbListPageSize.value = size
+    cbListPage.value = 1 // 重置到第一页
+    handleFetchCbList()
+  }
+  
+  // 处理市场变化
+  const handleListMarketChange = (market: 'SH' | 'SZ') => {
+    listMarket.value = market
+    cbListPage.value = 1 // 重置到第一页
+    handleFetchCbList()
+  }
+  
+  // 处理搜索
+  const handleCbListSearch = async (keyword: string, retryCount = 0) => {
+    if (cbListLoading.value) return
+    
+    try {
+      cbListLoading.value = true
+      
+      const response = await CbApiService.list.searchPaged({
+        keyword,
+        page: cbListPage.value,
+        size: cbListPageSize.value
+      })
+      
+      if (response.success && response.data) {
+        cbListItems.value = response.data.items || []
+        cbListTotal.value = response.data.total || 0
+      } else {
+        cbListItems.value = []
+        cbListTotal.value = 0
+      }
+    } catch (error: any) {
+      // 忽略请求取消错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        return
+      }
+      
+      console.error('❌ [可转债搜索] 搜索失败:', error)
+      cbListItems.value = []
+      cbListTotal.value = 0
+      
+      // 重试机制
+      if (retryCount < 3) {
+        setTimeout(() => {
+          handleCbListSearch(keyword, retryCount + 1)
+        }, 1000 * (retryCount + 1))
+      }
+    } finally {
+      cbListLoading.value = false
+    }
+  }
+  
+  // 刷新可转债列表
   const handleCbListRefresh = () => {
+    cbListPage.value = 1
     handleFetchCbList()
   }
   
-  const handleViewCbDetails = (item: ConvertibleBondListItem) => {
-    querySymbol.value = item.symbol
-    // 这里可以跳转到详情页或者在当前页展示详情
-    handleQuery()
+  // 查看可转债详情
+  const handleViewCbDetails = (item: any) => {
+    // 确保item具有symbol属性
+    if (item && typeof item.symbol === 'string') {
+      querySymbol.value = item.symbol
+      handleQuery(item.symbol)
+    } else {
+      console.warn('Invalid item passed to handleViewCbDetails:', item)
+    }
   }
   
-  // 组件挂载时的初始化
-  onMounted(() => {
-    window.addEventListener('scroll', handleScroll)
-    handleFetchCbList()
-    refreshOverview()
-  })
+  // 获取市场概览数据
+  const fetchMarketOverview = async () => {
+    try {
+      const response = await CbApiService.market.getMarketOverview()
+      
+      // 注意：与其它API不同，getMarketOverview直接返回数据对象，而不是{success: boolean, data: any}格式
+      overview.value = response
+    } catch (error: any) {
+      // 忽略请求取消错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        return
+      }
+      
+      console.error('❌ [可转债市场概览] 获取数据失败:', error)
+    }
+  }
   
-  // 组件卸载时的清理
+  // 组件销毁时清理
   onUnmounted(() => {
-    window.removeEventListener('scroll', handleScroll)
-    // 取消正在进行的请求
-    if (fetchController) {
-      fetchController.abort();
-    }
+    // 取消可能正在进行的K线图请求
     if (klineController) {
-      klineController.abort();
+      klineController.abort()
     }
+    
+    // 移除滚动事件监听器
+    window.removeEventListener('scroll', handleScroll)
   })
   
-  // 返回所有需要的响应式状态和方法
+  // 组件挂载时初始化
+  onMounted(() => {
+    // 添加滚动事件监听器
+    window.addEventListener('scroll', handleScroll)
+    
+    // 初始化数据
+    fetchMarketOverview()
+    handleFetchCbList()
+  })
+  
+  // 返回所有需要的属性和方法
   return {
     // 响应式状态
     querySymbol,
@@ -500,9 +453,9 @@ export function useConvertibleBond() {
     cbListPage,
     cbListPageSize,
     cbListTotal,
+    listMarket,
     showBackTop,
     isIconRotating,
-    listMarket,
     showMonitor,
     kCategory,
     klineBars,
@@ -513,9 +466,8 @@ export function useConvertibleBond() {
     goBack,
     clearQuery,
     handleQuery,
-    fetchKlineData,
     handleKCategoryChange,
-    refreshOverview,
+    fetchKlineData,
     handleIconHover,
     handleIconLeave,
     scrollToTop,
@@ -525,6 +477,7 @@ export function useConvertibleBond() {
     handleListMarketChange,
     handleCbListSearch,
     handleCbListRefresh,
-    handleViewCbDetails
+    handleViewCbDetails,
+    fetchMarketOverview
   }
 }

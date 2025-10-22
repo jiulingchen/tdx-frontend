@@ -1,40 +1,3 @@
-<template>
-  <div class="cb-component-card">
-    <div class="cb-component-header">
-      <div class="cb-header-left">
-        <el-icon class="cb-header-icon"><TrendCharts /></el-icon>
-        <div class="cb-header-text">
-          <span class="cb-header-title">K线图表</span>
-          <span class="cb-header-subtitle">{{ name }} ({{ symbol }})</span>
-        </div>
-      </div>
-      <div class="cb-header-right">
-        <el-select
-          v-model="localKCategory"
-          size="small"
-          style="width: 120px"
-          @change="handleCategoryChange"
-        >
-          <el-option label="日K" value="day" />
-          <el-option label="周K" value="week" />
-          <el-option label="月K" value="month" />
-        </el-select>
-      </div>
-    </div>
-    <div class="cb-component-content">
-      <div class="chart-container">
-        <div v-if="loading" class="chart-loading">
-          <el-skeleton animated />
-        </div>
-        <div v-else-if="!bars || bars.length === 0" class="chart-empty">
-          <el-empty description="暂无K线图数据" />
-        </div>
-        <div v-else ref="chartRef" class="chart-wrapper"></div>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { TrendCharts } from '@element-plus/icons-vue'
@@ -95,11 +58,36 @@ const initChart = () => {
 const updateChart = () => {
   if (!chart.value || !props.bars || !Array.isArray(props.bars) || props.bars.length === 0) return
   
+  // 过滤掉无效数据
+  const validBars = props.bars.filter((item: any) => 
+    item.open !== undefined && 
+    item.high !== undefined && 
+    item.low !== undefined && 
+    item.close !== undefined &&
+    !isNaN(item.open) &&
+    !isNaN(item.high) &&
+    !isNaN(item.low) &&
+    !isNaN(item.close)
+  )
+  
+  if (validBars.length === 0) return
+  
   const option = {
     tooltip: {
       trigger: 'axis',
       axisPointer: {
         type: 'cross'
+      },
+      formatter: (params: any) => {
+        const param = params[0]
+        const data = param.data
+        return `
+          时间: ${param.name}<br/>
+          开盘: ${data[1] !== undefined ? data[1].toFixed(3) : 'N/A'}<br/>
+          收盘: ${data[2] !== undefined ? data[2].toFixed(3) : 'N/A'}<br/>
+          最低: ${data[3] !== undefined ? data[3].toFixed(3) : 'N/A'}<br/>
+          最高: ${data[4] !== undefined ? data[4].toFixed(3) : 'N/A'}
+        `
       }
     },
     grid: {
@@ -109,7 +97,7 @@ const updateChart = () => {
     },
     xAxis: {
       type: 'category',
-      data: props.bars.map((item: any) => item.time || item.date),
+      data: validBars.map((item: any) => item.time || item.date || ''),
       scale: true,
       boundaryGap: false,
       axisLine: { onZero: false },
@@ -140,12 +128,22 @@ const updateChart = () => {
     series: [
       {
         type: 'candlestick',
-        data: props.bars.map((item: any) => [
-          item.open !== undefined ? item.open : 0,
-          item.close !== undefined ? item.close : 0,
-          item.low !== undefined ? item.low : 0,
-          item.high !== undefined ? item.high : 0
-        ]),
+        data: validBars.map((item: any) => [
+          item.time || item.date || '',
+          item.open !== undefined ? parseFloat(item.open) : 0,
+          item.close !== undefined ? parseFloat(item.close) : 0,
+          item.low !== undefined ? parseFloat(item.low) : 0,
+          item.high !== undefined ? parseFloat(item.high) : 0
+        ]).filter((item: any) => 
+          item[1] !== undefined && 
+          item[2] !== undefined && 
+          item[3] !== undefined && 
+          item[4] !== undefined &&
+          !isNaN(item[1]) &&
+          !isNaN(item[2]) &&
+          !isNaN(item[3]) &&
+          !isNaN(item[4])
+        ),
         itemStyle: {
           color: '#ec0000',
           color0: '#00da3c',
@@ -181,31 +179,3 @@ onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
 })
 </script>
-
-<style scoped>
-@import '@/assets/styles/components/CbComponents.css';
-
-.chart-container {
-  height: 400px;
-  position: relative;
-}
-
-.chart-wrapper {
-  width: 100%;
-  height: 100%;
-}
-
-.chart-loading {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.chart-empty {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-</style>

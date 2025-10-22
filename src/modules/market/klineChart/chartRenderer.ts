@@ -6,7 +6,7 @@ import * as echarts from 'echarts';
 import {detectGaps} from './gapDetection';
 import type { GapData } from './gapDetection';
 import {createChartOptions} from './chartConfig';
-import type { Bar } from '@/modules/market/market';
+import type { Schemas } from '@/types/generated/api-types';
 
 interface RenderParams {
   kChart: echarts.ECharts | null;
@@ -192,7 +192,7 @@ export function renderKline(params: RenderParams) {
   }
 
   // 准备数据
-  const bars = props.bars as Bar[];
+  const bars = props.bars as Schemas.Bar[];
   const len = bars.length;
 
   // 预分配数组以提高性能
@@ -204,9 +204,36 @@ export function renderKline(params: RenderParams) {
   for (let i = 0; i < len; i++) {
     const bar = bars[i];
     if (bar) {
-      dates[i] = bar.time;
-      ohlc[i] = [bar.open, bar.close, bar.low, bar.high];
-      vols[i] = bar.volume;
+      dates[i] = bar.time || '';
+      // 修复：确保数值被正确转换为数字类型
+      const open = typeof bar.open === 'string' ? parseFloat(bar.open) : (typeof bar.open === 'number' ? bar.open : 0);
+      const close = typeof bar.close === 'string' ? parseFloat(bar.close) : (typeof bar.close === 'number' ? bar.close : 0);
+      const low = typeof bar.low === 'string' ? parseFloat(bar.low) : (typeof bar.low === 'number' ? bar.low : 0);
+      const high = typeof bar.high === 'string' ? parseFloat(bar.high) : (typeof bar.high === 'number' ? bar.high : 0);
+      const volume = typeof bar.volume === 'string' ? parseFloat(bar.volume) : (typeof bar.volume === 'number' ? bar.volume : 0);
+      
+      // 确保所有值都是有效数字，并且正确的顺序是[open, close, lowest, highest]
+      // 注意：ECharts K线图要求的数据顺序是 [open, close, lowest, highest]
+      ohlc[i] = [
+        isNaN(open) ? 0 : open,
+        isNaN(close) ? 0 : close,
+        isNaN(low) ? 0 : low,
+        isNaN(high) ? 0 : high
+      ];
+      vols[i] = isNaN(volume) ? 0 : volume;
+      
+      // 调试信息
+      const ohlcItem = ohlc[i];
+      if (ohlcItem) {
+        console.log(`K线数据[${i}]:`, {
+          time: dates[i],
+          open: ohlcItem[0],
+          close: ohlcItem[1],
+          low: ohlcItem[2],
+          high: ohlcItem[3],
+          volume: vols[i]
+        });
+      }
     } else {
       // 为 undefined 的元素提供默认值
       dates[i] = '';
@@ -231,10 +258,11 @@ export function renderKline(params: RenderParams) {
 
   // 设置图表选项
   try {
+    console.log('设置K线图选项:', options);
     kChart.setOption(options, true);
     kChart.resize();
   } catch (error) {
-    // 忽略设置选项时的错误
+    console.error('设置K线图选项时出错:', error);
   }
 
   return { kChart };

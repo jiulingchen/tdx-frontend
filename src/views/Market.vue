@@ -50,7 +50,7 @@
         <KlineChartSection
           v-if="currentQuote"
           :symbol="currentQuote.symbol"
-          :name="currentQuote.name"
+          :name="adaptedQuote?.name"
           :k-category="kCategory"
           :bars="klineBars"
           @update:k-category="kCategory = $event"
@@ -90,6 +90,7 @@
       <LatestTips
         :symbol="querySymbol"
         :market="queryMarket"
+        :stock-name="queryStockName"
       />
     </div>
 
@@ -122,6 +123,7 @@ const {
 // 响应式状态
   querySymbol,
   queryMarket,
+  queryStockName,
   currentQuote,
   overview,
   stockListLoading,
@@ -164,4 +166,6 @@ const onQuoteUpdate = () => {
   // 当前未使用参数，如需处理报价更新可添加相应逻辑
 }
 
+// 组件挂载时确保获取市场概览数据
+refreshOverview()
 </script>

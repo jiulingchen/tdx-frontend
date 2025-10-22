@@ -1,8 +1,30 @@
 // 股票列表状态管理
 import {defineStore} from 'pinia'
-import {marketApi, type PaginatedResponse, type StockItem} from '../market'
+import {marketApi} from './marketApi'
 import {marketCache} from '../../utils/cache'
 import {requestWithRetry} from '../../api'
+
+// 定义股票项接口（与market.ts中的StockItem接口保持一致）
+export interface StockItem {
+  symbol: string
+  name: string
+  market: 'SH' | 'SZ'
+  lastPrice?: number
+  change?: number
+  changePercent?: number
+  volume?: number
+  turnover?: number
+  [key: string]: any // 允许其他属性
+}
+
+// 定义分页响应接口（与types/api.ts中的PaginatedResponse保持一致）
+export interface PaginatedResponse<T> {
+  items: T[]
+  total: number
+  page: number
+  size: number
+  pages: number
+}
 
 export interface StockListState {
   // 股票列表
@@ -21,7 +43,7 @@ export interface StockListState {
 export const useStockListStore = defineStore('stockList', {
   state: (): StockListState => ({
     stockList: [],
-    stockListPaged: { data: [], total: 0, page: 1, size: 100, pages: 0 },
+    stockListPaged: { items: [], total: 0, page: 1, size: 100, pages: 0 },
     loading: {
       stockList: false
     },
@@ -81,7 +103,8 @@ export const useStockListStore = defineStore('stockList', {
       }
 
       try {
-        const result = await marketApi.getStockListPaged(market, page, size, sortBy)
+        const response = await marketApi.getStockListPaged(market, page, size, sortBy)
+        const result: PaginatedResponse<StockItem> = response.data || { items: [], total: 0, page: page, size: size, pages: 0 }
         marketCache.set(key, result, 300000)
         return result
       } catch (error: any) {
@@ -90,7 +113,7 @@ export const useStockListStore = defineStore('stockList', {
 
         // 返回默认的分页结果，避免前端出错
         return {
-          data: [],
+          items: [],
           total: 0,
           page: page,
           size: size,
@@ -104,7 +127,7 @@ export const useStockListStore = defineStore('stockList', {
     // 缓存管理
     clearAll() {
       this.stockList = []
-      this.stockListPaged = { data: [], total: 0, page: 1, size: 100, pages: 0 }
+      this.stockListPaged = { items: [], total: 0, page: 1, size: 100, pages: 0 }
       this.errors = {
         stockList: null
       }

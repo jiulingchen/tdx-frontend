@@ -51,12 +51,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, watch, ref } from 'vue'
+import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { Close, Warning } from '@element-plus/icons-vue'
 import { useQuoteStore } from '@/modules/market/quoteStore'
 import { useCbQuote } from './useCbQuote'
-import type { Quote } from '@/modules/market/market'
+import type { Schemas } from '@/types/generated/api-types'
 import type { ConvertibleBondQuote } from '@/modules/cb/types/cbTypes'
+
+// 使用API生成的Quote类型
+type Quote = Schemas.Quote
 
 interface Props {
   symbol: string
@@ -133,11 +136,19 @@ const formatPrice = computed(() => {
   if ('lastPrice' in quoteData.value) {
     // 可转债数据
     const cbQuote = quoteData.value as ConvertibleBondQuote
-    return cbQuote.lastPrice?.toFixed(2) || '--'
+    const lastPrice = cbQuote.lastPrice
+    if (typeof lastPrice === 'number') {
+      return lastPrice.toFixed(2)
+    }
+    return '--'
   } else if ('last' in quoteData.value) {
     // 股票数据
     const stockQuote = quoteData.value as Quote
-    return stockQuote.last?.toFixed(2) || '--'
+    const last = stockQuote.last
+    if (typeof last === 'number') {
+      return last.toFixed(2)
+    }
+    return '--'
   }
   return '--'
 })
@@ -150,11 +161,18 @@ const formatChange = computed(() => {
   if ('changePercent' in quoteData.value) {
     // 可转债数据
     const cbQuote = quoteData.value as ConvertibleBondQuote
-    changePercent = cbQuote.changePercent || 0
+    const changePercentValue = cbQuote.changePercent
+    if (typeof changePercentValue === 'number') {
+      changePercent = changePercentValue
+    }
   } else if ('last' in quoteData.value && 'pre_close' in quoteData.value) {
     // 股票数据
     const stockQuote = quoteData.value as Quote
-    changePercent = ((stockQuote.last - stockQuote.pre_close) / stockQuote.pre_close * 100)
+    const last = stockQuote.last
+    const preClose = stockQuote.pre_close
+    if (typeof last === 'number' && typeof preClose === 'number' && preClose !== 0) {
+      changePercent = ((last - preClose) / preClose * 100)
+    }
   }
   
   const sign = changePercent > 0 ? '+' : ''
@@ -169,11 +187,18 @@ const formatChangeAmount = computed(() => {
   if ('change' in quoteData.value) {
     // 可转债数据
     const cbQuote = quoteData.value as ConvertibleBondQuote
-    change = cbQuote.change || 0
+    const changeValue = cbQuote.change
+    if (typeof changeValue === 'number') {
+      change = changeValue
+    }
   } else if ('last' in quoteData.value && 'pre_close' in quoteData.value) {
     // 股票数据
     const stockQuote = quoteData.value as Quote
-    change = stockQuote.last - stockQuote.pre_close
+    const last = stockQuote.last
+    const preClose = stockQuote.pre_close
+    if (typeof last === 'number' && typeof preClose === 'number') {
+      change = last - preClose
+    }
   }
   
   const sign = change > 0 ? '+' : ''
@@ -188,11 +213,17 @@ const formatVolume = computed(() => {
   if ('volume' in quoteData.value) {
     // 可转债数据
     const cbQuote = quoteData.value as ConvertibleBondQuote
-    volume = cbQuote.volume || 0
+    const volumeValue = cbQuote.volume
+    if (typeof volumeValue === 'number') {
+      volume = volumeValue
+    }
   } else if ('volume' in quoteData.value) {
     // 股票数据
     const stockQuote = quoteData.value as Quote
-    volume = stockQuote.volume || 0
+    const volumeValue = stockQuote.volume
+    if (typeof volumeValue === 'number') {
+      volume = volumeValue
+    }
   }
   
   if (volume >= 100000000) {

@@ -1,8 +1,12 @@
 // K线数据状态管理
 import {defineStore} from 'pinia'
-import {type Bar, marketApi} from '../market'
+import type { Schemas } from '../../types/generated/api-types'
+import {marketApi} from './marketApi'
 import {marketCache} from '../../utils/cache'
 import {Poller} from '../../utils/realtime'
+
+// 使用API生成的Bar类型
+type Bar = Schemas.Bar
 
 export interface BarState {
   // K线数据
@@ -47,12 +51,17 @@ export const useBarStore = defineStore('bar', {
       this.errors.bars = null
 
       try {
-        const bars = await marketApi.getBars(symbol, market, period, limit, adjust)
+        const response = await marketApi.getBars(symbol, market, period, limit, adjust)
+        // 修复：从response.data.bars中提取K线数据
+        const bars: Bar[] = (response.data && response.data.bars) ? response.data.bars : []
         this.bars[symbol] = bars
 
         // 清除错误
         this.errors.bars = null
-        return bars
+        return {
+          ...response.data,
+          bars: bars
+        }
       } catch (error: any) {
         const errorMessage = error?.message || '获取K线数据失败'
         this.errors.bars = errorMessage
@@ -71,12 +80,17 @@ export const useBarStore = defineStore('bar', {
       this.errors.bars = null
 
       try {
-        const bars = await marketApi.getRealtimeBars(symbol, market, period, limit, adjust)
+        const response = await marketApi.getRealtimeBars(symbol, market, period, limit, adjust)
+        // 修复：从response.data.bars中提取K线数据
+        const bars: Bar[] = (response.data && response.data.bars) ? response.data.bars : []
         this.bars[symbol] = bars
 
         // 清除错误
         this.errors.bars = null
-        return bars
+        return {
+          ...response.data,
+          bars: bars
+        }
       } catch (error: any) {
         const errorMessage = error?.message || '获取实时K线数据失败'
         this.errors.bars = errorMessage
@@ -122,7 +136,8 @@ export const useBarStore = defineStore('bar', {
       this.errors.bars = null
 
       try {
-        const result = await marketApi.getMultiMarketOhlcv(symbol, limit)
+        const response = await marketApi.getMultiMarketOhlcv(symbol, limit)
+        const result = response.data || []
 
         // 清除错误
         this.errors.bars = null

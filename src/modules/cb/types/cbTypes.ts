@@ -208,7 +208,7 @@ export interface CbSortOptions {
 // 可转债分页参数
 export interface CbPaginationParams {
   page: number
-  pageSize: number
+  size: number
   sort?: CbSortOptions
   filter?: CbFilterConditions
 }
@@ -216,9 +216,10 @@ export interface CbPaginationParams {
 // 可转债分页响应
 export interface CbPaginationResponse {
   items: ConvertibleBondListItem[]
-  total: number
+  total?: number
+  count?: number
   page: number
-  pageSize: number
+  size: number
   hasMore: boolean
 }
 

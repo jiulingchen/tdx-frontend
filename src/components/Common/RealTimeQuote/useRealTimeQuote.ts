@@ -26,44 +26,54 @@ export function useRealTimeQuote(props: RealTimeQuoteProps) {
 
   // 格式化数字
   const formatNumber = (value: number | undefined, decimals: number, defaultValue: string = '--'): string => {
-    if (value === undefined || isNaN(value)) return defaultValue
-    return value.toFixed(decimals)
+    // 确保值是数字类型
+    const numValue = typeof value === 'string' ? parseFloat(value) : value;
+    if (numValue === undefined || numValue === null || isNaN(numValue)) return defaultValue
+    return numValue.toFixed(decimals)
   }
 
   // 格式化涨跌额
   const formatChange = (change: number | undefined): string => {
-    if (change === undefined || isNaN(change)) return '--'
-    const sign = change > 0 ? '+' : ''
-    return `${sign}${change.toFixed(props.priceDecimals)}`
+    // 确保值是数字类型
+    const numValue = typeof change === 'string' ? parseFloat(change) : change;
+    if (numValue === undefined || numValue === null || isNaN(numValue)) return '--'
+    const sign = numValue > 0 ? '+' : ''
+    return `${sign}${numValue.toFixed(props.priceDecimals)}`
   }
 
   // 格式化涨跌幅
   const formatChangePercent = (changePercent: number | undefined): string => {
-    if (changePercent === undefined || isNaN(changePercent)) return '--'
-    const sign = changePercent > 0 ? '+' : ''
-    return `${sign}${changePercent.toFixed(2)}%`
+    // 确保值是数字类型
+    const numValue = typeof changePercent === 'string' ? parseFloat(changePercent) : changePercent;
+    if (numValue === undefined || numValue === null || isNaN(numValue)) return '--'
+    const sign = numValue > 0 ? '+' : ''
+    return `${sign}${numValue.toFixed(2)}%`
   }
 
   // 格式化成交量
   const formatVolume = (volume: number | undefined): string => {
-    if (volume === undefined || isNaN(volume)) return '--'
-    if (volume >= 100000000) {
-      return `${(volume / 100000000).toFixed(2)}亿`
-    } else if (volume >= 10000) {
-      return `${(volume / 10000).toFixed(2)}万`
+    // 确保值是数字类型
+    const numValue = typeof volume === 'string' ? parseFloat(volume) : volume;
+    if (numValue === undefined || numValue === null || isNaN(numValue)) return '--'
+    if (numValue >= 100000000) {
+      return `${(numValue / 100000000).toFixed(2)}亿`
+    } else if (numValue >= 10000) {
+      return `${(numValue / 10000).toFixed(2)}万`
     }
-    return volume.toString()
+    return numValue.toString()
   }
 
   // 格式化成交额
   const formatTurnover = (turnover: number | undefined): string => {
-    if (turnover === undefined || isNaN(turnover)) return '--'
-    if (turnover >= 100000000) {
-      return `${(turnover / 100000000).toFixed(2)}亿`
-    } else if (turnover >= 10000) {
-      return `${(turnover / 10000).toFixed(2)}万`
+    // 确保值是数字类型
+    const numValue = typeof turnover === 'string' ? parseFloat(turnover) : turnover;
+    if (numValue === undefined || numValue === null || isNaN(numValue)) return '--'
+    if (numValue >= 100000000) {
+      return `${(numValue / 100000000).toFixed(2)}亿`
+    } else if (numValue >= 10000) {
+      return `${(numValue / 10000).toFixed(2)}万`
     }
-    return turnover.toString()
+    return numValue.toString()
   }
 
   // 格式化更新时间

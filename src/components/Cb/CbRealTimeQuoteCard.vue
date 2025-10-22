@@ -2,7 +2,7 @@
   <RealTimeQuoteCard 
     :symbol="symbol" 
     :market="market" 
-    :quote="quoteData" 
+    :quote="quoteData || undefined" 
     :auto-refresh-interval="autoRefreshInterval"
     :show-refresh-controls="showRefreshControls"
     :price-decimals="3"
@@ -16,6 +16,7 @@ import { ref, watch } from 'vue'
 import { RealTimeQuoteCard } from '@/components/Common/RealTimeQuote'
 import { fetchCbQuote } from '@/components/Common/RealTimeQuote/adapters/cbAdapter'
 import type { ConvertibleBondQuote } from '@/modules/cb/types/cbTypes'
+import type { RealTimeQuoteData } from '@/components/Common/RealTimeQuote/types'
 
 const props = withDefaults(defineProps<{
   symbol?: string
@@ -39,9 +40,32 @@ if (props.quote) {
   quoteData.value = props.quote
 }
 
-const onQuoteUpdate = (quote: ConvertibleBondQuote) => {
-  quoteData.value = quote
-  emit('update:quote', quote)
+const onQuoteUpdate = (quote: RealTimeQuoteData) => {
+  // Convert RealTimeQuoteData back to ConvertibleBondQuote by adding missing fields with default values
+  // Ensure market type compatibility
+  const fullQuote: ConvertibleBondQuote = {
+    symbol: quote.symbol,
+    name: quote.name,
+    market: quote.market as 'SH' | 'SZ', // Type assertion since we know it will be SH or SZ
+    lastPrice: quote.lastPrice,
+    change: quote.change,
+    changePercent: quote.changePercent,
+    volume: quote.volume,
+    turnover: quote.turnover,
+    open: quote.open,
+    high: quote.high,
+    low: quote.low,
+    prevClose: quote.prevClose,
+    updateTime: quote.updateTime,
+    conversionPremium: 0,
+    bondYield: 0,
+    impliedVolatility: 0,
+    underlyingPrice: 0,
+    underlyingChange: 0,
+    underlyingChangePercent: 0
+  }
+  quoteData.value = fullQuote
+  emit('update:quote', fullQuote)
 }
 
 // 监听报价数据变化

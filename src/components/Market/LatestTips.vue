@@ -2,7 +2,7 @@
   <el-card class="latest-tips-card" >
     <template #header>
       <div class="card-header">
-        <span>{{ basicInfo.companyName || '公司基本信息' }}</span>
+        <span>{{ stockName || basicInfo.companyName || '公司基本信息' }}</span>
         <div>
           <el-tag size="small" v-if="symbol">{{ symbol }} · {{ market }}</el-tag>
           <el-button size="small" type="primary" @click="refresh" :loading="loading" style="margin-left:8px;">刷新</el-button>
@@ -348,6 +348,7 @@ const DragonTigerList = defineAsyncComponent(() =>
 const props = defineProps<{
   symbol?: string
   market?: 'SH' | 'SZ'
+  stockName?: string
 }>()
 
 
@@ -468,7 +469,7 @@ const fetchIndustryAnalysisAndPositionData = async (symbol: string, market: 'SH'
       })
     }
   } catch (error) {
-('获取行业分析数据失败:', error)
+    console.error('获取行业分析数据失败:', error)
     const emptyData = { content: '' }
     industryAnalysisData.value = emptyData
     industryPositionData.value = null

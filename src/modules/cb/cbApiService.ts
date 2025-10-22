@@ -13,7 +13,9 @@ import type {
   CallTerms,
   PutTerms
 } from './types/cbTypes'
-import type { Bar } from '../market/market'
+import type { Schemas } from '../../types/generated/api-types'
+
+type Bar = Schemas.Bar
 
 /**
  * 可转债基础信息API服务
@@ -260,8 +262,8 @@ export class CbListApiService {
     if (params.page !== undefined) {
       requestParams.page = params.page;
     }
-    if (params.pageSize !== undefined) {
-      requestParams.pageSize = params.pageSize;
+    if (params.size !== undefined) {
+      requestParams.size = params.size;
     }
     if (params.sort !== undefined) {
       requestParams.sort = params.sort;
@@ -383,6 +385,78 @@ export class CbListApiService {
   }
 
   /**
+   * 分页搜索可转债
+   */
+  static async searchPaged(params: CbPaginationParams & { keyword: string }, signal?: AbortSignal): Promise<CbApiResponse<CbPaginationResponse>> {
+    // 构造请求参数
+    const requestParams: any = {
+      keyword: params.keyword
+    };
+    
+    // 只有当参数存在且不为undefined时才添加
+    if (params.page !== undefined) {
+      requestParams.page = params.page;
+    }
+    if (params.size !== undefined) {
+      requestParams.size = params.size;
+    }
+    if (params.sort !== undefined) {
+      requestParams.sort = params.sort;
+    }
+    
+    // 如果提供了筛选条件，则添加到参数中
+    if (params.filter) {
+      Object.assign(requestParams, params.filter);
+    }
+
+    try {
+      const response: AxiosResponse<CbApiResponse<CbPaginationResponse>> = await http.get('/api/cb/search-paged', {
+        params: requestParams,
+        timeout: 30000, // 增加到30秒超时
+        signal // 传递AbortSignal
+      })
+
+      return response.data
+    } catch (error: any) {
+      // 如果请求被取消，直接重新抛出错误
+      if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
+        throw error;
+      }
+      
+      // 处理不同类型的错误
+      let errorMessage = '网络错误';
+      
+      if (error?.code === 'ECONNABORTED') {
+        errorMessage = '请求超时，请稍后重试';
+      } else if (error?.response?.status) {
+        switch (error.response.status) {
+          case 404:
+            errorMessage = '未找到匹配的可转债数据';
+            break;
+          case 500:
+            errorMessage = '服务器内部错误，请稍后重试';
+            break;
+          case 502:
+          case 503:
+          case 504:
+            errorMessage = '服务暂时不可用，请稍后重试';
+            break;
+          default:
+            errorMessage = `请求失败 (${error.response.status})`;
+        }
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
+      console.error('[CbApiService] 分页搜索可转债失败:', error);
+      return {
+        success: false,
+        message: errorMessage
+      }
+    }
+  }
+
+  /**
    * 获取热门可转债
    */
   static async getHotCb(limit: number = 10): Promise<CbApiResponse<ConvertibleBondListItem[]>> {
@@ -406,8 +480,8 @@ export class CbListApiService {
     if (params.page !== undefined) {
       requestParams.page = params.page;
     }
-    if (params.pageSize !== undefined) {
-      requestParams.pageSize = params.pageSize;
+    if (params.size !== undefined) {
+      requestParams.size = params.size;
     }
     if (params.sort !== undefined) {
       requestParams.sort = params.sort;
@@ -424,13 +498,17 @@ export class CbListApiService {
     }
 
     try {
-      const response: AxiosResponse<CbApiResponse<CbPaginationResponse>> = await http.get('/api/cb/list-paged', {
+      const response: AxiosResponse<CbPaginationResponse> = await http.get('/api/cb/list-paged', {
         params: requestParams,
         timeout: 30000, // 增加到30秒超时
         signal // 传递AbortSignal
       })
 
-      return response.data
+      // 统一返回格式为CbApiResponse
+      return {
+        success: true,
+        data: response.data
+      }
     } catch (error: any) {
       // 如果请求被取消，直接重新抛出错误
       if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
@@ -522,10 +600,81 @@ export class CbDataApiService {
     // 根据项目规范"可转债K线API响应格式转换"，需要将原始数据格式转换为标准的CbApiResponse格式
     // 原始格式: {symbol, market, category, count, bars, name}
     // 目标格式: {success: true, data: bars, message?: string}
+    const bars = response.data.bars || []
+    
+    // 确保所有数值字段都被正确转换为数值类型
+    const processedBars = bars.map((bar: any) => ({
+      ...bar,
+      open: bar.open !== undefined ? parseFloat(bar.open) : undefined,
+      high: bar.high !== undefined ? parseFloat(bar.high) : undefined,
+      low: bar.low !== undefined ? parseFloat(bar.low) : undefined,
+      close: bar.close !== undefined ? parseFloat(bar.close) : undefined,
+      volume: bar.volume !== undefined ? parseInt(bar.volume) : undefined
+    })).filter((bar: any) => 
+      bar.open !== undefined && 
+      bar.high !== undefined && 
+      bar.low !== undefined && 
+      bar.close !== undefined &&
+      !isNaN(bar.open) &&
+      !isNaN(bar.high) &&
+      !isNaN(bar.low) &&
+      !isNaN(bar.close)
+    )
+    
     return {
       success: true,
-      data: response.data.bars || [],
+      data: processedBars,
       message: 'success'
+    }
+  }
+}
+
+/**
+ * 可转债市场API服务
+ */
+export class CbMarketApiService {
+  /**
+   * 获取可转债市场概览
+   */
+  static async getMarketOverview(): Promise<{szCount: number, shCount: number, totalVolume: number, totalAmount: number}> {
+    try {
+      // 获取深市可转债数量
+      const szResponse = await http.get('/api/cb/list', {
+        params: { market: 'SZ' },
+        timeout: 30000
+      });
+
+      // 获取沪市可转债数量
+      const shResponse = await http.get('/api/cb/list', {
+        params: { market: 'SH' },
+        timeout: 30000
+      });
+
+      // 从响应中提取可转债数量
+      const szCount = szResponse.data?.count || 0;
+      const shCount = shResponse.data?.count || 0;
+
+      // 这里我们简单地返回可转债数量，实际的总成交量和总成交额需要其他API支持
+      // 目前先返回0，后续可以根据实际需求调整
+      return {
+        szCount,
+        shCount,
+        totalVolume: 0,  // 需要其他API支持
+        totalAmount: 0   // 需要其他API支持
+      };
+    } catch (error: any) {
+      // 检查是否是取消错误，如果是则直接抛出原始错误
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        throw error
+      }
+      
+      // 提供默认的市场概览数据，避免前端出现未定义错误
+      return {
+        szCount: 0,
+        shCount: 0,
+        totalVolume: 0,
+        totalAmount: 0
+      }
     }
   }
 }
@@ -539,6 +688,7 @@ export class CbApiService {
   static readonly terms = CbTermsApiService
   static readonly list = CbListApiService
   static readonly data = CbDataApiService
+  static readonly market = CbMarketApiService
 
   /**
    * 批量获取可转债数据
@@ -551,36 +701,6 @@ export class CbApiService {
       success: results.filter(r => r.status === 'fulfilled').map(r => (r as PromiseFulfilledResult<any>).value),
       errors: results.filter(r => r.status === 'rejected').map(r => (r as PromiseRejectedResult).reason)
     }
-  }
-
-  /**
-   * 获取可转债市场概览
-   */
-  static async getMarketOverview(): Promise<CbApiResponse<{
-    totalCount: number
-    marketDistribution: { market: string; count: number }[]
-    avgConversionPremium: number
-    avgBondYield: number
-    topGainers: ConvertibleBondListItem[]
-    topLosers: ConvertibleBondListItem[]
-  }>> {
-    // 暂时返回模拟数据，因为后端没有提供此接口
-    return {
-      success: true,
-      message: 'success',
-      data: {
-        totalCount: 0,
-        marketDistribution: [],
-        avgConversionPremium: 0,
-        avgBondYield: 0,
-        topGainers: [],
-        topLosers: []
-      }
-    } as any;
-    
-    // 一旦后端提供此接口，可以取消注释以下代码
-    // const response: AxiosResponse<CbApiResponse<any>> = await http.get('/api/cb/market-overview')
-    // return response.data
   }
 }
 

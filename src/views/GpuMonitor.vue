@@ -11,9 +11,9 @@ const {
   overviewChart,
   gpuTrendChart,
   queueChart,
-  renderCharts,
-  refresh,
-  resize
+  refresh
+  // resize is not used directly in this component, but is used internally in the composable
+  // for handling window resize events for charts
 } = useGpuMonitor()
 </script>
 
@@ -24,7 +24,17 @@ const {
       <el-button type="primary" :loading="refreshing" @click="refresh">刷新</el-button>
     </div>
 
-    <div class="overview">
+    <!-- 错误信息显示 -->
+    <div v-if="error" class="error-message">
+      <el-alert :title="error" type="error" show-icon />
+    </div>
+
+    <!-- 添加加载指示器 -->
+    <div v-if="loading" class="loading">
+      <el-skeleton :rows="5" animated />
+    </div>
+    
+    <div v-else class="overview">
       <div class="card">
         <h3>系统概览</h3>
         <div ref="overviewChart" class="chart"></div>
@@ -55,7 +65,7 @@ const {
       </div>
     </div>
 
-    <div class="cards">
+    <div v-if="!loading" class="cards">
       <div v-for="n in nodes" :key="n.id" class="card">
         <div class="card-head">
           <div class="title">{{ n.id }} · {{ n.host }}</div>

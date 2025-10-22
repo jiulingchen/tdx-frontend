@@ -5,12 +5,10 @@ import '@/assets/styles/views/DocsCenter.css'
 const {
   active,
   swaggerUrl,
-  openapiUrl,
   guideSections,
   pluginSections,
   apiExamples,
   swaggerStatus,
-  openapiData,
   checkSwaggerStatus,
   copyExample,
   openSwaggerInNewWindow,

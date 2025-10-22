@@ -1,5 +1,6 @@
 .page { padding: 16px; }
 .toolbar { margin: 8px 0 12px; }
+.error-message { margin-bottom: 16px; }
 .overview { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .overview .card { text-align: center; }
 .overview .chart { height: 200px; }

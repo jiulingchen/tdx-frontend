@@ -7,10 +7,7 @@ const {
   chartRef,
   ddRef,
   distRef,
-  res,
   metrics,
-  render,
-  resize
 } = useBacktestResults()
 </script>
 

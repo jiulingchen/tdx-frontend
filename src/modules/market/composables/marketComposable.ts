@@ -1,7 +1,13 @@
 import {onBeforeUnmount, onMounted, ref} from 'vue'
 import {useRouter} from 'vue-router'
-import type {Bar, Quote} from '../index'
-import {marketApi, useStockListStore} from '../index'
+import type {Schemas} from '../../../types/generated/api-types'
+import {marketApi} from '../marketApi'
+import {useStockListStore} from '../stockListStore'
+import {useBarStore} from '../barStore'
+
+// 使用API类型
+type Quote = Schemas.Quote
+type Bar = Schemas.Bar
 
 // 新增的独立组件
 
@@ -12,6 +18,7 @@ export const useMarket = () => {
   // 响应式状态
   const querySymbol = ref('')
   const queryMarket = ref<'SH' | 'SZ'>('SH')
+  const queryStockName = ref('') // 添加这一行来存储股票名称
   const currentQuote = ref<Quote | null>(null)
   const showMonitor = ref(false)
   const overview = ref({
@@ -61,8 +68,8 @@ export const useMarket = () => {
       queryMarket.value = market
 
       // 获取报价数据
-      const quote = await marketApi.getQuote(symbol, market)
-      currentQuote.value = quote
+      const response = await marketApi.getQuote(symbol, market)
+      currentQuote.value = response.data
 
       // 获取K线数据
       await fetchKlineData(symbol, market, kCategory.value, 'none')
@@ -78,16 +85,22 @@ export const useMarket = () => {
     adjust: string
   ) => {
     try {
-      const data = await marketApi.getBars(symbol, market as 'SH' | 'SZ', category, 200, adjust as 'none'|'qfq'|'hfq')
+      const barStore = useBarStore()
+      const response = await barStore.fetchBars(symbol, market as 'SH' | 'SZ', category, 200, adjust as 'none'|'qfq'|'hfq')
+      // 修复：直接使用返回的bars数据
+      const data = response.bars || []
       // 检查数据是否有效
       if (data && Array.isArray(data) && data.length > 0) {
         klineBars.value = data
+        console.log('成功获取K线数据:', { symbol, barsLength: data.length })
       } else {
         // 如果没有数据，设置为空数组并记录日志
         klineBars.value = []
+        console.log('未获取到K线数据:', { symbol })
       }
     } catch (error) {
       klineBars.value = []
+      console.error('获取K线数据失败:', error)
       // 可以考虑添加用户友好的错误提示
       // 例如: ElMessage.error('获取K线数据失败，请稍后重试')
     }
@@ -116,7 +129,14 @@ export const useMarket = () => {
     try {
       const data = await marketApi.getMarketOverview()
       overview.value = data
-    } catch (error) {
+    } catch (error: any) {
+      // 检查是否是取消错误，如果是则直接忽略（这是正常现象）
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        return
+      }
+      
+      console.error('获取市场概览数据失败:', error)
+      // 即使出错也保持现有数据，避免界面完全空白
     }
   }
 
@@ -128,7 +148,7 @@ export const useMarket = () => {
         stockListPage.value,
         stockListPageSize.value
       )
-      stockListItems.value = data.data
+      stockListItems.value = data.items
       stockListTotal.value = data.total
 
       // 如果没有数据，显示提示信息
@@ -172,14 +192,15 @@ export const useMarket = () => {
       try {
         stockListLoading.value = true
         // 使用支持搜索的分页API
-        const searchResults = await marketApi.getStockListPaged(
+        const stockListStore = useStockListStore()
+        const searchResults = await stockListStore.fetchStockListPaged(
           listMarket.value,
           stockListPage.value,
           stockListPageSize.value,
           keyword.trim()
         )
 
-        stockListItems.value = searchResults.data
+        stockListItems.value = searchResults.items
         stockListTotal.value = searchResults.total
       } catch (error) {
         stockListItems.value = []
@@ -203,6 +224,7 @@ export const useMarket = () => {
     // 设置当前查询的股票
     querySymbol.value = stock.symbol
     queryMarket.value = stock.market
+    queryStockName.value = stock.name || '' // 添加这一行来设置股票名称
 
     // 获取报价数据
     handleQuery(stock.symbol, stock.market)
@@ -223,6 +245,7 @@ export const useMarket = () => {
     // 响应式状态
     querySymbol,
     queryMarket,
+    queryStockName, // 添加这一行
     currentQuote,
     showMonitor,
     overview,

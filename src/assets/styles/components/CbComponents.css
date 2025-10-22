@@ -1,14 +1,14 @@
 /* 可转债组件通用样式 */
 .cb-component-card {
-  border-radius: 20px;
-  border: 1px solid rgba(228, 231, 237, 0.8);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+  border-radius: 18px;
+  border: none;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
   position: relative;
   overflow: hidden;
-  backdrop-filter: blur(14px);
-  margin: 6px;
-  background: rgba(255, 255, 255, 0.96);
 }
 
 .cb-component-card::before {
@@ -18,36 +18,35 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #409eff, #36D9FF);
-  border-radius: 16px 16px 0 0;
+  background: linear-gradient(90deg, rgb(149, 212, 117), rgb(149, 212, 117));
+  border-radius: 18px 18px 0 0;
 }
 
 .cb-component-card:hover {
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
   transform: translateY(-4px);
-  border-color: rgba(64, 158, 255, 0.4);
+  border-color: rgba(149, 212, 117, 0.4);
 }
 
 .cb-component-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 28px;
+  padding-bottom: 16px;
   border-bottom: 1px solid rgba(228, 231, 237, 0.8);
-  margin-bottom: 6px;
+  margin-bottom: 20px;
 }
 
 .cb-header-left {
   display: flex;
   align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
+  gap: 16px;
 }
 
 .cb-header-icon {
   font-size: 22px;
-  color: #409eff;
-  background: rgba(64, 158, 255, 0.1);
+  color: rgb(149, 212, 117);
+  background: rgba(149, 212, 117, 0.1);
   border-radius: 10px;
   padding: 10px;
   width: 42px;
@@ -61,7 +60,7 @@
 .cb-header-text {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
 }
 
 .cb-header-title {
@@ -72,9 +71,9 @@
 }
 
 .cb-header-subtitle {
-  font-size: 16px;
-  font-weight: 600;
-  color: #606266;
+  font-size: 14px;
+  color: #909399;
+  font-weight: 500;
 }
 
 .cb-header-right {
@@ -83,37 +82,29 @@
 }
 
 .cb-component-content {
-  padding: 28px;
+  padding: 0 10px;
 }
 
 /* 响应式设计 */
-@media (max-width: 768px) {
+@media (max-width: 1200px) {
   .cb-component-card {
     border-radius: 18px;
-    margin: 4px;
   }
   
   .cb-component-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 20px;
-    padding: 20px 24px;
-    margin-bottom: 20px;
   }
   
   .cb-header-right {
     align-self: flex-end;
   }
-  
-  .cb-component-content {
-    padding: 24px;
-  }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 768px) {
   .cb-component-card {
-    border-radius: 16px;
-    margin: 4px;
+    border-radius: 18px;
   }
   
   .cb-component-header {
@@ -137,9 +128,5 @@
   
   .cb-header-subtitle {
     font-size: 14px;
-  }
-  
-  .cb-component-content {
-    padding: 20px;
   }
 }

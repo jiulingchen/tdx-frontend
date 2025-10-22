@@ -1,8 +1,25 @@
 // 实时报价状态管理
 import {defineStore} from 'pinia'
-import {marketApi, type Quote, type StockItem} from '../market'
+import {marketApi} from './marketApi'
+import type { Schemas } from '../../types/generated/api-types'
 import {marketCache} from '../../utils/cache'
 import {Poller} from '../../utils/realtime'
+
+// 使用API生成的类型
+type Quote = Schemas.Quote
+
+// 定义股票项接口（与market.ts中的StockItem接口保持一致）
+export interface StockItem {
+  symbol: string
+  name: string
+  market: 'SH' | 'SZ'
+  lastPrice?: number
+  change?: number
+  changePercent?: number
+  volume?: number
+  turnover?: number
+  [key: string]: any // 允许其他属性
+}
 
 export interface QuoteState {
   // 实时行情数据
@@ -43,7 +60,8 @@ export const useQuoteStore = defineStore('quote', {
       this.errors[key] = null
 
       try {
-        const quote = await marketApi.getQuote(symbol, market)
+        const response = await marketApi.getQuote(symbol, market)
+        const quote: Quote = response.data
         this.quotes[key] = quote
 
         // 清除错误
@@ -72,7 +90,8 @@ export const useQuoteStore = defineStore('quote', {
      */
     async fetchStockList(market?: 'SZ' | 'SH', limit?: number): Promise<{ market: string; count: number; items: StockItem[] }> {
       try {
-        const result = await marketApi.getStockList(market, limit)
+        const response = await marketApi.getStockList(market, limit)
+        const result = response.data || { market: market || 'SZ', count: 0, items: [] }
         // 更新store中的stockList
         this.stockList = result.items || []
         return result
