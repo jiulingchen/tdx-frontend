@@ -71,6 +71,11 @@ export const useMarket = () => {
       const response = await marketApi.getQuote(symbol, market)
       currentQuote.value = response.data
 
+      // 设置股票名称（如果当前没有名称，则从返回的数据中获取）
+      if (!queryStockName.value && response.data && response.data.name) {
+        queryStockName.value = response.data.name
+      }
+
       // 获取K线数据
       await fetchKlineData(symbol, market, kCategory.value, 'none')
     } catch (error) {

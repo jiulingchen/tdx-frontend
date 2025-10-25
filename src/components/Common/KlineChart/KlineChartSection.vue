@@ -4,7 +4,13 @@
       <div class="card-header">
         <div class="header-left">
           <el-icon class="header-icon"><TrendCharts /></el-icon>
-          <span class="header-title">K线图表</span>
+          <div class="header-info">
+            <span class="header-title">K线图表</span>
+            <div v-if="symbol" class="symbol-info">
+              <span class="symbol-code">{{ symbol }}</span>
+              <span v-if="name" class="symbol-name">{{ name }}</span>
+            </div>
+          </div>
         </div>
       </div>
     </template>
@@ -132,6 +138,32 @@ const {
   animation: rotate 4s linear infinite;
 }
 
+.header-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.symbol-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.symbol-code {
+  font-weight: 600;
+  color: #409eff;
+  background: rgba(64, 158, 255, 0.1);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.symbol-name {
+  font-weight: 500;
+  color: #606266;
+}
+
 @keyframes rotate {
   from {
     transform: rotate(0deg);
@@ -205,6 +237,12 @@ const {
     padding: 6px;
     width: 34px;
     height: 34px;
+  }
+  
+  .symbol-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
   }
 }
 </style>
