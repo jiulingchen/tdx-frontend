@@ -16,7 +16,7 @@ interface Emits {
   (e: 'fetch-kline', symbol: string, market: string, category: string, adjust: string): void
 }
 
-export function useKlineChartSection(props: Props, emit: (e: any, ...args: any[]) => void) {
+export function useKlineChartSection(props: Props, emit: Emits) {
   // 响应式状态
   const localKCategory = ref(props.kCategory)
   const klineRef = ref<HTMLDivElement | null>(null)

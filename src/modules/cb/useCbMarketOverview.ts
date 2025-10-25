@@ -39,22 +39,29 @@ export function useCbMarketOverview() {
     error.value = null
 
     try {
-      const response = await CbApiService.getMarketOverview()
+      const response = await CbApiService.market.getMarketOverview()
       
-      if (response.success && response.data) {
-        overview.value = response.data as CbMarketOverview
-        
-        // 计算市场分布百分比
-        if (overview.value.shCount && overview.value.szCount) {
-          const total = overview.value.shCount + overview.value.szCount
-          overview.value.shPercentage = Math.round((overview.value.shCount / total) * 100)
-        }
-      } else {
-        throw new Error(response.message || '获取可转债市场概览数据失败')
+      // 创建符合CbMarketOverview接口的数据结构
+      const marketOverview: CbMarketOverview = {
+        totalCount: response.shCount + response.szCount,
+        avgConversionPremium: 0, // 需要从其他API获取
+        avgBondYield: 0, // 需要从其他API获取
+        shCount: response.shCount,
+        szCount: response.szCount,
+        topGainers: [],
+        topLosers: []
+      }
+      
+      overview.value = marketOverview
+      
+      // 计算市场分布百分比
+      if (overview.value.shCount && overview.value.szCount) {
+        const total = overview.value.shCount + overview.value.szCount
+        overview.value.shPercentage = Math.round((overview.value.shCount / total) * 100)
       }
     } catch (err: any) {
       error.value = err?.message || '获取可转债市场概览数据失败'
-      console.error('[useCbMarketOverview] 获取数据失败:', err)
+      // [useCbMarketOverview] 获取数据失败
     } finally {
       loading.value = false
     }

@@ -162,7 +162,7 @@ const fetchConversionTerms = async () => {
       conversionTerms.value = response.data
     }
   } catch (error) {
-    console.error('获取转股条款失败:', error)
+    // 获取转股条款失败，忽略错误
   } finally {
     loading.value.conversion = false
   }
@@ -182,7 +182,7 @@ const fetchCallTerms = async () => {
       callTerms.value = response.data
     }
   } catch (error) {
-    console.error('获取赎回条款失败:', error)
+    // 获取赎回条款失败，忽略错误
   } finally {
     loading.value.call = false
   }
@@ -202,7 +202,7 @@ const fetchPutTerms = async () => {
       putTerms.value = response.data
     }
   } catch (error) {
-    console.error('获取回售条款失败:', error)
+    // 获取回售条款失败，忽略错误
   } finally {
     loading.value.put = false
   }

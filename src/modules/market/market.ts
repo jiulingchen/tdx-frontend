@@ -1,5 +1,6 @@
 import http from '../../api/http'
 import { marketCache } from '../../utils/cache'
+import { marketWebSocketService } from './websocketService'
 
 // 定义股票项接口
 export interface StockItem {
@@ -28,7 +29,7 @@ export interface PaginatedResponse<T> {
  */
 export const marketService = {
   /**
-   * 获取股票报价数据
+   * 获取股票报价数据（HTTP方式）
    * API: /api/market/quote
    * 功能: 获取单只股票的实时报价数据
    * 参数: symbol, market
@@ -37,9 +38,13 @@ export const marketService = {
   async getQuote(symbol: string, market: 'SH' | 'SZ'): Promise<any> {
     const key = `quote:${symbol}:${market}`
     const hit = marketCache.get<any>(key)
-    if (hit) return hit
+    if (hit) {
+      // 使用缓存数据
+      return hit
+    }
 
     try {
+      // 发起API请求
       const res = await http.get('/api/market/quote', {
         params: { symbol, market },
         timeout: 30000
@@ -47,14 +52,45 @@ export const marketService = {
 
       // 缓存1分钟（报价数据更新频率高）
       marketCache.set(key, res.data, 60000)
+      // 数据缓存成功
       return res.data
     } catch (error: any) {
-      // 检查是否是取消错误，如果是则直接抛出原始错误
+      // 检查是否是取消错误，如果是则检查是否有缓存可以返回
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        // 请求被取消，检查缓存
+        // 对于取消的请求，检查是否有缓存可以返回
+        const cached = marketCache.get<any>(key)
+        if (cached) {
+          // 返回缓存数据
+          return cached
+        }
         throw error
       }
       throw new Error(`获取${symbol}的报价失败: ${error?.response?.data?.message || error?.message || '网络错误'}`)
     }
+  },
+
+  /**
+   * 订阅股票报价数据（WebSocket方式）
+   * WebSocket: /api/market/ws/quote
+   * 功能: 实时订阅单只股票的报价数据
+   * 参数: symbol, market, callbacks
+   */
+  subscribeQuote(symbol: string, market: 'SH' | 'SZ', callbacks: any) {
+    try {
+      marketWebSocketService.setCallbacks(callbacks)
+      marketWebSocketService.connect(symbol, market)
+      return marketWebSocketService
+    } catch (error: any) {
+      throw new Error(`订阅${symbol}的报价失败: ${error?.message || '网络错误'}`)
+    }
+  },
+
+  /**
+   * 取消订阅股票报价数据
+   */
+  unsubscribeQuote() {
+    marketWebSocketService.disconnect()
   },
 
   /**

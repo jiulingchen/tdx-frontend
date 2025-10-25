@@ -53,6 +53,7 @@ const addPending = (config: AxiosRequestConfig) => {
   const key = genKey(config)
   if (pendingMap.has(key)) {
     const prev = pendingMap.get(key)!
+    // [http] 取消重复请求
     prev.abort('Canceled duplicate request')
     pendingMap.delete(key)
   }
@@ -96,7 +97,7 @@ const createHttpClient = (): AxiosInstance => {
   return axios.create({
     // 使用相对路径，让Vite代理处理
     baseURL: '',  // 修改为使用空字符串，不添加任何前缀
-    timeout: 15000, // 减少超时时间到15秒，平衡用户体验和服务器响应
+    timeout: 30000, // 增加到30秒超时
     headers: {
       'Content-Type': 'application/json',
       'Accept': 'application/json',

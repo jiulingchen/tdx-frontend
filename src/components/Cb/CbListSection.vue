@@ -38,7 +38,7 @@ const props = withDefaults(defineProps<{
   loading: false,
   items: () => [],
   page: 1,
-  pageSize: 20,
+  pageSize: 10,
   total: 0
 })
 

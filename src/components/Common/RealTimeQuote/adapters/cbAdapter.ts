@@ -28,8 +28,10 @@ export async function fetchCbQuote(symbol: string): Promise<RealTimeQuoteData> {
       name: apiData.name || '',
       market: apiData.market || correctMarket,
       lastPrice: parseFloat(String(apiData.lastPrice || apiData.last || 0)),
-      change: parseFloat(String(apiData.change || 0)),
-      changePercent: parseFloat(String(apiData.changePercent || 0)),
+      change: parseFloat(String(apiData.lastPrice || apiData.last || 0)) - parseFloat(String(apiData.prevClose || apiData.pre_close || 0)),
+      changePercent: parseFloat(String(apiData.prevClose || apiData.pre_close || 0)) && parseFloat(String(apiData.prevClose || apiData.pre_close || 0)) !== 0 
+        ? ((parseFloat(String(apiData.lastPrice || apiData.last || 0)) - parseFloat(String(apiData.prevClose || apiData.pre_close || 0))) / parseFloat(String(apiData.prevClose || apiData.pre_close || 1))) * 100 
+        : 0,
       volume: parseInt(String(apiData.volume || 0)),
       turnover: parseFloat(String(apiData.turnover || apiData.amount || 0)),
       open: parseFloat(String(apiData.open || 0)),
@@ -68,7 +70,7 @@ export async function fetchCbQuote(symbol: string): Promise<RealTimeQuoteData> {
       throw error
     }
     // 其他错误统一处理
-    console.error('[CbAdapter] 获取可转债报价失败:', error);
+    // 获取可转债报价失败
     throw new Error(`获取可转债报价失败: ${error?.message || error?.toString() || '未知错误'}`)
   }
 }

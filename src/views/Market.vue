@@ -115,8 +115,8 @@ import LatestTips from '../components/Market/LatestTips.vue'
 import { RealTimeQuoteWrapper } from '@/components/Common/RealTimeQuote'
 import { fetchStockQuote } from '@/components/Common/RealTimeQuote/adapters/stockAdapter'
 import { adaptMarketQuote } from '@/components/Common/RealTimeQuote/adapters/marketAdapter'
-import {useMarket} from '@/modules/market'
-import '@/assets/styles/views/Market.css'
+import { useMarket } from '@/modules/market'
+import '@/assets/styles/components/Common/StockDataService.css'
 
 // 使用组合式函数
 const {
@@ -157,7 +157,7 @@ const {
 
 // 计算适配后的报价数据
 const adaptedQuote = computed(() => {
-  return currentQuote.value ? adaptMarketQuote(currentQuote.value) : undefined
+  return currentQuote.value ? adaptMarketQuote(currentQuote.value, queryStockName.value) : undefined
 })
 
 // 实时报价更新处理

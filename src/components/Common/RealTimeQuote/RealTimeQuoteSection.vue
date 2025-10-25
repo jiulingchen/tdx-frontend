@@ -81,7 +81,7 @@ const fetchQuote = async () => {
       // 请求被取消是正常现象，不需要报错
       return
     }
-    console.error('获取报价失败:', error)
+    // 获取报价失败
   } finally {
     if (!isComponentUnmounted) {
       loading.value = false

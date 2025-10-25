@@ -1,55 +1,3 @@
-<template>
-  <el-card class="monitor-item-card" shadow="hover">
-    <div class="card-content">
-      <div class="header">
-        <div class="symbol-info">
-          <span class="symbol">{{ symbol }}</span>
-          <el-tag :type="market === 'SH' ? 'success' : 'warning'" size="small">
-            {{ market === 'SH' ? '沪市' : '深市' }}
-          </el-tag>
-          <el-tag v-if="isCbMode" type="primary" size="small">可转债</el-tag>
-        </div>
-        <el-button
-          type="danger"
-          size="small"
-          circle
-          @click="handleRemove"
-        >
-          <el-icon><Close /></el-icon>
-        </el-button>
-      </div>
-      
-      <div v-if="quoteData" class="quote-info">
-        <div class="price-row">
-          <span class="price" :class="priceChangeClass">
-            {{ formatPrice }}
-          </span>
-          <span class="change" :class="priceChangeClass">
-            {{ formatChange }}
-          </span>
-        </div>
-        <div class="other-info">
-          <span>涨跌: {{ formatChangeAmount }}</span>
-          <span>成交量: {{ formatVolume }}</span>
-        </div>
-      </div>
-      
-      <div v-else class="loading-state">
-        <el-skeleton v-if="loading" :rows="2" animated />
-        <div v-else-if="error" class="error-state">
-          <el-icon class="error-icon"><Warning /></el-icon>
-          <span class="error-text">{{ error }}</span>
-          <el-button size="small" type="primary" @click="retryFetch" link>重试</el-button>
-        </div>
-        <div v-else class="error-state">
-          <el-icon class="error-icon"><Warning /></el-icon>
-          <span>数据加载失败</span>
-        </div>
-      </div>
-    </div>
-  </el-card>
-</template>
-
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { Close, Warning } from '@element-plus/icons-vue'
@@ -69,7 +17,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  autoRefreshInterval: 15000, // 增加到15秒，避免过于频繁的请求
+  autoRefreshInterval: 30000, // 增加到30秒，避免过于频繁的请求
   isCbMode: false // 默认为股票模式
 })
 
@@ -79,7 +27,10 @@ const emit = defineEmits<{
 
 // 根据模式选择不同的数据源
 const marketStore = useQuoteStore()
-const cbQuote = props.isCbMode ? useCbQuote(props.symbol, props.market, { maxRetries: 2 }) : null
+const cbQuote = props.isCbMode ? useCbQuote(props.symbol, props.market, { 
+  autoRefreshInterval: props.autoRefreshInterval,
+  maxRetries: 2 
+}) : null
 
 // 响应式状态
 const loading = computed(() => {
@@ -106,47 +57,29 @@ const quoteData = computed(() => {
   }
   // 股票模式下从marketStore获取数据
   const key = `${props.symbol}:${props.market}`;
-  return marketStore.quotes[key] || null
-})
-
-// 价格变化类名计算
-const priceChangeClass = computed(() => {
-  if (!quoteData.value) return 'neutral'
-  
-  let changeValue = 0
-  if ('lastPrice' in quoteData.value) {
-    // 可转债数据
-    const cbQuote = quoteData.value as ConvertibleBondQuote
-    changeValue = cbQuote.change || 0
-  } else if ('last' in quoteData.value) {
-    // 股票数据
-    const stockQuote = quoteData.value as Quote
-    changeValue = stockQuote.last - stockQuote.pre_close
-  }
-  
-  if (changeValue > 0) return 'positive'
-  if (changeValue < 0) return 'negative'
-  return 'neutral'
+  return marketStore.quotes[key] || null;
 })
 
 // 格式化价格
 const formatPrice = computed(() => {
   if (!quoteData.value) return '--'
   
-  if ('lastPrice' in quoteData.value) {
+  if (props.isCbMode && 'lastPrice' in quoteData.value) {
     // 可转债数据
     const cbQuote = quoteData.value as ConvertibleBondQuote
     const lastPrice = cbQuote.lastPrice
-    if (typeof lastPrice === 'number') {
+    if (typeof lastPrice === 'number' && !isNaN(lastPrice)) {
       return lastPrice.toFixed(2)
     }
     return '--'
-  } else if ('last' in quoteData.value) {
+  } else if (!props.isCbMode && 'last' in quoteData.value) {
     // 股票数据
     const stockQuote = quoteData.value as Quote
     const last = stockQuote.last
-    if (typeof last === 'number') {
-      return last.toFixed(2)
+    // 处理字符串格式的数值
+    const lastNum = typeof last === 'string' ? parseFloat(last) : last
+    if (typeof lastNum === 'number' && !isNaN(lastNum)) {
+      return lastNum.toFixed(2)
     }
     return '--'
   }
@@ -158,20 +91,26 @@ const formatChange = computed(() => {
   if (!quoteData.value) return '--'
   
   let changePercent = 0
-  if ('changePercent' in quoteData.value) {
+  if (props.isCbMode && 'changePercent' in quoteData.value) {
     // 可转债数据
     const cbQuote = quoteData.value as ConvertibleBondQuote
     const changePercentValue = cbQuote.changePercent
-    if (typeof changePercentValue === 'number') {
+    if (typeof changePercentValue === 'number' && !isNaN(changePercentValue)) {
       changePercent = changePercentValue
     }
-  } else if ('last' in quoteData.value && 'pre_close' in quoteData.value) {
+  } else if (!props.isCbMode && 'last' in quoteData.value && ('pre_close' in quoteData.value || 'prevClose' in quoteData.value)) {
     // 股票数据
     const stockQuote = quoteData.value as Quote
     const last = stockQuote.last
-    const preClose = stockQuote.pre_close
-    if (typeof last === 'number' && typeof preClose === 'number' && preClose !== 0) {
-      changePercent = ((last - preClose) / preClose * 100)
+    // 处理字符串格式的数值
+    const lastNum = typeof last === 'string' ? parseFloat(last) : last
+    // 处理可能的不同字段名
+    const preClose = 'pre_close' in stockQuote ? stockQuote.pre_close : (stockQuote as any).prevClose
+    const preCloseNum = typeof preClose === 'string' ? parseFloat(preClose) : preClose
+    
+    if (typeof lastNum === 'number' && typeof preCloseNum === 'number' && 
+        !isNaN(lastNum) && !isNaN(preCloseNum) && preCloseNum !== 0) {
+      changePercent = ((lastNum - preCloseNum) / preCloseNum * 100)
     }
   }
   
@@ -184,20 +123,26 @@ const formatChangeAmount = computed(() => {
   if (!quoteData.value) return '--'
   
   let change = 0
-  if ('change' in quoteData.value) {
+  if (props.isCbMode && 'change' in quoteData.value) {
     // 可转债数据
     const cbQuote = quoteData.value as ConvertibleBondQuote
     const changeValue = cbQuote.change
-    if (typeof changeValue === 'number') {
+    if (typeof changeValue === 'number' && !isNaN(changeValue)) {
       change = changeValue
     }
-  } else if ('last' in quoteData.value && 'pre_close' in quoteData.value) {
+  } else if (!props.isCbMode && 'last' in quoteData.value && ('pre_close' in quoteData.value || 'prevClose' in quoteData.value)) {
     // 股票数据
     const stockQuote = quoteData.value as Quote
     const last = stockQuote.last
-    const preClose = stockQuote.pre_close
-    if (typeof last === 'number' && typeof preClose === 'number') {
-      change = last - preClose
+    // 处理字符串格式的数值
+    const lastNum = typeof last === 'string' ? parseFloat(last) : last
+    // 处理可能的不同字段名
+    const preClose = 'pre_close' in stockQuote ? stockQuote.pre_close : (stockQuote as any).prevClose
+    const preCloseNum = typeof preClose === 'string' ? parseFloat(preClose) : preClose
+    
+    if (typeof lastNum === 'number' && typeof preCloseNum === 'number' && 
+        !isNaN(lastNum) && !isNaN(preCloseNum)) {
+      change = lastNum - preCloseNum
     }
   }
   
@@ -211,18 +156,11 @@ const formatVolume = computed(() => {
   
   let volume = 0
   if ('volume' in quoteData.value) {
-    // 可转债数据
-    const cbQuote = quoteData.value as ConvertibleBondQuote
-    const volumeValue = cbQuote.volume
-    if (typeof volumeValue === 'number') {
+    const volumeValue = quoteData.value.volume
+    if (typeof volumeValue === 'number' && !isNaN(volumeValue)) {
       volume = volumeValue
-    }
-  } else if ('volume' in quoteData.value) {
-    // 股票数据
-    const stockQuote = quoteData.value as Quote
-    const volumeValue = stockQuote.volume
-    if (typeof volumeValue === 'number') {
-      volume = volumeValue
+    } else if (typeof volumeValue === 'string') {
+      volume = parseFloat(volumeValue) || 0
     }
   }
   
@@ -234,24 +172,94 @@ const formatVolume = computed(() => {
   return volume.toString()
 })
 
+// 获取股票名称
+const stockName = computed(() => {
+  if (!quoteData.value) return ''
+  
+  if ('name' in quoteData.value) {
+    return (quoteData.value as any).name || ''
+  }
+  return ''
+})
+
+// 格式化更新时间
+const formatUpdateTime = computed(() => {
+  if (!quoteData.value) return '--'
+  
+  let updateTime = ''
+  if ('updateTime' in quoteData.value) {
+    updateTime = (quoteData.value as any).updateTime || ''
+  } else if ('timestamp' in quoteData.value) {
+    updateTime = (quoteData.value as any).timestamp || ''
+  } else if ('time' in quoteData.value) {
+    updateTime = (quoteData.value as any).time || ''
+  }
+  
+  if (updateTime) {
+    // 尝试解析时间戳
+    const date = new Date(updateTime)
+    if (!isNaN(date.getTime())) {
+      return date.toLocaleString('zh-CN', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).replace(/\//g, '-').replace(',', '')
+    }
+  }
+  
+  return '--'
+})
+
+// 价格变化类名计算
+const priceChangeClass = computed(() => {
+  if (!quoteData.value) return 'neutral'
+  
+  let changeValue = 0
+  if (props.isCbMode && 'lastPrice' in quoteData.value) {
+    // 可转债数据
+    const cbQuote = quoteData.value as ConvertibleBondQuote
+    const change = cbQuote.change
+    if (typeof change === 'number' && !isNaN(change)) {
+      changeValue = change
+    }
+  } else if (!props.isCbMode && 'last' in quoteData.value && ('pre_close' in quoteData.value || 'prevClose' in quoteData.value)) {
+    // 股票数据
+    const stockQuote = quoteData.value as Quote
+    const last = stockQuote.last
+    // 处理字符串格式的数值
+    const lastNum = typeof last === 'string' ? parseFloat(last) : last
+    // 处理可能的不同字段名
+    const preClose = 'pre_close' in stockQuote ? stockQuote.pre_close : (stockQuote as any).prevClose
+    const preCloseNum = typeof preClose === 'string' ? parseFloat(preClose) : preClose
+    
+    if (typeof lastNum === 'number' && typeof preCloseNum === 'number' && 
+        !isNaN(lastNum) && !isNaN(preCloseNum)) {
+      changeValue = lastNum - preCloseNum
+    }
+  }
+  
+  if (changeValue > 0) return 'positive'
+  if (changeValue < 0) return 'negative'
+  return 'neutral'
+})
+
 // 获取报价数据
 const fetchQuote = async () => {
   if (props.isCbMode && cbQuote) {
-    console.log('[MonitorItemCard] 使用可转债API获取数据:', props.symbol, props.market);
     await cbQuote.fetchQuote()
   } else {
-    console.log('[MonitorItemCard] 使用股票API获取数据:', props.symbol, props.market);
     // 股票模式保持原有逻辑
     try {
       await marketStore.fetchQuote(props.symbol, props.market)
     } catch (error: any) {
       // 忽略请求取消错误，这是正常现象
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
-        console.log('[MonitorItemCard] 股票数据请求被取消:', props.symbol);
         return;
       }
-      // 其他错误记录日志
-      console.error('[MonitorItemCard] 获取股票数据失败:', error)
     }
   }
 }
@@ -270,7 +278,12 @@ const handleRemove = () => {
 let refreshInterval: number | null = null
 
 const startAutoRefresh = () => {
-  if (refreshInterval) return
+  // 先清除现有的定时器
+  if (refreshInterval) {
+    clearInterval(refreshInterval)
+    refreshInterval = null
+  }
+  
   refreshInterval = window.setInterval(() => {
     fetchQuote()
   }, props.autoRefreshInterval)
@@ -285,9 +298,15 @@ const stopAutoRefresh = () => {
 
 // 组件挂载时获取数据并启动自动刷新
 onMounted(() => {
-  console.log('[MonitorItemCard] 组件挂载，开始获取数据');
-  fetchQuote()
-  startAutoRefresh()
+  // 延迟执行第一次数据获取，避免与其他初始化操作冲突
+  setTimeout(() => {
+    fetchQuote()
+  }, 100);
+  
+  // 延迟启动自动刷新，确保第一次手动获取完成
+  setTimeout(() => {
+    startAutoRefresh()
+  }, 500);
 })
 
 // 组件卸载时停止自动刷新
@@ -303,31 +322,85 @@ onUnmounted(() => {
 
 // 监听props变化
 watch(() => [props.symbol, props.market], () => {
-  fetchQuote()
-})
+  // 添加防抖，避免过于频繁的请求
+  setTimeout(() => {
+    fetchQuote()
+  }, 100);
+}, { immediate: false }) // 改为不立即执行，避免与onMounted冲突
+
+// 监听store中的数据变化
+watch(() => marketStore.quotes[`${props.symbol}:${props.market}`], () => {
+}, { immediate: true })
 </script>
+
+<template>
+  <el-card class="monitor-item-card" shadow="hover">
+    <div class="card-content">
+      <div class="header">
+        <div class="symbol-info">
+          <span class="symbol">{{ symbol }}</span>
+          <!-- 显示股票名称 -->
+          <span v-if="stockName" class="stock-name">{{ stockName }}</span>
+          <el-tag :type="market === 'SH' ? 'success' : 'warning'" size="small">
+            {{ market === 'SH' ? '沪市' : '深市' }}
+          </el-tag>
+        </div>
+        <el-button
+          type="danger"
+          size="small"
+          circle
+          @click="handleRemove"
+        >
+          <el-icon><Close /></el-icon>
+        </el-button>
+      </div>
+      
+      <div v-if="quoteData" class="quote-info">
+        <div class="price-row">
+          <span class="price" :class="priceChangeClass">{{ formatPrice }}</span>
+          <span class="change" :class="priceChangeClass">{{ formatChange }}</span>
+        </div>
+        <div class="other-info">
+          <span>涨跌: {{ formatChangeAmount }}</span>
+          <span>成交量: {{ formatVolume }}</span>
+        </div>
+        <!-- 显示更新时间 -->
+        <div class="update-time">
+          <span>更新时间: {{ formatUpdateTime }}</span>
+        </div>
+      </div>
+      
+      <div v-else class="loading-state">
+        <el-skeleton v-if="loading" :rows="2" animated />
+        <div v-else-if="error" class="error-state">
+          <el-icon class="error-icon"><Warning /></el-icon>
+          <span class="error-text">{{ error }}</span>
+          <el-button size="small" type="primary" @click="retryFetch" link>重试</el-button>
+        </div>
+        <div v-else class="error-state">
+          <el-icon class="error-icon"><Warning /></el-icon>
+          <span>数据加载失败</span>
+        </div>
+      </div>
+    </div>
+  </el-card>
+</template>
 
 <style scoped>
 .monitor-item-card {
-  border-radius: 12px;
-  border: 1px solid #ebeef5;
-  transition: all 0.3s ease;
-}
-
-.monitor-item-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-bottom: 16px;
 }
 
 .card-content {
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
 }
 
 .symbol-info {
@@ -337,38 +410,66 @@ watch(() => [props.symbol, props.market], () => {
 }
 
 .symbol {
+  font-weight: bold;
   font-size: 16px;
-  font-weight: 600;
-  color: #303133;
 }
 
-.quote-info {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.stock-name {
+  font-size: 14px;
+  color: #606266;
 }
 
 .price-row {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
+  gap: 8px;
 }
 
 .price {
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: bold;
 }
 
 .change {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 16px;
 }
 
 .other-info {
   display: flex;
   justify-content: space-between;
+  font-size: 14px;
+  color: #606266;
+}
+
+.update-time {
   font-size: 12px;
   color: #909399;
+  text-align: right;
+  margin-top: 4px;
+}
+
+.loading-state {
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #f56c6c;
+}
+
+.error-icon {
+  font-size: 24px;
+}
+
+.error-text {
+  font-size: 14px;
+  text-align: center;
 }
 
 .positive {
@@ -381,31 +482,5 @@ watch(() => [props.symbol, props.market], () => {
 
 .neutral {
   color: #909399;
-}
-
-.loading-state {
-  min-height: 60px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.error-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  color: #f56c6c;
-  text-align: center;
-}
-
-.error-icon {
-  font-size: 24px;
-}
-
-.error-text {
-  font-size: 12px;
-  max-width: 200px;
-  word-wrap: break-word;
 }
 </style>

@@ -33,7 +33,7 @@ export function useMarketOverview<T extends MarketOverviewData>(initialData?: T)
 
   const refresh = () => {
     // 触发刷新事件，具体实现由调用者决定
-    console.log('[useMarketOverview] 请求刷新数据')
+    // [useMarketOverview] 请求刷新数据
   }
 
   // 格式化工具函数

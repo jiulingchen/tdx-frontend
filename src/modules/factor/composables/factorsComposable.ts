@@ -16,7 +16,7 @@ export function useFactors() {
   })
 
   const profile = ref<{ description?: string; params?: any } | null>(null)
-  const paramSchema = computed(() => profile.value?.params || null)
+  const paramSchema = computed(() => profile.value?.params || {})
   const paramsState = ref<Record<string, any>>({})
   function onParamsChange(v: Record<string, any>) { paramsState.value = v }
 
@@ -69,9 +69,19 @@ export function useFactors() {
 
   function calcMetricsFromEquity(eq: number[]) {
     if (eq.length < 2) return { annReturn: 0, maxDD: 0, sharpe: 0, ic: 0, ir: 0, winRate: 0 }
-    const rets = eq.slice(1).map((v, i) => (v / eq[i]) - 1)
-    let peak = eq[0], maxDD = 0
-    eq.forEach(v => { peak = Math.max(peak, v); maxDD = Math.min(maxDD, (v / peak) - 1) })
+    const rets = eq.slice(1).map((v, i) => {
+      const prevValue = eq[i];
+      if (prevValue === undefined) return 0; // 添加检查
+      return (v / prevValue) - 1;
+    }).filter((_, i) => eq[i] !== undefined); // 过滤掉无效值
+    let peak = eq[0] || 0, maxDD = 0
+    eq.forEach(v => { 
+      if (v !== undefined) { // 添加检查
+        peak = Math.max(peak, v)
+        maxDD = Math.min(maxDD, (v / peak) - 1)
+      }
+    })
+    if (rets.length === 0) return { annReturn: 0, maxDD: 0, sharpe: 0, ic: 0, ir: 0, winRate: 0 }
     const mean = rets.reduce((s, v) => s + v, 0) / rets.length
     const std = Math.sqrt(rets.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / (rets.length || 1))
     const sharpe = std > 0 ? (mean / std) * Math.sqrt(252) : 0
@@ -96,7 +106,10 @@ export function useFactors() {
         now += 86400000
         dates.push(new Date(now).toISOString().slice(0, 10))
         const r = (Math.random() - 0.45) / 100 // 约 0.55 胜率
-        eq.push(eq[eq.length - 1] * (1 + r))
+        const lastValue = eq[eq.length - 1]
+        if (lastValue !== undefined) { // 添加检查
+          eq.push(lastValue * (1 + r))
+        }
       }
       renderEquity(dates, eq)
       metrics.value = calcMetricsFromEquity(eq)

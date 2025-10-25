@@ -9,7 +9,7 @@ export interface CbQuoteOptions {
 
 export function useCbQuote(symbol: string, market: 'SH' | 'SZ', options: CbQuoteOptions = {}) {
   const {
-    autoRefreshInterval = 15000, // 增加到15秒，避免过于频繁的请求
+    autoRefreshInterval = 30000, // 增加到30秒，避免过于频繁的请求
     maxRetries = 3 // 默认重试3次
   } = options
 
@@ -20,10 +20,10 @@ export function useCbQuote(symbol: string, market: 'SH' | 'SZ', options: CbQuote
 
   // 获取可转债报价数据（带重试机制）
   const fetchQuote = async (retryCount = 0) => {
-    console.log(`[useCbQuote] 开始获取可转债数据 (${symbol}, ${market}), 重试次数: ${retryCount}`);
+    // 开始获取可转债数据
     
     if (loading.value) {
-      console.log(`[useCbQuote] 请求正在进行中，跳过 (${symbol})`);
+      // 请求正在进行中，跳过
       return;
     }
     
@@ -31,35 +31,35 @@ export function useCbQuote(symbol: string, market: 'SH' | 'SZ', options: CbQuote
     error.value = null
 
     try {
-      console.log(`[useCbQuote] 调用API: /api/cb/quote, 参数:`, { symbol, market });
+      // 调用API: /api/cb/quote
       const response = await CbApiService.quote.getQuote({
         symbol,
         market
       })
       
-      console.log(`[useCbQuote] API响应:`, response);
+      // API响应处理
       
       if (response.success && response.data) {
         quote.value = response.data
-        console.log(`[useCbQuote] 成功获取数据:`, response.data);
+        // 成功获取数据
       } else {
         throw new Error(response.message || '获取数据失败')
       }
     } catch (err: any) {
-      console.error(`[useCbQuote] 获取可转债数据失败 (${symbol}):`, err);
+      // 获取可转债数据失败
       
       // 如果还有重试机会，延迟后重试
       if (retryCount < maxRetries) {
         // 指数退避策略：等待 1秒 * 2^retryCount
         const delay = Math.pow(2, retryCount) * 1000
-        console.log(`[useCbQuote] 将在 ${delay}ms 后重试 (${retryCount + 1}/${maxRetries})`);
+        // 将在delay后重试
         await new Promise(resolve => setTimeout(resolve, delay))
         return fetchQuote(retryCount + 1)
       }
       
       // 超过最大重试次数，显示错误信息
       error.value = err?.message || '获取数据失败'
-      console.error(`[useCbQuote] 获取可转债数据失败 (${symbol}):`, err)
+      // 获取可转债数据失败
     } finally {
       loading.value = false
     }

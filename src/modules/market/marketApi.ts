@@ -1,11 +1,25 @@
 import http from '../../api/http'
+import { marketWebSocketService } from './websocketService'
 
 export const marketApi = {
   getShareholders(symbol: string, market: 'SH' | 'SZ', limit: number = 1) {
     return http.get(`/api/market/shareholders`, { params: { symbol, market, limit } })
   },
   getQuote(symbol: string, market: 'SH' | 'SZ') {
-    return http.get(`/api/market/quote`, { params: { symbol, market } })
+    // [marketApi] 发起请求
+    return http.get(`/api/market/quote`, { 
+      params: { symbol, market },
+      timeout: 30000 // 增加到30秒超时
+    }).catch(error => {
+      // 如果是取消错误，重新抛出
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        // [marketApi] 请求被取消
+        // 检查是否有缓存数据可以返回
+        throw error;
+      }
+      // 其他错误正常抛出
+      throw error;
+    })
   },
   getKline(symbol: string, market: 'SH' | 'SZ', period: string = 'day', limit: number = 200) {
     return http.get(`/api/market/kline`, { params: { symbol, market, period, limit } })
@@ -38,7 +52,7 @@ export const marketApi = {
         }
         
         // Log the error but don't fail the entire operation for other errors
-        console.warn(`获取${market}市场数据失败:`, error?.message || '未知错误');
+        // 获取市场数据失败
         return 0; // Return 0 as fallback
       }
     };
@@ -61,7 +75,7 @@ export const marketApi = {
       }
       
       // For other errors, provide a fallback response
-      console.error('获取市场概览数据失败:', error);
+      // 获取市场概览数据失败
       return {
         szCount: 0,
         shCount: 0,
@@ -87,6 +101,20 @@ export const marketApi = {
   },
   getStockListPaged(market?: 'SZ' | 'SH', page: number = 1, size: number = 100, sortBy?: string) {
     return http.get(`/api/market/list-paged`, { params: { market, page, size, sort_by: sortBy } })
+  },
+  getCompanyProfile(symbol: string, market: 'SH' | 'SZ') {
+    return http.get(`/api/market/company-profile`, { params: { symbol, market } })
+  },
+  
+  // WebSocket相关方法
+  subscribeQuote(symbol: string, market: 'SH' | 'SZ', callbacks: any) {
+    marketWebSocketService.setCallbacks(callbacks)
+    marketWebSocketService.connect(symbol, market)
+    return marketWebSocketService
+  },
+  
+  unsubscribeQuote() {
+    marketWebSocketService.disconnect()
   }
 }
 

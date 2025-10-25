@@ -21,7 +21,7 @@ export function useConvertibleBond() {
   const cbListLoading = ref(false)
   const cbListItems = ref<ConvertibleBondListItem[]>([])
   const cbListPage = ref(1)
-  const cbListPageSize = ref(20)
+  const cbListPageSize = ref(10)
   const cbListTotal = ref(0)
   const listMarket = ref<'SH' | 'SZ'>('SH')
   
@@ -84,10 +84,13 @@ export function useConvertibleBond() {
     
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
+        // 创建AbortController用于取消请求
+        const controller = new AbortController()
+        
         const response = await CbApiService.quote.getQuote({
           symbol: symbol,
           market: correctMarket
-        })
+        }, controller.signal) // 传递AbortSignal参数
         
         // 检查响应结构
         if (response && typeof response === 'object') {
@@ -179,7 +182,7 @@ export function useConvertibleBond() {
     }
     
     // 所有重试都失败了，输出错误信息
-    console.error('❌ [可转债查询] 查询失败:', lastError);
+    // ❌ [可转债查询] 查询失败
   }
   
   // 为handleQuery创建一个适配器函数，使其可以接受正确的参数
@@ -222,7 +225,7 @@ export function useConvertibleBond() {
       klineController = new AbortController()
       
       klineLoading.value = true
-      const response = await CbApiService.data.getCbBars(symbol, actualMarket, category, 200, 'none')
+      const response = await CbApiService.data.getCbBars(symbol, actualMarket, category, 200, 'none', klineController.signal)
       
       if (response.success && response.data) {
         klineBars.value = response.data.map((item: any) => ({
@@ -253,7 +256,7 @@ export function useConvertibleBond() {
         return
       }
       
-      console.error('❌ [K线图] 获取数据失败:', error)
+      // ❌ [K线图] 获取数据失败
       klineBars.value = []
     } finally {
       klineLoading.value = false
@@ -282,6 +285,9 @@ export function useConvertibleBond() {
   const handleFetchCbList = async (retryCount = 0) => {
     if (cbListLoading.value) return
     
+    // 创建AbortController用于取消请求
+    const controller = new AbortController()
+    
     try {
       cbListLoading.value = true
       
@@ -289,9 +295,9 @@ export function useConvertibleBond() {
         market: listMarket.value,
         page: cbListPage.value,
         size: cbListPageSize.value
-      })
+      }, controller.signal) // 传递AbortSignal参数
       
-      console.log('[useConvertibleBond] API响应:', response)
+      // [useConvertibleBond] API响应
       
       // 修复判断逻辑，正确处理API响应
       if (response && response.success !== false && response.data) {
@@ -299,12 +305,12 @@ export function useConvertibleBond() {
         cbListItems.value = response.data.items || []
         // 修复：API返回的是count字段而不是total字段
         cbListTotal.value = response.data.count !== undefined ? response.data.count : (response.data.total || 0)
-        console.log('[useConvertibleBond] 设置total值:', response.data.count !== undefined ? response.data.count : response.data.total)
+        // [useConvertibleBond] 设置total值
       } else {
         // 如果没有数据，设置为空数组
         cbListItems.value = []
         cbListTotal.value = 0
-        console.log('[useConvertibleBond] 设置total值为0')
+        // [useConvertibleBond] 设置total值为0
       }
     } catch (error: any) {
       // 忽略请求取消错误
@@ -312,7 +318,7 @@ export function useConvertibleBond() {
         return
       }
       
-      console.error('❌ [可转债列表] 获取数据失败:', error)
+      // ❌ [可转债列表] 获取数据失败
       cbListItems.value = []
       cbListTotal.value = 0
       
@@ -351,6 +357,9 @@ export function useConvertibleBond() {
   const handleCbListSearch = async (keyword: string, retryCount = 0) => {
     if (cbListLoading.value) return
     
+    // 创建AbortController用于取消请求
+    const controller = new AbortController()
+    
     try {
       cbListLoading.value = true
       
@@ -358,7 +367,7 @@ export function useConvertibleBond() {
         keyword,
         page: cbListPage.value,
         size: cbListPageSize.value
-      })
+      }, controller.signal) // 传递AbortSignal参数
       
       if (response.success && response.data) {
         cbListItems.value = response.data.items || []
@@ -373,7 +382,7 @@ export function useConvertibleBond() {
         return
       }
       
-      console.error('❌ [可转债搜索] 搜索失败:', error)
+      // ❌ [可转债搜索] 搜索失败
       cbListItems.value = []
       cbListTotal.value = 0
       
@@ -401,14 +410,17 @@ export function useConvertibleBond() {
       querySymbol.value = item.symbol
       handleQuery(item.symbol)
     } else {
-      console.warn('Invalid item passed to handleViewCbDetails:', item)
+      // Invalid item passed to handleViewCbDetails
     }
   }
   
   // 获取市场概览数据
   const fetchMarketOverview = async () => {
+    // 创建AbortController用于取消请求
+    const controller = new AbortController()
+    
     try {
-      const response = await CbApiService.market.getMarketOverview()
+      const response = await CbApiService.market.getMarketOverview(controller.signal)
       
       // 注意：与其它API不同，getMarketOverview直接返回数据对象，而不是{success: boolean, data: any}格式
       overview.value = response
@@ -418,7 +430,7 @@ export function useConvertibleBond() {
         return
       }
       
-      console.error('❌ [可转债市场概览] 获取数据失败:', error)
+      // ❌ [可转债市场概览] 获取数据失败
     }
   }
   

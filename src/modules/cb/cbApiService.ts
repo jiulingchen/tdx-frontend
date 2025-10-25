@@ -24,7 +24,7 @@ export class CbBasicInfoApiService {
   /**
    * 获取可转债基础信息
    */
-  static async getBasicInfo(params: CbQueryParams): Promise<CbApiResponse<ConvertibleBondBasicInfo>> {
+  static async getBasicInfo(params: CbQueryParams, signal?: AbortSignal): Promise<CbApiResponse<ConvertibleBondBasicInfo>> {
     if (!params.symbol || !params.market) {
       throw new Error('symbol and market are required')
     }
@@ -34,7 +34,9 @@ export class CbBasicInfoApiService {
         symbol: params.symbol,
         market: params.market,
         limit: params.limit || 1
-      }
+      },
+      timeout: 30000, // 增加到30秒超时
+      signal // 传递AbortSignal
     })
 
     return response.data
@@ -43,9 +45,12 @@ export class CbBasicInfoApiService {
   /**
    * 批量获取可转债基础信息
    */
-  static async getBatchBasicInfo(symbols: string[]): Promise<CbApiResponse<ConvertibleBondBasicInfo[]>> {
+  static async getBatchBasicInfo(symbols: string[], signal?: AbortSignal): Promise<CbApiResponse<ConvertibleBondBasicInfo[]>> {
     const response: AxiosResponse<CbApiResponse<ConvertibleBondBasicInfo[]>> = await http.post('/api/cb/batch-basic-info', {
       symbols
+    }, {
+      timeout: 30000, // 增加到30秒超时
+      signal // 传递AbortSignal
     })
 
     return response.data
@@ -59,7 +64,7 @@ export class CbQuoteApiService {
   /**
    * 获取可转债行情数据
    */
-  static async getQuote(params: CbQueryParams): Promise<CbApiResponse<ConvertibleBondQuote>> {
+  static async getQuote(params: CbQueryParams, signal?: AbortSignal): Promise<CbApiResponse<ConvertibleBondQuote>> {
     if (!params.symbol || !params.market) {
       throw new Error('symbol and market are required')
     }
@@ -71,25 +76,37 @@ export class CbQuoteApiService {
           symbol: params.symbol,
           market: params.market
         },
-        timeout: 30000 // 增加到30秒超时
+        timeout: 30000, // 增加到30秒超时
+        signal // 传递AbortSignal
       })
       
       // 检查响应结构
       if (response.data && typeof response.data === 'object') {
         // 如果响应数据直接包含symbol等字段，说明是直接返回的数据格式
         if ('symbol' in response.data && 'name' in response.data) {
+          // 计算涨跌额和涨跌幅
+          const last = parseFloat(response.data.last || response.data.lastPrice || 0);
+          const preClose = parseFloat(response.data.pre_close || response.data.prevClose || 0);
+          let change = 0;
+          let changePercent = 0;
+          
+          if (preClose !== 0) {
+            change = last - preClose;
+            changePercent = ((last - preClose) / preClose) * 100;
+          }
+          
           // 确保数值字段是数值类型
           const data = {
             ...response.data,
-            lastPrice: parseFloat(response.data.lastPrice || response.data.last || 0),
-            change: parseFloat(response.data.change || 0),
-            changePercent: parseFloat(response.data.changePercent || 0),
+            lastPrice: last,
+            change: change,
+            changePercent: changePercent,
             volume: parseInt(response.data.volume || 0),
             turnover: parseFloat(response.data.turnover || response.data.amount || 0),
             open: parseFloat(response.data.open || 0),
             high: parseFloat(response.data.high || 0),
             low: parseFloat(response.data.low || 0),
-            prevClose: parseFloat(response.data.prevClose || response.data.pre_close || 0)
+            prevClose: preClose
           };
           
           return {
@@ -101,18 +118,29 @@ export class CbQuoteApiService {
         else if ('success' in response.data) {
           // 如果有data字段且data中有我们需要的字段
           if (response.data.data && typeof response.data.data === 'object' && 'symbol' in response.data.data) {
+            // 计算涨跌额和涨跌幅
+            const last = parseFloat(response.data.data.last || response.data.data.lastPrice || 0);
+            const preClose = parseFloat(response.data.data.pre_close || response.data.data.prevClose || 0);
+            let change = 0;
+            let changePercent = 0;
+            
+            if (preClose !== 0) {
+              change = last - preClose;
+              changePercent = ((last - preClose) / preClose) * 100;
+            }
+            
             // 确保数值字段是数值类型
             const data = {
               ...response.data.data,
-              lastPrice: parseFloat(response.data.data.lastPrice || response.data.data.last || 0),
-              change: parseFloat(response.data.data.change || 0),
-              changePercent: parseFloat(response.data.data.changePercent || 0),
+              lastPrice: last,
+              change: change,
+              changePercent: changePercent,
               volume: parseInt(response.data.data.volume || 0),
               turnover: parseFloat(response.data.data.turnover || response.data.data.amount || 0),
               open: parseFloat(response.data.data.open || 0),
               high: parseFloat(response.data.data.high || 0),
               low: parseFloat(response.data.data.low || 0),
-              prevClose: parseFloat(response.data.data.prevClose || response.data.data.pre_close || 0)
+              prevClose: preClose
             };
             
             return {
@@ -168,7 +196,7 @@ export class CbQuoteApiService {
       }
       
       // 其他错误返回失败响应
-      console.error('[CbApiService] 请求失败:', error);
+      // [CbApiService] 请求失败
       return {
         success: false,
         message: errorMessage
@@ -195,7 +223,7 @@ export class CbTermsApiService {
   /**
    * 获取转股条款
    */
-  static async getConversionTerms(params: CbQueryParams): Promise<CbApiResponse<ConversionTerms>> {
+  static async getConversionTerms(params: CbQueryParams, signal?: AbortSignal): Promise<CbApiResponse<ConversionTerms>> {
     if (!params.symbol || !params.market) {
       throw new Error('symbol and market are required')
     }
@@ -204,7 +232,9 @@ export class CbTermsApiService {
       params: {
         symbol: params.symbol,
         market: params.market
-      }
+      },
+      timeout: 30000, // 增加到30秒超时
+      signal // 传递AbortSignal
     })
 
     return response.data
@@ -213,7 +243,7 @@ export class CbTermsApiService {
   /**
    * 获取赎回条款
    */
-  static async getCallTerms(params: CbQueryParams): Promise<CbApiResponse<CallTerms>> {
+  static async getCallTerms(params: CbQueryParams, signal?: AbortSignal): Promise<CbApiResponse<CallTerms>> {
     if (!params.symbol || !params.market) {
       throw new Error('symbol and market are required')
     }
@@ -222,7 +252,9 @@ export class CbTermsApiService {
       params: {
         symbol: params.symbol,
         market: params.market
-      }
+      },
+      timeout: 30000, // 增加到30秒超时
+      signal // 传递AbortSignal
     })
 
     return response.data
@@ -231,7 +263,7 @@ export class CbTermsApiService {
   /**
    * 获取回售条款
    */
-  static async getPutTerms(params: CbQueryParams): Promise<CbApiResponse<PutTerms>> {
+  static async getPutTerms(params: CbQueryParams, signal?: AbortSignal): Promise<CbApiResponse<PutTerms>> {
     if (!params.symbol || !params.market) {
       throw new Error('symbol and market are required')
     }
@@ -240,7 +272,9 @@ export class CbTermsApiService {
       params: {
         symbol: params.symbol,
         market: params.market
-      }
+      },
+      timeout: 30000, // 增加到30秒超时
+      signal // 传递AbortSignal
     })
 
     return response.data
@@ -286,13 +320,13 @@ export class CbListApiService {
         signal // 传递AbortSignal
       })
       
-      console.log('[CbApiService] 获取可转债列表响应:', response.data);
+      // 获取可转债列表响应
 
       return response.data
     } catch (error: any) {
       // 如果请求被取消，直接重新抛出错误
       if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
-        console.log('[CbApiService] 可转债列表请求被取消');
+        // 可转债列表请求被取消
         throw error;
       }
       
@@ -321,7 +355,7 @@ export class CbListApiService {
         errorMessage = error.message;
       }
       
-      console.error('[CbApiService] 获取可转债列表失败:', error);
+      // 获取可转债列表失败
       return {
         success: false,
         message: errorMessage
@@ -376,7 +410,7 @@ export class CbListApiService {
         errorMessage = error.message;
       }
       
-      console.error('[CbApiService] 搜索可转债失败:', error);
+      // 搜索可转债失败
       return {
         success: false,
         message: errorMessage
@@ -448,7 +482,7 @@ export class CbListApiService {
         errorMessage = error.message;
       }
       
-      console.error('[CbApiService] 分页搜索可转债失败:', error);
+      // 分页搜索可转债失败
       return {
         success: false,
         message: errorMessage
@@ -540,7 +574,7 @@ export class CbListApiService {
         errorMessage = error.message;
       }
       
-      console.error('[CbApiService] 获取分页可转债列表失败:', error);
+      // 获取分页可转债列表失败
       return {
         success: false,
         message: errorMessage
@@ -556,7 +590,7 @@ export class CbDataApiService {
   /**
    * 获取可转债完整数据
    */
-  static async getCbData(params: CbQueryParams): Promise<CbApiResponse<ConvertibleBondData>> {
+  static async getCbData(params: CbQueryParams, signal?: AbortSignal): Promise<CbApiResponse<ConvertibleBondData>> {
     if (!params.symbol || !params.market) {
       throw new Error('symbol and market are required')
     }
@@ -566,7 +600,8 @@ export class CbDataApiService {
         symbol: params.symbol,
         market: params.market
       },
-      timeout: 30000 // 增加到30秒超时
+      timeout: 30000, // 增加到30秒超时
+      signal // 传递AbortSignal
     })
 
     return response.data
@@ -575,9 +610,12 @@ export class CbDataApiService {
   /**
    * 批量获取可转债完整数据
    */
-  static async getBatchCbData(symbols: string[]): Promise<CbApiResponse<ConvertibleBondData[]>> {
+  static async getBatchCbData(symbols: string[], signal?: AbortSignal): Promise<CbApiResponse<ConvertibleBondData[]>> {
     const response: AxiosResponse<CbApiResponse<ConvertibleBondData[]>> = await http.post('/api/cb/batch-data', {
       symbols
+    }, {
+      timeout: 30000, // 增加到30秒超时
+      signal // 传递AbortSignal
     })
 
     return response.data
@@ -586,7 +624,7 @@ export class CbDataApiService {
   /**
    * 获取可转债K线数据
    */
-  static async getCbBars(symbol: string, market: 'SH' | 'SZ', period: string = 'day', limit: number = 200, adjust: 'none'|'qfq'|'hfq' = 'none'): Promise<CbApiResponse<Bar[]>> {
+  static async getCbBars(symbol: string, market: 'SH' | 'SZ', period: string = 'day', limit: number = 200, adjust: 'none'|'qfq'|'hfq' = 'none', signal?: AbortSignal): Promise<CbApiResponse<Bar[]>> {
     const response: AxiosResponse<any> = await http.get('/api/cb/realtime-bars', {
       params: {
         symbol,
@@ -594,7 +632,9 @@ export class CbDataApiService {
         category: period,
         limit,
         adjust
-      }
+      },
+      timeout: 30000, // 增加到30秒超时
+      signal // 传递AbortSignal
     })
 
     // 根据项目规范"可转债K线API响应格式转换"，需要将原始数据格式转换为标准的CbApiResponse格式
@@ -636,18 +676,20 @@ export class CbMarketApiService {
   /**
    * 获取可转债市场概览
    */
-  static async getMarketOverview(): Promise<{szCount: number, shCount: number, totalVolume: number, totalAmount: number}> {
+  static async getMarketOverview(signal?: AbortSignal): Promise<{szCount: number, shCount: number, totalVolume: number, totalAmount: number}> {
     try {
       // 获取深市可转债数量
       const szResponse = await http.get('/api/cb/list', {
         params: { market: 'SZ' },
-        timeout: 30000
+        timeout: 30000,
+        signal // 传递AbortSignal
       });
 
       // 获取沪市可转债数量
       const shResponse = await http.get('/api/cb/list', {
         params: { market: 'SH' },
-        timeout: 30000
+        timeout: 30000,
+        signal // 传递AbortSignal
       });
 
       // 从响应中提取可转债数量
@@ -680,6 +722,97 @@ export class CbMarketApiService {
 }
 
 /**
+ * 可转债信息API服务
+ */
+export class CbInfoApiService {
+  // 添加缓存Map
+  private static cache = new Map<string, { data: any; timestamp: number }>()
+  private static readonly CACHE_DURATION = 5 * 60 * 1000 // 5分钟缓存
+
+  /**
+   * 获取可转债详细信息
+   */
+  static async getCbInfo(params: CbQueryParams, signal?: AbortSignal): Promise<CbApiResponse<any>> {
+    if (!params.symbol || !params.market) {
+      throw new Error('symbol and market are required')
+    }
+
+    // 生成缓存键
+    const cacheKey = `${params.symbol}-${params.market}`
+    
+    // 检查缓存
+    const cached = this.cache.get(cacheKey)
+    if (cached && Date.now() - cached.timestamp < this.CACHE_DURATION) {
+      return cached.data
+    }
+
+    try {
+      const response: AxiosResponse<CbApiResponse<any>> = await http.get('/api/cb/info', {
+        params: {
+          symbol: params.symbol,
+          market: params.market
+        },
+        timeout: 30000, // 增加到30秒超时
+        signal // 传递AbortSignal
+      })
+
+      // 缓存响应
+      this.cache.set(cacheKey, { data: response.data, timestamp: Date.now() })
+
+      return response.data
+    } catch (error: any) {
+      // 如果是取消错误，重新抛出
+      if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+        throw error
+      }
+      
+      // 处理不同类型的错误
+      let errorMessage = '网络错误';
+      
+      if (error?.code === 'ECONNABORTED') {
+        errorMessage = '请求超时，请稍后重试';
+      } else if (error?.response?.status) {
+        switch (error.response.status) {
+          case 404:
+            errorMessage = '未找到可转债信息';
+            break;
+          case 500:
+            errorMessage = '服务器内部错误，请稍后重试';
+            break;
+          case 502:
+          case 503:
+          case 504:
+            errorMessage = '服务暂时不可用，请稍后重试';
+            break;
+          default:
+            errorMessage = `请求失败 (${error.response.status})`;
+        }
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
+      // 其他错误返回失败响应
+      // [CbApiService] 请求失败
+      return {
+        success: false,
+        message: errorMessage
+      }
+    }
+  }
+
+  // 清除特定缓存
+  static clearCache(symbol: string, market: string) {
+    const cacheKey = `${symbol}-${market}`
+    this.cache.delete(cacheKey)
+  }
+
+  // 清除所有缓存
+  static clearAllCache() {
+    this.cache.clear()
+  }
+}
+
+/**
  * 可转债数据API服务统一入口
  */
 export class CbApiService {
@@ -689,6 +822,7 @@ export class CbApiService {
   static readonly list = CbListApiService
   static readonly data = CbDataApiService
   static readonly market = CbMarketApiService
+  static readonly info = CbInfoApiService
 
   /**
    * 批量获取可转债数据

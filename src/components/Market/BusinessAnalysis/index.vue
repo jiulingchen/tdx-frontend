@@ -197,6 +197,7 @@ const isVisible = ref(false)
 const observer = ref<IntersectionObserver | null>(null)
 
 // 预加载热门股票数据和组件 - 智能预加载策略
+// 只有在组件可见时才进行预加载
 onMounted(() => {
   // 延迟预加载，避免影响初始渲染
   // 只在用户空闲时进行预加载
@@ -206,15 +207,17 @@ onMounted(() => {
     const checkUserActivity = () => {
       const elapsed = Date.now() - startTime
       if (elapsed > 5000) { // 用户停留超过5秒才开始预加载
-        try {
-          // 并行预加载数据和组件
-          Promise.allSettled([
-            preloadPopularStocks(),
-            lazyLoadUtils.preloadBusinessAnalysisComponents()
-          ])
-        } catch (error) {
-          // 预加载失败不影响主功能
-('预加载失败:', error)
+        // 只有在组件可见时才进行预加载
+        if (isVisible.value) {
+          try {
+            // 并行预加载数据和组件
+            Promise.allSettled([
+              preloadPopularStocks(),
+              lazyLoadUtils.preloadBusinessAnalysisComponents()
+            ])
+          } catch (error) {
+            // 预加载失败不影响主功能
+          }
         }
       } else {
         // 继续检查
@@ -272,11 +275,13 @@ watch([mainBusinessData, businessCompositionData, businessInvestmentData, relate
 }, { immediate: true, flush: 'post' })
 
 // 组件挂载时获取数据
-onMounted(() => {
-  if (props.symbol && props.market) {
-    fetchData()
-  }
-})
+// 仅在组件可见且有symbol和market时才获取数据
+// 注意：这个逻辑已经在IntersectionObserver中处理了，避免重复调用
+// onMounted(() => {
+//   if (isVisible.value && props.symbol && props.market) {
+//     fetchData()
+//   }
+// })
 </script>
 
 <style scoped>

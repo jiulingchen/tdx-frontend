@@ -48,6 +48,30 @@ export default defineConfig({
         changeOrigin: true,
         // 修复路径重写规则，确保正确转发请求
         rewrite: (path) => path
+      },
+      // WebSocket 代理配置 - 为 /api/market/ws/quote 端点添加 WebSocket 支持
+      '/api/market/ws/quote': {
+        target: 'ws://127.0.0.1:8000',
+        ws: true,
+        changeOrigin: true
+      },
+      // WebSocket 批量行情代理配置 - 为 /api/market/ws/quotes 端点添加 WebSocket 支持
+      '/api/market/ws/quotes': {
+        target: 'ws://127.0.0.1:8000',
+        ws: true,
+        changeOrigin: true
+      },
+      // 可转债 WebSocket 代理配置 - 为 /api/cb/ws/quote 端点添加 WebSocket 支持
+      '/api/cb/ws/quote': {
+        target: 'ws://127.0.0.1:8000',
+        ws: true,
+        changeOrigin: true
+      },
+      // 可转债批量 WebSocket 代理配置 - 为 /api/cb/ws/quotes 端点添加 WebSocket 支持
+      '/api/cb/ws/quotes': {
+        target: 'ws://127.0.0.1:8000',
+        ws: true,
+        changeOrigin: true
       }
     }
   },

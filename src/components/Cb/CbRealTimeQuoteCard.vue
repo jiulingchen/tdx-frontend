@@ -5,8 +5,8 @@
     :quote="quoteData || undefined" 
     :auto-refresh-interval="autoRefreshInterval"
     :show-refresh-controls="showRefreshControls"
-    :price-decimals="3"
-    :fetch-data="fetchCbQuote"
+    :price-decimals="2"
+    :fetch-data="fetchCbQuoteWithFallback"
     @update:quote="onQuoteUpdate"
   />
 </template>
@@ -17,6 +17,9 @@ import { RealTimeQuoteCard } from '@/components/Common/RealTimeQuote'
 import { fetchCbQuote } from '@/components/Common/RealTimeQuote/adapters/cbAdapter'
 import type { ConvertibleBondQuote } from '@/modules/cb/types/cbTypes'
 import type { RealTimeQuoteData } from '@/components/Common/RealTimeQuote/types'
+
+// 引入可转债WebSocket API
+import { cbWsApi } from '@/modules/cb/cbWsApi'
 
 const props = withDefaults(defineProps<{
   symbol?: string
@@ -38,6 +41,64 @@ const quoteData = ref<ConvertibleBondQuote | null>(null)
 // 如果传入了报价数据，直接使用
 if (props.quote) {
   quoteData.value = props.quote
+}
+
+// 使用WebSocket获取可转债报价数据
+const fetchCbQuoteWs = async (symbol: string): Promise<RealTimeQuoteData> => {
+  if (!props.market) {
+    throw new Error('Market is required')
+  }
+
+  return new Promise((resolve, reject) => {
+    const callbacks = {
+      onQuoteUpdate: (quote: ConvertibleBondQuote) => {
+        const quoteData: RealTimeQuoteData = {
+          symbol: quote.symbol,
+          name: quote.name,
+          market: quote.market,
+          lastPrice: quote.lastPrice,
+          change: quote.change,
+          changePercent: quote.changePercent,
+          volume: quote.volume,
+          turnover: quote.turnover,
+          open: quote.open,
+          high: quote.high,
+          low: quote.low,
+          prevClose: quote.prevClose,
+          updateTime: quote.updateTime
+        }
+        resolve(quoteData)
+      },
+      onError: (error: Error) => {
+        reject(error)
+      }
+    }
+
+    try {
+      // 确保market不为undefined
+      const market = props.market || 'SH'
+      cbWsApi.subscribeQuote(symbol, market, callbacks)
+    } catch (error) {
+      reject(error)
+    }
+  })
+}
+
+// 如果提供了symbol和market，则使用WebSocket获取数据，否则使用HTTP
+const fetchCbQuoteWithFallback = async (symbol: string): Promise<RealTimeQuoteData> => {
+  if (props.symbol && props.market) {
+    try {
+      // 尝试使用WebSocket获取数据
+      return await fetchCbQuoteWs(symbol)
+    } catch (error) {
+      console.warn('WebSocket failed, falling back to HTTP:', error)
+      // WebSocket失败时回退到HTTP
+      return await fetchCbQuote(symbol)
+    }
+  } else {
+    // 没有提供symbol和market时使用HTTP
+    return await fetchCbQuote(symbol)
+  }
 }
 
 const onQuoteUpdate = (quote: RealTimeQuoteData) => {
@@ -75,7 +136,3 @@ watch(() => props.quote, (newQuote) => {
   }
 }, { immediate: true })
 </script>
-
-<style scoped>
-@import '@/assets/styles/components/TrulyUnifiedRealTimeQuoteCard.css';
-</style>

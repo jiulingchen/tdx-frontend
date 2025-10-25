@@ -92,15 +92,15 @@ export const useMarket = () => {
       // 检查数据是否有效
       if (data && Array.isArray(data) && data.length > 0) {
         klineBars.value = data
-        console.log('成功获取K线数据:', { symbol, barsLength: data.length })
+        // 成功获取K线数据
       } else {
         // 如果没有数据，设置为空数组并记录日志
         klineBars.value = []
-        console.log('未获取到K线数据:', { symbol })
+        // 未获取到K线数据
       }
     } catch (error) {
       klineBars.value = []
-      console.error('获取K线数据失败:', error)
+      // 获取K线数据失败
       // 可以考虑添加用户友好的错误提示
       // 例如: ElMessage.error('获取K线数据失败，请稍后重试')
     }
@@ -135,7 +135,7 @@ export const useMarket = () => {
         return
       }
       
-      console.error('获取市场概览数据失败:', error)
+      // 获取市场概览数据失败
       // 即使出错也保持现有数据，避免界面完全空白
     }
   }

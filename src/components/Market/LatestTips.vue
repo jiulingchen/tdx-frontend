@@ -244,6 +244,7 @@
           :symbol="symbol" 
           :market="market" 
           :limit="1"
+          v-if="activeTab === 'businessAnalysis'"
         />
       </el-tab-pane>
 
@@ -325,7 +326,10 @@ import CapitalOperations from './CapitalOperations/index.vue'
 import IndustryComments from './IndustryComments/index.vue'
 import CompanyEventsSection from './CompanyEvents/index.vue'
 import ResearchReportsSection from './ResearchReports/index.vue'
-import BusinessAnalysis from './BusinessAnalysis/index.vue'
+// 懒加载经营分析组件
+const BusinessAnalysis = defineAsyncComponent(() => 
+  import('./BusinessAnalysis/index.vue')
+)
 import MainFundsTracking from './MainFundsTracking/index.vue'
 import DividendsSplits from './DividendsSplits/index.vue'
 
@@ -469,7 +473,7 @@ const fetchIndustryAnalysisAndPositionData = async (symbol: string, market: 'SH'
       })
     }
   } catch (error) {
-    console.error('获取行业分析数据失败:', error)
+    // 获取行业分析数据失败
     const emptyData = { content: '' }
     industryAnalysisData.value = emptyData
     industryPositionData.value = null

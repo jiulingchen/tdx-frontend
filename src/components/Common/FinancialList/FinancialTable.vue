@@ -18,23 +18,21 @@
         <span class="financial-name">{{ row.name }}</span>
       </template>
     </el-table-column>
+    <el-table-column prop="lastPrice" label="价格" width="100" sortable>
+      <template #default="{ row }">
+        <span :class="getPriceChangeClass(row.change)">{{ formatPrice(row.lastPrice) }}</span>
+      </template>
+    </el-table-column>
+    <el-table-column prop="changePercent" label="涨跌幅" width="100" sortable>
+      <template #default="{ row }">
+        <span :class="getPriceChangeClass(row.change)">{{ formatChangePercent(row.changePercent) }}</span>
+      </template>
+    </el-table-column>
     <el-table-column prop="market" label="市场" width="100" sortable>
       <template #default="{ row }">
         <el-tag :type="getMarketTagType(row.market)" size="small">
           {{ getMarketDisplayName(row.market) }}
         </el-tag>
-      </template>
-    </el-table-column>
-    <el-table-column prop="lastPrice" label="最新价" width="100" sortable>
-      <template #default="{ row }">
-        <span>{{ formatPrice(row.lastPrice) }}</span>
-      </template>
-    </el-table-column>
-    <el-table-column label="涨跌幅" width="120" sortable>
-      <template #default="{ row }">
-        <span :class="getPriceChangeClass(row.changePercent)">
-          {{ formatChangePercent(row.changePercent) }}
-        </span>
       </template>
     </el-table-column>
     <el-table-column label="操作" width="120" fixed="right">
@@ -59,13 +57,13 @@ const emit = defineEmits<{
   (e: 'view-details', item: FinancialItem): void
 }>()
 
-const { 
-  tableRowClassName, 
+const {
+  tableRowClassName,
   onViewDetails,
   getMarketTagType,
   getMarketDisplayName,
-  formatPrice,
   getPriceChangeClass,
+  formatPrice,
   formatChangePercent
 } = useFinancialTable(props, emit)
 </script>

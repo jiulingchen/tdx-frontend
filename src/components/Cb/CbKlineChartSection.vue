@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
-import { TrendCharts } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import type { EChartsType } from 'echarts'
 
@@ -30,12 +29,14 @@ watch(() => props.kCategory, (newVal) => {
 // 监听数据变化并更新图表
 watch(() => props.bars, () => {
   if (chart.value && props.bars && props.bars.length > 0) {
+    loading.value = false
     updateChart()
   }
 }, { deep: true })
 
 // 处理分类变化
 const handleCategoryChange = (value: string) => {
+  loading.value = true
   emit('update:k-category', value)
   // 确保传递所有必要的参数
   // 从props中获取market参数，如果没有则默认为'SH'
@@ -179,3 +180,67 @@ onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
 })
 </script>
+
+<template>
+  <div class="kline-chart-section">
+    <div class="header">
+      <h3>{{ name }} ({{ symbol }})</h3>
+      <div class="controls">
+        <select v-model="localKCategory" @change="handleCategoryChange(localKCategory)">
+          <option value="1m">1分钟</option>
+          <option value="5m">5分钟</option>
+          <option value="15m">15分钟</option>
+          <option value="30m">30分钟</option>
+          <option value="60m">60分钟</option>
+          <option value="day">日线</option>
+          <option value="week">周线</option>
+          <option value="month">月线</option>
+        </select>
+      </div>
+    </div>
+    <div class="chart-container">
+      <div v-if="loading" class="loading">加载中...</div>
+      <div ref="chartRef" class="chart"></div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.kline-chart-section {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.controls select {
+  padding: 5px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+.chart-container {
+  flex: 1;
+  position: relative;
+}
+
+.chart {
+  width: 100%;
+  height: 100%;
+}
+
+.loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+}
+</style>

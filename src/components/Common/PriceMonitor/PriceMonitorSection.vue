@@ -34,7 +34,7 @@
       <div v-else class="symbols-grid">
         <div
           v-for="item in monitoredSymbols"
-          :key="item.symbol"
+          :key="`${item.symbol}:${item.market}`"
           class="symbol-item"
         >
           <MonitorItemCard
@@ -64,7 +64,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  autoRefreshInterval: 15000, // 增加到15秒，避免过于频繁的请求
+  autoRefreshInterval: 30000, // 增加到30秒，避免过于频繁的请求
   isCbMode: false // 默认为股票模式
 })
 

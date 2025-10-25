@@ -42,15 +42,7 @@ export function createChartOptions(
   });
 
   // 调试信息
-  console.log('图表配置数据:', {
-    symbol: props.symbol,
-    name: props.name,
-    dataPoints: dates.length,
-    firstOHLC: ohlc[0],
-    lastOHLC: ohlc[ohlc.length - 1],
-    firstVolume: vols[0],
-    lastVolume: vols[vols.length - 1]
-  });
+  // 图表配置数据
 
   return {
     title: {

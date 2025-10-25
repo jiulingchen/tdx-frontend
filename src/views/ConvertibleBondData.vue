@@ -85,6 +85,13 @@
           @view-details="handleViewCbDetails"
         />
       </div>
+
+      <!-- 可转债最新提示与信息 -->
+      <CbLatestTips
+        :symbol="querySymbol"
+        :market="getMarketFromSymbol(querySymbol)"
+        :bond-name="currentQuote?.name"
+      />
     </div>
 
     <!-- 回到顶部按钮 -->
@@ -106,14 +113,14 @@ import { KlineChartSection } from '@/components/Common/KlineChart'
 import { PriceMonitorSection } from '@/components/Common/PriceMonitor'
 import FinancialOverviewSection from '@/components/Market/FinancialOverviewSection.vue'
 import { FinancialList } from '@/components/Common/FinancialList'
+import CbLatestTips from '@/components/Cb/CbLatestTips.vue'
 import { useConvertibleBond } from '@/modules/cb/useConvertibleBond'
-import '@/assets/styles/views/Market.css'
+import '@/assets/styles/components/Common/ConvertibleBondDataService.css'
 
 // 使用可转债组合式函数
 const {
   // 响应式状态
   querySymbol,
-
   currentQuote,
   cbListLoading,
   cbListItems,
@@ -157,129 +164,27 @@ const onQuoteUpdate = () => {
   // 可以在这里处理报价更新逻辑
 }
 
+// 根据代码前缀获取市场
+const getMarketFromSymbol = (symbol: string): 'SH' | 'SZ' => {
+  if (!symbol) return 'SH'
+  
+  // 沪市可转债代码以11开头
+  if (symbol.startsWith('11')) {
+    return 'SH'
+  }
+  
+  // 深市可转债代码以12开头
+  if (symbol.startsWith('12')) {
+    return 'SZ'
+  }
+  
+  // 默认返回沪市
+  return 'SH'
+}
+
 // 组件挂载时初始化
 onMounted(() => {
   handleFetchCbList()
   fetchMarketOverview()
 })
 </script>
-
-<style scoped>
-.page-header-wrapper {
-  margin-bottom: 24px;
-}
-
-.market-content {
-  padding: 0 20px 20px;
-}
-
-.quote-display {
-  margin-bottom: 20px;
-}
-
-.quote-content {
-  padding: 20px;
-}
-
-.price-section {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  align-items: center;
-}
-
-.current-price {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.price {
-  font-size: 32px;
-  font-weight: bold;
-  color: #333;
-}
-
-.change {
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.change.positive {
-  color: #f56c6c;
-}
-
-.change.negative {
-  color: #409eff;
-}
-
-.price-details {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  min-width: 200px;
-}
-
-.detail-row {
-  display: flex;
-  justify-content: space-between;
-}
-
-.label {
-  color: #606266;
-}
-
-.value {
-  font-weight: 500;
-  color: #333;
-}
-
-.market-grid {
-  margin-top: 20px;
-}
-
-.positive {
-  color: #f56c6c;
-}
-
-.negative {
-  color: #409eff;
-}
-
-.back-top {
-  position: fixed;
-  bottom: 50px;
-  right: 50px;
-  z-index: 1000;
-  width: 40px;
-  height: 40px;
-  background: #409eff;
-  color: #fff;
-  border-radius: 4px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-}
-
-.back-top:hover {
-  background: #66b1ff;
-}
-
-.back-top-icon {
-  font-size: 20px;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .market-content {
-    padding: 0 12px 12px;
-  }
-
-  .price-section {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-</style>

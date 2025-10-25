@@ -1,6 +1,7 @@
 // 实时报价状态管理
 import {defineStore} from 'pinia'
 import {marketApi} from './marketApi'
+import {marketWsApi} from './marketWsApi'
 import type { Schemas } from '../../types/generated/api-types'
 import {marketCache} from '../../utils/cache'
 import {Poller} from '../../utils/realtime'
@@ -30,6 +31,8 @@ export interface QuoteState {
   loading: Record<string, boolean>
   // 错误信息 - 为每个标的维护独立的错误信息
   errors: Record<string, string | null>
+  // WebSocket连接状态
+  wsConnected: boolean
 }
 
 let quotePoller: Poller | null = null
@@ -39,19 +42,21 @@ export const useQuoteStore = defineStore('quote', {
     quotes: {},
     stockList: [],
     loading: {},
-    errors: {}
+    errors: {},
+    wsConnected: false
   }),
 
   getters: {
     // 获取指定股票的实时报价
-    getQuote: (state) => (symbol: string): Quote | null => {
-      return state.quotes[symbol] || null
+    getQuote: (state) => (symbol: string, market: 'SH' | 'SZ' = 'SZ'): Quote | null => {
+      const key = `${symbol}:${market}`;
+      return state.quotes[key] || null
     }
   },
 
   actions: {
     /**
-     * 获取单只标的实时报价
+     * 获取单只标的实时报价（HTTP方式）
      * 根据开发计划：/api/market/quote - 获取单只标的实时报价
      */
     async fetchQuote(symbol: string, market: 'SH' | 'SZ' = 'SZ') {
@@ -60,16 +65,27 @@ export const useQuoteStore = defineStore('quote', {
       this.errors[key] = null
 
       try {
+        // 开始获取数据
         const response = await marketApi.getQuote(symbol, market)
+        // API响应
         const quote: Quote = response.data
         this.quotes[key] = quote
+        // 数据存储到store
 
         // 清除错误
         this.errors[key] = null
         return quote
       } catch (error: any) {
-        // 检查是否是取消错误，如果是则直接重新抛出，不设置错误状态
+        // 获取数据失败
+        // 检查是否是取消错误，如果是则检查是否有缓存数据可以返回
         if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+          // 对于取消的请求，检查是否有缓存可以返回
+          const cachedQuote = this.quotes[key];
+          if (cachedQuote) {
+            // 返回缓存数据
+            return cachedQuote;
+          }
+          // 如果没有缓存数据，重新抛出错误
           throw error
         }
 
@@ -79,6 +95,49 @@ export const useQuoteStore = defineStore('quote', {
       } finally {
         this.loading[key] = false
       }
+    },
+
+    /**
+     * 订阅单只标的实时报价（WebSocket方式）
+     */
+    subscribeQuote(symbol: string, market: 'SH' | 'SZ' = 'SZ') {
+      const key = `${symbol}:${market}`;
+      
+      // 如果已经订阅，直接返回
+      if (this.wsConnected) {
+        return;
+      }
+      
+      try {
+        marketWsApi.subscribeQuote(symbol, market, {
+          onQuoteUpdate: (quote: Quote) => {
+            this.quotes[key] = quote;
+            this.errors[key] = null;
+          },
+          onOpen: () => {
+            this.wsConnected = true;
+            this.errors[key] = null;
+          },
+          onClose: () => {
+            this.wsConnected = false;
+          },
+          onError: (error: Error) => {
+            this.errors[key] = error.message || 'WebSocket连接错误';
+            this.wsConnected = false;
+          }
+        });
+      } catch (error: any) {
+        this.errors[key] = error?.message || '订阅实时报价失败';
+        this.wsConnected = false;
+      }
+    },
+
+    /**
+     * 取消订阅实时报价
+     */
+    unsubscribeQuote() {
+      marketWsApi.unsubscribeQuote();
+      this.wsConnected = false;
     },
 
     /**
@@ -153,6 +212,7 @@ export const useQuoteStore = defineStore('quote', {
       this.stockList = []
       this.loading = {}
       this.errors = {}
+      this.wsConnected = false
 
       // 清除缓存
       marketCache.clear()

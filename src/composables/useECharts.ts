@@ -1,8 +1,8 @@
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
-import * as echarts from 'echarts'
+import echarts from '@/utils/echarts'
 
 export function useECharts(containerRef: any) {
-  const chartInstance = ref<echarts.ECharts | null>(null)
+  const chartInstance = ref<any>(null)
   const isInitialized = ref(false)
 
   const initChart = async () => {

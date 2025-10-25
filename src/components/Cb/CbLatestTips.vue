@@ -1,296 +1,238 @@
 <template>
-  <div class="cb-component-card">
-    <div class="cb-component-header">
-      <div class="cb-header-left">
-        <el-icon class="cb-header-icon"><Bell /></el-icon>
-        <div class="cb-header-text">
-          <span class="cb-header-title">最新提示</span>
+  <el-card class="latest-tips-card">
+    <template #header>
+      <div class="card-header">
+        <span>{{ bondName || bondInfo.bondOverview.bondName || '可转债信息' }}</span>
+        <div>
+          <el-tag size="small" v-if="symbol">{{ symbol }} · {{ market }}</el-tag>
+          <el-button size="small" type="primary" @click="refresh" :loading="loading" style="margin-left:8px;">刷新</el-button>
         </div>
       </div>
-    </div>
-    <div class="cb-component-content">
-      <el-tabs v-model="activeTab" type="border-card">
-        <el-tab-pane label="主要指标" name="mainIndicators">
-          <div v-if="mainIndicators.length > 0" class="tips-list">
-            <div
-              v-for="tip in mainIndicators"
-              :key="tip.id"
-              class="tip-item"
-              @click="handleTipClick(tip)"
-            >
-              <div class="tip-header">
-                <el-tag type="primary" size="small">{{ tip.type }}</el-tag>
-                <span class="tip-time">{{ tip.time }}</span>
-              </div>
-              <div class="tip-content">{{ tip.content }}</div>
-              <div class="tip-footer">
-                <el-tag v-if="tip.change > 0" type="danger" size="small">
-                  +{{ tip.change }}%
-                </el-tag>
-                <el-tag v-else-if="tip.change < 0" type="success" size="small">
-                  {{ tip.change }}%
-                </el-tag>
-              </div>
+    </template>
+    <el-tabs v-model="activeTab" class="latest-tips-tabs" @tab-change="handleTabChange">
+      <!-- 1. 债券概况 Tab -->
+      <el-tab-pane label="债券概况" name="bondOverview">
+        <div class="bond-overview-content">
+          <el-skeleton v-if="loading" :rows="5" animated />
+          <template v-else>
+            <div v-if="!symbol" class="center">
+              <el-empty description="请选择可转债代码" />
             </div>
-          </div>
-          <div v-else class="no-data">
-            <el-empty description="暂无主要指标提示" />
-          </div>
-        </el-tab-pane>
-        
-        <el-tab-pane label="条款变更" name="termsChange">
-          <div v-if="termsChanges.length > 0" class="tips-list">
-            <div
-              v-for="tip in termsChanges"
-              :key="tip.id"
-              class="tip-item"
-              @click="handleTipClick(tip)"
-            >
-              <div class="tip-header">
-                <el-tag type="warning" size="small">{{ tip.type }}</el-tag>
-                <span class="tip-time">{{ tip.time }}</span>
+            <div v-else class="bond-overview-modules">
+              <!-- 转债概况 -->
+              <BondOverviewSection :bond-overview="bondInfo.bondOverview" />
+              <div v-if="Object.keys(bondInfo.bondOverview).length === 0">
+                暂无转债概况数据
               </div>
-              <div class="tip-content">{{ tip.content }}</div>
-              <div class="tip-footer">
-                <el-tag type="info" size="small">{{ tip.status }}</el-tag>
-              </div>
+              
+              <!-- 发行人基本资料 -->
+              <IssuerInfoSection :issuer-info="bondInfo.issuerInfo" />
+              
+              <!-- 相同发行人 -->
+              <SameIssuerSection :same-issuer="bondInfo.sameIssuer" />
             </div>
-          </div>
-          <div v-else class="no-data">
-            <el-empty description="暂无条款变更提示" />
-          </div>
-        </el-tab-pane>
-        
-        <el-tab-pane label="评级调整" name="ratingAdjustment">
-          <div v-if="ratingAdjustments.length > 0" class="tips-list">
-            <div
-              v-for="tip in ratingAdjustments"
-              :key="tip.id"
-              class="tip-item"
-              @click="handleTipClick(tip)"
-            >
-              <div class="tip-header">
-                <el-tag type="success" size="small">{{ tip.type }}</el-tag>
-                <span class="tip-time">{{ tip.time }}</span>
-              </div>
-              <div class="tip-content">{{ tip.content }}</div>
-              <div class="tip-footer">
-                <el-tag :type="tip.adjustment === '上调' ? 'danger' : 'success'" size="small">
-                  {{ tip.adjustment }}
-                </el-tag>
-              </div>
-            </div>
-          </div>
-          <div v-else class="no-data">
-            <el-empty description="暂无评级调整提示" />
-          </div>
-        </el-tab-pane>
-        
-        <el-tab-pane label="赎回提醒" name="callNotice">
-          <div v-if="callNotices.length > 0" class="tips-list">
-            <div
-              v-for="tip in callNotices"
-              :key="tip.id"
-              class="tip-item"
-              @click="handleTipClick(tip)"
-            >
-              <div class="tip-header">
-                <el-tag type="danger" size="small">{{ tip.type }}</el-tag>
-                <span class="tip-time">{{ tip.time }}</span>
-              </div>
-              <div class="tip-content">{{ tip.content }}</div>
-              <div class="tip-footer">
-                <el-tag type="warning" size="small">{{ tip.daysLeft }}天后</el-tag>
-              </div>
-            </div>
-          </div>
-          <div v-else class="no-data">
-            <el-empty description="暂无赎回提醒" />
-          </div>
-        </el-tab-pane>
-      </el-tabs>
-    </div>
-  </div>
+          </template>
+        </div>
+      </el-tab-pane>
+
+    </el-tabs>
+  </el-card>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import { Bell } from '@element-plus/icons-vue'
-
-// 定义提示数据的类型
-interface TipBase {
-  id: number
-  type: string
-  time: string
-  content: string
-}
-
-interface MainIndicator extends TipBase {
-  change: number
-}
-
-interface TermsChange extends TipBase {
-  status: string
-}
-
-interface RatingAdjustment extends TipBase {
-  adjustment: string
-}
-
-interface CallNotice extends TipBase {
-  daysLeft: number
-}
+import { ref, watch, computed } from 'vue'
+import { debounce } from 'lodash-es'
+import { CbApiService } from '@/modules/cb/cbApiService'
+import { parseBondInfo, type BondInfo } from '@/modules/cb/cbInfoParser'
+import BondOverviewSection from './BondOverviewSection.vue'
+import IssuerInfoSection from './IssuerInfoSection.vue'
+import SameIssuerSection from './SameIssuerSection.vue'
 
 const props = defineProps<{
   symbol?: string
   market?: 'SH' | 'SZ'
+  bondName?: string
 }>()
 
-const activeTab = ref('mainIndicators')
+// 缓存债券信息
+const bondInfoCache = new Map<string, BondInfo>()
 
-// 实际数据
-const mainIndicators = ref<MainIndicator[]>([])
-const termsChanges = ref<TermsChange[]>([])
-const ratingAdjustments = ref<RatingAdjustment[]>([])
-const callNotices = ref<CallNotice[]>([])
+const activeTab = ref('bondOverview')
+const activeCollapseItems = ref<number[]>([])
+const loading = ref(false)
+const bondInfo = ref<BondInfo>({
+  bondOverview: {},
+  issuerInfo: {},
+  sameIssuer: {}
+})
+
+// 防抖函数，避免频繁请求
+const debouncedFetchBondInfo = debounce(async (symbol: string, market: 'SH' | 'SZ') => {
+  await fetchBondInfo(symbol, market)
+}, 300)
+
+// 获取债券概况信息
+const fetchBondInfo = async (symbol: string, market: 'SH' | 'SZ') => {
+  const cacheKey = `${symbol}-${market}`
+  
+  // 检查缓存
+  if (bondInfoCache.has(cacheKey)) {
+    bondInfo.value = bondInfoCache.get(cacheKey)!
+    return
+  }
+
+  if (!symbol || !market) {
+    return
+  }
+
+  try {
+    loading.value = true
+    const response = await CbApiService.info.getCbInfo({ symbol, market })
+    
+    // 检查实际的API响应格式
+    const apiResponse: any = response
+    if (apiResponse && typeof apiResponse === 'object' && apiResponse.info && apiResponse.info.content) {
+      if (apiResponse.info.content.length > 0) {
+        const parsedInfo = parseBondInfo(apiResponse.info.content)
+        bondInfo.value = parsedInfo
+        
+        // 缓存结果，5分钟有效期
+        bondInfoCache.set(cacheKey, parsedInfo)
+        setTimeout(() => {
+          bondInfoCache.delete(cacheKey)
+        }, 5 * 60 * 1000)
+      } else {
+        bondInfo.value = {
+          bondOverview: {},
+          issuerInfo: {},
+          sameIssuer: {}
+        }
+      }
+    } else if (apiResponse && typeof apiResponse === 'object' && apiResponse.success && apiResponse.data && apiResponse.data.info && apiResponse.data.info.content) {
+      if (apiResponse.data.info.content.length > 0) {
+        const parsedInfo = parseBondInfo(apiResponse.data.info.content)
+        bondInfo.value = parsedInfo
+        
+        // 缓存结果，5分钟有效期
+        bondInfoCache.set(cacheKey, parsedInfo)
+        setTimeout(() => {
+          bondInfoCache.delete(cacheKey)
+        }, 5 * 60 * 1000)
+      } else {
+        bondInfo.value = {
+          bondOverview: {},
+          issuerInfo: {},
+          sameIssuer: {}
+        }
+      }
+    } else {
+      bondInfo.value = {
+        bondOverview: {},
+        issuerInfo: {},
+        sameIssuer: {}
+      }
+    }
+  } catch (error) {
+    // 获取债券概况信息失败，使用空数据
+    bondInfo.value = {
+      bondOverview: {},
+      issuerInfo: {},
+      sameIssuer: {}
+    }
+  } finally {
+    loading.value = false
+  }
+}
 
 // 模拟数据获取函数
-const fetchTipsData = async (symbol: string, market: string) => {
+const fetchTipsData = async (symbol: string, market: 'SH' | 'SZ') => {
   // 这里应该调用实际的 API 获取数据
   // 暂时使用模拟数据
   if (symbol && market) {
-    mainIndicators.value = [
-      {
-        id: 1,
-        type: '转股溢价率',
-        time: '2023-05-15 10:30',
-        content: `转股溢价率下降至15.2%，接近历史低位 - ${symbol}`,
-        change: -2.3
-      },
-      {
-        id: 2,
-        type: '债券收益率',
-        time: '2023-05-15 09:45',
-        content: `债券收益率上升至2.8%，投资价值提升 - ${symbol}`,
-        change: 1.5
-      }
-    ]
+    // 空实现，因为已删除所有提示Tab
+  }
+}
 
-    termsChanges.value = [
-      {
-        id: 3,
-        type: '赎回条款',
-        time: '2023-05-14 14:20',
-        content: `触发有条件赎回条款，预计下月公告 - ${symbol}`,
-        status: '待公告'
-      }
-    ]
+// 刷新数据
+const refresh = () => {
+  if (props.symbol && props.market && (props.market === 'SH' || props.market === 'SZ')) {
+    if (activeTab.value === 'bondOverview') {
+      debouncedFetchBondInfo(props.symbol, props.market)
+    } else {
+      fetchTipsData(props.symbol, props.market)
+    }
+  }
+}
 
-    ratingAdjustments.value = [
-      {
-        id: 4,
-        type: '信用评级',
-        time: '2023-05-13 16:00',
-        content: `中诚信国际将主体评级由AA调整为AA+ - ${symbol}`,
-        adjustment: '上调'
-      }
-    ]
-
-    callNotices.value = [
-      {
-        id: 5,
-        type: '赎回提醒',
-        time: '2023-05-12 09:15',
-        content: `距离触发赎回条件仅差0.5元，需关注股价走势 - ${symbol}`,
-        daysLeft: 12
-      }
-    ]
+// 处理Tab切换
+const handleTabChange = (tabName: string) => {
+  if (props.symbol && props.market && (props.market === 'SH' || props.market === 'SZ')) {
+    if (tabName === 'bondOverview') {
+      debouncedFetchBondInfo(props.symbol, props.market)
+    } else {
+      fetchTipsData(props.symbol, props.market)
+    }
   }
 }
 
 // 监听 props 变化并获取数据
 watch(() => [props.symbol, props.market], ([newSymbol, newMarket]) => {
-  if (newSymbol && newMarket) {
-    fetchTipsData(newSymbol, newMarket)
+  if (newSymbol && newMarket && (newMarket === 'SH' || newMarket === 'SZ')) {
+    // 获取债券概况信息
+    if (activeTab.value === 'bondOverview') {
+      debouncedFetchBondInfo(newSymbol, newMarket)
+    } else {
+      // 获取提示数据
+      fetchTipsData(newSymbol, newMarket)
+    }
   }
 }, { immediate: true })
-
-const handleTipClick = (tip: MainIndicator | TermsChange | RatingAdjustment | CallNotice) => {
-  // 这里可以添加查看详情的逻辑
-  // 可以根据实际需求添加更多逻辑，比如：
-  // - 显示详细信息弹窗
-  // - 跳转到详情页面
-  // - 发送分析事件等
-}
 </script>
 
 <style scoped>
-@import '@/assets/styles/components/CbComponents.css';
-
-:deep(.el-tabs--border-card) {
-  border: none;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
-  border-radius: 12px;
+.latest-tips-card {
+  margin-bottom: 20px;
 }
 
-:deep(.el-tabs__header) {
-  background: #f8f9fa;
-  border-radius: 12px 12px 0 0;
-  margin: 0;
-}
-
-:deep(.el-tabs__nav) {
-  border: none;
-}
-
-:deep(.el-tabs__item) {
-  height: 50px;
-  line-height: 50px;
-  font-weight: 500;
-}
-
-.tips-list {
-  max-height: 400px;
-  overflow-y: auto;
-}
-
-.tip-item {
-  padding: 15px 20px;
-  border-bottom: 1px solid #f0f0f0;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.tip-item:hover {
-  background-color: #f8f9fa;
-}
-
-.tip-item:last-child {
-  border-bottom: none;
-}
-
-.tip-header {
+.card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
 }
 
-.tip-time {
-  font-size: 12px;
-  color: #909399;
+.latest-tips-tabs {
+  min-height: 400px;
+}
+
+.bond-overview-content,
+.tips-content {
+  padding: 20px;
+  min-height: 300px;
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+}
+
+.bond-overview-modules,
+.tips-modules {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .tip-content {
-  font-size: 14px;
-  color: #606266;
-  margin-bottom: 8px;
-  line-height: 1.5;
+  padding: 16px 0;
 }
 
-.tip-footer {
+.tip-meta {
+  margin-top: 12px;
   display: flex;
-  justify-content: flex-end;
+  gap: 8px;
+  align-items: center;
 }
 
 .no-data {

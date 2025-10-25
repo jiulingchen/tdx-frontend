@@ -225,14 +225,7 @@ export function renderKline(params: RenderParams) {
       // 调试信息
       const ohlcItem = ohlc[i];
       if (ohlcItem) {
-        console.log(`K线数据[${i}]:`, {
-          time: dates[i],
-          open: ohlcItem[0],
-          close: ohlcItem[1],
-          low: ohlcItem[2],
-          high: ohlcItem[3],
-          volume: vols[i]
-        });
+        // K线数据
       }
     } else {
       // 为 undefined 的元素提供默认值
@@ -258,11 +251,11 @@ export function renderKline(params: RenderParams) {
 
   // 设置图表选项
   try {
-    console.log('设置K线图选项:', options);
+    // 设置K线图选项
     kChart.setOption(options, true);
     kChart.resize();
   } catch (error) {
-    console.error('设置K线图选项时出错:', error);
+    // 设置K线图选项时出错
   }
 
   return { kChart };
