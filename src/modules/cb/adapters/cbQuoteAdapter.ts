@@ -6,8 +6,6 @@ import type { ConvertibleBondQuote } from '../types/cbTypes'
  * @returns 适配后的 ConvertibleBondQuote 对象
  */
 export function adaptCbQuote(rawData: any): ConvertibleBondQuote {
-  console.log('Raw data received in adapter:', rawData);
-  
   // 确保必要的字段存在并转换为正确的类型
   const adaptedQuote: ConvertibleBondQuote = {
     // 基础行情
@@ -128,6 +126,5 @@ export function adaptCbQuote(rawData: any): ConvertibleBondQuote {
     }
   });
   
-  console.log('Adapted quote:', adaptedQuote);
   return adaptedQuote;
 }

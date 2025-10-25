@@ -251,11 +251,8 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
   // 订阅实时报价（WebSocket方式）
   const subscribeQuote = () => {
     if (!props.symbol || !props.market) {
-      console.log('Missing symbol or market, skipping subscription')
       return
     }
-
-    console.log(`Subscribing to quote for ${props.symbol} (${props.market})`)
     
     try {
       // 先取消之前的订阅
@@ -263,7 +260,6 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
       
       marketWsApi.subscribeQuote(props.symbol, props.market as 'SH' | 'SZ', {
         onQuoteUpdate: (quote: Quote) => {
-          // console.log('Received quote update:', quote)
           // 转换数据格式
           const convertedQuote: RealTimeQuoteData = {
             symbol: quote.symbol,
@@ -302,7 +298,6 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
           if (err && typeof err === 'object' && 'message' in err && 
               typeof err.message === 'string' && err.message.includes('回退到HTTP')) {
             isWebSocketMode.value = false
-            console.log('已回退到HTTP轮询模式，将使用HTTP API获取数据')
             // 确保启动自动刷新
             startAutoRefresh()
           } else {
@@ -312,11 +307,9 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
           }
         },
         onOpen: () => {
-          console.log('WebSocket connection opened for', props.symbol, props.market)
           error.value = null
         },
         onClose: () => {
-          console.log('WebSocket connection closed for', props.symbol, props.market)
           // 连接关闭，可以在这里处理重连逻辑
         }
       })
@@ -341,7 +334,6 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
     
     // 启动新的定时器
     if (props.autoRefreshInterval && props.autoRefreshInterval > 0) {
-      console.log(`Starting auto refresh with interval ${props.autoRefreshInterval}ms`)
       refreshTimer = window.setInterval(() => {
         fetchQuoteHttp()
       }, props.autoRefreshInterval)
@@ -351,7 +343,6 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
   // 停止自动刷新
   const stopAutoRefresh = () => {
     if (refreshTimer) {
-      console.log('Stopping auto refresh')
       clearInterval(refreshTimer)
       refreshTimer = null
     }
@@ -375,7 +366,6 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
 
   // 监听参数变化，重新获取数据
   watch(() => [props.symbol, props.market], () => {
-    console.log('Symbol or market changed:', props.symbol, props.market)
     stopAutoRefresh()
     if (isWebSocketMode.value) {
       subscribeQuote()
@@ -388,7 +378,6 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
 
   // 组件挂载时启动WebSocket订阅
   onMounted(() => {
-    console.log('useRealTimeQuoteWithWs mounted')
     if (isWebSocketMode.value) {
       subscribeQuote()
     } else {

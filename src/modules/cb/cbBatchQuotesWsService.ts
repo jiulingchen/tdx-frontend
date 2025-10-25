@@ -49,20 +49,17 @@ export class CbBatchQuotesWsService {
   public connect(symbols: string[]): void {
     // 如果已回退到HTTP，则直接返回
     if (this.fallbackToHttp) {
-      console.log('Already fallback to HTTP, skipping WebSocket connection')
       return
     }
 
     // 如果已经连接并且是相同的标的列表，直接返回
     if (this.ws && this.status === WebSocketStatus.CONNECTED && 
         JSON.stringify(this.symbols.sort()) === JSON.stringify(symbols.sort())) {
-      console.log(`Already connected to symbols: ${symbols.join(',')}, skipping connection`)
       return
     }
     
     // 如果是不同的标的列表，先断开连接
     if (this.ws && JSON.stringify(this.symbols.sort()) !== JSON.stringify(symbols.sort())) {
-      console.log(`Disconnecting from previous WebSocket connection for symbols: ${this.symbols.join(',')}`)
       this.disconnect()
     }
 
@@ -70,7 +67,6 @@ export class CbBatchQuotesWsService {
     this.status = WebSocketStatus.CONNECTING
     const symbolsParam = symbols.join(',')
     const fullUrl = `${this.url}?symbols=${symbolsParam}`
-    console.log(`Connecting to batch quotes WebSocket: ${fullUrl}`)
     
     try {
       this.ws = new WebSocket(fullUrl)
@@ -84,24 +80,19 @@ export class CbBatchQuotesWsService {
     this.ws.onopen = () => {
       this.status = WebSocketStatus.CONNECTED
       this.reconnectAttempts = 0
-      console.log(`WebSocket connection established for symbols: ${symbols.join(',')}`)
       this.callbacks.onOpen?.()
     }
 
     this.ws.onmessage = (event) => {
       try {
         const message: WebSocketMessage = JSON.parse(event.data)
-        console.log('Batch quotes WebSocket message received:', message)
         if (message.type === 'quotes' && message.data) {
-          console.log('Processing quotes update:', message.data)
           // 使用适配器确保数据格式正确
           const adaptedQuotes: Record<string, ConvertibleBondQuote> = {}
           Object.keys(message.data).forEach(symbol => {
             adaptedQuotes[symbol] = adaptCbQuote(message.data[symbol])
           })
           this.callbacks.onQuotesUpdate?.(adaptedQuotes as Record<string, ConvertibleBondQuote>)
-        } else {
-          console.log('Unknown message type or missing data:', message)
         }
       } catch (error) {
         console.error('Error parsing WebSocket message:', error)
@@ -131,7 +122,6 @@ export class CbBatchQuotesWsService {
     }
 
     this.ws.onclose = () => {
-      console.log(`WebSocket connection closed for symbols: ${this.symbols.join(',')}`)
       this.status = WebSocketStatus.DISCONNECTED
       this.callbacks.onClose?.()
 
@@ -155,7 +145,6 @@ export class CbBatchQuotesWsService {
   // 断开WebSocket连接
   public disconnect(): void {
     if (this.ws) {
-      console.log(`Closing WebSocket connection for symbols: ${this.symbols.join(',')}`)
       this.ws.close()
       this.ws = null
     }
@@ -187,5 +176,4 @@ export class CbBatchQuotesWsService {
 
 // 创建可转债批量行情WebSocket服务实例
 const cbBatchQuotesWsUrl = import.meta.env.VITE_CB_WEBSOCKET_URL_BATCH || 'ws://localhost:8000/api/cb/ws/quotes'
-console.log(`Creating CbBatchQuotesWsService with URL: ${cbBatchQuotesWsUrl}`)
 export const cbBatchQuotesWsService = new CbBatchQuotesWsService(cbBatchQuotesWsUrl)

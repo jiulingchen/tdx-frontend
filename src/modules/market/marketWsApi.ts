@@ -17,8 +17,6 @@ export const marketWsApi = {
    * 返回: 股票报价数据
    */
   subscribeQuote(symbol: string, market: 'SH' | 'SZ', callbacks: WebSocketCallbacks) {
-    console.log(`Attempting to subscribe to quote for ${symbol} (${market})`)
-    
     // 先取消之前的订阅
     this.unsubscribeQuote()
     
@@ -35,7 +33,6 @@ export const marketWsApi = {
    * 取消订阅股票报价数据
    */
   unsubscribeQuote() {
-    console.log('Unsubscribing from previous quote subscription')
     marketWebSocketService.disconnect()
   },
   
@@ -45,7 +42,6 @@ export const marketWsApi = {
   getQuote(symbol: string, market: 'SH' | 'SZ'): Promise<{ data: Quote }> {
     // 如果已回退到HTTP，则使用HTTP请求
     if (marketWebSocketService.isFallbackToHttp()) {
-      console.log('Using HTTP fallback for quote data')
       return http.get(`/api/market/quote`, {
         params: { symbol, market }
       }).then(response => ({ data: response.data }));
@@ -59,7 +55,6 @@ export const marketWsApi = {
         onError: (error: Error) => {
           // 如果是回退错误，则尝试使用HTTP
           if (error.message.includes('回退到HTTP')) {
-            console.log('WebSocket failed, falling back to HTTP')
             http.get(`/api/market/quote`, {
               params: { symbol, market }
             }).then(response => {

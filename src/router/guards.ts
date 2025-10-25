@@ -69,7 +69,6 @@ function disconnectMenuGroupWebSockets(menuGroup: string) {
   websockets.forEach(ws => {
     try {
       ws.disconnect()
-      console.log(`Disconnected WebSocket for menu group: ${menuGroup}`)
     } catch (error) {
       console.error(`Error disconnecting WebSocket for menu group: ${menuGroup}`, error)
     }
@@ -106,7 +105,6 @@ export function setupI18nGuards(router: Router) {
     
     // 如果菜单组发生变化，断开之前菜单组的WebSocket连接
     if (targetMenuGroup && currentMenuGroup && targetMenuGroup !== currentMenuGroup) {
-      console.log(`Switching from menu group '${currentMenuGroup}' to '${targetMenuGroup}', disconnecting WebSockets`)
       disconnectMenuGroupWebSockets(currentMenuGroup)
     }
     

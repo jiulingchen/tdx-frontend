@@ -134,13 +134,11 @@ watch(quoteData, (newQuote) => {
 // 组件挂载时开始订阅
 onMounted(() => {
   // 确保在组件挂载后开始WebSocket订阅
-  console.log('RealTimeQuoteCard mounted, starting subscription')
 })
 
 // 组件卸载时取消订阅
 onUnmounted(() => {
   // 取消WebSocket订阅
-  console.log('RealTimeQuoteCard unmounted, unsubscribing')
 })
 </script>
 

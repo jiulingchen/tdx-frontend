@@ -14,8 +14,6 @@ export const cbWsApi = {
    * 返回: 可转债报价数据
    */
   subscribeQuote(symbol: string, market: 'SH' | 'SZ', callbacks: CbWebSocketCallbacks) {
-    console.log(`Attempting to subscribe to quote for ${symbol} (${market})`)
-    
     // 先取消之前的订阅
     this.unsubscribeQuote()
     
@@ -32,7 +30,6 @@ export const cbWsApi = {
    * 取消订阅可转债报价数据
    */
   unsubscribeQuote() {
-    console.log('Unsubscribing from previous quote subscription')
     cbWebSocketService.disconnect()
   },
   
@@ -42,7 +39,6 @@ export const cbWsApi = {
   getQuote(symbol: string, market: 'SH' | 'SZ'): Promise<{ data: ConvertibleBondQuote }> {
     // 如果已回退到HTTP，则使用HTTP请求
     if (cbWebSocketService.isFallbackToHttp()) {
-      console.log('Using HTTP fallback for quote data')
       return CbApiService.quote.getQuote({ symbol, market }).then(response => {
         if (response.success && response.data) {
           return { data: response.data };
@@ -60,7 +56,6 @@ export const cbWsApi = {
         onError: (error: Error) => {
           // 如果是回退错误，则尝试使用HTTP
           if (error.message.includes('回退到HTTP')) {
-            console.log('WebSocket failed, falling back to HTTP')
             CbApiService.quote.getQuote({ symbol, market }).then(response => {
               if (response.success && response.data) {
                 resolve({ data: response.data });

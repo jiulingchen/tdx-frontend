@@ -50,20 +50,17 @@ export class BatchQuotesWsService {
   public connect(symbols: string[]): void {
     // 如果已回退到HTTP，则直接返回
     if (this.fallbackToHttp) {
-      console.log('Already fallback to HTTP, skipping WebSocket connection')
       return
     }
 
     // 如果已经连接并且是相同的标的列表，直接返回
     if (this.ws && this.status === WebSocketStatus.CONNECTED && 
         JSON.stringify(this.symbols.sort()) === JSON.stringify(symbols.sort())) {
-      console.log(`Already connected to symbols: ${symbols.join(',')}, skipping connection`)
       return
     }
     
     // 如果是不同的标的列表，先断开连接
     if (this.ws && JSON.stringify(this.symbols.sort()) !== JSON.stringify(symbols.sort())) {
-      console.log(`Disconnecting from previous WebSocket connection for symbols: ${this.symbols.join(',')}`)
       this.disconnect()
     }
 
@@ -71,7 +68,6 @@ export class BatchQuotesWsService {
     this.status = WebSocketStatus.CONNECTING
     const symbolsParam = symbols.join(',')
     const fullUrl = `${this.url}?symbols=${symbolsParam}`
-    console.log(`Connecting to batch quotes WebSocket: ${fullUrl}`)
     
     try {
       this.ws = new WebSocket(fullUrl)
@@ -85,19 +81,14 @@ export class BatchQuotesWsService {
     this.ws.onopen = () => {
       this.status = WebSocketStatus.CONNECTED
       this.reconnectAttempts = 0
-      console.log(`WebSocket connection established for symbols: ${symbols.join(',')}`)
       this.callbacks.onOpen?.()
     }
 
     this.ws.onmessage = (event) => {
       try {
         const message: WebSocketMessage = JSON.parse(event.data)
-        // console.log('Batch quotes WebSocket message received:', message)
         if (message.type === 'quotes' && message.data) {
-          // console.log('Processing quotes update:', message.data)
           this.callbacks.onQuotesUpdate?.(message.data as Record<string, Quote>)
-        } else {
-          // console.log('Unknown message type or missing data:', message)
         }
       } catch (error) {
         console.error('Error parsing WebSocket message:', error)
@@ -127,7 +118,6 @@ export class BatchQuotesWsService {
     }
 
     this.ws.onclose = () => {
-      console.log(`WebSocket connection closed for symbols: ${this.symbols.join(',')}`)
       this.status = WebSocketStatus.DISCONNECTED
       this.callbacks.onClose?.()
 
@@ -151,7 +141,6 @@ export class BatchQuotesWsService {
   // 断开WebSocket连接
   public disconnect(): void {
     if (this.ws) {
-      console.log(`Closing WebSocket connection for symbols: ${this.symbols.join(',')}`)
       this.ws.close()
       this.ws = null
     }
@@ -183,5 +172,4 @@ export class BatchQuotesWsService {
 
 // 创建批量行情WebSocket服务实例
 const batchQuotesWsUrl = import.meta.env.VITE_WEBSOCKET_URL_BATCH || 'ws://localhost:8000/api/market/ws/quotes'
-console.log(`Creating BatchQuotesWsService with URL: ${batchQuotesWsUrl}`)
 export const batchQuotesWsService = new BatchQuotesWsService(batchQuotesWsUrl)

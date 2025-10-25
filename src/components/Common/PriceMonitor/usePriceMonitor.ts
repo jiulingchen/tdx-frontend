@@ -176,14 +176,11 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
       // 提取symbols部分用于WebSocket订阅
       const symbolsOnly = stockSymbols.map(s => s.split(':')[0]).filter(Boolean) as string[]
       
-      console.log(`Subscribing to WebSocket quotes for stock symbols: ${symbolsOnly.join(',')}`)
-      
       // 先取消之前的订阅
       batchQuotesWsApi.unsubscribeQuotes()
       
       batchQuotesWsApi.subscribeQuotes(symbolsOnly, {
         onQuotesUpdate: (quotes: Record<string, Quote>) => {
-          console.log('Received stock quotes update:', quotes)
           // 更新store中的数据
           Object.keys(quotes).forEach(symbol => {
             const quote = quotes[symbol]
@@ -193,14 +190,12 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
               const monitoredItem = monitoredSymbols.value.find(item => item.symbol === symbol && !item.isCb)
               if (monitoredItem) {
                 const key = `${symbol}:${monitoredItem.market}`
-                console.log(`Storing stock quote for ${key}:`, quote)
                 marketStore.quotes[key] = quote
                 marketStore.errors[key] = null
               } else {
                 // 如果找不到对应的监控项，尝试从quote中获取market信息
                 const market = quote.market || 'SZ'
                 const key = `${symbol}:${market}`
-                console.log(`Storing stock quote for ${key} (fallback):`, quote)
                 marketStore.quotes[key] = quote
                 marketStore.errors[key] = null
               }
@@ -216,7 +211,6 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
           })
         },
         onOpen: () => {
-          console.log('WebSocket connection opened for stock symbols:', symbolsOnly)
           wsConnected = true
           subscribedSymbols = [...symbolsOnly]
           // 清除错误状态
@@ -226,7 +220,6 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
           })
         },
         onClose: () => {
-          console.log('WebSocket connection closed for stock symbols:', symbolsOnly)
           wsConnected = false
           subscribedSymbols = []
         }
@@ -238,14 +231,11 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
       // 提取symbols部分用于WebSocket订阅
       const cbSymbolsOnly = cbSymbols.map(s => s.split(':')[0]).filter(Boolean) as string[]
       
-      console.log(`Subscribing to WebSocket quotes for cb symbols: ${cbSymbolsOnly.join(',')}`)
-      
       // 先取消之前的订阅
       cbBatchQuotesWsApi.unsubscribeQuotes()
       
       cbBatchQuotesWsApi.subscribeQuotes(cbSymbolsOnly, {
         onQuotesUpdate: (quotes: Record<string, any>) => {
-          console.log('Received cb quotes update:', quotes)
           // 更新store中的数据
           Object.keys(quotes).forEach(symbol => {
             const quote = quotes[symbol]
@@ -270,7 +260,6 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
                 updateTime: quote.updateTime || quote.timestamp || quote.time || new Date().toISOString()
               }
               const key = `${symbol}:${processedQuote.market}`
-              console.log(`Storing cb quote for ${key}:`, processedQuote)
               marketStore.quotes[key] = processedQuote
               marketStore.errors[key] = null
             }
@@ -285,7 +274,6 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
           })
         },
         onOpen: () => {
-          console.log('Cb WebSocket connection opened for symbols:', cbSymbolsOnly)
           wsConnected = true
           subscribedSymbols = [...cbSymbolsOnly]
           // 清除错误状态
@@ -295,7 +283,6 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
           })
         },
         onClose: () => {
-          console.log('Cb WebSocket connection closed for symbols:', cbSymbolsOnly)
           wsConnected = false
           subscribedSymbols = []
         }

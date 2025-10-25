@@ -172,6 +172,28 @@ const formatVolume = computed(() => {
   return volume.toString()
 })
 
+// 格式化成交额
+const formatAmount = computed(() => {
+  if (!quoteData.value) return '--'
+  
+  let amount = 0
+  if ('amount' in quoteData.value) {
+    const amountValue = quoteData.value.amount
+    if (typeof amountValue === 'number' && !isNaN(amountValue)) {
+      amount = amountValue
+    } else if (typeof amountValue === 'string') {
+      amount = parseFloat(amountValue) || 0
+    }
+  }
+  
+  if (amount >= 100000000) {
+    return `${(amount / 100000000).toFixed(2)}亿`
+  } else if (amount >= 10000) {
+    return `${(amount / 10000).toFixed(2)}万`
+  }
+  return amount.toString()
+})
+
 // 获取股票名称
 const stockName = computed(() => {
   if (!quoteData.value) return ''
@@ -207,7 +229,7 @@ const formatUpdateTime = computed(() => {
         minute: '2-digit',
         second: '2-digit',
         hour12: false
-      }).replace(/\//g, '-').replace(',', '')
+      }).replace(/\//g, '/').replace(',', '') // 保持斜杠分隔符
     }
   }
   
@@ -336,7 +358,8 @@ watch(() => marketStore.quotes[`${props.symbol}:${props.market}`], () => {
 <template>
   <el-card class="monitor-item-card" shadow="hover">
     <div class="card-content">
-      <div class="header">
+      <!-- 第一行：代码、名称、市场、删除按钮 -->
+      <div class="row first-row">
         <div class="symbol-info">
           <span class="symbol">{{ symbol }}</span>
           <!-- 显示股票名称 -->
@@ -355,23 +378,33 @@ watch(() => marketStore.quotes[`${props.symbol}:${props.market}`], () => {
         </el-button>
       </div>
       
-      <div v-if="quoteData" class="quote-info">
-        <div class="price-row">
-          <span class="price" :class="priceChangeClass">{{ formatPrice }}</span>
-          <span class="change" :class="priceChangeClass">{{ formatChange }}</span>
-        </div>
-        <div class="other-info">
-          <span>涨跌: {{ formatChangeAmount }}</span>
-          <span>成交量: {{ formatVolume }}</span>
-        </div>
-        <!-- 显示更新时间 -->
-        <div class="update-time">
-          <span>更新时间: {{ formatUpdateTime }}</span>
-        </div>
+      <!-- 第二行：价格、涨跌额、涨跌幅 -->
+      <div v-if="quoteData" class="row second-row">
+        <span class="price" :class="priceChangeClass">{{ formatPrice }}</span>
+        <span class="change-amount" :class="priceChangeClass">{{ formatChangeAmount }}</span>
+        <span class="change-percent" :class="priceChangeClass">{{ formatChange }}</span>
       </div>
       
+      <!-- 第三行：成交量和成交额 -->
+      <div v-if="quoteData" class="row third-row">
+        <span class="volume-info">
+          <span class="volume-label">成交量:</span>
+          <span class="volume-value">{{ formatVolume }}</span>
+        </span>
+        <span class="amount-info">
+          <span class="amount-label">成交额:</span>
+          <span class="amount-value">{{ formatAmount }}</span>
+        </span>
+      </div>
+      
+      <!-- 第四行：更新时间 -->
+      <div v-if="quoteData" class="row fourth-row">
+        <span class="update-time">{{ formatUpdateTime }}</span>
+      </div>
+      
+      <!-- 加载和错误状态 -->
       <div v-else class="loading-state">
-        <el-skeleton v-if="loading" :rows="2" animated />
+        <el-skeleton v-if="loading" :rows="4" animated />
         <div v-else-if="error" class="error-state">
           <el-icon class="error-icon"><Warning /></el-icon>
           <span class="error-text">{{ error }}</span>
@@ -389,24 +422,38 @@ watch(() => marketStore.quotes[`${props.symbol}:${props.market}`], () => {
 <style scoped>
 .monitor-item-card {
   margin-bottom: 16px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.monitor-item-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .card-content {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  padding: 16px;
 }
 
-.header {
+.row {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+}
+
+/* 第一行样式 */
+.first-row {
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f0f0f0;
 }
 
 .symbol-info {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .symbol {
@@ -419,37 +466,81 @@ watch(() => marketStore.quotes[`${props.symbol}:${props.market}`], () => {
   color: #606266;
 }
 
-.price-row {
-  display: flex;
+/* 第二行样式 */
+.second-row {
+  justify-content: space-between;
   align-items: baseline;
-  gap: 8px;
+  padding: 8px 0;
 }
 
 .price {
   font-size: 24px;
   font-weight: bold;
+  flex: 2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.change {
+.change-amount {
   font-size: 16px;
+  font-weight: bold;
+  min-width: 80px;
+  text-align: center;
+  flex: 1;
 }
 
-.other-info {
-  display: flex;
+.change-percent {
+  font-size: 16px;
+  font-weight: bold;
+  min-width: 80px;
+  text-align: right;
+  flex: 1;
+}
+
+/* 第三行样式 */
+.third-row {
   justify-content: space-between;
+  align-items: center;
   font-size: 14px;
+  color: #606266;
+  padding: 4px 0;
+}
+
+.volume-info,
+.amount-info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.volume-label,
+.amount-label {
+  font-weight: 500;
   color: #606266;
 }
 
+.volume-value,
+.amount-value {
+  font-weight: bold;
+  color: #303133;
+}
+
+/* 第四行样式 */
+.fourth-row {
+  justify-content: center;
+  padding-top: 4px;
+  border-top: 1px solid #f0f0f0;
+}
+
 .update-time {
+  text-align: center;
   font-size: 12px;
   color: #909399;
-  text-align: right;
-  margin-top: 4px;
 }
 
 .loading-state {
-  min-height: 80px;
+  min-height: 120px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -461,6 +552,8 @@ watch(() => marketStore.quotes[`${props.symbol}:${props.market}`], () => {
   align-items: center;
   gap: 8px;
   color: #f56c6c;
+  min-height: 120px;
+  justify-content: center;
 }
 
 .error-icon {
@@ -482,5 +575,30 @@ watch(() => marketStore.quotes[`${props.symbol}:${props.market}`], () => {
 
 .neutral {
   color: #909399;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .card-content {
+    padding: 12px;
+  }
+  
+  .symbol {
+    font-size: 14px;
+  }
+  
+  .price {
+    font-size: 20px;
+  }
+  
+  .change-amount,
+  .change-percent {
+    font-size: 14px;
+    min-width: 70px;
+  }
+  
+  .symbol-info {
+    gap: 6px;
+  }
 }
 </style>

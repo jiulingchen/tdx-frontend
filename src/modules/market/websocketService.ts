@@ -51,20 +51,17 @@ export class MarketWebSocketService {
   public connect(symbol: string, market: string): void {
     // 如果已回退到HTTP，则直接返回
     if (this.fallbackToHttp) {
-      console.log('Already fallback to HTTP, skipping WebSocket connection')
       return
     }
 
     // 如果已经连接并且是同一个标的，直接返回
     if (this.ws && this.status === WebSocketStatus.CONNECTED && 
         this.symbol === symbol && this.market === market) {
-      console.log(`Already connected to ${symbol} (${market}), skipping connection`)
       return
     }
     
     // 如果是不同的标的，先断开连接
     if (this.ws && (this.symbol !== symbol || this.market !== market)) {
-      console.log(`Disconnecting from previous WebSocket connection for ${this.symbol} (${this.market})`)
       this.disconnect()
     }
 
@@ -72,7 +69,6 @@ export class MarketWebSocketService {
     this.market = market
     this.status = WebSocketStatus.CONNECTING
     const fullUrl = `${this.url}?symbol=${symbol}&market=${market}`
-    console.log(`Connecting to WebSocket: ${fullUrl}`)
     
     try {
       this.ws = new WebSocket(fullUrl)
@@ -86,19 +82,14 @@ export class MarketWebSocketService {
     this.ws.onopen = () => {
       this.status = WebSocketStatus.CONNECTED
       this.reconnectAttempts = 0
-      console.log(`WebSocket connection established for ${symbol} (${market})`)
       this.callbacks.onOpen?.()
     }
 
     this.ws.onmessage = (event) => {
       try {
         const message: WebSocketMessage = JSON.parse(event.data)
-        // console.log('WebSocket message received:', message)
         if (message.type === 'quote' && message.data) {
-          // console.log('Processing quote update:', message.data)
           this.callbacks.onQuoteUpdate?.(message.data as Quote)
-        } else {
-          // console.log('Unknown message type or missing data:', message)
         }
       } catch (error) {
         console.error('Error parsing WebSocket message:', error)
@@ -128,7 +119,6 @@ export class MarketWebSocketService {
     }
 
     this.ws.onclose = () => {
-      console.log(`WebSocket connection closed for ${this.symbol} (${this.market})`)
       this.status = WebSocketStatus.DISCONNECTED
       this.callbacks.onClose?.()
 
@@ -152,7 +142,6 @@ export class MarketWebSocketService {
   // 断开WebSocket连接
   public disconnect(): void {
     if (this.ws) {
-      console.log(`Closing WebSocket connection for ${this.symbol} (${this.market})`)
       this.ws.close()
       this.ws = null
     }
@@ -185,5 +174,4 @@ export class MarketWebSocketService {
 
 // 创建WebSocket服务实例
 const wsUrl = import.meta.env.VITE_WEBSOCKET_URL || 'ws://localhost:8000/api/market/ws/quote'
-console.log(`Creating MarketWebSocketService with URL: ${wsUrl}`)
 export const marketWebSocketService = new MarketWebSocketService(wsUrl)

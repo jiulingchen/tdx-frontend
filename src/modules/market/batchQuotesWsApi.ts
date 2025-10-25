@@ -17,8 +17,6 @@ export const batchQuotesWsApi = {
    * 返回: 股票报价数据映射
    */
   subscribeQuotes(symbols: string[], callbacks: BatchQuotesWsCallbacks) {
-    console.log(`Attempting to subscribe to quotes for symbols: ${symbols.join(',')}`)
-    
     // 先取消之前的订阅
     this.unsubscribeQuotes()
     
@@ -35,7 +33,6 @@ export const batchQuotesWsApi = {
    * 取消订阅股票报价数据
    */
   unsubscribeQuotes() {
-    console.log('Unsubscribing from previous quotes subscription')
     batchQuotesWsService.disconnect()
   },
   
@@ -45,7 +42,6 @@ export const batchQuotesWsApi = {
   getQuotes(symbols: string[]): Promise<{ data: Record<string, Quote> }> {
     // 如果已回退到HTTP，则使用HTTP请求
     if (batchQuotesWsService.isFallbackToHttp()) {
-      console.log('Using HTTP fallback for quotes data')
       return http.get(`/api/market/quotes`, {
         params: { symbols: symbols.join(',') }
       }).then(response => ({ data: response.data }));
@@ -59,7 +55,6 @@ export const batchQuotesWsApi = {
         onError: (error: Error) => {
           // 如果是回退错误，则尝试使用HTTP
           if (error.message.includes('回退到HTTP')) {
-            console.log('WebSocket failed, falling back to HTTP')
             http.get(`/api/market/quotes`, {
               params: { symbols: symbols.join(',') }
             }).then(response => {
