@@ -69,7 +69,12 @@ export const useQuoteStore = defineStore('quote', {
         const response = await marketApi.getQuote(symbol, market)
         // API响应
         const quote: Quote = response.data
-        this.quotes[key] = quote
+        // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+        if (this.quotes[key]) {
+          Object.assign(this.quotes[key], quote)
+        } else {
+          this.quotes[key] = quote
+        }
         // 数据存储到store
 
         // 清除错误
@@ -111,7 +116,12 @@ export const useQuoteStore = defineStore('quote', {
       try {
         marketWsApi.subscribeQuote(symbol, market, {
           onQuoteUpdate: (quote: Quote) => {
-            this.quotes[key] = quote;
+            // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+            if (this.quotes[key]) {
+              Object.assign(this.quotes[key], quote)
+            } else {
+              this.quotes[key] = quote
+            }
             this.errors[key] = null;
           },
           onOpen: () => {

@@ -1,63 +1,53 @@
-import {onBeforeUnmount, onMounted, ref} from 'vue'
-import {useRouter} from 'vue-router'
-import type {Schemas} from '../../../types/generated/api-types'
-import {marketApi} from '../marketApi'
-import {useStockListStore} from '../stockListStore'
-import {useBarStore} from '../barStore'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
+import { marketApi } from '../marketApi'
+import { marketWsApi } from '../marketWsApi'
+import { useStockListStore } from '@/modules/market/stockListStore'
+import { useBarStore } from '@/modules/market/barStore'
+import type { Schemas } from '@/types/generated/api-types'
 
-// 使用API类型
+// 使用API生成的Quote类型
 type Quote = Schemas.Quote
-type Bar = Schemas.Bar
 
-// 新增的独立组件
-
-export const useMarket = () => {
+export function useMarket() {
   const router = useRouter()
   const stockListStore = useStockListStore()
-
-  // 响应式状态
+  
+  // 查询相关状态
   const querySymbol = ref('')
   const queryMarket = ref<'SH' | 'SZ'>('SH')
-  const queryStockName = ref('') // 添加这一行来存储股票名称
+  const queryStockName = ref('') // 添加股票名称状态
   const currentQuote = ref<Quote | null>(null)
+  
+  // UI相关状态
   const showMonitor = ref(false)
-  const overview = ref({
-    szCount: 0,
-    shCount: 0,
-    totalVolume: 0,
-    totalAmount: 0
-  })
-
-  // 股票列表状态
+  const showBackTop = ref(false)
+  const isIconRotating = ref(false)
+  
+  // 市场概览状态
+  const overview = ref<any>({})
+  
+  // 股票列表相关状态
   const stockListLoading = ref(false)
   const stockListItems = ref<any[]>([])
   const stockListPage = ref(1)
   const stockListPageSize = ref(10)
   const stockListTotal = ref(0)
   const stockListKeyword = ref('')
+  const listMarket = ref<'SH' | 'SZ'>('SH')
+  
+  // K线图相关状态
+  const klineBars = ref<Schemas.Bar[]>([])
+  const kCategory = ref<'1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'>('day')
 
-  // 回到顶部按钮显示状态
-  const showBackTop = ref(false)
-
-  // 图标旋转状态
-  const isIconRotating = ref(false)
-
-  // K线数据
-  const klineBars = ref<Bar[]>([])
-
-  // /api/market/list 显示状态
-  const listMarket = ref<'SH'|'SZ'>('SH')
-
-  // K线参数
-  const kCategory = ref<'1m'|'5m'|'15m'|'30m'|'60m'|'day'|'week'|'month'>('day')
-
-  // 方法
   const goBack = () => {
-    router.go(-1)
+    router.back()
   }
 
   const clearQuery = () => {
     querySymbol.value = ''
+    queryMarket.value = 'SH'
+    queryStockName.value = ''
     currentQuote.value = null
   }
 
@@ -67,13 +57,17 @@ export const useMarket = () => {
       querySymbol.value = symbol
       queryMarket.value = market
 
-      // 获取报价数据
-      const response = await marketApi.getQuote(symbol, market)
+      // 获取报价数据（使用WebSocket）
+      const response = await marketWsApi.getQuote(symbol, market)
       currentQuote.value = response.data
 
       // 设置股票名称（如果当前没有名称，则从返回的数据中获取）
-      if (!queryStockName.value && response.data && response.data.name) {
-        queryStockName.value = response.data.name
+      if (!queryStockName.value && response.data && response.data.symbol) {
+        // 从股票列表中查找名称
+        const stockItem = stockListItems.value.find(item => item.symbol === response.data.symbol)
+        if (stockItem && stockItem.name) {
+          queryStockName.value = stockItem.name
+        }
       }
 
       // 获取K线数据
@@ -244,6 +238,8 @@ export const useMarket = () => {
 
   onBeforeUnmount(() => {
     window.removeEventListener('scroll', handleScroll)
+    // 取消WebSocket订阅
+    marketWsApi.unsubscribeQuote()
   })
 
   return {

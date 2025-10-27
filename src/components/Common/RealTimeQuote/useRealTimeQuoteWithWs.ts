@@ -14,10 +14,11 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
   const quoteData = ref<RealTimeQuoteData | null>(null)
   const loading = ref(false)
   const priceAnimationClass = ref('')
-  let refreshTimer: number | null = null
+  let refreshTimer: ReturnType<typeof setInterval> | null = null
   const error = ref<string | null>(null)
   let previousPrice: number | null = null
   const isWebSocketMode = ref(true)
+  let websocketService: any = null
 
   // 如果传入了报价数据，直接使用
   if (props.quote) {
@@ -126,13 +127,25 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
     }
 
     try {
-      loading.value = true
+      // 只有在没有数据时才显示loading，避免数据刷新时的闪烁
+      if (!quoteData.value) {
+        loading.value = true
+      }
       
       // 如果提供了自定义获取数据函数，则使用它
       if (props.fetchData) {
         const data = await props.fetchData(props.symbol, props.market)
-        quoteData.value = data
+        // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+        if (quoteData.value) {
+          Object.assign(quoteData.value, data)
+        } else {
+          quoteData.value = data
+        }
         error.value = null
+        // 关闭loading
+        if (loading.value) {
+          loading.value = false
+        }
         return
       }
       
@@ -172,12 +185,20 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
       }
       previousPrice = convertedQuote.lastPrice
       
-      quoteData.value = convertedQuote
+      // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+      if (quoteData.value) {
+        Object.assign(quoteData.value, convertedQuote)
+      } else {
+        quoteData.value = convertedQuote
+      }
       error.value = null
     } catch (err: any) {
       error.value = err?.message || '获取报价失败'
     } finally {
-      loading.value = false
+      // 只有在显示了loading的情况下才需要关闭
+      if (loading.value) {
+        loading.value = false
+      }
     }
   }
 
@@ -188,13 +209,25 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
     }
 
     try {
-      loading.value = true
+      // 只有在没有数据时才显示loading，避免数据刷新时的闪烁
+      if (!quoteData.value) {
+        loading.value = true
+      }
       
       // 如果提供了自定义获取数据函数，则使用它
       if (props.fetchData) {
         const data = await props.fetchData(props.symbol, props.market)
-        quoteData.value = data
+        // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+        if (quoteData.value) {
+          Object.assign(quoteData.value, data)
+        } else {
+          quoteData.value = data
+        }
         error.value = null
+        // 关闭loading
+        if (loading.value) {
+          loading.value = false
+        }
         return
       }
       
@@ -231,7 +264,12 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
       }
       previousPrice = convertedQuote.lastPrice
       
-      quoteData.value = convertedQuote
+      // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+      if (quoteData.value) {
+        Object.assign(quoteData.value, convertedQuote)
+      } else {
+        quoteData.value = convertedQuote
+      }
       error.value = null
       isWebSocketMode.value = true  // 确保标记为WebSocket模式
     } catch (err: any) {
@@ -244,7 +282,10 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
       
       error.value = err?.message || '获取报价失败'
     } finally {
-      loading.value = false
+      // 只有在显示了loading的情况下才需要关闭
+      if (loading.value) {
+        loading.value = false
+      }
     }
   }
 
@@ -254,69 +295,92 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
       return
     }
     
-    try {
-      // 先取消之前的订阅
-      marketWsApi.unsubscribeQuote()
-      
-      marketWsApi.subscribeQuote(props.symbol, props.market as 'SH' | 'SZ', {
-        onQuoteUpdate: (quote: Quote) => {
-          // 转换数据格式
-          const convertedQuote: RealTimeQuoteData = {
-            symbol: quote.symbol,
-            name: quoteData.value?.name || props.quote?.name || '', // 保持原有名称
-            market: quote.market,
-            lastPrice: quote.last,
-            change: quote.last - quote.pre_close,
-            changePercent: quote.pre_close !== 0 
-              ? ((quote.last - quote.pre_close) / quote.pre_close) * 100 
-              : 0,
-            volume: quote.volume,
-            turnover: quote.amount,
-            open: quote.open,
-            high: quote.high,
-            low: quote.low,
-            prevClose: quote.pre_close,
-            updateTime: quote.timestamp
-          }
-          
-          // 触发动画效果
-          if (previousPrice !== null && previousPrice !== convertedQuote.lastPrice) {
-            priceAnimationClass.value = convertedQuote.lastPrice > previousPrice ? 'price-up' : 'price-down'
-            // 清除动画类
-            setTimeout(() => {
-              priceAnimationClass.value = ''
-            }, 300)
-          }
-          previousPrice = convertedQuote.lastPrice
-          
-          quoteData.value = convertedQuote
-          error.value = null
-        },
-        onError: (err: Error) => {
-          console.error('WebSocket error:', err)
-          // 如果是回退错误，切换到HTTP模式
-          if (err && typeof err === 'object' && 'message' in err && 
-              typeof err.message === 'string' && err.message.includes('回退到HTTP')) {
+    // 先获取初始数据，然后建立WebSocket连接
+    fetchQuoteHttp().then(() => {
+      try {
+        // 先取消之前的订阅
+        marketWsApi.unsubscribeQuote()
+        
+        // 建立WebSocket连接，持续接收数据更新
+        // 这里已经通过上面的 if 检查确保了 props.symbol 和 props.market 不为 undefined
+        websocketService = marketWsApi.subscribeQuote(props.symbol!, props.market as 'SH' | 'SZ', {
+          onQuoteUpdate: (quote: Quote) => {
+            console.log('WebSocket收到报价更新:', quote.symbol, quote.last)
+            
+            // 转换数据格式
+            const convertedQuote: RealTimeQuoteData = {
+              symbol: quote.symbol,
+              name: quoteData.value?.name || props.quote?.name || '', // 保持原有名称
+              market: quote.market,
+              lastPrice: quote.last,
+              change: quote.last - quote.pre_close,
+              changePercent: quote.pre_close !== 0 
+                ? ((quote.last - quote.pre_close) / quote.pre_close) * 100 
+                : 0,
+              volume: quote.volume,
+              turnover: quote.amount,
+              open: quote.open,
+              high: quote.high,
+              low: quote.low,
+              prevClose: quote.pre_close,
+              updateTime: quote.timestamp
+            }
+            
+            // 触发动画效果
+            if (previousPrice !== null && previousPrice !== convertedQuote.lastPrice) {
+              priceAnimationClass.value = convertedQuote.lastPrice > previousPrice ? 'price-up' : 'price-down'
+              // 清除动画类
+              setTimeout(() => {
+                priceAnimationClass.value = ''
+              }, 300)
+            }
+            previousPrice = convertedQuote.lastPrice
+            
+            // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+            if (quoteData.value) {
+              Object.assign(quoteData.value, convertedQuote)
+            } else {
+              quoteData.value = convertedQuote
+            }
+            error.value = null
+          },
+          onError: (err: Error) => {
+            console.error('WebSocket error:', err)
+            // 如果是回退错误，切换到HTTP模式
+            if (err && typeof err === 'object' && 'message' in err && 
+                typeof err.message === 'string' && err.message.includes('回退到HTTP')) {
+              isWebSocketMode.value = false
+              // 确保启动自动刷新
+              startAutoRefresh()
+            } else {
+              error.value = (err && typeof err === 'object' && 'message' in err && typeof err.message === 'string') 
+                ? err.message 
+                : 'WebSocket连接错误'
+            }
+          },
+          onOpen: () => {
+            console.log('WebSocket连接已建立，开始接收实时数据')
+            error.value = null
+            isWebSocketMode.value = true
+          },
+          onClose: () => {
+            console.log('WebSocket连接已关闭')
+            // 连接关闭时，切换到HTTP模式
             isWebSocketMode.value = false
-            // 确保启动自动刷新
             startAutoRefresh()
-          } else {
-            error.value = (err && typeof err === 'object' && 'message' in err && typeof err.message === 'string') 
-              ? err.message 
-              : 'WebSocket连接错误'
           }
-        },
-        onOpen: () => {
-          error.value = null
-        },
-        onClose: () => {
-          // 连接关闭，可以在这里处理重连逻辑
-        }
-      })
-    } catch (err: any) {
-      console.error('Subscription error:', err)
-      error.value = err?.message || '订阅报价失败'
-    }
+        })
+      } catch (err: any) {
+        console.error('Subscription error:', err)
+        error.value = err?.message || '订阅报价失败'
+        // 订阅失败时，回退到HTTP模式
+        isWebSocketMode.value = false
+        startAutoRefresh()
+      }
+    }).catch((err) => {
+      console.error('Initial fetch failed:', err)
+      error.value = err?.message || '获取初始报价失败'
+    })
   }
 
   // 开始自动刷新
@@ -334,7 +398,7 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
     
     // 启动新的定时器
     if (props.autoRefreshInterval && props.autoRefreshInterval > 0) {
-      refreshTimer = window.setInterval(() => {
+      refreshTimer = setInterval(() => {
         fetchQuoteHttp()
       }, props.autoRefreshInterval)
     }
@@ -406,6 +470,7 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
     formatTurnover,
     formatUpdateTime,
     toggleAutoRefresh,
-    refreshQuote
+    refreshQuote,
+    isWebSocketMode
   }
 }

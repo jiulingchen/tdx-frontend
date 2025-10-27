@@ -27,8 +27,9 @@
       :name="name"
       :kCategory="localKCategory"
       :kAdjust="kAdjust"
-      :bars="bars"
+      :bars="chartBars"
       :isDark="isDark"
+      :enable-realtime="enableRealtime"
       @update:kCategory="emit('update:kCategory', $event)"
       @fetch-kline="(s: string, m: string, c: string, a: string) => emit('fetch-kline', s, m, c, a)"
     />
@@ -48,7 +49,8 @@ const props = withDefaults(defineProps<KlineChartProps>(), {
   kCategory: 'day',
   kAdjust: 'none',
   bars: () => [],
-  isDark: false
+  isDark: false,
+  enableRealtime: false
 })
 
 const emit = defineEmits<KlineChartEmits>()
@@ -56,7 +58,10 @@ const emit = defineEmits<KlineChartEmits>()
 // 使用组合式函数
 const {
   localKCategory,
-  onCategoryChange
+  onCategoryChange,
+  wsConnected,
+  enableRealtime,
+  chartBars
 } = useKlineChartSection(props, emit)
 </script>
 

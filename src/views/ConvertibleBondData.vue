@@ -39,6 +39,7 @@
         :symbol="currentQuote.symbol"
         :market="currentQuote.market"
         :quote="currentQuote"
+        :price-decimals="3"
         :fetch-data="fetchCbQuote"
         @close="currentQuote = null"
         @update:quote="onQuoteUpdate"
@@ -51,6 +52,8 @@
         :name="currentQuote.name"
         :k-category="kCategory"
         :bars="klineBars"
+        :enable-realtime="true"
+        :market="currentQuote.market"
         @update:k-category="kCategory = $event"
         @fetch-kline="(symbol, market, category) => fetchKlineData(symbol, category as any, market as 'SH' | 'SZ' | undefined)"
       />

@@ -5,7 +5,7 @@
     :quote="quoteData || undefined" 
     :auto-refresh-interval="autoRefreshInterval"
     :show-refresh-controls="showRefreshControls"
-    :price-decimals="2"
+    :price-decimals="3"
     :fetch-data="fetchCbQuoteWithFallback"
     @update:quote="onQuoteUpdate"
   />

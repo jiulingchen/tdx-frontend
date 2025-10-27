@@ -14,7 +14,7 @@ export function useRealTimeQuoteWs(props: RealTimeQuoteProps) {
   const quoteData = ref<RealTimeQuoteData | null>(null)
   const loading = ref(false)
   const priceAnimationClass = ref('')
-  let refreshTimer: number | null = null
+  let refreshTimer: ReturnType<typeof setInterval> | null = null
   const error = ref<string | null>(null)
   const autoRefresh = ref(true)
   let previousPrice: number | null = null
@@ -158,7 +158,12 @@ export function useRealTimeQuoteWs(props: RealTimeQuoteProps) {
       }
       previousPrice = convertedQuote.lastPrice
       
-      quoteData.value = convertedQuote
+      // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+      if (quoteData.value) {
+        Object.assign(quoteData.value, convertedQuote)
+      } else {
+        quoteData.value = convertedQuote
+      }
       error.value = null
     } catch (err: any) {
       error.value = err?.message || '获取报价失败'
@@ -217,7 +222,12 @@ export function useRealTimeQuoteWs(props: RealTimeQuoteProps) {
       }
       previousPrice = convertedQuote.lastPrice
       
-      quoteData.value = convertedQuote
+      // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+      if (quoteData.value) {
+        Object.assign(quoteData.value, convertedQuote)
+      } else {
+        quoteData.value = convertedQuote
+      }
       error.value = null
       isWebSocketMode.value = true  // 确保标记为WebSocket模式
     } catch (err: any) {
@@ -272,7 +282,12 @@ export function useRealTimeQuoteWs(props: RealTimeQuoteProps) {
           }
           previousPrice = convertedQuote.lastPrice
           
-          quoteData.value = convertedQuote
+          // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+          if (quoteData.value) {
+            Object.assign(quoteData.value, convertedQuote)
+          } else {
+            quoteData.value = convertedQuote
+          }
           error.value = null
         },
         onError: (err: Error) => {
@@ -315,7 +330,7 @@ export function useRealTimeQuoteWs(props: RealTimeQuoteProps) {
     }
     
     if (props.autoRefreshInterval && props.autoRefreshInterval > 0) {
-      refreshTimer = window.setInterval(() => {
+      refreshTimer = setInterval(() => {
         fetchQuoteHttp()
       }, props.autoRefreshInterval)
     }

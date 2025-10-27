@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, watch, nextTick, computed } from 'vue'
 import * as echarts from 'echarts'
 import type { EChartsType } from 'echarts'
+import { useCbRealtimeKline } from '@/composables/useCbRealtimeKline'
+import { Loading } from '@element-plus/icons-vue'
 
 const props = defineProps<{
   symbol?: string
@@ -9,6 +11,7 @@ const props = defineProps<{
   market?: 'SH' | 'SZ'
   kCategory?: string
   bars?: any[]
+  enableRealtime?: boolean // 是否启用实时数据
 }>()
 
 const emit = defineEmits<{
@@ -21,12 +24,45 @@ const chart = ref<EChartsType | null>(null)
 const loading = ref(false)
 const localKCategory = ref(props.kCategory || 'day')
 
+// 使用WebSocket实时K线数据
+const {
+  bars: wsBars,
+  loading: wsLoading,
+  error: wsError,
+  wsConnected,
+  updateParams: updateWsParams
+} = useCbRealtimeKline({
+  symbol: props.symbol || '',
+  market: props.market || 'SH',
+  period: props.kCategory || 'day',
+  enabled: props.enableRealtime && !!props.symbol && !!props.market
+})
+
+// 根据是否启用实时数据，选择数据源
+const chartBars = computed(() => {
+  if (props.enableRealtime && wsBars.value && wsBars.value.length > 0) {
+    return wsBars.value
+  }
+  return props.bars || []
+})
+
 // 监听props变化
 watch(() => props.kCategory, (newVal) => {
   localKCategory.value = newVal || 'day'
+  // 更新WebSocket参数
+  if (props.enableRealtime) {
+    updateWsParams(undefined, undefined, newVal || 'day')
+  }
 })
 
-// 监听数据变化并更新图表
+// 监听WebSocket数据变化
+watch(wsBars, () => {
+  if (wsBars.value && wsBars.value.length > 0) {
+    updateChart()
+  }
+}, { deep: true })
+
+// 监听props.bars变化并更新图表
 watch(() => props.bars, () => {
   if (chart.value && props.bars && props.bars.length > 0) {
     loading.value = false
@@ -34,12 +70,18 @@ watch(() => props.bars, () => {
   }
 }, { deep: true })
 
+// 监听symbol和market变化
+watch([() => props.symbol, () => props.market], ([newSymbol, newMarket], [oldSymbol, oldMarket]) => {
+  if (props.enableRealtime && newSymbol !== oldSymbol || newMarket !== oldMarket) {
+    updateWsParams(newSymbol, newMarket, props.kCategory || 'day')
+  }
+})
+
 // 处理分类变化
 const handleCategoryChange = (value: string) => {
   loading.value = true
   emit('update:k-category', value)
   // 确保传递所有必要的参数
-  // 从props中获取market参数，如果没有则默认为'SH'
   const market = props.market || 'SH'
   emit('fetch-kline', props.symbol || '', market as 'SH' | 'SZ', value, 'none')
 }
@@ -57,10 +99,10 @@ const initChart = () => {
 
 // 更新图表
 const updateChart = () => {
-  if (!chart.value || !props.bars || !Array.isArray(props.bars) || props.bars.length === 0) return
+  if (!chart.value || !chartBars.value || !Array.isArray(chartBars.value) || chartBars.value.length === 0) return
   
   // 过滤掉无效数据
-  const validBars = props.bars.filter((item: any) => 
+  const validBars = chartBars.value.filter((item: any) => 
     item.open !== undefined && 
     item.high !== undefined && 
     item.low !== undefined && 
@@ -179,27 +221,39 @@ onUnmounted(() => {
   }
   window.removeEventListener('resize', handleResize)
 })
+
+// 状态提示计算
+const isLoading = computed(() => {
+  return loading.value || wsLoading.value
+})
+
 </script>
 
 <template>
   <div class="kline-chart-section">
     <div class="header">
       <h3>{{ name }} ({{ symbol }})</h3>
-      <div class="controls">
-        <select v-model="localKCategory" @change="handleCategoryChange(localKCategory)">
-          <option value="1m">1分钟</option>
-          <option value="5m">5分钟</option>
-          <option value="15m">15分钟</option>
-          <option value="30m">30分钟</option>
-          <option value="60m">60分钟</option>
-          <option value="day">日线</option>
-          <option value="week">周线</option>
-          <option value="month">月线</option>
-        </select>
+      <div class="header-right">
+        <div class="controls">
+          <select v-model="localKCategory" @change="handleCategoryChange(localKCategory)">
+            <option value="1m">1分钟</option>
+            <option value="5m">5分钟</option>
+            <option value="15m">15分钟</option>
+            <option value="30m">30分钟</option>
+            <option value="60m">60分钟</option>
+            <option value="day">日线</option>
+            <option value="week">周线</option>
+            <option value="month">月线</option>
+          </select>
+        </div>
       </div>
     </div>
+    
     <div class="chart-container">
-      <div v-if="loading" class="loading">加载中...</div>
+      <div v-if="isLoading" class="loading">
+        <el-icon class="is-loading"><Loading /></el-icon>
+        加载中...
+      </div>
       <div ref="chartRef" class="chart"></div>
     </div>
   </div>
@@ -218,6 +272,12 @@ onUnmounted(() => {
   align-items: center;
   padding: 10px;
   border-bottom: 1px solid #e0e0e0;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .controls select {
@@ -242,5 +302,10 @@ onUnmounted(() => {
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #606266;
 }
 </style>

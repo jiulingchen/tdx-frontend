@@ -190,13 +190,23 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
               const monitoredItem = monitoredSymbols.value.find(item => item.symbol === symbol && !item.isCb)
               if (monitoredItem) {
                 const key = `${symbol}:${monitoredItem.market}`
-                marketStore.quotes[key] = quote
+                // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+                if (marketStore.quotes[key]) {
+                  Object.assign(marketStore.quotes[key], quote)
+                } else {
+                  marketStore.quotes[key] = quote
+                }
                 marketStore.errors[key] = null
               } else {
                 // 如果找不到对应的监控项，尝试从quote中获取market信息
                 const market = quote.market || 'SZ'
                 const key = `${symbol}:${market}`
-                marketStore.quotes[key] = quote
+                // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+                if (marketStore.quotes[key]) {
+                  Object.assign(marketStore.quotes[key], quote)
+                } else {
+                  marketStore.quotes[key] = quote
+                }
                 marketStore.errors[key] = null
               }
             }
@@ -260,7 +270,12 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
                 updateTime: quote.updateTime || quote.timestamp || quote.time || new Date().toISOString()
               }
               const key = `${symbol}:${processedQuote.market}`
-              marketStore.quotes[key] = processedQuote
+              // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+              if (marketStore.quotes[key]) {
+                Object.assign(marketStore.quotes[key], processedQuote)
+              } else {
+                marketStore.quotes[key] = processedQuote
+              }
               marketStore.errors[key] = null
             }
           })
@@ -291,7 +306,7 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
   }
 
   // 自动刷新定时器
-  let refreshInterval: number | null = null
+  let refreshInterval: ReturnType<typeof setInterval> | null = null
 
   const startAutoRefresh = () => {
     // 先清除现有的定时器
@@ -300,7 +315,7 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
       refreshInterval = null
     }
     
-    refreshInterval = window.setInterval(() => {
+    refreshInterval = setInterval(() => {
       if (monitoredSymbols.value.length > 0) {
         refreshAll()
       }

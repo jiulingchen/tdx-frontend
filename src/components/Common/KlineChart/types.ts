@@ -3,10 +3,12 @@ import type { Schemas } from '@/types/generated/api-types';
 export interface KlineChartProps {
   symbol?: string
   name?: string
+  market?: 'SH' | 'SZ'
   kCategory?: '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'
   kAdjust?: 'none' | 'qfq' | 'hfq'
   bars?: Schemas.Bar[]
   isDark?: boolean
+  enableRealtime?: boolean // 是否启用WebSocket实时数据
 }
 
 export interface KlineChartEmits {

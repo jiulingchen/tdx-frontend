@@ -65,11 +65,11 @@ const formatPrice = computed(() => {
   if (!quoteData.value) return '--'
   
   if (props.isCbMode && 'lastPrice' in quoteData.value) {
-    // 可转债数据
+    // 可转债数据 - 保留三位小数
     const cbQuote = quoteData.value as ConvertibleBondQuote
     const lastPrice = cbQuote.lastPrice
     if (typeof lastPrice === 'number' && !isNaN(lastPrice)) {
-      return lastPrice.toFixed(2)
+      return lastPrice.toFixed(3)
     }
     return '--'
   } else if (!props.isCbMode && 'last' in quoteData.value) {
@@ -124,7 +124,7 @@ const formatChangeAmount = computed(() => {
   
   let change = 0
   if (props.isCbMode && 'change' in quoteData.value) {
-    // 可转债数据
+    // 可转债数据 - 保留三位小数
     const cbQuote = quoteData.value as ConvertibleBondQuote
     const changeValue = cbQuote.change
     if (typeof changeValue === 'number' && !isNaN(changeValue)) {
@@ -147,7 +147,9 @@ const formatChangeAmount = computed(() => {
   }
   
   const sign = change > 0 ? '+' : ''
-  return `${sign}${change.toFixed(2)}`
+  // 可转债保留三位小数，股票保留两位小数
+  const decimals = props.isCbMode ? 3 : 2
+  return `${sign}${change.toFixed(decimals)}`
 })
 
 // 格式化成交量

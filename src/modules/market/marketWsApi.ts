@@ -33,7 +33,7 @@ export const marketWsApi = {
    * 取消订阅股票报价数据
    */
   unsubscribeQuote() {
-    marketWebSocketService.disconnect()
+    marketWebSocketService.disconnect(true) // 取消订阅时清空 symbol 和 market
   },
   
   /**
@@ -47,32 +47,9 @@ export const marketWsApi = {
       }).then(response => ({ data: response.data }));
     }
     
-    return new Promise((resolve, reject) => {
-      const callbacks: WebSocketCallbacks = {
-        onQuoteUpdate: (quote: Quote) => {
-          resolve({ data: quote })
-        },
-        onError: (error: Error) => {
-          // 如果是回退错误，则尝试使用HTTP
-          if (error.message.includes('回退到HTTP')) {
-            http.get(`/api/market/quote`, {
-              params: { symbol, market }
-            }).then(response => {
-              resolve({ data: response.data });
-            }).catch(httpError => {
-              reject(httpError);
-            });
-          } else {
-            reject(error)
-          }
-        }
-      }
-      
-      try {
-        this.subscribeQuote(symbol, market, callbacks)
-      } catch (error) {
-        reject(error)
-      }
-    })
+    // 使用HTTP轮询方式获取初始数据（不建立WebSocket连接）
+    return http.get(`/api/market/quote`, {
+      params: { symbol, market }
+    }).then(response => ({ data: response.data }));
   }
 }

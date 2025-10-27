@@ -24,7 +24,8 @@
         :symbol="quoteData?.symbol" 
         :market="quoteData?.market" 
         :quote="quoteData"
-        :auto-refresh-interval="autoRefreshInterval" 
+        :auto-refresh-interval="autoRefreshInterval"
+        :price-decimals="props.priceDecimals || 2"
         :fetch-data="fetchData"
         @update:quote="onQuoteUpdate"
       />
@@ -43,6 +44,7 @@ const props = defineProps<{
   market?: string
   quote?: RealTimeQuoteData
   autoRefreshInterval?: number
+  priceDecimals?: number
   fetchData?: (symbol: string, market: string) => Promise<RealTimeQuoteData>
 }>()
 
@@ -59,7 +61,7 @@ if (props.quote) {
 }
 
 const loading = ref(false)
-let refreshTimer: number | null = null
+let refreshTimer: ReturnType<typeof setInterval> | null = null
 let isComponentUnmounted = false
 
 const fetchQuote = async () => {
@@ -72,8 +74,13 @@ const fetchQuote = async () => {
     const data = await props.fetchData(props.symbol, props.market)
     // 只有在组件未卸载时才更新数据
     if (!isComponentUnmounted) {
-      quoteData.value = data
-      emit('update:quote', data)
+      // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+      if (quoteData.value) {
+        Object.assign(quoteData.value, data)
+      } else {
+        quoteData.value = data
+      }
+      emit('update:quote', quoteData.value)
     }
   } catch (error: any) {
     // 忽略取消请求的错误
@@ -90,8 +97,13 @@ const fetchQuote = async () => {
 }
 
 const onQuoteUpdate = (quote: RealTimeQuoteData) => {
-  quoteData.value = quote
-  emit('update:quote', quote)
+  // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+  if (quoteData.value) {
+    Object.assign(quoteData.value, quote)
+  } else {
+    quoteData.value = quote
+  }
+  emit('update:quote', quoteData.value)
 }
 
 const onClose = () => {
@@ -106,14 +118,19 @@ watch(() => [props.symbol, props.market], () => {
 // 监听报价数据变化
 watch(() => props.quote, (newQuote) => {
   if (newQuote) {
-    quoteData.value = newQuote
+    // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+    if (quoteData.value) {
+      Object.assign(quoteData.value, newQuote)
+    } else {
+      quoteData.value = newQuote
+    }
   }
 }, { immediate: true })
 
 // 组件挂载时启动自动刷新
 onMounted(() => {
   // 每5秒自动刷新一次
-  refreshTimer = window.setInterval(() => {
+  refreshTimer = setInterval(() => {
     fetchQuote()
   }, props.autoRefreshInterval || 5000)
 })

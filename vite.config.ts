@@ -72,6 +72,18 @@ export default defineConfig({
         target: 'ws://127.0.0.1:8000',
         ws: true,
         changeOrigin: true
+      },
+      // 股票 K 线实时数据 WebSocket 代理配置
+      '/api/market/ws/realtime-bars': {
+        target: 'ws://127.0.0.1:8000',
+        ws: true,
+        changeOrigin: true
+      },
+      // 可转债 K 线实时数据 WebSocket 代理配置
+      '/api/cb/ws/realtime-bars': {
+        target: 'ws://127.0.0.1:8000',
+        ws: true,
+        changeOrigin: true
       }
     }
   },

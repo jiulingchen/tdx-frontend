@@ -53,6 +53,7 @@
           :name="adaptedQuote?.name"
           :k-category="kCategory"
           :bars="klineBars"
+          :enable-realtime="true"
           @update:k-category="kCategory = $event"
           @fetch-kline="fetchKlineData"
         />

@@ -5,6 +5,7 @@
     :market="quoteData.market"
     :quote="quoteData"
     :auto-refresh-interval="5000"
+    :price-decimals="3"
     :fetch-data="fetchCbQuote"
     @close="onClose"
     @update:quote="onQuoteUpdate"
@@ -35,7 +36,12 @@ if (props.quote) {
 }
 
 const onQuoteUpdate = (quote: ConvertibleBondQuote) => {
-  quoteData.value = quote
+  // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+  if (quoteData.value) {
+    Object.assign(quoteData.value, quote)
+  } else {
+    quoteData.value = quote
+  }
 }
 
 const onClose = () => {
@@ -45,7 +51,12 @@ const onClose = () => {
 // 监听报价数据变化
 watch(() => props.quote, (newQuote) => {
   if (newQuote) {
-    quoteData.value = newQuote
+    // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+    if (quoteData.value) {
+      Object.assign(quoteData.value, newQuote)
+    } else {
+      quoteData.value = newQuote
+    }
   }
 }, { immediate: true })
 </script>

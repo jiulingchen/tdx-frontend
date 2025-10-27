@@ -1,7 +1,9 @@
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch, computed } from 'vue'
 import * as echarts from 'echarts'
 import { renderKline } from '@/modules/market/klineChart/chartRenderer'
 import type { KlineChartProps, KlineChartEmits } from './types'
+import { useRealtimeKline } from '@/composables/useRealtimeKline'
+import { useCbRealtimeKline } from '@/composables/useCbRealtimeKline'
 
 export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmits) {
   // 响应式状态
@@ -11,9 +13,135 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
   // 添加防抖定时器
   let watchDataChangeDebounceTimer: number | null = null
 
+  // 从props中推断市场
+  const inferMarket = (): 'SH' | 'SZ' => {
+    // 优先使用props传入的market
+    if (props.market) {
+      return props.market
+    }
+    
+    // 其次从name推断
+    let market: 'SH' | 'SZ' = 'SZ'
+    if (props.name) {
+      if (props.name.includes('沪市') || props.name.includes('上海')) {
+        market = 'SH'
+      } else if (props.name.includes('深市') || props.name.includes('深圳')) {
+        market = 'SZ'
+      }
+    }
+    // 如果还是默认值，尝试从symbol推断市场
+    if (market === 'SZ' && props.symbol) {
+      // 上海交易所的股票代码通常以6开头，可转债以11开头
+      if (props.symbol.startsWith('6') || props.symbol.startsWith('11')) {
+        market = 'SH'
+      }
+      // 深市可转债代码以12开头
+      else if (props.symbol.startsWith('12')) {
+        market = 'SZ'
+      }
+    }
+    return market
+  }
+
+  const market = computed(() => inferMarket())
+
+  // 判断是否为可转债（可转债代码以11或12开头）
+  const isCb = computed(() => {
+    if (!props.symbol) return false
+    return props.symbol.startsWith('11') || props.symbol.startsWith('12')
+  })
+
+  // 使用WebSocket实时K线数据
+  const enableRealtime = computed(() => !!(props.enableRealtime && props.symbol))
+  
+  // 根据是否为可转债，选择不同的composable
+  // 使用一个临时的ref来确保enabled是响应式的
+  const stockEnabled = computed(() => enableRealtime.value && !isCb.value)
+  const cbEnabled = computed(() => enableRealtime.value && isCb.value)
+  
+  const stockRealtimeKline = useRealtimeKline({
+    symbol: props.symbol || '',
+    market: market.value,
+    period: props.kCategory || 'day',
+    enabled: stockEnabled.value
+  })
+
+  const cbRealtimeKline = useCbRealtimeKline({
+    symbol: props.symbol || '',
+    market: market.value,
+    period: props.kCategory || 'day',
+    enabled: cbEnabled.value
+  })
+
+  // 统一接口 - 始终使用两个composable，根据条件启用/禁用
+  const wsBars = computed(() => {
+    if (isCb.value && cbRealtimeKline) {
+      return cbRealtimeKline.bars.value
+    }
+    if (!isCb.value && stockRealtimeKline) {
+      return stockRealtimeKline.bars.value
+    }
+    return []
+  })
+  
+  const wsLoading = computed(() => {
+    if (isCb.value && cbRealtimeKline) {
+      return cbRealtimeKline.loading.value
+    }
+    if (!isCb.value && stockRealtimeKline) {
+      return stockRealtimeKline.loading.value
+    }
+    return false
+  })
+  
+  const wsError = computed(() => {
+    if (isCb.value && cbRealtimeKline) {
+      return cbRealtimeKline.error.value
+    }
+    if (!isCb.value && stockRealtimeKline) {
+      return stockRealtimeKline.error.value
+    }
+    return null
+  })
+  
+  const wsConnected = computed(() => {
+    if (isCb.value && cbRealtimeKline) {
+      return cbRealtimeKline.wsConnected.value
+    }
+    if (!isCb.value && stockRealtimeKline) {
+      return stockRealtimeKline.wsConnected.value
+    }
+    return false
+  })
+  
+  const updateWsParams = (newSymbol?: string, newMarket?: 'SH' | 'SZ', newPeriod?: string) => {
+    // 同时更新两个composable的参数，让它们内部决定是否启用
+    cbRealtimeKline?.updateParams(newSymbol, newMarket, newPeriod)
+    stockRealtimeKline?.updateParams(newSymbol, newMarket, newPeriod)
+  }
+
+  // 根据是否启用实时数据，选择数据源
+  const chartBars = computed(() => {
+    if (enableRealtime.value && wsBars.value && wsBars.value.length > 0) {
+      return wsBars.value as any[]
+    }
+    return props.bars || []
+  })
+
   // 监听props变化
   watch(() => props.kCategory, (newVal) => {
     localKCategory.value = newVal
+    // 更新WebSocket参数
+    if (enableRealtime.value) {
+      updateWsParams(undefined, undefined, newVal)
+    }
+  })
+
+  // 监听symbol变化
+  watch(() => props.symbol, (newSymbol, oldSymbol) => {
+    if (enableRealtime.value && newSymbol !== oldSymbol) {
+      updateWsParams(newSymbol, market.value, props.kCategory || 'day')
+    }
   })
 
   // 方法
@@ -21,25 +149,8 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
     emit('update:kCategory', name as any)
     // 确保 props.symbol 存在再调用 emit
     if (props.symbol) {
-      // 从props中获取市场参数，通过一个更准确的方式确定市场
-      // 如果name包含市场信息，则使用它，否则默认为SZ
-      let market = 'SZ'
-      if (props.name) {
-        if (props.name.includes('沪市')) {
-          market = 'SH'
-        } else if (props.name.includes('深市')) {
-          market = 'SZ'
-        }
-      }
-      // 如果还是默认值，尝试从symbol推断市场
-      if (market === 'SZ' && props.symbol) {
-        // 上海交易所的股票代码通常以6开头
-        if (props.symbol.startsWith('6')) {
-          market = 'SH'
-        }
-      }
       // 确保所有参数都是字符串类型，使用默认值处理可能的 undefined
-      emit('fetch-kline', props.symbol, market, name, props.kAdjust || 'none')
+      emit('fetch-kline', props.symbol, market.value, name, props.kAdjust || 'none')
     }
   }
 
@@ -48,13 +159,14 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
   }
 
   // 监听数据变化时重绘 - 优化版本
-  watch([() => props.bars, () => props.isDark], () => {
+  watch([chartBars, () => props.isDark], () => {
     // 使用防抖优化，避免频繁重绘
     if (watchDataChangeDebounceTimer) {
       clearTimeout(watchDataChangeDebounceTimer)
     }
     watchDataChangeDebounceTimer = window.setTimeout(() => {
-      const result = renderKline({ kChart, klineRef: klineRef.value, props, localKCategory: localKCategory.value, isDark: props.isDark || false })
+      const updatedProps = { ...props, bars: chartBars.value }
+      const result = renderKline({ kChart, klineRef: klineRef.value, props: updatedProps, localKCategory: localKCategory.value, isDark: props.isDark || false })
       kChart = result.kChart
     }, 50) // 50ms防抖延迟，与股票K线图保持一致
   }, { deep: true })
@@ -64,7 +176,8 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
     window.addEventListener('resize', resizeKline)
     // 确保在组件挂载后初始化图表
     setTimeout(() => {
-      const result = renderKline({ kChart, klineRef: klineRef.value, props, localKCategory: localKCategory.value, isDark: props.isDark || false })
+      const updatedProps = { ...props, bars: chartBars.value }
+      const result = renderKline({ kChart, klineRef: klineRef.value, props: updatedProps, localKCategory: localKCategory.value, isDark: props.isDark || false })
       kChart = result.kChart
     }, 0)
   })
@@ -88,8 +201,16 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
     klineRef,
     onCategoryChange,
     renderKline: () => {
-      const result = renderKline({ kChart, klineRef: klineRef.value, props, localKCategory: localKCategory.value, isDark: props.isDark || false })
+      const updatedProps = { ...props, bars: chartBars.value }
+      const result = renderKline({ kChart, klineRef: klineRef.value, props: updatedProps, localKCategory: localKCategory.value, isDark: props.isDark || false })
       kChart = result.kChart
-    }
+    },
+    // 返回WebSocket状态
+    chartBars,
+    wsBars,
+    wsLoading,
+    wsError,
+    wsConnected,
+    enableRealtime
   }
 }

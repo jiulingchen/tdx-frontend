@@ -8,7 +8,7 @@ export function useRealTimeQuote(props: RealTimeQuoteProps) {
   const quoteData = ref<RealTimeQuoteData | null>(null)
   const loading = ref(false)
   const priceAnimationClass = ref('')
-  let refreshTimer: number | null = null
+  let refreshTimer: ReturnType<typeof setInterval> | null = null
   const error = ref<string | null>(null)
   const autoRefresh = ref(true)
 
@@ -145,7 +145,7 @@ export function useRealTimeQuote(props: RealTimeQuoteProps) {
   // 开始自动刷新
   const startAutoRefresh = () => {
     if (props.autoRefreshInterval && props.autoRefreshInterval > 0) {
-      refreshTimer = window.setInterval(() => {
+      refreshTimer = setInterval(() => {
         fetchQuote()
       }, props.autoRefreshInterval)
     }

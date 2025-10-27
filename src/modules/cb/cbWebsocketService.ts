@@ -46,6 +46,12 @@ export class CbWebSocketService {
 
   // 连接到WebSocket服务器
   public connect(symbol: string, market: string): void {
+    // 参数验证：如果 symbol 或 market 为 null、undefined 或空字符串，则不连接
+    if (!symbol || !market || symbol === 'null' || market === 'null') {
+      console.warn('WebSocket连接失败：symbol 或 market 参数无效', { symbol, market })
+      return
+    }
+
     // 如果已回退到HTTP，则直接返回
     if (this.fallbackToHttp) {
       return
