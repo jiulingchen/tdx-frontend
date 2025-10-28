@@ -2,17 +2,14 @@
  * 可转债数据组合式函数
  * 提供可转债数据的获取、缓存、状态管理等功能
  */
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { CbApiService } from '../cbApiService'
-import { parseCbData, validateAndCleanCbData } from '../parsers/cbDataParser'
+import { parseCbData, parseCbBasicInfo, parseCbQuote, validateAndCleanCbData } from '../parsers/cbDataParser'
 import type {
   CbQueryParams,
   ConvertibleBondData,
   ConvertibleBondBasicInfo,
   ConvertibleBondQuote,
-  ConversionTerms,
-  CallTerms,
-  PutTerms,
   CbHistoricalData,
   CbPaginationParams,
   CbPaginationResponse,
@@ -249,11 +246,24 @@ export function useCbHistoricalData(props: CbQueryParams & { startDate?: string;
     error.value = null
 
     try {
-      const response = await CbApiService.quote.getHistoricalData(props)
+      const response = await CbApiService.data.getCbBars(props.symbol, props.market, 'day', 200)
       
       if (response.success && response.data) {
-        data.value = response.data
-        cache.set(cacheKey, { data: response.data, timestamp: Date.now() })
+        // 将Bar[]转换为CbHistoricalData[]
+        const historicalData: CbHistoricalData[] = response.data.map((bar: any) => ({
+          symbol: props.symbol || '',
+          date: bar.date || bar.timestamp || '',
+          open: bar.open || 0,
+          high: bar.high || 0,
+          low: bar.low || 0,
+          close: bar.close || 0,
+          volume: bar.volume || 0,
+          turnover: bar.turnover || bar.amount || 0,
+          conversionPremium: bar.conversionPremium || 0,
+          bondYield: bar.bondYield || 0
+        }))
+        data.value = historicalData
+        cache.set(cacheKey, { data: historicalData, timestamp: Date.now() })
       } else {
         error.value = response.message || '获取可转债历史数据失败'
       }
@@ -399,13 +409,13 @@ export function useCbMarketOverview() {
     error.value = null
 
     try {
-      const response = await CbApiService.getMarketOverview()
+      const response = await CbApiService.market.getMarketOverview()
       
-      if (response.success && response.data) {
-        data.value = response.data
-        cache.set(cacheKey, { data: response.data, timestamp: Date.now() })
+      if (response) {
+        data.value = response
+        cache.set(cacheKey, { data: response, timestamp: Date.now() })
       } else {
-        error.value = response.message || '获取市场概览失败'
+        error.value = '获取市场概览失败'
       }
     } catch (err: any) {
       error.value = err.message || '获取市场概览异常'

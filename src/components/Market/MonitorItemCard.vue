@@ -121,7 +121,6 @@ const {
   quote,
   displayName,
   priceChangeClass,
-  fetchQuote,
   refreshQuote,
   formatPrice,
   formatChange,

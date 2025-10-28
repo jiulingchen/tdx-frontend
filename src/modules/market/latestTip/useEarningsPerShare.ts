@@ -1,5 +1,4 @@
 // EarningsPerShare 组件逻辑
-import { computed, ComputedRef } from 'vue'
 
 interface EarningsPerShareData {
   [key: string]: any
@@ -16,7 +15,7 @@ export interface EarningsPerShareReturn {
   onRowClick: (row: any, index: number) => void
 }
 
-export function useEarningsPerShare(props: EarningsPerShareProps): EarningsPerShareReturn {
+export function useEarningsPerShare(_props: EarningsPerShareProps): EarningsPerShareReturn {
   const isNumeric = (value: any) => {
     if (value == null) return false
     const str = String(value).trim()
@@ -65,7 +64,7 @@ export function useEarningsPerShare(props: EarningsPerShareProps): EarningsPerSh
     return value
   }
 
-  const onRowClick = (row: any, index: number) => {
+  const onRowClick = (_row: any, _index: number) => {
     // 可以在这里添加行点击的处理逻辑
     }
 

@@ -149,11 +149,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, readonly } from 'vue'
 import { ElButton, ElSelect, ElOption, ElTable, ElTableColumn, ElTag, ElSkeleton, ElAlert, ElEmpty } from 'element-plus'
 import type { 
   InstitutionalHoldingsSectionProps, 
-  InstitutionalHoldingsSectionData,
   CompleteInstitutionalHoldingsData,
   InstitutionalHoldingsData
 } from '../../modules/market/types/institutionalHoldingsTypes'
@@ -215,16 +214,16 @@ const refresh = async () => {
         const parsedData = parseInstitutionalHoldingsData(firstItem)
         data.value = parsedData
       } else {
-('items[0]格式不符合预期:', firstItem)
+        console.log('items[0]格式不符合预期:', firstItem)
         error.value = '数据格式不符合预期'
       }
     } else {
       // 如果API返回的数据格式不符合预期
-('API返回数据格式不符合预期')
+      console.log('API返回数据格式不符合预期')
       error.value = 'API返回数据格式不符合预期'
     }
   } catch (err) {
-('获取机构持股数据失败:', err)
+    console.log('获取机构持股数据失败:', err)
     error.value = err instanceof Error ? err.message : '获取数据失败'
   } finally {
     loading.value = false
@@ -235,8 +234,8 @@ const handlePeriodChange = (index: number) => {
   selectedPeriodIndex.value = index
 }
 
-const getTypeTagType = (type: string): string => {
-  const typeMap: Record<string, string> = {
+const getTypeTagType = (type: string): 'success' | 'warning' | 'danger' | 'primary' | 'info' => {
+  const typeMap: Record<string, 'success' | 'warning' | 'danger' | 'primary' | 'info'> = {
     '保险理财': 'warning',
     '保险公司': 'warning',
     '一般法人': 'info',
@@ -266,10 +265,10 @@ onMounted(() => {
 })
 
 // 暴露给父组件的方法和数据
-defineExpose<InstitutionalHoldingsSectionData>({
-  loading,
-  error,
-  data,
+defineExpose({
+  loading: readonly(loading),
+  error: readonly(error),
+  data: readonly(data),
   refresh
 })
 </script>

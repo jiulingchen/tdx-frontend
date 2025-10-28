@@ -8,6 +8,7 @@ export function useRefreshButton(props: RefreshButtonProps, emit: any) {
   }
 
   return {
-    onClick
+    onClick,
+    text: props.text
   }
 }

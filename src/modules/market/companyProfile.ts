@@ -87,6 +87,13 @@ export interface RelatedCompany {
   description?: string
 }
 
+export interface ParsedProfile {
+  basic: BasicInfo
+  business: BusinessInfo
+  ipo: IpoInfo
+  related: RelatedCompany[]
+}
+
 export interface Props {
   symbol?: string
   market?: 'SH' | 'SZ'

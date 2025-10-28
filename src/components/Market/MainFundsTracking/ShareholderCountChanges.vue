@@ -88,7 +88,7 @@
               <div class="chart-title">股东户数变化趋势</div>
               <div class="simple-chart">
                 <div 
-                  v-for="(row, index) in shareholderData.summaryData.dataRows.slice(0, 10)" 
+                  v-for="row in shareholderData.summaryData.dataRows.slice(0, 10)" 
                   :key="row.date"
                   class="chart-bar"
                   :style="{ height: getBarHeight(row.shareholderCount, shareholderData.summaryData.dataRows) + '%' }"
@@ -122,7 +122,7 @@
           <div v-if="showChart" class="chart-content">
             <div class="simple-chart">
               <div 
-                v-for="(change, index) in displayChanges" 
+                v-for="change in displayChanges" 
                 :key="change.date"
                 class="chart-bar"
                 :style="{ height: getBarHeight(change.shareholderCount) + '%' }"
@@ -261,9 +261,9 @@ const getBarHeight = (value?: string, allValues?: any[]) => {
   
   let values: number[]
   if (allValues && allValues.length > 0) {
-    values = allValues.map(v => parseFloat(v.shareholderCount.replace(/,/g, '')))
+    values = allValues.map((v: any) => parseFloat(v.shareholderCount.replace(/,/g, '')))
   } else if (displayChanges.value.length > 0) {
-    values = displayChanges.value.map(c => parseFloat(c.shareholderCount.replace(/,/g, '')))
+    values = displayChanges.value.map((c: any) => parseFloat(c.shareholderCount.replace(/,/g, '')))
   } else {
     return 0
   }

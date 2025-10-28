@@ -145,6 +145,9 @@ export * from './businessInfoParser'
 export * from './ipoInfoParser'
 export * from './relatedCompanyParser'
 
+// 导出类型
+export type { ParsedProfile } from './companyProfile'
+
 // API服务
 export * from './marketApiService'
 

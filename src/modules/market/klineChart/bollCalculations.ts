@@ -17,15 +17,23 @@ export const calculateBOLL = (data: any[], period: number, multiplier: number): 
       continue;
     }
 
+    // 检查middle[i]是否存在且有效
+    const middleValue = middle[i];
+    if (middleValue === undefined || middleValue === null || isNaN(middleValue)) {
+      upper.push(NaN);
+      lower.push(NaN);
+      continue;
+    }
+
     let sum = 0;
     for (let j = 0; j < period; j++) {
-      const diff = data[i - j].close - middle[i];
+      const diff = data[i - j].close - middleValue;
       sum += diff * diff;
     }
     const stdDev = Math.sqrt(sum / period);
 
-    upper.push(middle[i] + (stdDev * multiplier));
-    lower.push(middle[i] - (stdDev * multiplier));
+    upper.push(middleValue + (stdDev * multiplier));
+    lower.push(middleValue - (stdDev * multiplier));
   }
 
   return { upper, middle, lower };

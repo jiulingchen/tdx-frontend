@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, onUnmounted } from 'vue'
 import { CbApiService } from '@/modules/cb/cbApiService'
 import type { ConvertibleBondQuote } from '@/modules/cb/types/cbTypes'
 
@@ -17,6 +17,9 @@ export function useCbQuote(symbol: string, market: 'SH' | 'SZ', options: CbQuote
   const loading = ref(false)
   const error = ref<string | null>(null)
   const quote = ref<ConvertibleBondQuote | null>(null)
+  
+  // 自动刷新定时器
+  let refreshTimer: ReturnType<typeof setInterval> | null = null
 
   // 获取可转债报价数据（带重试机制）
   const fetchQuote = async (retryCount = 0) => {
@@ -65,6 +68,33 @@ export function useCbQuote(symbol: string, market: 'SH' | 'SZ', options: CbQuote
     }
   }
 
+  // 启动自动刷新
+  const startAutoRefresh = () => {
+    if (autoRefreshInterval > 0 && !refreshTimer) {
+      refreshTimer = setInterval(() => {
+        fetchQuote()
+      }, autoRefreshInterval)
+    }
+  }
+
+  // 停止自动刷新
+  const stopAutoRefresh = () => {
+    if (refreshTimer) {
+      clearInterval(refreshTimer)
+      refreshTimer = null
+    }
+  }
+
+  // 初始化：获取一次数据并启动自动刷新
+  fetchQuote().then(() => {
+    startAutoRefresh()
+  })
+
+  // 组件卸载时清理定时器
+  onUnmounted(() => {
+    stopAutoRefresh()
+  })
+
   return {
     // 响应式状态
     loading: loading,
@@ -72,6 +102,8 @@ export function useCbQuote(symbol: string, market: 'SH' | 'SZ', options: CbQuote
     quote: quote,
     
     // 方法
-    fetchQuote
+    fetchQuote,
+    startAutoRefresh,
+    stopAutoRefresh
   }
 }

@@ -19,5 +19,5 @@ const emit = defineEmits<{
   (e: 'click'): void
 }>()
 
-const { onClick } = useRefreshButton(props, emit)
+const { onClick, text } = useRefreshButton(props, emit)
 </script>

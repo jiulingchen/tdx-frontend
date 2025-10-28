@@ -33,7 +33,7 @@ const props = defineProps<{
 }>()
 
 // 正确解构 useCapitalStructure 返回的响应式数据
-const { capitalStructureData, loading, fetchCapitalStructure } = useCapitalStructure(props)
+const { capitalStructureData, loading, fetchCapitalStructure } = useCapitalStructure()
 
 // 添加对股本变化数据的特别监控
 watch(() => capitalStructureData.value?.changes, (newChanges) => {

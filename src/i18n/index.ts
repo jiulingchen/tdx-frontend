@@ -284,7 +284,10 @@ export async function setLocale(locale: 'zh-CN' | 'en-US') {
     .filter(packKey => packKey.endsWith(`:${currentLocale}`))
     .map(packKey => {
       const routeName = packKey.split(':')[0]
-      return loadRouteMessages(routeName, locale)
+      if (routeName) {
+        return loadRouteMessages(routeName, locale)
+      }
+      return Promise.resolve()
     })
 
   await Promise.allSettled(reloadPromises)

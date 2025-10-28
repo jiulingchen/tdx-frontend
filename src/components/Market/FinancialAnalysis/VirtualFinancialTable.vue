@@ -57,8 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
-import { measureTableRenderPerformance } from '@/utils/financialAnalysisPerformance'
+import { ref, computed } from 'vue'
 
 interface Props {
   data: any[]

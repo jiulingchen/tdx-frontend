@@ -77,7 +77,7 @@ import { DataAnalysis, ArrowDown } from '@element-plus/icons-vue'
 
 const props = defineProps<{
   data?: {
-    header: string
+    header?: string
     dates: string[]
     data: Array<{[key: string]: string}>
   } | null

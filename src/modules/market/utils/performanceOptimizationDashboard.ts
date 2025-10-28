@@ -33,7 +33,7 @@ interface PerformanceDashboardData {
 class PerformanceOptimizationDashboard {
   private data: PerformanceDashboardData[] = []
   private maxDataPoints = 50
-  private updateInterval: NodeJS.Timeout | null = null
+  private updateInterval: number | null = null
   private isMonitoring = false
 
   /**
@@ -112,6 +112,10 @@ class PerformanceOptimizationDashboard {
     }
 
     const latest = this.data[this.data.length - 1]
+    if (!latest) {
+      return null
+    }
+
     const isOptimal = advancedPerformanceOptimizer.isPerformanceOptimal()
 
     return {
@@ -153,6 +157,11 @@ class PerformanceOptimizationDashboard {
 
     const first = values[0]
     const last = values[values.length - 1]
+    
+    if (first === undefined || last === undefined || first === 0) {
+      return 0
+    }
+    
     return ((last - first) / first) * 100
   }
 

@@ -25,8 +25,6 @@ const {
   fields,
   formState,
   errors,
-  clearErrors,
-  validate,
   onSubmit
 } = useDynamicParamsForm(props, emit)
 </script>

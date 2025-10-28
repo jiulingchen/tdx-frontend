@@ -20,7 +20,7 @@
       <div class="selector-title">分析维度：</div>
       <div class="dimension-buttons">
         <button 
-          v-for="(dimension, key) in currentPeriodData.dimensions" 
+          v-for="(_, key) in currentPeriodData.dimensions" 
           :key="key"
           :class="['dimension-btn', { active: selectedDimension === key }]"
           @click="handleDimensionChange(key)"
@@ -42,7 +42,7 @@
         class="composition-table full-width-table" 
         size="small"
         :header-cell-style="{ background: '#f5f7fa', color: '#606266', fontWeight: '600' }"
-        :row-key="(row, index) => `${row.business}-${index}`"
+        :row-key="(row: CompositionTableRow, index: number) => `${row.business}-${index}`"
         :max-height="400"
         v-loading="isTableLoading"
         :default-sort="{ prop: 'revenue', order: 'descending' }"
@@ -120,8 +120,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, shallowRef, watchEffect } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import type { BusinessCompositionData } from '@/modules/market/types/businessAnalysisTypes'
+
+// 表格行数据类型
+interface CompositionTableRow {
+  business: string
+  revenue: string
+  revenueRatio: string
+  cost: string
+  costRatio: string
+  profit: string
+  profitRatio: string
+  margin: string
+}
 
 // Props
 const props = defineProps<{
@@ -130,7 +142,7 @@ const props = defineProps<{
 
 // 响应式状态 - 使用shallowRef优化性能
 const selectedPeriodIndex = ref(0)
-const selectedDimension = ref('industry')
+const selectedDimension = ref<'industry' | 'product' | 'region'>('industry')
 const isTableLoading = ref(false)
 
 // 分页状态
@@ -138,10 +150,10 @@ const currentPage = ref(1)
 const pageSize = ref(20) // 每页显示20条数据
 
 // 防抖处理表格数据变化
-let tableUpdateTimer: NodeJS.Timeout | null = null
+let tableUpdateTimer: ReturnType<typeof setTimeout> | null = null
 
 // 表格数据缓存 - 使用shallowRef优化性能
-const tableDataCache = shallowRef<Map<string, any[]>>(new Map())
+const tableDataCache = shallowRef<Map<string, CompositionTableRow[]>>(new Map())
 
 // 解析多时间段和多维度数据
 const timePeriods = computed(() => {
@@ -182,7 +194,7 @@ const currentPeriodData = computed(() => {
 
 
 // 当前表格数据 - 使用缓存优化
-const currentTableData = computed(() => {
+const currentTableData = computed<CompositionTableRow[]>(() => {
   if (!currentPeriodData.value) {
     return []
   }
@@ -195,7 +207,7 @@ const currentTableData = computed(() => {
     return tableDataCache.value.get(cacheKey)!
   }
   
-  let result: any[] = []
+  let result: CompositionTableRow[] = []
   
   // 如果有timePeriods数据，从对应的时间段和维度获取数据
   if (props.data.timePeriods && props.data.timePeriods.length > 0) {
@@ -223,17 +235,17 @@ const currentTableData = computed(() => {
   if (result.length === 0) {
     // 使用收入构成数据作为基础
     props.data.revenueComposition.forEach((revenueItem, index) => {
-      const profitItem = props.data.profitComposition[index] || {}
+      const profitItem = props.data.profitComposition[index]
       
       result.push({
         business: revenueItem.business,
         revenue: revenueItem.revenue,
         revenueRatio: revenueItem.ratio,
-        cost: profitItem.cost || '待分析',
-        costRatio: profitItem.costRatio || '待分析',
-        profit: profitItem.profit,
-        profitRatio: profitItem.ratio,
-        margin: profitItem.margin
+        cost: profitItem?.cost || '待分析',
+        costRatio: profitItem?.costRatio || '待分析',
+        profit: profitItem?.profit || '待分析',
+        profitRatio: profitItem?.ratio || '待分析',
+        margin: profitItem?.margin || '待分析'
       })
     })
   }
@@ -318,7 +330,7 @@ const handlePeriodChange = (index: number) => {
   }, 100)
 }
 
-const handleDimensionChange = (dimension: string) => {
+const handleDimensionChange = (dimension: 'industry' | 'product' | 'region') => {
   if (tableUpdateTimer) {
     clearTimeout(tableUpdateTimer)
   }

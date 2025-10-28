@@ -35,7 +35,6 @@ export const parseStructureSection = (content: string): CapitalStructureData | n
   if (structureMatch && structureMatch[1]) {
     sectionContent = structureMatch[1];
     } else {
-    const allMatches = normalizedContent.match(/【.*股本结构.*】/g);
     return null;
   }
 
@@ -58,8 +57,6 @@ export const parseStructureSection = (content: string): CapitalStructureData | n
  */
 const parseStructureContent = (content: string): CapitalStructureData => {
   const lines = content.split('\n').filter(line => line.trim())
-  lines.forEach((line, index) => {
-    });
 
   // 查找表头行（包含日期信息的行）
   let headerIndex = -1

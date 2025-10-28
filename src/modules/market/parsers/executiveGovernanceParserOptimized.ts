@@ -22,7 +22,9 @@ class ParseCacheManager {
     // 清理过期缓存
     if (this.cache.size >= this.MAX_CACHE_SIZE) {
       const firstKey = this.cache.keys().next().value
-      this.cache.delete(firstKey)
+      if (firstKey !== undefined) {
+        this.cache.delete(firstKey)
+      }
     }
     
     this.cache.set(key, data)
@@ -144,7 +146,7 @@ function parseAllPersonsOptimized(content: string): ExecutiveInfo[] {
   
   // 查找高管列表表格
   const tableMatch = content.match(/【2\.高管列表】[\s\S]*?┌[\s\S]*?\n([\s\S]*?)\n└/)
-  if (!tableMatch) return persons
+  if (!tableMatch || !tableMatch[1]) return persons
   
   const tableContent = tableMatch[1]
   

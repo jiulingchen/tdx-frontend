@@ -122,7 +122,7 @@ export function useIndustryPosition() {
     }> = []
 
     // 搜索各个数据表
-    const searchInData = (companies: any[], type: string) => {
+    const searchInData = (companies: readonly any[], type: string) => {
       companies.forEach(company => {
         if (company.code.includes(keyword) || 
             company.name.toLowerCase().includes(keywordLower)) {

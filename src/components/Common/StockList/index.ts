@@ -15,13 +15,3 @@ export {
   StockTable,
   Pagination
 }
-
-export default {
-  StockList,
-  useStockList,
-  MarketSelector,
-  StockSearch,
-  RefreshButton,
-  StockTable,
-  Pagination
-}

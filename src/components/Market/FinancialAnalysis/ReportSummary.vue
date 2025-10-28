@@ -285,8 +285,6 @@ interface Props {
 const props = defineProps<Props>()
 
 const {
-  isAnnualDate,
-  isQuarterlyDate,
   getAnnualData,
   getQuarterlyData,
   getAnnualDates,

@@ -52,6 +52,12 @@ export class RealtimeBarsWsService {
 
   // 连接到WebSocket服务器
   public connect(symbol: string, market: string, period: string = '1m', limit: number = 200): void {
+    // 参数验证：如果 symbol 或 market 为空，则不连接
+    if (!symbol || !market || symbol === 'null' || market === 'null' || !symbol.trim() || !market.trim()) {
+      console.warn('WebSocket连接失败：symbol 或 market 参数无效', { symbol, market })
+      return
+    }
+    
     // 如果已回退到HTTP，则直接返回
     if (this.fallbackToHttp) {
       return
@@ -184,6 +190,15 @@ export class RealtimeBarsWsService {
 
   // 重连
   private reconnect(): void {
+    // 检查symbol和market是否有效
+    if (!this.symbol || !this.market || this.symbol.trim() === '' || this.market.trim() === '') {
+      console.warn('WebSocket重连失败：symbol 或 market 无效', { symbol: this.symbol, market: this.market })
+      this.fallbackToHttp = true
+      const errorMessage = new Error('WebSocket重连失败，已回退到HTTP模式')
+      this.callbacks.onError?.(errorMessage)
+      return
+    }
+    
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer)
     }
@@ -195,7 +210,7 @@ export class RealtimeBarsWsService {
   }
 
   // 断开连接
-  public disconnect(): void {
+  public disconnect(clearSymbol: boolean = false): void {
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer)
       this.reconnectTimer = null
@@ -206,16 +221,25 @@ export class RealtimeBarsWsService {
       this.connectionTimeout = null
     }
     
+    // 如果是要清空symbol（组件卸载），设置fallbackToHttp标志，防止重连
+    if (clearSymbol) {
+      this.fallbackToHttp = true
+    }
+    
     if (this.ws) {
-      this.ws.close()
+      this.ws.close(1000) // 使用1000作为关闭代码，表示正常关闭
       this.ws = null
     }
     
     this.status = WebSocketStatus.DISCONNECTED
-    this.symbol = ''
-    this.market = ''
-    this.period = '1m'
     this.reconnectAttempts = 0
+    
+    // 只有在明确需要清空时才清空 symbol 和 market（例如组件卸载时）
+    if (clearSymbol) {
+      this.symbol = ''
+      this.market = ''
+      this.period = '1m'
+    }
   }
 
   // 获取连接状态

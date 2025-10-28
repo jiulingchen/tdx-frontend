@@ -115,6 +115,12 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
   })
   
   const updateWsParams = (newSymbol?: string, newMarket?: 'SH' | 'SZ', newPeriod?: string) => {
+    // 如果symbol无效，不更新参数
+    if (newSymbol !== undefined && (!newSymbol || newSymbol.trim() === '')) {
+      console.warn('updateWsParams: symbol无效', { newSymbol })
+      return
+    }
+    
     // 同时更新两个composable的参数，让它们内部决定是否启用
     cbRealtimeKline?.updateParams(newSymbol, newMarket, newPeriod)
     stockRealtimeKline?.updateParams(newSymbol, newMarket, newPeriod)

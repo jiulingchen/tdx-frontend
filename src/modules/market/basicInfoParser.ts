@@ -60,7 +60,7 @@ function collectFieldByColumn(section: string, label: string): string {
   let inCapture = false
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
-    if (isBorder(line)) {
+    if (!line || isBorder(line)) {
       if (inCapture) break
       else continue
     }
@@ -69,7 +69,7 @@ function collectFieldByColumn(section: string, label: string): string {
     // try find label cell on this line
     if (!inCapture) {
       for (let j = 0; j < parts.length; j++) {
-        if (normalizeLabelText(parts[j]) === label) {
+        if (parts[j] !== undefined && normalizeLabelText(parts[j]!) === label) {
           valueColIndex = j + 1
           const val = parts[valueColIndex] || ''
           captured += (captured ? ' ' : '') + cleanupCell(val)
@@ -94,19 +94,19 @@ function pickField(section: string, label: string): string {
   // 改进正则表达式以处理不同类型的分隔符和空格
   const re = new RegExp(`${label}\\s*[|｜]\\s*([^\\r\\n|｜]+)`, 'm');
   const m = section.match(re);
-  return m ? cleanupCell(m[1]) : '';
+  return m && m[1] ? cleanupCell(m[1]) : '';
 }
 
 function pickMultiline(section: string, label: string): string {
   const re = new RegExp(`${label}\\s*｜([\\s\\S]*?)(?=\\n├|\\n└|\\n[\\u2500-\\u257F]|\\n\\S+?\\s*｜|$)`, 'm')
   const m = section.match(re)
-  return m ? cleanupCell(m[1]) : ''
+  return m && m[1] ? cleanupCell(m[1]) : ''
 }
 
 function pickMultilinePreserve(section: string, label: string): string {
   const re = new RegExp(`${label}\\s*｜([\\s\\S]*?)(?=\\n├|\\n└|\\n[\\u2500-\\u257F]|\\n\\S+?\\s*｜|$)`, 'm')
   const m = section.match(re)
-  return m ? cleanupPreserveNewlines(m[1]) : ''
+  return m && m[1] ? cleanupPreserveNewlines(m[1]) : ''
 }
 
 function cleanupPreserveNewlines(text: string): string {
@@ -132,7 +132,7 @@ function collectFollowingLines(section: string, label: string): string {
   let start = -1
   for (let i = 0; i < lines.length; i++) {
     const ln = lines[i]
-    if (normalizeLabelText(ln).includes(label)) {
+    if (ln && normalizeLabelText(ln).includes(label)) {
       start = i
       break
     }
@@ -141,7 +141,7 @@ function collectFollowingLines(section: string, label: string): string {
   const acc: string[] = []
   for (let i = start + 1; i < lines.length; i++) {
     const ln = lines[i]
-    if (isBorder(ln)) break
+    if (!ln || isBorder(ln)) break
     if (/^\s*\S+\s*｜/.test(ln)) {
       // likely next label row begins, stop
       const head = normalizeLabelText(ln.split('｜', 1)[0] || '')
@@ -178,15 +178,15 @@ export function parseBasic(section: string): BasicInfo {
     capital: collectFieldByColumn(section, '注册资本') || pick('注册资本', '注册资本'),
     legal: collectFieldByColumn(section, '法人代表') || pick('法人代表', '法人代表'),
     generalManager: collectFieldByColumn(section, '总经理') || pickField(section, '总经理'),  // 添加总经理解析
-    secretary: collectFieldByColumn(section, '公司董秘') || pickMultiline(section, '公司董秘') || pick('公司董秘', '公司董秘'),
+    secretary: collectFieldByColumn(section, '公司董秘') || pickMultilinePreserve(section, '公司董秘') || pick('公司董秘', '公司董秘'),
     securitiesRepresentative: collectFieldByColumn(section, '证券事务代表') || pickField(section, '证券事务代表'),  // 添加证券事务代表解析
-    phone: collectFieldByColumn(section, '联系电话') || pickMultiline(section, '联系电话') || pick('联系电话', '联系电话'),
-    fax: collectFieldByColumn(section, '传真') || pickMultiline(section, '传真') || pick('传真', '传\\s*真'),
-    website: collectFieldByColumn(section, '公司网址') || pickMultiline(section, '公司网址') || pick('公司网址', '公司网址'),
-    email: collectFieldByColumn(section, '电子信箱') || pickMultiline(section, '电子信箱') || pick('电子信箱', '电子信箱'),
-    regAddress: collectFieldByColumn(section, '注册地址') || pickMultiline(section, '注册地址') || pick('注册地址', '注册地址'),
-    officeAddress: collectFieldByColumn(section, '办公地址') || pickMultiline(section, '办公地址') || pick('办公地址', '办公地址'),
-    auditFirm: collectFieldByColumn(section, '会计事务所') || pickMultiline(section, '会计事务所') || pick('会计事务所', '会计事务所')
+    phone: collectFieldByColumn(section, '联系电话') || pickMultilinePreserve(section, '联系电话') || pick('联系电话', '联系电话'),
+    fax: collectFieldByColumn(section, '传真') || pickMultilinePreserve(section, '传真') || pick('传真', '传\\s*真'),
+    website: collectFieldByColumn(section, '公司网址') || pickMultilinePreserve(section, '公司网址') || pick('公司网址', '公司网址'),
+    email: collectFieldByColumn(section, '电子信箱') || pickMultilinePreserve(section, '电子信箱') || pick('电子信箱', '电子信箱'),
+    regAddress: collectFollowingLines(section, '注册地址') || collectFieldByColumn(section, '注册地址') || pickMultilinePreserve(section, '注册地址') || pick('注册地址', '注册地址'),
+    officeAddress: collectFollowingLines(section, '办公地址') || collectFieldByColumn(section, '办公地址') || pickMultilinePreserve(section, '办公地址') || pick('办公地址', '办公地址'),
+    auditFirm: collectFieldByColumn(section, '会计事务所') || pickMultilinePreserve(section, '会计事务所') || pick('会计事务所', '会计事务所')
   }
 }
 
@@ -194,12 +194,12 @@ function parseKeyValuesFromTable(section: string): Record<string, string> {
   const map: Record<string, string> = {}
   const lines = section.split(/\r\n|\n/)
   for (const line of lines) {
-    if (isBorder(line)) continue
+    if (!line || isBorder(line)) continue
     if (!line.includes('｜')) continue
     const parts = splitColumnsKeepEmpty(line)
     for (let i = 1; i + 1 < parts.length; i += 2) {
-      const label = normalizeLabelText(parts[i])
-      const value = cleanupCell(parts[i + 1])
+      const label = parts[i] !== undefined ? normalizeLabelText(parts[i]!) : ''
+      const value = parts[i + 1] !== undefined ? cleanupCell(parts[i + 1]!) : ''
       if (!label) continue
       if (!map[label]) map[label] = value
       else if (value) map[label] = (map[label] + ' ' + value).trim()

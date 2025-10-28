@@ -125,7 +125,7 @@ function parseIndustryCommentsSection(content: string): IndustryComment[] {
     if (!commentBlocks) {
       // 按段落分割内容，每个段落作为一个点评块
       const paragraphs = sectionContent.split(/\n\s*\n/).filter(p => p.trim())
-      commentBlocks = paragraphs
+      commentBlocks = paragraphs as RegExpMatchArray
     }
     
     if (!commentBlocks) {

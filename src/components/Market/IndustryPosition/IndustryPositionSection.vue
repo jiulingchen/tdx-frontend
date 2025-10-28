@@ -317,7 +317,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, shallowRef, watchEffect, nextTick } from 'vue'
+import { ref, computed, shallowRef, watchEffect, nextTick } from 'vue'
 import { ArrowDown, TrendCharts } from '@element-plus/icons-vue'
 import type { IndustryPositionData } from '@/modules/market/types/industryPositionTypes'
 

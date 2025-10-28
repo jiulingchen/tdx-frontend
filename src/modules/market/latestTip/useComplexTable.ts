@@ -1,5 +1,5 @@
 // ComplexTable 组件逻辑
-import { computed, ComputedRef } from 'vue'
+import { computed, type ComputedRef } from 'vue'
 
 interface ComplexTableData {
   latestEvents?: {
@@ -35,10 +35,10 @@ export function useComplexTable(props: ComplexTableProps): ComplexTableReturn {
     if (!events) return false
 
     return (
-             events.announcements?.length ||
-             events.reports?.length ||
-             events.dividends?.length ||
-             events.specials?.length
+             (events.announcements?.length || 0) +
+             (events.reports?.length || 0) +
+             (events.dividends?.length || 0) +
+             (events.specials?.length || 0)
            ) > 0
   })
 

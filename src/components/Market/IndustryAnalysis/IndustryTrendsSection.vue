@@ -38,11 +38,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed, watchEffect, shallowRef, nextTick } from 'vue'
+import { ref, computed, watchEffect, shallowRef, nextTick } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty } from 'element-plus'
 import { TrendCharts, ArrowDown } from '@element-plus/icons-vue'
-import type { IndustryAnalysisData } from '../../modules/market/types/industryAnalysisTypes'
-import { parseIndustryTrends } from '../../../modules/market/parsers/industryAnalysisParser'
+import type { IndustryAnalysisData } from '@/modules/market/types/industryAnalysisTypes'
+import { parseIndustryTrends } from '@/modules/market/parsers/industryAnalysisParser'
 
 interface Props {
   data: IndustryAnalysisData | null

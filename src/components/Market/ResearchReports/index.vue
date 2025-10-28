@@ -165,11 +165,11 @@ const hasRatingData = computed(() => {
 })
 
 const hasSummaryData = computed(() => {
-  return data.value?.summaryData?.summaries?.length > 0
+  return (data.value?.summaryData?.summaries?.length ?? 0) > 0
 })
 
 const hasActivityData = computed(() => {
-  return data.value?.activityData?.activities?.length > 0
+  return (data.value?.activityData?.activities?.length ?? 0) > 0
 })
 
 // 折叠切换函数

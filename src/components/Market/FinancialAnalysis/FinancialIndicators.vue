@@ -489,8 +489,6 @@ const props = defineProps<{
 
 const {
   hasIndicators,
-  isAnnualDate,
-  isQuarterlyDate,
   getAnnualData,
   getQuarterlyData,
   getAnnualDates,

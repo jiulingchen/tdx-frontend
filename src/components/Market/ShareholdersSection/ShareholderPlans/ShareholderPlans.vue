@@ -157,7 +157,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed, onMounted } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTag, ElProgress } from 'element-plus'
 import { TrendCharts, Check, ArrowUp, ArrowDown, Minus } from '@element-plus/icons-vue'
 import { useShareholderPlans } from '../../../../modules/market/shareholderPlans'
@@ -167,7 +167,7 @@ import type { ShareholderPlansProps } from '../../../../modules/market/types/sha
 const props = defineProps<ShareholderPlansProps>()
 
 // 使用股东增减持计划数据
-const { loading, error, data, hasData, isEmpty } = useShareholderPlans(props)
+const { loading, error, data, isEmpty } = useShareholderPlans(props)
 
 // 折叠状态 - 初始时根据数据状态决定是否折叠
 const isCollapsed = ref(isEmpty.value)
@@ -230,7 +230,7 @@ const getPlanStatusTag = (status: string) => {
 // 获取执行进度
 const getExecutionProgress = (ratio: string): number => {
   const match = ratio.match(/(\d+(?:\.\d+)?)/)
-  if (match) {
+  if (match && match[1]) {
     return Math.min(parseFloat(match[1]), 100)
   }
   return 0

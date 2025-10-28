@@ -10,13 +10,6 @@ import type {
 const parseCache = new Map<string, any>()
 const CACHE_EXPIRE_TIME = 3 * 60 * 1000 // 3分钟缓存
 
-// 预编译正则表达式 - 性能优化
-const SECTION_PATTERNS = {
-  SECTION1: /【1\.控股股东与实际控制人】([\s\S]*?)(?=【2\.|$)/,
-  SECTION2: /【2\.股东增减持计划】([\s\S]*?)(?=【3\.|$)/,
-  SECTION3: /【3\.股东持股变动】([\s\S]*?)(?=【4\.|$)/,
-  SECTION4: /【4\.股东变化】([\s\S]*?)(?=$)/
-} as const
 import type { 
   ShareholderPlansData
 } from '../types/shareholderPlansTypes'

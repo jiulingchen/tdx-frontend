@@ -40,7 +40,7 @@
         >
           {{ isExpanded ? '收起' : '展开' }}
           <el-icon>
-            <component :is="isExpanded ? 'ArrowUp' : 'ArrowDown'" />
+            <component :is="toggleIcon" />
           </el-icon>
         </el-button>
       </div>
@@ -114,6 +114,11 @@ const CONTENT_LENGTH_THRESHOLD = 200
 // 是否显示展开/收起按钮
 const shouldShowToggle = computed(() => {
   return event.content && event.content.length > CONTENT_LENGTH_THRESHOLD
+})
+
+// 展开/收起图标
+const toggleIcon = computed(() => {
+  return isExpanded.value ? ArrowUp : ArrowDown
 })
 
 // 格式化内容

@@ -108,7 +108,7 @@ const MajorShareholder = defineAsyncComponent({
   delay: 100,
   timeout: 5000,
   errorComponent: () => import('../../../components/ComingSoon.vue'),
-  onError(error, retry, fail, attempts) {
+  onError(_error, retry, fail, attempts) {
     if (attempts <= 2) { retry() } else { fail() }
   }
 })
@@ -119,7 +119,7 @@ const SameIndustry = defineAsyncComponent({
   delay: 100,
   timeout: 5000,
   errorComponent: () => import('../../../components/ComingSoon.vue'),
-  onError(error, retry, fail, attempts) {
+  onError(_error, retry, fail, attempts) {
     if (attempts <= 2) { retry() } else { fail() }
   }
 })
@@ -130,7 +130,7 @@ const SimilarShareCapital = defineAsyncComponent({
   delay: 100,
   timeout: 5000,
   errorComponent: () => import('../../../components/ComingSoon.vue'),
-  onError(error, retry, fail, attempts) {
+  onError(_error, retry, fail, attempts) {
     if (attempts <= 2) { retry() } else { fail() }
   }
 })
@@ -141,7 +141,7 @@ const SameRegion = defineAsyncComponent({
   delay: 100,
   timeout: 5000,
   errorComponent: () => import('../../../components/ComingSoon.vue'),
-  onError(error, retry, fail, attempts) {
+  onError(_error, retry, fail, attempts) {
     if (attempts <= 2) { retry() } else { fail() }
   }
 })
@@ -153,7 +153,7 @@ interface Props {
 }
 
 const props = defineProps<Props>()
-const { loading, error, data, hasData, fetchData } = useRelatedStocks(props)
+const { loading, error, data, fetchData } = useRelatedStocks(props)
 
 // 折叠状态管理
 const isMajorShareholderCollapsed = ref(true)
@@ -186,7 +186,7 @@ const toggleSameRegionCollapse = () => {
 
 // 性能优化：防抖函数
 const debounce = (func: Function, delay: number) => {
-  let timeoutId: NodeJS.Timeout
+  let timeoutId: number
   return (...args: any[]) => {
     clearTimeout(timeoutId)
     timeoutId = setTimeout(() => func.apply(null, args), delay)
@@ -209,7 +209,7 @@ watch([hasMajorShareholderData, hasSameIndustryData, hasSimilarShareCapitalData,
   isSameRegionCollapsed.value = !hasSameRegionData.value
 }, { immediate: true })
 
-watch(data, (val) => {
+watch(data, () => {
   // 数据变化时的处理逻辑
 })
 

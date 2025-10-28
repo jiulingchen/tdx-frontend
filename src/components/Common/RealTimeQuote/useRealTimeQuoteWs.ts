@@ -77,11 +77,11 @@ export function useRealTimeQuoteWs(props: RealTimeQuoteProps) {
     const numValue = typeof turnover === 'string' ? parseFloat(turnover) : turnover;
     if (numValue === undefined || numValue === null || isNaN(numValue)) return '--'
     if (numValue >= 100000000) {
-      return `${(numValue / 100000000).toFixed(2)}亿`
+      return `${(numValue / 100000000).toFixed(3)}亿`
     } else if (numValue >= 10000) {
-      return `${(numValue / 10000).toFixed(2)}万`
+      return `${(numValue / 10000).toFixed(3)}万`
     }
-    return numValue.toString()
+    return numValue.toFixed(3)
   }
 
   // 格式化更新时间

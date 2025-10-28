@@ -47,7 +47,7 @@ export const requestWithRetry = async <T = any>(config: AxiosRequestConfig, retr
 // 实用方法
 export function setAuthToken(token: string | null) {
   const configStore = (async () => {
-    const { useConfigStore } = await import('../../stores/config')
+    const { useConfigStore } = await import('@/stores')
     return useConfigStore()
   })()
 
@@ -62,7 +62,7 @@ export function setAuthToken(token: string | null) {
 
 export function setApiKey(key: string | null) {
   const configStore = (async () => {
-    const { useConfigStore } = await import('../../stores/config')
+    const { useConfigStore } = await import('@/stores')
     return useConfigStore()
   })()
 

@@ -197,8 +197,8 @@ function extractChangeInfo(shares: string, ratio: string): {
   let changeRatio = '--';
   
   if (changes.length > 0) {
-    const firstChange = changes[0][1];
-    if (firstChange.startsWith('+') || firstChange.startsWith('-')) {
+    const firstChange = changes[0]?.[1];
+    if (firstChange && (firstChange.startsWith('+') || firstChange.startsWith('-'))) {
       change = firstChange.startsWith('+') ? '增持' : '减持';
       changeAmount = firstChange;
       changeRatio = changes[1]?.[1] || '--';
@@ -247,13 +247,13 @@ function extractShareInfo(content: string): {
   
   // 查找总股本
   const totalMatch = content.match(/总股本[：:]\s*([^，,；;\n]+)/);
-  if (totalMatch) {
+  if (totalMatch && totalMatch[1]) {
     totalShares = cleanNumberValue(totalMatch[1]);
   }
   
   // 查找流通股本
   const circulatingMatch = content.match(/流通股本[：:]\s*([^，,；;\n]+)/);
-  if (circulatingMatch) {
+  if (circulatingMatch && circulatingMatch[1]) {
     circulatingShares = cleanNumberValue(circulatingMatch[1]);
   }
   
@@ -275,7 +275,7 @@ function extractUpdateDate(content: string): string {
   
   for (const pattern of datePatterns) {
     const match = content.match(pattern);
-    if (match) {
+    if (match && match[1]) {
       return match[1].replace(/[年月日]/g, '-').replace(/\/-/g, '-');
     }
   }

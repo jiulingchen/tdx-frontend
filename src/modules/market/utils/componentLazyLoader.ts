@@ -141,7 +141,7 @@ class ComponentLazyLoader {
     }
 
     try {
-      const component = await this.loadWithRetry(name, importFn)
+      await this.loadWithRetry(name, importFn)
       this.stats.loadedComponents.add(name)
     } catch (error) {
       // 预加载失败不影响主功能

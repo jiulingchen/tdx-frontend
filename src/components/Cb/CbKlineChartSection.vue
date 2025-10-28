@@ -28,8 +28,6 @@ const localKCategory = ref(props.kCategory || 'day')
 const {
   bars: wsBars,
   loading: wsLoading,
-  error: wsError,
-  wsConnected,
   updateParams: updateWsParams
 } = useCbRealtimeKline({
   symbol: props.symbol || '',

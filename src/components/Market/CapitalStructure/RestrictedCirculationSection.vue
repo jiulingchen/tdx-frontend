@@ -127,9 +127,9 @@ const processedData = computed(() => {
   const result = props.data.data.map(row => {
     const cleanedRow: any = {}
     for (const key in row) {
-      if (typeof row[key] === 'string') {
+      if (typeof row[key as keyof typeof row] === 'string') {
         // 使用更宽松的字符过滤方法
-        let cleanedValue = row[key];
+        let cleanedValue = row[key as keyof typeof row];
 
         // 只清除真正有害的特殊字符
         cleanedValue = cleanedValue.replace(/\uE000/g, '');  // Unicode私有区字符
@@ -152,7 +152,7 @@ const processedData = computed(() => {
 
         cleanedRow[key] = cleanedValue || '-';
       } else {
-        cleanedRow[key] = row[key];
+        cleanedRow[key] = row[key as keyof typeof row];
       }
     }
     return cleanedRow;

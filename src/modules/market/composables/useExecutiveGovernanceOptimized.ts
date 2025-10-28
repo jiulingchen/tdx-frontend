@@ -7,7 +7,6 @@ import { MarketApiService } from '../marketApiService'
 import { parseExecutiveGovernanceOptimized } from '../parsers/executiveGovernanceParserOptimized'
 import type { 
   ExecutiveGovernanceData, 
-  ExecutiveGovernanceSectionData,
   ExecutiveGovernanceSectionProps 
 } from '../types/executiveGovernanceTypes'
 
@@ -45,7 +44,9 @@ class ExecutiveGovernanceCache {
     // 如果缓存已满，删除最旧的条目
     if (this.cache.size >= this.MAX_CACHE_SIZE) {
       const oldestKey = this.cache.keys().next().value
-      this.cache.delete(oldestKey)
+      if (oldestKey) {
+        this.cache.delete(oldestKey)
+      }
     }
     
     this.cache.set(key, {
@@ -227,7 +228,7 @@ export function useExecutiveGovernanceOptimized(props: ExecutiveGovernanceSectio
     }
 
     // 检查缓存
-    const cached = cache.get(props.symbol, props.market, props.limit)
+    const cached = cache.get(props.symbol, props.market, props.limit || 1)
     if (cached) {
       data.value = cached.data
       rawContent.value = cached.rawContent
@@ -272,7 +273,7 @@ export function useExecutiveGovernanceOptimized(props: ExecutiveGovernanceSectio
           loadingProgress.value = 100
           
           // 缓存数据
-          cache.set(props.symbol, props.market, props.limit, parsedData, unifiedContent)
+          cache.set(props.symbol, props.market, props.limit || 1, parsedData, unifiedContent)
         } else if (unifiedOk && !unifiedContent) {
           // API返回成功但content为空，返回空数据而不是错误
           const emptyData = {
@@ -292,7 +293,7 @@ export function useExecutiveGovernanceOptimized(props: ExecutiveGovernanceSectio
           rawContent.value = ''
           
           // 缓存空数据
-          cache.set(props.symbol, props.market, props.limit, emptyData, '')
+          cache.set(props.symbol, props.market, props.limit || 1, emptyData, '')
         } else {
           error.value = respAny?.message || '获取高层治理数据失败'
         }
@@ -311,7 +312,7 @@ export function useExecutiveGovernanceOptimized(props: ExecutiveGovernanceSectio
    * 刷新数据
    */
   const refresh = async (): Promise<void> => {
-    cache.delete(props.symbol, props.market, props.limit)
+    cache.delete(props.symbol, props.market, props.limit || 1)
     await fetchData()
   }
 
@@ -341,7 +342,7 @@ export function useExecutiveGovernanceOptimized(props: ExecutiveGovernanceSectio
   onMounted(() => {
     if (props.symbol && props.market) {
       nextTick(() => {
-        fetchData().catch(err => {
+        fetchData().catch(() => {
           error.value = '数据加载失败'
         })
       })

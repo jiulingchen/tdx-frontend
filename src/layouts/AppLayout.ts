@@ -1,10 +1,9 @@
 import {computed, onMounted} from 'vue'
-import {useRoute, useRouter} from 'vue-router'
+import {useRoute} from 'vue-router'
 import {useI18nStore, useThemeStore} from '@/stores'
 
 export const useAppLayout = () => {
   const route = useRoute()
-  const router = useRouter()
   const themeStore = useThemeStore()
   const i18nStore = useI18nStore()
 

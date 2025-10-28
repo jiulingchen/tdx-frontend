@@ -47,7 +47,7 @@
 <script setup lang="ts">
 import { OfficeBuilding } from '@element-plus/icons-vue'
 
-const props = withDefaults(defineProps<{
+withDefaults(defineProps<{
   title?: string
   symbol?: string
   market?: 'SH' | 'SZ'

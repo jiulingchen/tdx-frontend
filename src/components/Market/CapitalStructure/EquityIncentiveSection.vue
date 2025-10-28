@@ -174,7 +174,7 @@
 
 <script setup lang="ts">
 import { Star, ArrowDown } from '@element-plus/icons-vue'
-import { ref, computed, watch } from 'vue'
+import { ref, watch } from 'vue'
 
 const props = defineProps<{
   data?: {

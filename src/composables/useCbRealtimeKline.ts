@@ -54,13 +54,23 @@ export function useCbRealtimeKline(options: UseCbRealtimeKlineOptions) {
 
   // 订阅WebSocket
   const subscribe = () => {
+    // 检查参数有效性
     if (!enabled || !currentSymbol.value || !currentMarket.value) {
+      return
+    }
+    
+    // 额外检查参数是否为空字符串或无效值
+    const symbol = currentSymbol.value.trim()
+    const market = currentMarket.value.trim()
+    
+    if (!symbol || !market || symbol === '' || market === '' || symbol === 'null' || market === 'null') {
+      console.warn('订阅可转债WebSocket失败：参数无效', { symbol, market })
       return
     }
 
     try {
       cbRealtimeBarsWsService.setCallbacks(wsCallbacks)
-      cbRealtimeBarsWsService.connect(currentSymbol.value, currentMarket.value, currentPeriod.value)
+      cbRealtimeBarsWsService.connect(symbol, market, currentPeriod.value)
       loading.value = true
     } catch (err: any) {
       error.value = err?.message || '订阅失败'
@@ -70,7 +80,7 @@ export function useCbRealtimeKline(options: UseCbRealtimeKlineOptions) {
 
   // 取消订阅
   const unsubscribe = () => {
-    cbRealtimeBarsWsService.disconnect()
+    cbRealtimeBarsWsService.disconnect(true) // 组件卸载时清空 symbol 和 market
     wsConnected.value = false
   }
 
@@ -85,9 +95,21 @@ export function useCbRealtimeKline(options: UseCbRealtimeKlineOptions) {
   
   // 更新参数（不重新订阅）
   const updateParams = (newSymbol?: string, newMarket?: 'SH' | 'SZ', newPeriod?: string) => {
-    if (newSymbol !== undefined) currentSymbol.value = newSymbol
-    if (newMarket !== undefined) currentMarket.value = newMarket
-    if (newPeriod !== undefined) currentPeriod.value = newPeriod
+    // 检查参数有效性，只有在有效时才更新
+    if (newSymbol !== undefined) {
+      const trimmedSymbol = newSymbol.trim()
+      if (trimmedSymbol && trimmedSymbol !== 'null') {
+        currentSymbol.value = trimmedSymbol
+      } else {
+        console.warn('updateParams: symbol无效，不更新', { newSymbol })
+      }
+    }
+    if (newMarket !== undefined && newMarket.trim() !== '') {
+      currentMarket.value = newMarket
+    }
+    if (newPeriod !== undefined && newPeriod.trim() !== '') {
+      currentPeriod.value = newPeriod
+    }
   }
 
   // 监听参数变化并自动重新订阅

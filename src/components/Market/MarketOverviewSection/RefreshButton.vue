@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import {Refresh} from '@element-plus/icons-vue'
 
-const props = withDefaults(defineProps<{
+withDefaults(defineProps<{
   text?: string
 }>(), {
   text: '刷新数据'

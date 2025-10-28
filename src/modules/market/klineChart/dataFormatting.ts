@@ -173,8 +173,9 @@ export const formatTooltipContent = (params: any[], period?: string) => {
 
         // 计算涨跌幅 (相对于开盘价)
         if (open && open !== 0) {
-          const change = ((close - open) / open * 100).toFixed(2);
-          const changeSymbol = change >= 0 ? '+' : '';
+          const changeValue = (close - open) / open * 100;
+          const change = changeValue.toFixed(2);
+          const changeSymbol = changeValue >= 0 ? '+' : '';
           tooltipContent += `涨跌幅: ${changeSymbol}${change}%<br/>`;
         }
       } else {

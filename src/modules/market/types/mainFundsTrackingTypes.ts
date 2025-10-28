@@ -27,6 +27,25 @@ export interface MainFundsFlowData {
   }
 }
 
+// 汇总表格数据类型
+interface SummaryTableData {
+  dates: string[]                // 报告日期
+  institutionCounts: string[]    // 机构数量
+  totalHoldings: string[]        // 累计持有
+  changes: string[]              // 较上期变化
+  ratios: string[]               // 累计持仓比例
+  fundHoldings: string[]         // 基金持股
+  fundRatios: string[]           // 基金持仓比例
+  latestInstitutionCount: string // 最新机构数量
+  latestTotalHolding: string     // 最新总持有
+}
+
+// 明细表格数据类型
+interface DetailsTableData {
+  headers: string[]              // 表格头
+  rows: any[][]                  // 表格行数据
+}
+
 // 主力机构持仓数据类型
 export interface InstitutionalHoldingsData {
   institutions: Array<{
@@ -39,17 +58,7 @@ export interface InstitutionalHoldingsData {
   }>
   totalInstitutionalRatio: string  // 机构总持股比例
   institutionalTrend: string       // 机构持仓趋势
-  summaryData?: {                  // 汇总表格数据
-    dates: string[]                // 报告日期
-    institutionCounts: string[]    // 机构数量
-    totalHoldings: string[]        // 累计持有
-    changes: string[]              // 较上期变化
-    ratios: string[]               // 累计持仓比例
-    fundHoldings: string[]         // 基金持股
-    fundRatios: string[]           // 基金持仓比例
-    latestInstitutionCount: string // 最新机构数量
-    latestTotalHolding: string     // 最新总持有
-  }
+  summaryData?: SummaryTableData | DetailsTableData
 }
 
 // 主力资金分布数据类型

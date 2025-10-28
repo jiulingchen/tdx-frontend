@@ -11,14 +11,26 @@ export const calculateMACD = (data: any[], fastPeriod: number, slowPeriod: numbe
   const dif: number[] = [];
 
   for (let i = 0; i < data.length; i++) {
-    dif.push(fastEMA[i] - slowEMA[i]);
+    const fastValue = fastEMA[i];
+    const slowValue = slowEMA[i];
+    if (fastValue !== undefined && slowValue !== undefined) {
+      dif.push(fastValue - slowValue);
+    } else {
+      dif.push(0); // 如果任一值为undefined，使用0作为默认值
+    }
   }
 
   const dea = calculateEMA(dif.map((value) => ({ close: value })), signalPeriod);
   const bar: number[] = [];
 
   for (let i = 0; i < dif.length; i++) {
-    bar.push((dif[i] - dea[i]) * 2);
+    const difValue = dif[i];
+    const deaValue = dea[i];
+    if (difValue !== undefined && deaValue !== undefined) {
+      bar.push((difValue - deaValue) * 2);
+    } else {
+      bar.push(0); // 如果任一值为undefined，使用0作为默认值
+    }
   }
 
   return { dif, dea, bar };

@@ -20,22 +20,16 @@ const props = withDefaults(defineProps<RiskWarningProps>(), {
 
 const {
   // 计算属性
-  parsedData,
-  riskContent,
   riskCategories,
   riskIndicators,
   indicatorHeaders,
-  riskReminders,
   hasAnyData,
 
   // 方法
   getImportanceType,
   getImportanceText,
-  formatDate,
   getCategoryIcon,
-  getCategoryType,
   getRiskLevelType,
-  getReminderType,
   isNumeric,
   classifyNumeric,
   getRiskCellClass

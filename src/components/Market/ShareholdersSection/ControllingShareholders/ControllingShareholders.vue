@@ -48,19 +48,19 @@
         <div class="shareholder-info">
           <div class="info-item">
             <div class="info-label">股东名称</div>
-            <div class="info-value">{{ data.controllingShareholder.name || '--' }}</div>
+            <div class="info-value">{{ data?.controllingShareholder?.name || '--' }}</div>
           </div>
           
           <div class="info-item">
             <div class="info-label">持股比例</div>
-            <div class="info-value">{{ data.controllingShareholder.ratio || '--' }}</div>
+            <div class="info-value">{{ data?.controllingShareholder?.ratio || '--' }}</div>
           </div>
           
           <div class="info-item">
             <div class="info-label">股东性质</div>
             <div class="info-value">
-              <el-tag :type="getShareholderTypeTag(data.controllingShareholder.type)" size="small">
-                {{ data.controllingShareholder.type || '--' }}
+              <el-tag :type="getShareholderTypeTag(data?.controllingShareholder?.type || '')" size="small">
+                {{ data?.controllingShareholder?.type || '--' }}
               </el-tag>
             </div>
           </div>
@@ -71,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTag } from 'element-plus'
 import { Star, ArrowDown } from '@element-plus/icons-vue'
 import { useControllingShareholdersReactive } from '../../../../modules/market/controllingShareholders'

@@ -40,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue'
+import { ref, watch } from 'vue'
 import { debounce } from 'lodash-es'
 import { CbApiService } from '@/modules/cb/cbApiService'
 import { parseBondInfo, type BondInfo } from '@/modules/cb/cbInfoParser'
@@ -58,7 +58,6 @@ const props = defineProps<{
 const bondInfoCache = new Map<string, BondInfo>()
 
 const activeTab = ref('bondOverview')
-const activeCollapseItems = ref<number[]>([])
 const loading = ref(false)
 const bondInfo = ref<BondInfo>({
   bondOverview: {},

@@ -131,7 +131,7 @@ import type { ShareholderVariationsProps } from '../../../../modules/market/type
 const props = defineProps<ShareholderVariationsProps>()
 
 // 使用股东变化数据
-const { loading, error, data, hasData, isEmpty, fetchData } = useShareholderVariations(props)
+const { loading, error, data, isEmpty, fetchData } = useShareholderVariations(props)
 
 // 折叠状态 - 初始时根据数据状态决定是否折叠
 const isCollapsed = ref(isEmpty.value)
@@ -175,43 +175,6 @@ const handleCurrentChange = (newPage: number) => {
   currentPage.value = newPage
 }
 
-// 表格样式
-const headerCellStyle = {
-  background: 'linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%)',
-  color: '#495057',
-  fontWeight: '700',
-  fontSize: '14px',
-  textAlign: 'center',
-  borderBottom: '2px solid #dee2e6'
-}
-
-const cellStyle = {
-  fontSize: '13px',
-  color: '#495057',
-  padding: '16px 12px',
-  borderBottom: '1px solid #f1f3f4'
-}
-
-// 获取变化类型标签样式
-const getVariationTypeTag = (type: string) => {
-  switch (type) {
-    case '新增':
-    case '新进':
-      return 'success'
-    case '退出':
-      return 'danger'
-    case '增持':
-      return 'success'
-    case '减持':
-      return 'warning'
-    case '未变':
-      return 'info'
-    default:
-      return 'info'
-  }
-}
-
-// 获取股东性质标签样式
 
 // 组件挂载时获取数据
 onMounted(() => {

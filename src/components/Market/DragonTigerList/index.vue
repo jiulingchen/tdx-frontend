@@ -167,7 +167,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, watch, ref, computed, defineAsyncComponent, nextTick } from 'vue'
+import { onMounted, watch, ref, defineAsyncComponent, nextTick } from 'vue'
 import { ElSkeleton, ElEmpty, ElAlert, ElIcon } from 'element-plus'
 import { TrendCharts, Money, Warning, Document, ArrowDown, Loading } from '@element-plus/icons-vue'
 import { useDragonTigerList } from '../../../modules/market/dragonTigerList'
@@ -181,7 +181,7 @@ const MarginTrading = defineAsyncComponent({
   delay: 100,  // 减少延迟
   timeout: 5000,  // 增加超时时间
   errorComponent: () => import('../../../components/ComingSoon.vue'),
-  onError(error, retry, fail, attempts) {
+  onError(_error, retry, fail, attempts) {
     if (attempts <= 2) {
       retry()
     } else {
@@ -196,7 +196,7 @@ const FundFlow = defineAsyncComponent({
   delay: 100,
   timeout: 5000,
   errorComponent: () => import('../../../components/ComingSoon.vue'),
-  onError(error, retry, fail, attempts) {
+  onError(_error, retry, fail, attempts) {
     if (attempts <= 2) {
       retry()
     } else {
@@ -211,7 +211,7 @@ const PriceChange = defineAsyncComponent({
   delay: 100,
   timeout: 5000,
   errorComponent: () => import('../../../components/ComingSoon.vue'),
-  onError(error, retry, fail, attempts) {
+  onError(_error, retry, fail, attempts) {
     if (attempts <= 2) {
       retry()
     } else {
@@ -226,7 +226,7 @@ const BlockTrade = defineAsyncComponent({
   delay: 100,
   timeout: 5000,
   errorComponent: () => import('../../../components/ComingSoon.vue'),
-  onError(error, retry, fail, attempts) {
+  onError(_error, retry, fail, attempts) {
     if (attempts <= 2) {
       retry()
     } else {

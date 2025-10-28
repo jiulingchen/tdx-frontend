@@ -100,7 +100,6 @@ const props = withDefaults(defineProps<Props>(), {
 const {
   // 状态
   loading,
-  refreshTimer,
 
   // 计算属性
   conceptData,

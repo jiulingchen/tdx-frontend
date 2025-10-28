@@ -1,5 +1,4 @@
 // KeyIndicatorsTable 组件逻辑
-import { computed, ComputedRef } from 'vue'
 
 interface KeyIndicatorsTableData {
   [key: string]: any
@@ -15,7 +14,7 @@ export interface KeyIndicatorsTableReturn {
   formatValue: (value: any) => string
 }
 
-export function useKeyIndicatorsTable(props: KeyIndicatorsTableProps): KeyIndicatorsTableReturn {
+export function useKeyIndicatorsTable(_props: KeyIndicatorsTableProps): KeyIndicatorsTableReturn {
   const isNumeric = (value: any) => {
     if (value == null) return false
     const str = String(value).trim()

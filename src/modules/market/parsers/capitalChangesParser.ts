@@ -40,7 +40,6 @@ export const parseChangesSection = (content: string): CapitalChangesData => {
   if (changesMatch && changesMatch[1]) {
     sectionContent = changesMatch[1];
     } else {
-    const allMatches = normalizedContent.match(/【.*股本变化.*】/g);
     return { data: [] };
   }
 
@@ -62,8 +61,6 @@ export const parseChangesSection = (content: string): CapitalChangesData => {
 
   // 从表头行之后开始解析数据
   const dataLines = lines.slice(headerIndex + 1);
-  dataLines.forEach((line, index) => {
-    });
 
   const data = [];
   let i = 0;

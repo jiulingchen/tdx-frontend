@@ -105,6 +105,12 @@ export const marketApi = {
   getCompanyProfile(symbol: string, market: 'SH' | 'SZ') {
     return http.get(`/api/market/company-profile`, { params: { symbol, market } })
   },
+  getCapitalOperations(symbol: string, market: 'SH' | 'SZ', limit: number = 1) {
+    return http.get(`/api/market/capital-operations`, { params: { symbol, market, limit } })
+  },
+  getCapitalStructure(symbol: string, market: 'SH' | 'SZ', limit: number = 1) {
+    return http.get(`/api/market/capital-structure`, { params: { symbol, market, limit } })
+  },
   
   // WebSocket相关方法
   subscribeQuote(symbol: string, market: 'SH' | 'SZ', callbacks: any) {

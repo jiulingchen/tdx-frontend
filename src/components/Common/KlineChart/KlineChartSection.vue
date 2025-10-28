@@ -59,7 +59,6 @@ const emit = defineEmits<KlineChartEmits>()
 const {
   localKCategory,
   onCategoryChange,
-  wsConnected,
   enableRealtime,
   chartBars
 } = useKlineChartSection(props, emit)

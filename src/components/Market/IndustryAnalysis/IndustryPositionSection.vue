@@ -174,7 +174,7 @@
 import { ref, watch, computed } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTable, ElTableColumn } from 'element-plus'
 import { Trophy, ArrowDown } from '@element-plus/icons-vue'
-import type { IndustryAnalysisData } from '../modules/market/types/industryAnalysisTypes'
+import type { IndustryAnalysisData } from '@/modules/market/types/industryAnalysisTypes'
 
 interface Props {
   data: IndustryAnalysisData | null
@@ -222,9 +222,9 @@ const industryInfo = computed(() => {
   }
   
   return {
-    industry: industryMatch[1].replace(/\s+/g, ''),
-    rank: rankMatch ? parseInt(rankMatch[1]) : 0,
-    total: parseInt(industryMatch[2])
+    industry: industryMatch[1]?.replace(/\s+/g, '') || '',
+    rank: rankMatch?.[1] ? parseInt(rankMatch[1]) : 0,
+    total: industryMatch[2] ? parseInt(industryMatch[2]) : 0
   }
 })
 

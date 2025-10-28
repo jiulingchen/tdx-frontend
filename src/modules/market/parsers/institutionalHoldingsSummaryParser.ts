@@ -28,6 +28,9 @@ export function parseInstitutionalHoldingsSummary(content: string): Institutiona
     }
 
     const tableContent = tableMatch[1];
+    if (!tableContent) {
+      return null;
+    }
     
     // 解析日期行 - 使用字符串搜索方式
     const dateLineStart = tableContent.indexOf('报告日期');
@@ -98,7 +101,7 @@ export function parseInstitutionalHoldingsSummary(content: string): Institutiona
     };
 
   } catch (error) {
-('解析机构持股汇总数据失败:', error);
+    console.error('解析机构持股汇总数据失败:', error);
     return null;
   }
 }

@@ -13,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+const { page, pageSize, total } = defineProps<{
   page: number
   pageSize: number
   total: number

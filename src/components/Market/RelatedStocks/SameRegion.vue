@@ -15,7 +15,7 @@
             stripe 
             class="table"
             :lazy="true"
-            :row-key="(row) => `${row.code}-${row.rank}`"
+            :row-key="(row: RelatedStockItem) => `${row.code}-${row.rank}`"
             :default-sort="{ prop: 'rank', order: 'ascending' }"
           >
             <el-table-column prop="rank" label="排名" width="80" align="center" />
@@ -34,7 +34,7 @@
               :total="group.items.length"
               layout="prev, pager, next, total"
               small
-              @current-change="(page) => handlePageChange(page, groupIndex)"
+              @current-change="(page: number) => handlePageChange(page, groupIndex)"
             />
           </div>
         </div>
@@ -46,7 +46,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { RelatedStockItem } from '@/modules/market/types/relatedStocksTypes'
-import { Location } from '@element-plus/icons-vue'
 
 const props = defineProps<{ items: RelatedStockItem[] }>()
 
@@ -71,7 +70,7 @@ const grouped = computed(() => {
       reason: key
     })
   }
-  return Object.keys(groupsMap).map(title => ({ title, items: groupsMap[title] }))
+  return Object.keys(groupsMap).map(title => ({ title, items: groupsMap[title] || [] }))
 })
 
 // 监听分组变化，重置分页状态

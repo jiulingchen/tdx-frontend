@@ -1,5 +1,4 @@
 // LatestRatings 组件逻辑
-import { computed, ComputedRef } from 'vue'
 
 interface LatestRatingsData {
   [key: string]: any
@@ -15,7 +14,7 @@ export interface LatestRatingsReturn {
   getRatingClass: (rating: string) => string
 }
 
-export function useLatestRatings(props: LatestRatingsProps): LatestRatingsReturn {
+export function useLatestRatings(_props: LatestRatingsProps): LatestRatingsReturn {
   const isNumeric = (value: any) => {
     if (value == null) return false
     const str = String(value).trim()

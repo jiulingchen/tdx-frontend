@@ -238,17 +238,6 @@ const props = defineProps<{
 
 // 计算是否有数据，避免在模板中重复计算
 const hasData = computed(() => Object.keys(props.bondOverview).length > 0)
-
-// 过滤掉空值的字段，只显示有值的字段
-const filteredBondOverview = computed(() => {
-  const filtered: Record<string, string | undefined> = {}
-  for (const [key, value] of Object.entries(props.bondOverview)) {
-    if (value !== undefined && value !== null && value !== '') {
-      filtered[key] = value
-    }
-  }
-  return filtered
-})
 </script>
 
 <style scoped>

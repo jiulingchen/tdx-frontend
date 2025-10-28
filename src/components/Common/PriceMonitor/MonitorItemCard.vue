@@ -189,11 +189,11 @@ const formatAmount = computed(() => {
   }
   
   if (amount >= 100000000) {
-    return `${(amount / 100000000).toFixed(2)}亿`
+    return `${(amount / 100000000).toFixed(3)}亿`
   } else if (amount >= 10000) {
-    return `${(amount / 10000).toFixed(2)}万`
+    return `${(amount / 10000).toFixed(3)}万`
   }
-  return amount.toString()
+  return amount.toFixed(3)
 })
 
 // 获取股票名称

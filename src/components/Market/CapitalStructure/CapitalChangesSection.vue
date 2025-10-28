@@ -133,9 +133,9 @@ const processedData = computed(() => {
   const result = props.data.data.map(row => {
     const cleanedRow: any = {}
     for (const key in row) {
-      if (typeof row[key] === 'string') {
+      if (typeof row[key as keyof typeof row] === 'string') {
         // 使用最严格的字符过滤方法
-        let cleanedValue = row[key];
+        let cleanedValue = row[key as keyof typeof row] as string;
         // 逐步清除各种特殊字符
         cleanedValue = cleanedValue.replace(/\uE000/g, '');  // Unicode私有区字符
         cleanedValue = cleanedValue.replace(//g, '');      // 显示为""的字符
@@ -159,7 +159,7 @@ const processedData = computed(() => {
 
         cleanedRow[key] = cleanedValue || '-';
       } else {
-        cleanedRow[key] = row[key];
+        cleanedRow[key] = row[key as keyof typeof row];
       }
     }
     return cleanedRow;

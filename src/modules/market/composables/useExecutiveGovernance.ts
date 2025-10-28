@@ -17,6 +17,8 @@ export function useExecutiveGovernance(props: ExecutiveGovernanceSectionProps): 
   const loading = ref(false)
   const error = ref<string | null>(null)
   const data = ref<ExecutiveGovernanceData | null>(null)
+  const rawContent = ref('')
+  const loadingProgress = ref(0)
 
   /**
    * 获取高层治理数据
@@ -31,13 +33,16 @@ export function useExecutiveGovernance(props: ExecutiveGovernanceSectionProps): 
     error.value = null
 
     try {
+      loadingProgress.value = 0.3
       const response = await MarketApiService.executiveGovernance.getExecutiveGovernance({
         symbol: props.symbol,
         market: props.market,
         limit: props.limit || 1
       })
 
+      loadingProgress.value = 0.7
       if (response.success && response.data?.content) {
+        rawContent.value = response.data.content
         data.value = parseExecutiveGovernance(response.data.content)
       } else if (response.success && !response.data?.content) {
         // API返回成功但content为空，返回空数据而不是错误
@@ -62,6 +67,7 @@ export function useExecutiveGovernance(props: ExecutiveGovernanceSectionProps): 
       error.value = err instanceof Error ? err.message : '获取高层治理数据时发生未知错误'
     } finally {
       loading.value = false
+      loadingProgress.value = 1
     }
   }
 
@@ -70,6 +76,64 @@ export function useExecutiveGovernance(props: ExecutiveGovernanceSectionProps): 
    */
   const refresh = async () => {
     await fetchData()
+  }
+
+  /**
+   * 获取性能指标
+   */
+  const getPerformanceMetrics = () => {
+    if (!data.value) {
+      return {}
+    }
+
+    const metrics: Record<string, { average: number, count: number }> = {}
+    
+    // 高管平均年龄
+    if (data.value.executives.length > 0) {
+      const ages = data.value.executives
+        .map(exec => parseInt(exec.age) || 0)
+        .filter(age => age > 0)
+      if (ages.length > 0) {
+        metrics.executiveAge = {
+          average: ages.reduce((sum, age) => sum + age, 0) / ages.length,
+          count: ages.length
+        }
+      }
+    }
+
+    // 董事会规模
+    metrics.boardSize = {
+      average: data.value.boardSize,
+      count: 1
+    }
+
+    // 监事会规模
+    metrics.supervisorySize = {
+      average: data.value.supervisorySize,
+      count: 1
+    }
+
+    return metrics
+  }
+
+  /**
+   * 清除缓存
+   */
+  const clearCache = () => {
+    data.value = null
+    rawContent.value = ''
+    error.value = null
+    loadingProgress.value = 0
+  }
+
+  /**
+   * 取消请求
+   */
+  const cancelRequests = () => {
+    // 这里可以实现请求取消逻辑
+    // 目前只是重置状态
+    loading.value = false
+    loadingProgress.value = 0
   }
 
   // 计算属性
@@ -82,10 +146,15 @@ export function useExecutiveGovernance(props: ExecutiveGovernanceSectionProps): 
     loading,
     error,
     data,
-    refresh,
+    rawContent,
+    loadingProgress,
     hasData,
     executivesCount,
     boardMembersCount,
-    supervisoryMembersCount
+    supervisoryMembersCount,
+    refresh,
+    getPerformanceMetrics,
+    clearCache,
+    cancelRequests
   }
 }

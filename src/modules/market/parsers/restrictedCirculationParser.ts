@@ -39,8 +39,7 @@ export const parseRestrictedSection = (content: string): RestrictedCirculationDa
   let sectionContent = '';
   if (restrictedMatch && restrictedMatch[1]) {
     sectionContent = restrictedMatch[1];
-    } else {
-    const allMatches = normalizedContent.match(/【.*限售.*】/g);
+  } else {
     return { data: [] };
   }
 
@@ -62,8 +61,6 @@ export const parseRestrictedSection = (content: string): RestrictedCirculationDa
 
   // 从表头行之后开始解析数据
   const dataLines = lines.slice(headerIndex + 1);
-  dataLines.forEach((line, index) => {
-    });
 
   const data = [];
   let i = 0;

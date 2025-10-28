@@ -182,7 +182,9 @@ export function useConvertibleBond() {
     }
     
     // 所有重试都失败了，输出错误信息
-    // ❌ [可转债查询] 查询失败
+    if (lastError) {
+      console.error('❌ [可转债查询] 查询失败:', lastError)
+    }
   }
   
   // 为handleQuery创建一个适配器函数，使其可以接受正确的参数

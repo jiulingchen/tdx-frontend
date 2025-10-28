@@ -4,7 +4,7 @@ export interface PaginationProps {
   total?: number
 }
 
-export function usePagination(props: PaginationProps, emit: any) {
+export function usePagination(_props: PaginationProps, emit: any) {
   const onPageChange = (page: number) => {
     emit('page-change', page)
   }

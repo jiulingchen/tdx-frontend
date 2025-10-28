@@ -1,13 +1,10 @@
 import { ref, watch, onMounted, computed } from 'vue'
 import { useLatestTipsStore } from '@/modules/market/latestTipsStore'
-import { useCompanyProfile } from '@/modules/market/CompanyProfile'
+import { useCompanyProfile } from '@/modules/market/companyProfile'
 import { parseRiskWarning } from '@/modules/market/riskWarningParser'
 import { fetchFinancialData, type ParsedFinancialContent } from "@/services/financialService"
 
 export function useLatestTips(props: { symbol?: string; market?: 'SH' | 'SZ' }) {
-  // 环境变量
-  const isDev = import.meta.env.DEV
-
   // 使用公司信息组合函数
   const { basicInfo, refresh: refreshCompanyProfile } = useCompanyProfile(props)
 

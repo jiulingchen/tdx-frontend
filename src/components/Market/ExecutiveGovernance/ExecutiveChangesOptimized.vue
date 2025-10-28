@@ -173,7 +173,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, defineAsyncComponent } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { TrendCharts, User, Money, Calendar, ArrowDown, ArrowUp } from '@element-plus/icons-vue'
 import type { ExecutiveGovernanceData } from '@/modules/market/types/executiveGovernanceTypes'
 
@@ -212,7 +212,9 @@ const parsedChanges = computed(() => {
   // 限制缓存大小
   if (parsedChangesCache.size > 10) {
     const firstKey = parsedChangesCache.keys().next().value
-    parsedChangesCache.delete(firstKey)
+    if (firstKey !== undefined) {
+      parsedChangesCache.delete(firstKey)
+    }
   }
   
   return changes
@@ -315,9 +317,6 @@ const positionOptions = computed(() => {
 // 是否有数据
 const hasAnyData = computed(() => parsedChanges.value.length > 0)
 
-// 分页信息
-const totalPages = computed(() => Math.ceil(sortedChanges.value.length / pageSize.value))
-
 // 监听搜索和过滤变化，重置页码
 watch([searchKeyword, positionFilter, changeType], () => {
   currentPage.value = 1
@@ -331,7 +330,7 @@ function parseChangesFromContent(content: string): any[] {
   
   // 查找高管变动表格
   const tableMatch = content.match(/【1\.高管及相关持股变动】[\s\S]*?┌[\s\S]*?\n([\s\S]*?)\n└/)
-  if (!tableMatch) return changes
+  if (!tableMatch || !tableMatch[1]) return changes
   
   const tableContent = tableMatch[1]
   const lines = tableContent.split('\n').filter(line => {
@@ -428,7 +427,7 @@ function getChangeAmountClass(amount: number): string {
 }
 
 // 表格行点击处理
-const handleRowClick = (row: any) => {
+const handleRowClick = (_row: any) => {
   // 可以在这里添加行点击的处理逻辑
 }
 

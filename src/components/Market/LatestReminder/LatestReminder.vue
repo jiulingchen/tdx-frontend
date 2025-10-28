@@ -71,7 +71,7 @@
 import {Bell} from '@element-plus/icons-vue'
 import ComplexTable from '../LatestTip/ComplexTable.vue'
 import type {LatestReminderData} from '@/modules/market/latestReminderParser'
-import { useLatestReminder } from '@/modules/market/latestReminder'
+import { useLatestReminder } from '@/modules/market/LatestReminder'
 import '@/assets/styles/market/LatestReminder.css'
 
 interface Props {

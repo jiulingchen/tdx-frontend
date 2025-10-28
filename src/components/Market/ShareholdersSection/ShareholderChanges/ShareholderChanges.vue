@@ -145,7 +145,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed, onMounted } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTable, ElTableColumn, ElTag } from 'element-plus'
 import { TrendCharts, ArrowDown } from '@element-plus/icons-vue'
 import { useShareholderChanges } from '../../../../modules/market/shareholderChanges'
@@ -155,7 +155,7 @@ import type { ShareholderChangesProps } from '../../../../modules/market/types/s
 const props = defineProps<ShareholderChangesProps>()
 
 // 使用股东持股变动数据
-const { loading, error, data, hasData, isEmpty } = useShareholderChanges(props)
+const { loading, error, data, isEmpty } = useShareholderChanges(props)
 
 // 折叠状态 - 初始时根据数据状态决定是否折叠
 const isCollapsed = ref(isEmpty.value)
@@ -175,18 +175,6 @@ watch(() => isEmpty.value, (newIsEmpty) => {
 })
 
 
-// 表格样式
-const headerCellStyle = {
-  backgroundColor: '#f5f7fa',
-  color: '#606266',
-  fontWeight: 'bold',
-  fontSize: '14px'
-}
-
-const cellStyle = {
-  fontSize: '13px',
-  color: '#606266'
-}
 
 // 获取变动类型标签样式
 const getChangeTypeTag = (type: string) => {

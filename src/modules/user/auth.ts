@@ -2,7 +2,7 @@ import {defineStore} from 'pinia'
 import http from '../../api/http'
 import {useConfigStore} from './config'
 
-interface AuthState {
+export interface AuthState {
   accessToken: string | null
   refreshToken: string | null
   expiresAt: number | null

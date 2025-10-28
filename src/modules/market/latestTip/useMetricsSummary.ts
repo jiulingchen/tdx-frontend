@@ -1,5 +1,5 @@
 // MetricsSummary 组件逻辑
-import { computed, ComputedRef } from 'vue'
+import { computed, type ComputedRef } from 'vue'
 
 interface MetricItem {
   label?: string
@@ -41,7 +41,7 @@ export function useMetricsSummary(props: MetricsSummaryProps): MetricsSummaryRet
         if (typeof item === 'string') {
           // 尝试匹配 "标签: 值" 或 "标签：值" 格式
           const match = item.match(/^([^:：]+)[:：]\s*(.+)$/)
-          if (match) {
+          if (match && match[1] && match[2]) {
             return {
               label: match[1].trim(),
               value: match[2].trim(),
@@ -131,7 +131,7 @@ export function useMetricsSummary(props: MetricsSummaryProps): MetricsSummaryRet
   }
 
   const isDividendMetric = (metric: MetricItem) => {
-    return metric && metric.dividends && Array.isArray(metric.dividends)
+    return Boolean(metric && metric.dividends && Array.isArray(metric.dividends))
   }
 
   return {

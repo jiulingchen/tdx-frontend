@@ -155,10 +155,6 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
     }
   }
 
-  // WebSocket连接状态
-  let wsConnected = false
-  let subscribedSymbols: string[] = []
-
   // 订阅WebSocket行情数据
   const subscribeWebSocketQuotes = () => {
     // 获取所有非可转债的监控标的
@@ -221,8 +217,6 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
           })
         },
         onOpen: () => {
-          wsConnected = true
-          subscribedSymbols = [...symbolsOnly]
           // 清除错误状态
           stockSymbols.forEach(symbolWithMarket => {
             const [symbol, market] = symbolWithMarket.split(':')
@@ -230,8 +224,7 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
           })
         },
         onClose: () => {
-          wsConnected = false
-          subscribedSymbols = []
+          // WebSocket连接已关闭
         }
       })
     }
@@ -289,8 +282,6 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
           })
         },
         onOpen: () => {
-          wsConnected = true
-          subscribedSymbols = [...cbSymbolsOnly]
           // 清除错误状态
           cbSymbols.forEach(symbolWithMarket => {
             const [symbol, market] = symbolWithMarket.split(':')
@@ -298,8 +289,7 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
           })
         },
         onClose: () => {
-          wsConnected = false
-          subscribedSymbols = []
+          // WebSocket连接已关闭
         }
       })
     }

@@ -49,7 +49,7 @@ export function useRelatedCompanies(props: RelatedCompaniesProps) {
       const keyword = searchKeyword.value.toLowerCase()
       filtered = filtered.filter(company =>
         company.name.toLowerCase().includes(keyword) ||
-        (company.business || "").toLowerCase().includes(keyword)
+        (company.description || "").toLowerCase().includes(keyword)
       )
     }
 

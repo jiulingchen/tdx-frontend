@@ -28,8 +28,8 @@
             <div class="table-body">
               <!-- 如果有summaryData，优先显示summaryData -->
               <div 
-                v-if="institutionalData?.summaryData?.rows"
-                v-for="(row, index) in institutionalData.summaryData.rows" 
+                v-if="hasDetailsTableData"
+                v-for="(row, index) in detailsRows" 
                 :key="index"
                 class="table-row"
                 @click="selectSummaryRow(row, index)"
@@ -132,15 +132,33 @@ const props = withDefaults(defineProps<Props>(), {
 // 响应式数据
 const selectedInstitution = ref<any>(null)
 
+// 类型守卫 - 检查是否是明细表格数据
+const isDetailsTableData = (data: any): data is { headers: string[]; rows: any[][] } => {
+  return data && 'rows' in data && Array.isArray(data.rows)
+}
+
 // 计算属性
 const hasData = computed(() => {
   return props.data && (
     (props.data.institutions && props.data.institutions.length > 0) ||
-    (props.data as any)?.summaryData?.rows?.length > 0
+    (props.data.summaryData && isDetailsTableData(props.data.summaryData) && props.data.summaryData.rows?.length > 0)
   )
 })
 
 const institutionalData = computed(() => props.data)
+
+// 检查是否有明细表格数据
+const hasDetailsTableData = computed(() => {
+  return institutionalData.value?.summaryData && isDetailsTableData(institutionalData.value.summaryData)
+})
+
+// 获取明细表格的行数据
+const detailsRows = computed(() => {
+  if (institutionalData.value?.summaryData && isDetailsTableData(institutionalData.value.summaryData)) {
+    return institutionalData.value.summaryData.rows
+  }
+  return []
+})
 
 // 方法
 const getChangeClass = (change?: string) => {

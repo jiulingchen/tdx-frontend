@@ -170,12 +170,10 @@ import { ref, watch, computed } from 'vue'
 import { OfficeBuilding, ArrowDown, TrendCharts, Document } from '@element-plus/icons-vue'
 
 // 使用类型导入方式导入Props
-import type {Props} from '@/modules/market/CompanyProfile'
+import type {Props} from '@/modules/market/companyProfile'
 // 使用命名导入方式导入defaultProps和useCompanyProfile
-import {defaultProps, useCompanyProfile} from '@/modules/market/CompanyProfile'
+import {defaultProps, useCompanyProfile} from '@/modules/market/companyProfile'
 import '@/assets/styles/components/CompanyProfile.css'
-
-const activeTab = ref('overview')
 
 const props = withDefaults(defineProps<Props>(), defaultProps)
 
@@ -216,8 +214,7 @@ const {
   companies,
   relatedSectionPreview,
   refresh,
-  formatUrl,
-  tagType
+  formatUrl
 } = useCompanyProfile(props)
 
 // 修复tagType函数返回类型

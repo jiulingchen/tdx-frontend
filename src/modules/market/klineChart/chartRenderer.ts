@@ -247,7 +247,7 @@ export function renderKline(params: RenderParams) {
   const series = [candlestickSeries, ...indicatorSeries, volumeSeries];
 
   // 创建图表配置
-  const options = createChartOptions(props, dates, ohlc, vols, series, isDark || false, localKCategory);
+  const options = createChartOptions(props, dates, series, isDark || false, localKCategory);
 
   // 设置图表选项
   try {

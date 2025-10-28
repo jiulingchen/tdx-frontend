@@ -51,7 +51,7 @@ export function parseBelongingIndustry(content: string): string {
   const lines = sectionContent.split(/\r?\n/)
   
   for (let i = 1; i < lines.length; i++) {
-    const line = lines[i].trim()
+    const line = lines[i]?.trim()
     
     // 跳过空行和标题行
     if (!line || line.includes('【') || line.includes('】')) {
@@ -105,7 +105,7 @@ export function parseIndustryTrends(content: string): string {
   
   // 查找行业动态内容，跳过标题行
   for (let i = 1; i < lines.length; i++) {
-    const line = lines[i].trim()
+    const line = lines[i]?.trim()
     
     // 跳过空行
     if (!line) continue
@@ -166,7 +166,7 @@ export function parseIndustryPositionFromAnalysis(content: string): string {
   const lines = sectionContent.split(/\r?\n/)
   
   for (let i = 1; i < lines.length; i++) {
-    const line = lines[i].trim()
+    const line = lines[i]?.trim()
     
     // 跳过空行和标题行
     if (!line || line.includes('【') || line.includes('】')) {

@@ -96,7 +96,7 @@ function parseMainFundsFlow(content: string): MainFundsFlowData | null {
       }
     }
   } catch (error) {
-('解析主力资金流向数据失败:', error)
+    console.error('解析主力资金流向数据失败:', error)
     return null
   }
 }
@@ -121,7 +121,7 @@ function parseInstitutionalHoldings(content: string): InstitutionalHoldingsData 
     // 解析机构持股汇总表格数据
     const summaryMatch = content.match(/【1\.机构持股汇总】([\s\S]*?)(?=注：|$)/)
     let summaryData = null
-    if (summaryMatch) {
+    if (summaryMatch && summaryMatch[1]) {
       summaryData = parseInstitutionalSummaryTable(summaryMatch[1])
     }
 
@@ -143,7 +143,7 @@ function parseInstitutionalHoldings(content: string): InstitutionalHoldingsData 
       institutionMatches = content.match(/【4\.机构持股明细】([\s\S]*)/)
     }
     
-    if (institutionMatches) {
+    if (institutionMatches && institutionMatches[1]) {
       const institutionContent = institutionMatches[1]
       
       // 如果是表格格式的数据，使用新的解析器
@@ -154,37 +154,38 @@ function parseInstitutionalHoldings(content: string): InstitutionalHoldingsData 
           if (parsedData.periods.length > 0) {
             const latestPeriod = parsedData.latest || parsedData.periods[0]
             
-            // 转换为机构持股格式
-            const institutions = latestPeriod.holdings.map(holding => ({
-              name: holding.name,
-              shares: holding.shares,
-              ratio: holding.circulatingRatio,
-              change: holding.change,
-              changeRatio: '', // 可以后续计算
-              marketValue: '' // 可以后续计算
-            }))
-            
-            const result = {
-              institutions,
-              totalInstitutionalRatio: '', // 可以后续计算
-              institutionalTrend: '', // 可以后续计算
-              summaryData: {
-                headers: ['股东名称', '持股数(股)', '占流通股比(%)', '股东性质', '增减情况(股)'],
-                rows: latestPeriod.holdings.map(holding => [
-                  holding.name,
-                  holding.shares,
-                  holding.circulatingRatio,
-                  holding.type,
-                  holding.change
-                ])
+            if (latestPeriod) {
+              // 转换为机构持股格式
+              const institutions = latestPeriod.holdings.map(holding => ({
+                name: holding.name,
+                shares: holding.shares,
+                ratio: holding.circulatingRatio,
+                change: holding.change,
+                changeRatio: '', // 可以后续计算
+                marketValue: '' // 可以后续计算
+              }))
+              
+              const result = {
+                institutions,
+                totalInstitutionalRatio: '', // 可以后续计算
+                institutionalTrend: '', // 可以后续计算
+                summaryData: {
+                  headers: ['股东名称', '持股数(股)', '占流通股比(%)', '股东性质', '增减情况(股)'],
+                  rows: latestPeriod.holdings.map(holding => [
+                    holding.name,
+                    holding.shares,
+                    holding.circulatingRatio,
+                    holding.type,
+                    holding.change
+                  ])
+                }
               }
+              return result
             }
-            return result
           }
         } catch (error) {
-('解析机构持股明细表格失败:', error)
+          console.error('解析机构持股明细表格失败:', error)
         }
-      } else {
       }
       
       // 原有的文本解析逻辑
@@ -192,7 +193,7 @@ function parseInstitutionalHoldings(content: string): InstitutionalHoldingsData 
       
       for (const line of lines) {
         const match = line.match(/([^\s]+)\s+([\d,]+\.?\d*)\s+([\d,]+\.?\d*%?)\s+([+-]?[\d,]+\.?\d*)\s+([+-]?[\d,]+\.?\d*%?)\s+([\d,]+\.?\d*)/)
-        if (match) {
+        if (match && match[1] && match[2] && match[3] && match[4] && match[5] && match[6]) {
           institutions.push({
             name: match[1],
             shares: match[2],
@@ -215,7 +216,7 @@ function parseInstitutionalHoldings(content: string): InstitutionalHoldingsData 
         institutions,
         totalInstitutionalRatio: totalRatioMatch?.[1] || '0%',
         institutionalTrend: trendMatch?.[1]?.trim() || '未知',
-        summaryData: summaryData // 同时包含汇总数据
+        summaryData: summaryData as any // 同时包含汇总数据
       }
     }
 
@@ -223,9 +224,9 @@ function parseInstitutionalHoldings(content: string): InstitutionalHoldingsData 
     if (summaryData) {
       return {
         institutions: [],
-        totalInstitutionalRatio: summaryData.latestRatio || '0%',
-        institutionalTrend: summaryData.latestChange ? (summaryData.latestChange.startsWith('+') ? '增持' : summaryData.latestChange.startsWith('-') ? '减持' : '持平') : '未知',
-        summaryData: summaryData
+        totalInstitutionalRatio: (summaryData as any).latestRatio || '0%',
+        institutionalTrend: (summaryData as any).latestChange ? ((summaryData as any).latestChange.startsWith('+') ? '增持' : (summaryData as any).latestChange.startsWith('-') ? '减持' : '持平') : '未知',
+        summaryData: summaryData as any
       }
     }
 
@@ -236,7 +237,7 @@ function parseInstitutionalHoldings(content: string): InstitutionalHoldingsData 
       institutionalTrend: '未知'
     }
   } catch (error) {
-('解析机构持股数据失败:', error)
+    console.error('解析机构持股数据失败:', error)
     return null
   }
 }
@@ -244,7 +245,7 @@ function parseInstitutionalHoldings(content: string): InstitutionalHoldingsData 
 /**
  * 解析机构持股汇总表格数据
  */
-function parseInstitutionalSummaryTable(tableContent: string): InstitutionalHoldingsData | null {
+function parseInstitutionalSummaryTable(tableContent: string): any | null {
   try {
     // 清理数据，移除制表符和特殊字符，但保留换行符用于行解析
     const cleanContent = tableContent.replace(/[\r\t]/g, ' ').replace(/\s+/g, ' ')
@@ -317,7 +318,7 @@ function parseInstitutionalSummaryTable(tableContent: string): InstitutionalHold
       summaryData: summaryData
     } as any
   } catch (error) {
-('解析机构持股汇总表格失败:', error)
+    console.error('解析机构持股汇总表格失败:', error)
     return null
   }
 }
@@ -380,10 +381,10 @@ export function parseShareholderChanges(content: string): any | null {
     const changesMatch = content.match(/【2\.股东户数变化】([\s\S]*?)(?=【3\.|【4\.|$)/)
     
     // 如果匹配失败，尝试更宽松的匹配
-    if (!changesMatch || changesMatch[1].length === 0) {
+    if (!changesMatch || !changesMatch[1] || changesMatch[1].length === 0) {
       const looseMatch = content.match(/【2\.股东户数变化】([\s\S]*?)(?=【|$)/)
       
-      if (looseMatch && looseMatch[1].length > 0) {
+      if (looseMatch && looseMatch[1] && looseMatch[1].length > 0) {
         const changesData = parseShareholderChangesTable(looseMatch[1])
         if (changesData) {
           return changesData
@@ -391,7 +392,7 @@ export function parseShareholderChanges(content: string): any | null {
       }
     }
     
-    if (changesMatch) {
+    if (changesMatch && changesMatch[1]) {
       const changesData = parseShareholderChangesText(changesMatch[1])
       if (changesData) {
         return changesData
@@ -400,7 +401,7 @@ export function parseShareholderChanges(content: string): any | null {
 
     // 解析股东户数变化（原有逻辑）
     const oldChangesMatch = content.match(/【股东户数变化】([\s\S]*?)(?=【|$)/)
-    if (oldChangesMatch) {
+    if (oldChangesMatch && oldChangesMatch[1]) {
       const changesContent = oldChangesMatch[1]
       const lines = changesContent.split('\n').filter(line => line.trim())
       
@@ -413,7 +414,7 @@ export function parseShareholderChanges(content: string): any | null {
       
       for (const line of lines) {
         const match = line.match(/(\d{4}-\d{2}-\d{2})\s+([\d,]+\.?\d*)\s+([+-]?[\d,]+\.?\d*)\s+([+-]?[\d,]+\.?\d*%?)/)
-        if (match) {
+        if (match && match[1] && match[2] && match[3] && match[4]) {
           changes.push({
             date: match[1],
             shareholderCount: match[2],
@@ -425,14 +426,14 @@ export function parseShareholderChanges(content: string): any | null {
 
       return {
         changes,
-        latestCount: changes.length > 0 ? changes[0].shareholderCount : '0',
-        latestChange: changes.length > 0 ? changes[0].change : '0'
+        latestCount: changes.length > 0 ? changes[0]?.shareholderCount || '0' : '0',
+        latestChange: changes.length > 0 ? changes[0]?.change || '0' : '0'
       }
     }
 
     return null
   } catch (error) {
-('解析股东户数变化数据失败:', error)
+    console.error('解析股东户数变化数据失败:', error)
     return null
   }
 }
@@ -454,31 +455,43 @@ function parseShareholderChangesText(content: string): any | null {
     for (const line of lines) {
       // 匹配格式：报告日期: 2025-06-30, 2025-03-31, 2024-12-31, 2024-09-30
       if (line.includes('报告日期:')) {
-        const dates = line.split(':')[1].split(',').map(d => d.trim())
-        
-        // 匹配股东户数行
-        const shareholderLine = lines.find(l => l.includes('股东户数(户):'))
-        if (shareholderLine) {
-          const counts = shareholderLine.split(':')[1].split(',').map(c => c.trim())
+        const datePart = line.split(':')[1]
+        if (datePart) {
+          const dates = datePart.split(',').map(d => d.trim())
           
-          // 匹配户均持股行
-          const averageLine = lines.find(l => l.includes('户均持股(股):'))
-          if (averageLine) {
-            const averages = averageLine.split(':')[1].split(',').map(a => a.trim())
-            
-            // 匹配变化行
-            const changeLine = lines.find(l => l.includes('较上期变化(户):'))
-            if (changeLine) {
-              const changes_data = changeLine.split(':')[1].split(',').map(c => c.trim())
+          // 匹配股东户数行
+          const shareholderLine = lines.find(l => l.includes('股东户数(户):'))
+          if (shareholderLine) {
+            const countPart = shareholderLine.split(':')[1]
+            if (countPart) {
+              const counts = countPart.split(',').map(c => c.trim())
               
-              // 组合数据
-              for (let i = 0; i < dates.length; i++) {
-                changes.push({
-                  date: dates[i],
-                  shareholderCount: counts[i] || '0',
-                  averageHolding: averages[i] || '0',
-                  change: changes_data[i] || '0'
-                })
+              // 匹配户均持股行
+              const averageLine = lines.find(l => l.includes('户均持股(股):'))
+              if (averageLine) {
+                const averagePart = averageLine.split(':')[1]
+                if (averagePart) {
+                  const averages = averagePart.split(',').map(a => a.trim())
+                  
+                  // 匹配变化行
+                  const changeLine = lines.find(l => l.includes('较上期变化(户):'))
+                  if (changeLine) {
+                    const changePart = changeLine.split(':')[1]
+                    if (changePart) {
+                      const changes_data = changePart.split(',').map(c => c.trim())
+                      
+                      // 组合数据
+                      for (let i = 0; i < dates.length; i++) {
+                        changes.push({
+                          date: dates[i] || '0',
+                          shareholderCount: counts[i] || '0',
+                          averageHolding: averages[i] || '0',
+                          change: changes_data[i] || '0'
+                        })
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -488,17 +501,18 @@ function parseShareholderChangesText(content: string): any | null {
     }
     
     if (changes.length > 0) {
+      const firstChange = changes[0]
       return {
         changes,
-        latestCount: changes[0].shareholderCount,
-        latestChange: changes[0].change,
-        trend: changes[0].change.startsWith('+') ? '增加' : changes[0].change.startsWith('-') ? '减少' : '持平'
+        latestCount: firstChange?.shareholderCount || '0',
+        latestChange: firstChange?.change || '0',
+        trend: firstChange?.change?.startsWith('+') ? '增加' : firstChange?.change?.startsWith('-') ? '减少' : '持平'
       }
     }
     
     return null
   } catch (error) {
-('解析股东户数变化文本数据失败:', error)
+    console.error('解析股东户数变化文本数据失败:', error)
     return null
   }
 }
@@ -508,8 +522,8 @@ function parseShareholderChangesText(content: string): any | null {
  */
 function parseShareholderChangesTable(tableContent: string): any | null {
   try {
-    // 清理数据，移除制表符和特殊字符
-    const cleanContent = tableContent.replace(/[\r\n\t]/g, ' ').replace(/\s+/g, ' ')
+    // 清理数据，移除制表符和特殊字符（保留用于调试）
+    // const cleanContent = tableContent.replace(/[\r\n\t]/g, ' ').replace(/\s+/g, ' ')
     
     // 提取所有数据行
     const dataRows = []
@@ -517,11 +531,12 @@ function parseShareholderChangesTable(tableContent: string): any | null {
     
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i]
+      if (!line) continue
       
       // 匹配数据行：日期、股东户数、变动户数、变动幅度、股价、户均流通股、较上期变化
       // 使用全角字符"｜"进行匹配
       const match = line.match(/｜\s*(\d{4}-\d{2}-\d{2})\s*｜\s*([^｜]+)\s*｜\s*([^｜]+)\s*｜\s*([^｜]+)\s*｜\s*([^｜]+)\s*｜\s*([^｜]+)\s*｜\s*([^｜]+)\s*｜/)
-      if (match) {
+      if (match && match[1] && match[2] && match[3] && match[4] && match[5] && match[6] && match[7]) {
         dataRows.push({
           date: match[1],
           shareholderCount: match[2].trim(),
@@ -558,7 +573,7 @@ function parseShareholderChangesTable(tableContent: string): any | null {
     
     return result
   } catch (error) {
-('解析股东户数变化表格失败:', error)
+    console.error('解析股东户数变化表格失败:', error)
     return null
   }
 }
@@ -580,31 +595,43 @@ function parseNorthboundFundsText(content: string): any | null {
     for (const line of lines) {
       // 匹配格式：报告日期: 2025-06-30, 2025-03-31, 2024-12-31, 2024-09-30
       if (line.includes('报告日期:')) {
-        const dates = line.split(':')[1].split(',').map(d => d.trim())
-        
-        // 匹配北向资金持股行
-        const sharesLine = lines.find(l => l.includes('北向资金持股(股):'))
-        if (sharesLine) {
-          const shares = sharesLine.split(':')[1].split(',').map(s => s.trim())
+        const datePart = line.split(':')[1]
+        if (datePart) {
+          const dates = datePart.split(',').map(d => d.trim())
           
-          // 匹配持股比例行
-          const ratioLine = lines.find(l => l.includes('持股比例:'))
-          if (ratioLine) {
-            const ratios = ratioLine.split(':')[1].split(',').map(r => r.trim())
-            
-            // 匹配变化行
-            const changeLine = lines.find(l => l.includes('较上期变化(股):'))
-            if (changeLine) {
-              const changes = changeLine.split(':')[1].split(',').map(c => c.trim())
+          // 匹配北向资金持股行
+          const sharesLine = lines.find(l => l.includes('北向资金持股(股):'))
+          if (sharesLine) {
+            const sharesPart = sharesLine.split(':')[1]
+            if (sharesPart) {
+              const shares = sharesPart.split(',').map(s => s.trim())
               
-              // 组合数据
-              for (let i = 0; i < dates.length; i++) {
-                funds.push({
-                  date: dates[i],
-                  shares: shares[i] || '0',
-                  ratio: ratios[i] || '0',
-                  change: changes[i] || '0'
-                })
+              // 匹配持股比例行
+              const ratioLine = lines.find(l => l.includes('持股比例:'))
+              if (ratioLine) {
+                const ratioPart = ratioLine.split(':')[1]
+                if (ratioPart) {
+                  const ratios = ratioPart.split(',').map(r => r.trim())
+                  
+                  // 匹配变化行
+                  const changeLine = lines.find(l => l.includes('较上期变化(股):'))
+                  if (changeLine) {
+                    const changePart = changeLine.split(':')[1]
+                    if (changePart) {
+                      const changes = changePart.split(',').map(c => c.trim())
+                      
+                      // 组合数据
+                      for (let i = 0; i < dates.length; i++) {
+                        funds.push({
+                          date: dates[i] || '0',
+                          shares: shares[i] || '0',
+                          ratio: ratios[i] || '0',
+                          change: changes[i] || '0'
+                        })
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -614,18 +641,19 @@ function parseNorthboundFundsText(content: string): any | null {
     }
     
     if (funds.length > 0) {
+      const firstFund = funds[0]
       return {
         funds,
-        latestShares: funds[0].shares,
-        latestRatio: funds[0].ratio,
-        latestChange: funds[0].change,
-        trend: funds[0].change.startsWith('+') ? '增持' : funds[0].change.startsWith('-') ? '减持' : '持平'
+        latestShares: firstFund?.shares || '0',
+        latestRatio: firstFund?.ratio || '0',
+        latestChange: firstFund?.change || '0',
+        trend: firstFund?.change?.startsWith('+') ? '增持' : firstFund?.change?.startsWith('-') ? '减持' : '持平'
       }
     }
     
     return null
   } catch (error) {
-('解析北向资金持股明细文本数据失败:', error)
+    console.error('解析北向资金持股明细文本数据失败:', error)
     return null
   }
 }
@@ -641,11 +669,12 @@ function parseNorthboundFundsTable(tableContent: string): any | null {
     
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i]
+      if (!line) continue
       
       // 匹配数据行：截止日期、持股数、占总股本比例、变动股数、变动幅度、股价、成交量
       // 使用全角字符"｜"进行匹配
       const match = line.match(/｜\s*(\d{4}-\d{2}-\d{2})\s*｜\s*([^｜]+)\s*｜\s*([^｜]+)\s*｜\s*([^｜]+)\s*｜\s*([^｜]+)\s*｜\s*([^｜]+)\s*｜\s*([^｜]+)\s*｜/)
-      if (match) {
+      if (match && match[1] && match[2] && match[3] && match[4] && match[5] && match[6] && match[7]) {
         dataRows.push({
           date: match[1],
           shares: match[2].trim(),
@@ -700,7 +729,7 @@ function parseNorthboundFundsTable(tableContent: string): any | null {
     
     return result
   } catch (error) {
-('解析北向资金持股明细表格失败:', error)
+    console.error('解析北向资金持股明细表格失败:', error)
     return null
   }
 }
@@ -776,6 +805,7 @@ function parseNorthboundFunds(content: string): any | null {
     if (allTables) {
       for (let i = 0; i < allTables.length; i++) {
         const table = allTables[i]
+        if (!table) continue
         
         // 检查是否是北向资金表格
         if (table.includes('截止日期') && table.includes('持股数(股)') && table.includes('占总股本比例(%)') && 
@@ -792,10 +822,10 @@ function parseNorthboundFunds(content: string): any | null {
     const northboundMatch = content.match(/【3\.北向资金持股明细】([\s\S]*?)(?=【4\.|【1\.|【2\.|$)/)
     
     // 如果匹配失败，尝试更宽松的匹配
-    if (!northboundMatch || northboundMatch[1].length === 0) {
+    if (!northboundMatch || !northboundMatch[1] || northboundMatch[1].length === 0) {
       const looseMatch = content.match(/【3\.北向资金持股明细】([\s\S]*?)(?=【|$)/)
       
-      if (looseMatch && looseMatch[1].length > 0) {
+      if (looseMatch && looseMatch[1] && looseMatch[1].length > 0) {
         const fundsData = parseNorthboundFundsTable(looseMatch[1])
         if (fundsData) {
           return fundsData
@@ -803,7 +833,7 @@ function parseNorthboundFunds(content: string): any | null {
       }
     }
     
-    if (northboundMatch) {
+    if (northboundMatch && northboundMatch[1]) {
       const fundsData = parseNorthboundFundsText(northboundMatch[1])
       if (fundsData) {
         return fundsData
@@ -812,7 +842,7 @@ function parseNorthboundFunds(content: string): any | null {
 
     // 解析北向资金持股明细（原有逻辑）
     const oldNorthboundMatch = content.match(/【北向资金持股明细】([\s\S]*?)(?=【|$)/)
-    if (oldNorthboundMatch) {
+    if (oldNorthboundMatch && oldNorthboundMatch[1]) {
       const northboundContent = oldNorthboundMatch[1]
       const lines = northboundContent.split('\n').filter(line => line.trim())
       
@@ -827,7 +857,7 @@ function parseNorthboundFunds(content: string): any | null {
       
       for (const line of lines) {
         const match = line.match(/([^\s]+)\s+([\d,]+\.?\d*)\s+([\d,]+\.?\d*%?)\s+([+-]?[\d,]+\.?\d*)\s+([+-]?[\d,]+\.?\d*%?)\s+([\d,]+\.?\d*)/)
-        if (match) {
+        if (match && match[1] && match[2] && match[3] && match[4] && match[5] && match[6]) {
           funds.push({
             name: match[1],
             shares: match[2],
@@ -848,7 +878,7 @@ function parseNorthboundFunds(content: string): any | null {
 
     return null
   } catch (error) {
-('解析北向资金持股明细失败:', error)
+    console.error('解析北向资金持股明细失败:', error)
     return null
   }
 }
@@ -876,13 +906,13 @@ function parseMainFundsDistribution(content: string): MainFundsDistributionData 
 
     // 解析时间段分布
     const timeMatch = content.match(/【时间段分布】([\s\S]*?)(?=【|$)/)
-    if (timeMatch) {
+    if (timeMatch && timeMatch[1]) {
       const timeContent = timeMatch[1]
       const lines = timeContent.split('\n').filter(line => line.trim())
       
       for (const line of lines) {
         const match = line.match(/(\d{2}:\d{2}-\d{2}:\d{2})\s+([\d,]+\.?\d*)\s+([\d,]+\.?\d*)\s+([+-]?[\d,]+\.?\d*)/)
-        if (match) {
+        if (match && match[1] && match[2] && match[3] && match[4]) {
           timeDistribution.push({
             period: match[1],
             inflow: match[2],
@@ -895,13 +925,13 @@ function parseMainFundsDistribution(content: string): MainFundsDistributionData 
 
     // 解析价格区间分布
     const priceMatch = content.match(/【价格区间分布】([\s\S]*?)(?=【|$)/)
-    if (priceMatch) {
+    if (priceMatch && priceMatch[1]) {
       const priceContent = priceMatch[1]
       const lines = priceContent.split('\n').filter(line => line.trim())
       
       for (const line of lines) {
         const match = line.match(/([\d,]+\.?\d*-[\d,]+\.?\d*)\s+([\d,]+\.?\d*)\s+([\d,]+\.?\d*)\s+([\d,]+\.?\d*%?)/)
-        if (match) {
+        if (match && match[1] && match[2] && match[3] && match[4]) {
           priceDistribution.push({
             priceRange: match[1],
             volume: match[2],
@@ -917,7 +947,7 @@ function parseMainFundsDistribution(content: string): MainFundsDistributionData 
       priceDistribution
     }
   } catch (error) {
-('解析主力资金分布数据失败:', error)
+    console.error('解析主力资金分布数据失败:', error)
     return null
   }
 }
@@ -955,11 +985,10 @@ export function parseMainFundsTracking(content: string): MainFundsTrackingData {
 
   try {
     // 并行解析各个部分的数据，提高性能
-    const [fundsFlow, institutionalHoldings, fundsDistribution, shareholderChanges, northboundFunds] = [
+    const [fundsFlow, institutionalHoldings, fundsDistribution, northboundFunds] = [
       parseMainFundsFlow(content),
       parseInstitutionalHoldings(content),
       parseMainFundsDistribution(content),
-      parseShareholderChanges(content),
       parseNorthboundFunds(content)
     ]
 
@@ -1000,7 +1029,7 @@ export function parseMainFundsTracking(content: string): MainFundsTrackingData {
 
     return result
   } catch (error) {
-('解析主力追踪数据失败:', error)
+    console.error('解析主力追踪数据失败:', error)
     return {
       fundsFlow: null,
       institutionalHoldings: null,

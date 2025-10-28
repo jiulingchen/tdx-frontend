@@ -1,7 +1,7 @@
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { marketApi } from './marketApi'
 import { parseCapitalStructureData } from './parsers'
-import type { CompleteCapitalStructureData, CapitalStructureProps } from './types/capitalStructureTypes'
+import type { CompleteCapitalStructureData } from './types/capitalStructureTypes'
 
 // 重新导出类型以保持向后兼容
 export type { CompleteCapitalStructureData as CapitalStructureData, CapitalStructureProps } from './types/capitalStructureTypes'
@@ -27,8 +27,9 @@ export function useCapitalStructure() {
         // 特别检查股权激励数据
         if (parsedData.incentives) {
           if (parsedData.incentives.plans) {
-            parsedData.incentives.plans.forEach((plan, index) => {
-              // 处理每个计划
+            parsedData.incentives.plans.forEach((_plan, _index) => {
+              // TODO: 处理每个股权激励计划
+              // 可以在这里添加计划验证、数据清理或其他处理逻辑
             })
           }
         }

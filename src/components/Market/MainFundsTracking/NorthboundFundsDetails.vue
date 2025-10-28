@@ -86,7 +86,7 @@
               <div class="chart-title">北向资金持股变化趋势</div>
               <div class="simple-chart">
                 <div 
-                  v-for="(row, index) in northboundData.summaryData.dataRows.slice(0, 10)" 
+                  v-for="row in northboundData.summaryData.dataRows.slice(0, 10)" 
                   :key="row.date"
                   class="chart-bar"
                   :style="{ height: getBarHeight(row.shares, northboundData.summaryData.dataRows) + '%' }"

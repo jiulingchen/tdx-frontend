@@ -1,5 +1,3 @@
-import type { DragonTigerListData } from '../dragonTigerListParser'
-
 // 龙虎榜单组件Props接口
 export interface DragonTigerListProps {
   symbol?: string

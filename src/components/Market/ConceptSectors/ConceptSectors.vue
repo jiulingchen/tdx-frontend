@@ -38,7 +38,7 @@
             <div class="section-content">
               <div class="concept-list">
                 <div
-                  v-for="(item, index) in tableData.items"
+                  v-for="(item, index) in tableData?.items || []"
                   :key="index"
                   class="concept-item"
                 >
@@ -155,7 +155,7 @@
 
 <script setup lang="ts">
 import {Management, Star, TrendCharts, DataAnalysis} from '@element-plus/icons-vue'
-import { useConceptSectors } from '@/modules/market/conceptSectors'
+import { useConceptSectors } from '@/modules/market/ConceptSectors'
 
 interface ConceptData {
   headers?: string[]
@@ -194,13 +194,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const {
-  // 状态
-  isOriginalOpen,
-  isTableView,
-
   // 计算属性
-  conceptData,
-  tableHeaders,
   summaryData,
   hotConcepts,
   trendData,
@@ -211,8 +205,6 @@ const {
   getImportanceType,
   getImportanceTagType,
   getImportanceText,
-  getImportanceFromDescription,
-  getCategoryFromDescription,
   getSummaryValueClass,
   getConceptType,
   getTrendClass

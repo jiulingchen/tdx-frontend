@@ -44,14 +44,14 @@ export function useCompanyOverview(props: CompanyOverviewProps) {
   const headerCompanyName = computed(() => {
     const first = (props.content || '').split(/\r?\n/, 1)[0] || ''
     const m = first.match(/◇\s*\S+\s+([^\s]+)\s/)
-    return m ? m[1].trim() : ''
+    return m && m[1] ? m[1].trim() : ''
   })
 
   // 兜底字段提取函数
   const fallbackField = (pattern: RegExp, groupIndex = 1): string => {
     const c = props.content || ''
     const m = c.match(pattern)
-    return m ? m[groupIndex].trim().replace(/\s+/g, ' ') : ''
+    return m && m[groupIndex] ? m[groupIndex].trim().replace(/\s+/g, ' ') : ''
   }
 
   // 基本资料

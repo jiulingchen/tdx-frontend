@@ -1,0 +1,320 @@
+/**
+ * 资本运作数据管理
+ */
+import type { CapitalOperationsData, CapitalOperationsProps } from './types/capitalOperationsTypes';
+/**
+ * 资本运作数据管理
+ * @param props 组件属性
+ * @returns 资本运作数据和方法
+ */
+export declare function useCapitalOperations(props: CapitalOperationsProps): {
+    capitalOperationsData: import("vue").Ref<{
+        fundingSource: {
+            sourceType: string;
+            issueStartDate: string;
+            issuePrice: string;
+            amount: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        projectInvestment: {
+            projectName: string;
+            investmentAmount: string;
+            constructionPeriod: string;
+            averageProfitRate: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        equityInvestment: {
+            endDate: string;
+            targetCompanyName: string;
+            initialInvestmentAmount: string;
+            initialShareCount: string;
+            endBookValue: string;
+            endShareCount: string;
+            reportPeriodProfitLoss: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        equityTransfer: {
+            announcementDate: string;
+            transactionProgress: string;
+            transferor: string;
+            transferee: string;
+            transactionTarget: string;
+            transactionAmount: string;
+            transactionShares: string;
+            transactionOverview: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        mergerAcquisition: {
+            announcementDate: string;
+            transactionAmount: string;
+            transactionOverview: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        assetSale: {
+            assetType: string;
+            saleAmount: string;
+            buyer: string;
+            saleReason: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        equityPledge: {
+            pledgor: string;
+            pledgee: string;
+            pledgeAmount: string;
+            pledgeRatio: string;
+            pledgeDate: string;
+            releaseDate?: string | undefined;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        equityFreeze: {
+            frozenParty: string;
+            freezeAmount: string;
+            freezeRatio: string;
+            freezeDate: string;
+            releaseDate?: string | undefined;
+            freezeReason: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        shareRepurchase: {
+            announcementDate: string;
+            transactionProgress: string;
+            maxRepurchaseShares: string;
+            minRepurchaseShares: string;
+            maxRepurchaseAmount: string;
+            minRepurchaseAmount: string;
+            maxRepurchasePrice: string;
+            minRepurchasePrice: string;
+            deadlineDate: string;
+            actualRepurchaseShares: string;
+            actualRepurchaseAmount: string;
+            actualMinPrice: string;
+            actualMaxPrice: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        majorGuarantee: {
+            guarantor: string;
+            guaranteeAmount: string;
+            guaranteeType: string;
+            guaranteePeriod: string;
+            guaranteePurpose: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        updateDate: string;
+    } | null, CapitalOperationsData | {
+        fundingSource: {
+            sourceType: string;
+            issueStartDate: string;
+            issuePrice: string;
+            amount: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        projectInvestment: {
+            projectName: string;
+            investmentAmount: string;
+            constructionPeriod: string;
+            averageProfitRate: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        equityInvestment: {
+            endDate: string;
+            targetCompanyName: string;
+            initialInvestmentAmount: string;
+            initialShareCount: string;
+            endBookValue: string;
+            endShareCount: string;
+            reportPeriodProfitLoss: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        equityTransfer: {
+            announcementDate: string;
+            transactionProgress: string;
+            transferor: string;
+            transferee: string;
+            transactionTarget: string;
+            transactionAmount: string;
+            transactionShares: string;
+            transactionOverview: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        mergerAcquisition: {
+            announcementDate: string;
+            transactionAmount: string;
+            transactionOverview: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        assetSale: {
+            assetType: string;
+            saleAmount: string;
+            buyer: string;
+            saleReason: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        equityPledge: {
+            pledgor: string;
+            pledgee: string;
+            pledgeAmount: string;
+            pledgeRatio: string;
+            pledgeDate: string;
+            releaseDate?: string | undefined;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        equityFreeze: {
+            frozenParty: string;
+            freezeAmount: string;
+            freezeRatio: string;
+            freezeDate: string;
+            releaseDate?: string | undefined;
+            freezeReason: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        shareRepurchase: {
+            announcementDate: string;
+            transactionProgress: string;
+            maxRepurchaseShares: string;
+            minRepurchaseShares: string;
+            maxRepurchaseAmount: string;
+            minRepurchaseAmount: string;
+            maxRepurchasePrice: string;
+            minRepurchasePrice: string;
+            deadlineDate: string;
+            actualRepurchaseShares: string;
+            actualRepurchaseAmount: string;
+            actualMinPrice: string;
+            actualMaxPrice: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        majorGuarantee: {
+            guarantor: string;
+            guaranteeAmount: string;
+            guaranteeType: string;
+            guaranteePeriod: string;
+            guaranteePurpose: string;
+            id: string;
+            date: string;
+            title: string;
+            content: string;
+            amount?: string | undefined;
+            status?: string | undefined;
+            source?: string | undefined;
+        }[];
+        updateDate: string;
+    } | null>;
+    loading: import("vue").Ref<boolean, boolean>;
+    error: import("vue").Ref<string | null, string | null>;
+    hasData: import("vue").ComputedRef<boolean | null>;
+    isEmpty: import("vue").ComputedRef<boolean>;
+    refresh: () => Promise<void>;
+    fetchCapitalOperations: (symbol: string, market: string) => Promise<void>;
+};

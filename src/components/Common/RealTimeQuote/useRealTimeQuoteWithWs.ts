@@ -18,7 +18,6 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
   const error = ref<string | null>(null)
   let previousPrice: number | null = null
   const isWebSocketMode = ref(true)
-  let websocketService: any = null
 
   // 如果传入了报价数据，直接使用
   if (props.quote) {
@@ -77,11 +76,11 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
     const numValue = typeof turnover === 'string' ? parseFloat(turnover) : turnover;
     if (numValue === undefined || numValue === null || isNaN(numValue)) return '--'
     if (numValue >= 100000000) {
-      return `${(numValue / 100000000).toFixed(2)}亿`
+      return `${(numValue / 100000000).toFixed(3)}亿`
     } else if (numValue >= 10000) {
-      return `${(numValue / 10000).toFixed(2)}万`
+      return `${(numValue / 10000).toFixed(3)}万`
     }
-    return numValue.toString()
+    return numValue.toFixed(3)
   }
 
   // 格式化更新时间
@@ -303,10 +302,8 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
         
         // 建立WebSocket连接，持续接收数据更新
         // 这里已经通过上面的 if 检查确保了 props.symbol 和 props.market 不为 undefined
-        websocketService = marketWsApi.subscribeQuote(props.symbol!, props.market as 'SH' | 'SZ', {
+        marketWsApi.subscribeQuote(props.symbol!, props.market as 'SH' | 'SZ', {
           onQuoteUpdate: (quote: Quote) => {
-            console.log('WebSocket收到报价更新:', quote.symbol, quote.last)
-            
             // 转换数据格式
             const convertedQuote: RealTimeQuoteData = {
               symbol: quote.symbol,
@@ -359,12 +356,10 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
             }
           },
           onOpen: () => {
-            console.log('WebSocket连接已建立，开始接收实时数据')
             error.value = null
             isWebSocketMode.value = true
           },
           onClose: () => {
-            console.log('WebSocket连接已关闭')
             // 连接关闭时，切换到HTTP模式
             isWebSocketMode.value = false
             startAutoRefresh()

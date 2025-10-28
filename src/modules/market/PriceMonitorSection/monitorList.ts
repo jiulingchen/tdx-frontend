@@ -8,7 +8,7 @@ export interface MonitorListProps {
   autoRefreshInterval?: number
 }
 
-export function useMonitorList(props: MonitorListProps, emit: any) {
+export function useMonitorList(_props: MonitorListProps, emit: any) {
   const onAddSymbol = () => {
     emit('add-symbol')
   }

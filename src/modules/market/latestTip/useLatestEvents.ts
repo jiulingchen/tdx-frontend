@@ -1,5 +1,4 @@
 // LatestEvents 组件逻辑
-import { computed, ComputedRef } from 'vue'
 
 interface LatestEventsData {
   [key: string]: any
@@ -13,7 +12,7 @@ export interface LatestEventsReturn {
   formatEventContent: (content: string) => { date: string; content: string }
 }
 
-export function useLatestEvents(props: LatestEventsProps): LatestEventsReturn {
+export function useLatestEvents(_props: LatestEventsProps): LatestEventsReturn {
   const formatEventContent = (content: string) => {
     if (!content) return { date: '', content: '' }
 
@@ -23,7 +22,7 @@ export function useLatestEvents(props: LatestEventsProps): LatestEventsReturn {
 
     if (match) {
       return {
-        date: match[1],
+        date: match[1] || '',
         content: match[2] || ''
       }
     }

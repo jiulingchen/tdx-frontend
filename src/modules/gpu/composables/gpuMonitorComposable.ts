@@ -1,33 +1,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import echarts from '@/utils/echarts'
 import { MarketApiService } from '../../market/marketApiService'
-
-// 类型定义
-export interface GpuNode {
-  id: string
-  host: string
-  status: 'online' | 'offline'
-  cpu: number
-  ram: number
-  gpus: GpuDevice[]
-  queueLen: number
-}
-
-export interface GpuDevice {
-  id: string
-  name: string
-  util: number
-  mem: number
-  temp: number
-}
-
-export interface Task {
-  id: string
-  type: string
-  status: 'pending' | 'running' | 'completed' | 'failed'
-  priority: number
-  duration: number
-}
+import type { GpuNode, Task } from '../gpuMonitorApiService'
 
 export function useGpuMonitor() {
   // 响应式数据
@@ -76,8 +50,8 @@ export function useGpuMonitor() {
     
     const onlineNodes = nodes.value.filter(n => n.status === 'online').length
     const totalNodes = nodes.value.length
-    const totalGpus = nodes.value.reduce((sum, n) => sum + n.gpus.length, 0)
-    const activeGpus = nodes.value.reduce((sum, n) => sum + n.gpus.filter(g => g.util > 0).length, 0)
+    // const totalGpus = nodes.value.reduce((sum, n) => sum + n.gpus.length, 0)
+    // const activeGpus = nodes.value.reduce((sum, n) => sum + n.gpus.filter(g => g.util > 0).length, 0)
     
     overviewChartInstance?.setOption({
       animation: false,

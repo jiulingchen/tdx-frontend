@@ -22,7 +22,7 @@ interface CacheConfig {
 class SmartCacheManager<T = any> {
   private cache = new Map<string, CacheEntry<T>>()
   private config: CacheConfig
-  private cleanupTimer: NodeJS.Timeout | null = null
+  private cleanupTimer: number | null = null
 
   constructor(config: Partial<CacheConfig> = {}) {
     this.config = {

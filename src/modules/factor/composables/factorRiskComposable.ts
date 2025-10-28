@@ -45,7 +45,9 @@ export function useFactorRisk() {
     
     for (let i = 0; i < n; i++) {
       for (let j = 0; j < n; j++) {
-        m[i][j] = i === j ? 1 : Number(((Math.random() - 0.5) * 0.8).toFixed(2))
+        if (m[i]) {
+          m[i]![j] = i === j ? 1 : Number(((Math.random() - 0.5) * 0.8).toFixed(2))
+        }
       }
     }
     corr.value = m
@@ -61,9 +63,7 @@ export function useFactorRisk() {
     const returns = Array.from({ length: 252 }, () => (Math.random() - 0.5) * 0.1)
     const sorted = returns.sort((a, b) => a - b)
     const var95 = sorted[Math.floor(0.05 * returns.length)]
-    const var99 = sorted[Math.floor(0.01 * returns.length)]
     const cvar95 = sorted.slice(0, Math.floor(0.05 * returns.length)).reduce((s, v) => s + v, 0) / Math.floor(0.05 * returns.length)
-    const cvar99 = sorted.slice(0, Math.floor(0.01 * returns.length)).reduce((s, v) => s + v, 0) / Math.floor(0.01 * returns.length)
 
     varChartInstance.setOption({
       animation: false,
@@ -91,7 +91,7 @@ export function useFactorRisk() {
           type: 'text',
           left: '12%',
           top: '15%',
-          style: { text: `VaR(95%): ${(var95 * 100).toFixed(2)}%`, fontSize: 12, fill: '#ef4444' }
+          style: { text: `VaR(95%): ${var95 ? (var95 * 100).toFixed(2) : 'N/A'}%`, fontSize: 12, fill: '#ef4444' }
         },
         {
           type: 'text',

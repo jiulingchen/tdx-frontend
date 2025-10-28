@@ -24,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-import { useKeyIndicatorsTable } from '@/modules/market/keyIndicatorsTable'
+import { useKeyIndicatorsTable } from '@/modules/market/latestTip/useKeyIndicatorsTable'
 
 const props = defineProps<{
   data: {

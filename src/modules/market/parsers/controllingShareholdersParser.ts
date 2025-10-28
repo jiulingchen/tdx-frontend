@@ -124,7 +124,7 @@ function parseActualController(content: string): ActualController | null {
  * @param content 内容
  * @returns 控制关系结构
  */
-function parseControlStructure(content: string): ControlStructure[] | null {
+function parseControlStructure(content: string): ControlStructure[] | undefined {
   const structures: ControlStructure[] = [];
   
   // 查找控制关系结构
@@ -156,7 +156,7 @@ function parseControlStructure(content: string): ControlStructure[] | null {
     }
   }
 
-  return structures.length > 0 ? structures : null;
+  return structures.length > 0 ? structures : undefined;
 }
 
 /**
@@ -233,7 +233,7 @@ function extractUpdateDate(content: string): string {
   
   for (const pattern of datePatterns) {
     const match = content.match(pattern);
-    if (match) {
+    if (match && match[1]) {
       return match[1].replace(/[年月日]/g, '-').replace(/\/-/g, '-');
     }
   }

@@ -13,7 +13,7 @@
         <div class="company-header">
           <h2 class="company-name">{{ basicInfo.companyName }}</h2>
           <div class="company-code">{{ basicInfo.code }} | {{ basicInfo.shortName }}</div>
-          <el-tag class="industry-tag" type="primary">{{ basicInfo.industry }}</el-tag>
+          <el-tag class="industry-tag" :type="tagType">{{ basicInfo.industry }}</el-tag>
         </div>
 
         <!-- 基本资料 -->
@@ -47,9 +47,9 @@
 
 <script setup lang="ts">
 // 使用类型导入方式导入Props
-import type {Props} from '@/modules/market/CompanyProfile'
+import type {Props} from '@/modules/market/companyProfile'
 // 使用命名导入方式导入defaultProps和useCompanyProfile
-import {defaultProps, useCompanyProfile} from '@/modules/market/CompanyProfile'
+import {defaultProps, useCompanyProfile} from '@/modules/market/companyProfile'
 import '@/assets/styles/market/CompanyProfileSection.css'
 import BasicInfo from './CompanyProfileSection/BasicInfo.vue'
 import BusinessInfo from './CompanyProfileSection/BusinessInfo.vue'
@@ -69,10 +69,9 @@ const {
   ipoView,
   companies,
   relatedSectionPreview,
-  refresh,
   formatUrl,
   tagType
-  // 移除了 rawContent
+  // 移除了 rawContent 和 refresh（未使用）
 } = useCompanyProfile(props)
 </script>
 

@@ -87,16 +87,8 @@
   background: linear-gradient(90deg, #6c757d, #495057);
 }
 
-.metric-tile.has-change::before {
-  /*background: linear-gradient(90deg, #0969da, #1a7f37);*/
-}
-
 .metric-tile.is-dividend::before {
   background: linear-gradient(90deg, #e67700, #d9480f);
-}
-
-.metric-tile--price::before {
-  /*background: linear-gradient(90deg, #0969da, #1a7f37);*/
 }
 
 .metric-tile--market-cap::before {

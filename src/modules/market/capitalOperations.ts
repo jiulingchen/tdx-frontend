@@ -23,7 +23,7 @@ export function useCapitalOperations(props: CapitalOperationsProps) {
   /**
    * 获取资本运作数据
    */
-  const fetchCapitalOperations = async (symbol: string, market: string) => {
+  const fetchCapitalOperations = async (symbol: string, market: 'SH' | 'SZ') => {
     if (!symbol || !market) {
       error.value = '股票代码或市场信息缺失'
       return

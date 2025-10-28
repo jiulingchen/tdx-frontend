@@ -1,6 +1,6 @@
 import { onMounted, ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { MarketApiService } from '../marketApiService'
+import { marketService } from '../market'
 
 export function useKlineChartPreview() {
   const router = useRouter()
@@ -21,16 +21,18 @@ export function useKlineChartPreview() {
     error.value = null
 
     try {
-      const response = await MarketApiService.kline.getKlineData({
-        symbol: symbol.value,
-        period: kCategory.value,
-        limit: 100
-      })
+      // 使用 marketService.getKline 方法获取K线数据
+      // 需要确定市场类型，这里假设是深圳市场
+      const market: 'SH' | 'SZ' = 'SZ'
+      const response = await marketService.getKline(symbol.value, market, kCategory.value, 100)
 
-      if (response.success && response.data) {
+      if (response && response.data) {
         klineData.value = response.data
+      } else if (response && Array.isArray(response)) {
+        // 如果直接返回数组数据
+        klineData.value = response
       } else {
-        error.value = response.message || '获取K线数据失败'
+        error.value = '获取K线数据失败'
       }
     } catch (err: any) {
       error.value = err.message || '获取K线数据失败'

@@ -96,7 +96,7 @@
 </template>
 
 <script setup lang="ts">
-import { useComplexTable } from '@/modules/market/complexTable'
+import { useComplexTable } from '@/modules/market/ComplexTable'
 
 interface LatestTipData {
   indicatorsTable?: {

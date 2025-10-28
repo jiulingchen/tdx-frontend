@@ -212,11 +212,11 @@ const formatVolume = (volume: number) => {
 const formatTurnover = (turnover: number) => {
   if (turnover === undefined) return '--'
   if (turnover >= 100000000) {
-    return `${(turnover / 100000000).toFixed(2)}亿`
+    return `${(turnover / 100000000).toFixed(3)}亿`
   } else if (turnover >= 10000) {
-    return `${(turnover / 10000).toFixed(2)}万`
+    return `${(turnover / 10000).toFixed(3)}万`
   }
-  return turnover.toString()
+  return turnover.toFixed(3)
 }
 
 // 格式化转股溢价率

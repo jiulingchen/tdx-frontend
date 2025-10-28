@@ -42,7 +42,7 @@ export const parseInstitutionalHoldingsData = (content: string): CompleteInstitu
   // 如果没有找到时期分割，尝试解析整个内容
   if (periods.length === 0) {
     const singleDateMatch = content.match(/截止日期:\s*(\d{4}-\d{2}-\d{2})/)
-    if (singleDateMatch) {
+    if (singleDateMatch && singleDateMatch[1]) {
       periods.push({
         date: singleDateMatch[1],
         content: content
@@ -78,11 +78,16 @@ const parsePeriodData = (endDate: string, content: string): InstitutionalHolding
     // 查找表格数据部分
     const tableMatch = content.match(/┌.*?┐([\s\S]*?)└.*?┘/)
     if (!tableMatch) {
-('未找到表格数据:', endDate)
+      console.log('未找到表格数据:', endDate)
       return null
     }
 
     const tableContent = tableMatch[1]
+    
+    if (!tableContent) {
+      console.log('表格内容为空:', endDate)
+      return null
+    }
     
     // 按行分割数据，处理跨行情况
     const lines = tableContent.split(/\r?\n/).filter(line => 
@@ -95,6 +100,7 @@ const parsePeriodData = (endDate: string, content: string): InstitutionalHolding
     
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i]
+      if (!line) continue
       const trimmed = line.trim()
       
       // 跳过表头和分隔线
@@ -116,9 +122,10 @@ const parsePeriodData = (endDate: string, content: string): InstitutionalHolding
         // 不完整的行，检查是否可以与前面的行合并
         if (processedLines.length > 0) {
           const lastLine = processedLines[processedLines.length - 1]
+          if (!lastLine) continue
           const lastColumns = lastLine.split('｜').map(col => col.trim()).filter(col => col)
           
-          if (lastColumns.length >= 5) {
+          if (lastColumns.length >= 5 && columns[0]) {
             // 将不完整的行合并到最后一个完整行
             const mergedName = lastColumns[0] + columns[0]
             const mergedLine = `｜${mergedName}｜${lastColumns.slice(1).join('｜')}｜`
@@ -143,7 +150,7 @@ const parsePeriodData = (endDate: string, content: string): InstitutionalHolding
       totalCirculatingRatio: calculateTotalCirculatingRatio(holdings)
     }
   } catch (error) {
-('解析机构持股明细数据失败:', error)
+    console.log('解析机构持股明细数据失败:', error)
     return null
   }
 }
@@ -175,7 +182,7 @@ const parseHoldingLine = (line: string): InstitutionalHolding | null => {
 
     return holding
   } catch (error) {
-('解析持股行数据失败:', error, line)
+    console.log('解析持股行数据失败:', error, line)
     return null
   }
 }
@@ -185,7 +192,7 @@ const parseHoldingLine = (line: string): InstitutionalHolding | null => {
  * @param holdings 持股列表
  * @returns 总持股数
  */
-const calculateTotalShares = (holdings: InstitutionalHolding[]): string => {
+const calculateTotalShares = (_holdings: InstitutionalHolding[]): string => {
   // 这里可以根据需要实现总持股数的计算逻辑
   // 由于原始数据中的持股数格式不统一（有"亿"、"万"等单位），
   // 暂时返回空字符串，后续可以根据需要实现单位转换
@@ -197,7 +204,7 @@ const calculateTotalShares = (holdings: InstitutionalHolding[]): string => {
  * @param holdings 持股列表
  * @returns 总流通股比
  */
-const calculateTotalCirculatingRatio = (holdings: InstitutionalHolding[]): string => {
+const calculateTotalCirculatingRatio = (_holdings: InstitutionalHolding[]): string => {
   // 这里可以根据需要实现总流通股比的计算逻辑
   // 需要将百分比字符串转换为数字进行计算
   return ''

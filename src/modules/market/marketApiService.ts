@@ -4,6 +4,7 @@
  */
 import http from '../../api/http.js'
 import type { AxiosResponse } from 'axios'
+import { GpuMonitorApiService } from '../gpu/gpuMonitorApiService'
 
 // API响应基础类型
 interface ApiResponse<T = any> {
@@ -270,6 +271,7 @@ export class MarketApiService {
   static readonly executiveGovernance = ExecutiveGovernanceApiService
   static readonly dragonTigerList = DragonTigerListApiService
   static readonly relatedStocks = RelatedStocksApiService
+  static readonly gpu = GpuMonitorApiService
 
   /**
    * 批量获取市场数据

@@ -2,7 +2,7 @@
  * 股东增减持计划数据解析器
  */
 
-import type { ShareholderPlansData, ShareholderPlan, ExecutionInfo } from '../types/shareholderPlansTypes';
+import type { ShareholderPlansData, ShareholderPlan } from '../types/shareholderPlansTypes';
 
 /**
  * 解析股东增减持计划数据
@@ -152,7 +152,7 @@ function extractDate(text: string): string | null {
   
   for (const pattern of datePatterns) {
     const match = text.match(pattern);
-    if (match) {
+    if (match && match[1]) {
       return match[1].replace(/[年月日]/g, '-').replace(/\/-/g, '-');
     }
   }
@@ -174,7 +174,7 @@ function extractUpdateDate(content: string): string {
   
   for (const pattern of datePatterns) {
     const match = content.match(pattern);
-    if (match) {
+    if (match && match[1]) {
       return match[1].replace(/[年月日]/g, '-').replace(/\/-/g, '-');
     }
   }

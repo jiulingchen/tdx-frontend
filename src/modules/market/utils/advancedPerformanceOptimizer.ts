@@ -31,15 +31,12 @@ class AdvancedPerformanceOptimizer {
   }
 
   private updateCount = 0
-  private startTime = 0
   private observer: PerformanceObserver | null = null
 
   /**
    * 开始性能监控
    */
   startMonitoring() {
-    this.startTime = performance.now()
-    
     // 监控渲染性能
     if ('PerformanceObserver' in window) {
       this.observer = new PerformanceObserver((list) => {
@@ -243,7 +240,6 @@ ${index + 1}. ${icon} ${suggestion.title} (${suggestion.impact}影响)
       componentUpdates: 0
     }
     this.updateCount = 0
-    this.startTime = 0
   }
 }
 
@@ -259,7 +255,7 @@ export const performanceUtils = {
     func: T,
     wait: number
   ): (...args: Parameters<T>) => void {
-    let timeout: NodeJS.Timeout
+    let timeout: number
     return (...args: Parameters<T>) => {
       clearTimeout(timeout)
       timeout = setTimeout(() => func.apply(this, args), wait)

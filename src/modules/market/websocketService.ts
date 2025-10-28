@@ -106,12 +106,19 @@ export class MarketWebSocketService {
       try {
         const message: WebSocketMessage = JSON.parse(event.data)
         
-        // 处理心跳响应
-        if (message.type === 'heartbeat') {
+        // 处理心跳响应 - 清除心跳超时定时器
+        if (message.type === 'heartbeat' || message.type === 'pong') {
           if (this.heartbeatTimeout) {
             clearTimeout(this.heartbeatTimeout)
+            this.heartbeatTimeout = null
           }
           return
+        }
+        
+        // 任何有效消息都清除心跳超时，因为连接是活动的
+        if (this.heartbeatTimeout) {
+          clearTimeout(this.heartbeatTimeout)
+          this.heartbeatTimeout = null
         }
         
         // 处理报价数据更新
@@ -129,7 +136,6 @@ export class MarketWebSocketService {
         
         // 处理订阅确认消息
         if (message.type === 'subscribed' || message.type === 'subscription_confirmed') {
-          console.log('WebSocket subscription confirmed for', this.symbol, this.market)
           return
         }
         
@@ -193,13 +199,16 @@ export class MarketWebSocketService {
         // 发送心跳消息
         this.sendMessage({ type: 'heartbeat', data: {} })
         
-        // 设置心跳超时
+        // 设置心跳超时（延长到15秒，因为后端可能不会立即响应心跳）
         this.heartbeatTimeout = window.setTimeout(() => {
           console.warn('WebSocket heartbeat timeout, reconnecting...')
-          this.reconnect()
-        }, 5000) // 5秒超时
+          // 只有在超时后才重连，并且检查连接状态
+          if (this.ws && this.status === WebSocketStatus.CONNECTED) {
+            this.reconnect()
+          }
+        }, 15000) // 15秒超时
       }
-    }, 30000) // 每30秒发送一次心跳
+    }, 60000) // 每60秒发送一次心跳（降低频率）
   }
 
   // 停止心跳机制
@@ -221,9 +230,21 @@ export class MarketWebSocketService {
       console.warn('WebSocket重连失败：symbol 或 market 为 null', { symbol: this.symbol, market: this.market })
       return
     }
-    // 重连时不清空 symbol 和 market
-    this.disconnect(false)
-    this.connect(this.symbol, this.market)
+    
+    // 检查重连次数，如果超过最大重连次数，不再重连
+    if (this.reconnectAttempts >= this.maxReconnectAttempts) {
+      console.warn('WebSocket已达到最大重连次数，停止重连')
+      this.fallbackToHttp = true
+      return
+    }
+    
+    // 增加延迟避免频繁重连
+    this.reconnectAttempts++
+    setTimeout(() => {
+      // 重连时不清空 symbol 和 market
+      this.disconnect(false)
+      this.connect(this.symbol!, this.market!)
+    }, this.reconnectInterval)
   }
 
   // 断开WebSocket连接

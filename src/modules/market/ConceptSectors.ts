@@ -40,7 +40,21 @@ export function useConceptSectors(props: ConceptSectorsProps) {
   const tableHeaders = computed(() => props.data?.headers || [])
   const summaryData = computed(() => props.data?.summary || [])
   const hotConcepts = computed(() => props.data?.hotConcepts || [])
-  const trendData = computed(() => props.data?.trends || [])
+  
+  // 将 trends 转换为趋势条所需格式
+  const trendData = computed((): Array<{ label: string; value: number }> => {
+    const trends = props.data?.trends || []
+    return trends.map(trend => {
+      // 从 change 字符串中提取百分比数值
+      const changeMatch = trend.change.match(/(-?\d+\.?\d*)%?/)
+      const value = changeMatch ? parseFloat(changeMatch[1]) : 0
+      
+      return {
+        label: trend.concept,
+        value: Math.abs(value) // 取绝对值用于显示
+      }
+    })
+  })
 
   // 解析表格数据
   const tableData = computed((): ConceptTableData | null => {

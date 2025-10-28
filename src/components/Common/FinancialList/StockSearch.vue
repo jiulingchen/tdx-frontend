@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { Search, Loading } from '@element-plus/icons-vue'
 
-const props = defineProps<{
+defineProps<{
   modelValue: string
   placeholder?: string
   loading?: boolean

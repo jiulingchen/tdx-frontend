@@ -6,8 +6,7 @@
 import type { 
   ExecutiveGovernanceData, 
   ExecutiveInfo, 
-  BoardMember, 
-  SupervisoryMember 
+  BoardMember
 } from '../types/executiveGovernanceTypes'
 
 /**
@@ -113,7 +112,7 @@ function parseAllPersons(content: string): ExecutiveInfo[] {
   
   // 查找高管列表表格（放宽分隔符匹配，兼容不同长度横线/表格字符）
   const tableMatch = content.match(/【2\.高管列表】[\s\S]*?┌[\s\S]*?\n([\s\S]*?)\n└/)
-  if (!tableMatch) return persons
+  if (!tableMatch || !tableMatch[1]) return persons
   
   const tableContent = tableMatch[1]
   // 以“｜”作为列分隔，按行切分
@@ -126,7 +125,7 @@ function parseAllPersons(content: string): ExecutiveInfo[] {
     .filter(Boolean)
   
   for (const row of rows) {
-    const person = parsePersonInfo(row, false)
+    const person = parsePersonInfo(row)
     if (person.name) {
       persons.push(person as ExecutiveInfo)
     }
@@ -138,7 +137,7 @@ function parseAllPersons(content: string): ExecutiveInfo[] {
 /**
  * 解析个人信息
  */
-function parsePersonInfo(row: string, isBoardMember: boolean): Partial<ExecutiveInfo> {
+function parsePersonInfo(row: string): Partial<ExecutiveInfo> {
   // 根据实际数据格式，使用更简单的方法解析
   // 表头: 姓名｜性别｜公司职务｜学历｜薪酬(元)｜持股数(股)
   const columns = row
@@ -173,53 +172,6 @@ function parsePersonInfo(row: string, isBoardMember: boolean): Partial<Executive
   }
 }
 
-/**
- * 解析任期信息
- */
-function parseTerm(term: string): [string, string] {
-  if (!term) return ['', '']
-  
-  // 尝试匹配日期范围
-  const dateRangeMatch = term.match(/(\d{4}-\d{2}-\d{2})\s*[至到]\s*(\d{4}-\d{2}-\d{2})/)
-  if (dateRangeMatch) {
-    return [dateRangeMatch[1], dateRangeMatch[2]]
-  }
-  
-  // 尝试匹配单个日期
-  const singleDateMatch = term.match(/(\d{4}-\d{2}-\d{2})/)
-  if (singleDateMatch) {
-    return [singleDateMatch[1], '']
-  }
-  
-  return ['', '']
-}
-
-/**
- * 解析持股信息
- */
-function parseShares(shares: string): [string, string] {
-  if (!shares) return ['', '']
-  
-  // 尝试匹配持股数量和比例
-  const sharesMatch = shares.match(/([0-9,]+)\s*股\s*\(([0-9.]+%)\)/)
-  if (sharesMatch) {
-    return [sharesMatch[1], sharesMatch[2]]
-  }
-  
-  // 尝试匹配只有数量
-  const amountMatch = shares.match(/([0-9,]+)\s*股/)
-  if (amountMatch) {
-    return [amountMatch[1], '']
-  }
-  
-  // 尝试匹配只有比例
-  const ratioMatch = shares.match(/([0-9.]+%)/)
-  if (ratioMatch) {
-    return ['', ratioMatch[1]]
-  }
-  
-  return ['', '']
-}
 
 /**
  * 解析薪酬数字

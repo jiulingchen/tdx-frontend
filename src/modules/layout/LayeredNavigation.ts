@@ -4,7 +4,15 @@ import {useI18nStore} from '@/modules/user/i18n'
 import {useAuthStore} from '@/modules/user/auth'
 import {navigationStructure} from '@/config/navigation'
 
-export function useLayeredNavigation() {
+export function useLayeredNavigation(): {
+  route: any
+  i18nStore: any
+  authStore: any
+  expandedLayers: any
+  navigationStructure: any
+  toggleLayer: (layerKey: string) => void
+  getItemIcon: (key: string) => string
+} {
   const route = useRoute()
   const i18nStore = useI18nStore()
   const authStore = useAuthStore()
@@ -13,7 +21,7 @@ export function useLayeredNavigation() {
 
   // 默认展开第一层
   onMounted(() => {
-    if (navigationStructure.length > 0) {
+    if (navigationStructure.length > 0 && navigationStructure[0]) {
       expandedLayers.value = [navigationStructure[0].key]
     }
   })

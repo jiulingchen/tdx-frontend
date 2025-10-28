@@ -8,7 +8,7 @@ export interface QuickActionsProps {
   quickItems?: QuickItem[]
 }
 
-export function useQuickActions(props: QuickActionsProps, emit: any) {
+export function useQuickActions(_props: QuickActionsProps, emit: any) {
   const onQuickSelect = (symbol: string, market: 'SH' | 'SZ') => {
     emit('quick-select', symbol, market)
   }

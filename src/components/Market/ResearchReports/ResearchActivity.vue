@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import { User, Calendar, UserFilled, ChatDotRound } from '@element-plus/icons-vue'
+import { Calendar, UserFilled, ChatDotRound } from '@element-plus/icons-vue'
 import type { ResearchActivityData } from '../../../modules/market/researchReportsParser'
 
 interface Props {
@@ -57,7 +57,7 @@ interface Props {
   activityData?: ResearchActivityData | null
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
   loading: false,
   activityData: null
 })

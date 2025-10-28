@@ -37,7 +37,7 @@
         </div>
         
         <!-- 机构持股汇总表格 -->
-        <div v-if="institutionalData?.summaryData" class="summary-table-container">
+        <div v-if="safeSummaryData" class="summary-table-container">
           <div class="table-header">
             <h4>机构持股汇总趋势</h4>
             <el-button size="small" @click="toggleTableView">
@@ -51,7 +51,7 @@
                 <thead>
                   <tr>
                     <th>报告日期</th>
-                    <th v-for="date in institutionalData.summaryData.dates" :key="date">
+                    <th v-for="date in safeSummaryData.dates" :key="date">
                       {{ formatDate(date) }}
                     </th>
                   </tr>
@@ -59,38 +59,38 @@
                 <tbody>
                   <tr>
                     <td class="row-label">机构数量(家)</td>
-                    <td v-for="count in institutionalData.summaryData.institutionCounts" :key="count">
+                    <td v-for="count in safeSummaryData.institutionCounts" :key="count">
                       {{ count }}
                     </td>
                   </tr>
                   <tr>
                     <td class="row-label">累计持有(股)</td>
-                    <td v-for="holding in institutionalData.summaryData.totalHoldings" :key="holding">
+                    <td v-for="holding in safeSummaryData.totalHoldings" :key="holding">
                       {{ formatNumber(holding) }}
                     </td>
                   </tr>
                   <tr>
                     <td class="row-label">较上期变化(股)</td>
-                    <td v-for="change in institutionalData.summaryData.changes" :key="change" 
+                    <td v-for="change in safeSummaryData.changes" :key="change" 
                         :class="getChangeClass(change)">
                       {{ change }}
                     </td>
                   </tr>
                   <tr>
                     <td class="row-label">累计持仓比例</td>
-                    <td v-for="ratio in institutionalData.summaryData.ratios" :key="ratio">
+                    <td v-for="ratio in safeSummaryData.ratios" :key="ratio">
                       {{ ratio }}
                     </td>
                   </tr>
                   <tr>
                     <td class="row-label">基金持股(股)</td>
-                    <td v-for="fundHolding in institutionalData.summaryData.fundHoldings" :key="fundHolding">
+                    <td v-for="fundHolding in safeSummaryData.fundHoldings" :key="fundHolding">
                       {{ formatNumber(fundHolding) }}
                     </td>
                   </tr>
                   <tr>
                     <td class="row-label">基金持仓比例</td>
-                    <td v-for="fundRatio in institutionalData.summaryData.fundRatios" :key="fundRatio">
+                    <td v-for="fundRatio in safeSummaryData.fundRatios" :key="fundRatio">
                       {{ fundRatio }}
                     </td>
                   </tr>
@@ -104,18 +104,18 @@
               <div class="chart-title">机构数量变化趋势</div>
               <div class="simple-chart">
                 <div 
-                  v-for="(count, index) in institutionalData.summaryData.institutionCounts" 
+                  v-for="(count, index) in safeSummaryData.institutionCounts" 
                   :key="index"
                   class="chart-bar"
-                  :style="{ height: getBarHeight(count, institutionalData.summaryData.institutionCounts) + '%' }"
-                  :title="`${formatDate(institutionalData.summaryData.dates[index])}: ${count}家`"
+                  :style="{ height: getBarHeight(count, safeSummaryData.institutionCounts) + '%' }"
+                  :title="`${formatDate(safeSummaryData.dates[index])}: ${count}家`"
                 >
                   <div class="bar-value">{{ count }}</div>
                 </div>
               </div>
               <div class="chart-labels">
                 <span 
-                  v-for="date in institutionalData.summaryData.dates" 
+                  v-for="date in safeSummaryData.dates" 
                   :key="date"
                   class="chart-label"
                 >
@@ -159,7 +159,7 @@
 <script setup lang="ts">
 import { computed, ref, watchEffect } from 'vue'
 import type { InstitutionalHoldingsData } from '../../../modules/market/types/mainFundsTrackingTypes'
-import { parseInstitutionalHoldingsSummary, formatNumber, getTrendDescription } from '../../../modules/market/parsers/institutionalHoldingsSummaryParser'
+import { parseInstitutionalHoldingsSummary, formatNumber, getTrendDescription, type InstitutionalHoldingsSummaryData } from '../../../modules/market/parsers/institutionalHoldingsSummaryParser'
 
 // Props
 interface Props {
@@ -180,6 +180,11 @@ const props = withDefaults(defineProps<Props>(), {
 const showTable = ref(true)
 const cachedParsedData = ref<any>(null)
 const lastRawContent = ref('')
+
+// 类型守卫 - 检查是否是SummaryTableData
+const isSummaryTableData = (data: any): data is InstitutionalHoldingsSummaryData => {
+  return data && 'dates' in data && Array.isArray(data.dates)
+}
 
 // 优化的计算属性 - 使用缓存避免重复解析
 const parsedSummaryData = computed(() => {
@@ -234,6 +239,15 @@ const institutionalData = computed(() => {
   return props.data
 })
 
+// 安全获取summaryData
+const safeSummaryData = computed((): InstitutionalHoldingsSummaryData | null => {
+  const data = institutionalData.value?.summaryData
+  if (data && isSummaryTableData(data)) {
+    return data
+  }
+  return null
+})
+
 // 方法
 const getTrendClass = (trend?: string) => {
   if (!trend) return ''
@@ -250,15 +264,15 @@ const getChangeClass = (change?: string) => {
 }
 
 const getInstitutionCount = () => {
-  if (institutionalData.value?.summaryData?.latestInstitutionCount) {
-    return institutionalData.value.summaryData.latestInstitutionCount
+  if (safeSummaryData.value?.latestInstitutionCount) {
+    return safeSummaryData.value.latestInstitutionCount
   }
   return institutionalData.value?.institutions?.length || 0
 }
 
 const getTotalHolding = () => {
-  if (institutionalData.value?.summaryData?.latestTotalHolding) {
-    return institutionalData.value.summaryData.latestTotalHolding
+  if (safeSummaryData.value?.latestTotalHolding) {
+    return safeSummaryData.value.latestTotalHolding
   }
   return '0'
 }

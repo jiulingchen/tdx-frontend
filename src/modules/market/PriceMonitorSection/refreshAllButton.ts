@@ -3,7 +3,7 @@ export interface RefreshAllButtonProps {
   text?: string
 }
 
-export function useRefreshAllButton(props: RefreshAllButtonProps, emit: any) {
+export function useRefreshAllButton(_props: RefreshAllButtonProps, emit: any) {
   const onClick = () => {
     emit('click')
   }

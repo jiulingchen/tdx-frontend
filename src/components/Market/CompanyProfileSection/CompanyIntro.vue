@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { useCompanyIntro } from '@/modules/market/CompanyProfileSection/companyIntro'
+import { useCompanyIntro } from '@/modules/market/companyProfileSection/companyIntro'
 
 const props = defineProps<{
   businessInfo: {

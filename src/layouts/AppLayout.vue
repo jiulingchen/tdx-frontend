@@ -60,7 +60,6 @@ import LayeredNavigation from '../components/LayeredNavigation.vue'
 
 // 使用组合式函数
 const {
-  activePath,
   themeStore,
   i18nStore,
   toggleTheme,

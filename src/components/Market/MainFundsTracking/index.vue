@@ -229,7 +229,7 @@ const shareholderData = computed(() => {
     
     return hasValidData ? data : null
   } catch (error) {
-('解析股东户数变化数据失败:', error)
+    console.log('解析股东户数变化数据失败:', error)
     return null
   }
 })
@@ -274,7 +274,7 @@ const parseDataOptimized = async (content: string) => {
     
     return parsed
   } catch (error) {
-('解析主力追踪数据失败:', error)
+    console.log('解析主力追踪数据失败:', error)
     parsedData.value = null
     return null
   }
@@ -331,7 +331,7 @@ const fetchData = async () => {
     rawContent.value = contentToParse
     data.value = await parseDataOptimized(contentToParse)
   } catch (err: any) {
-('获取主力追踪数据失败:', err)
+    console.log('获取主力追踪数据失败:', err)
     error.value = err.message || '网络请求失败'
   } finally {
     loading.value = false

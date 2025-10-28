@@ -13,8 +13,6 @@ interface ChartProps {
 export function createChartOptions(
   props: ChartProps,
   dates: string[],
-  ohlc: number[][],
-  vols: number[],
   series: any[],
   isDark: boolean,
   localKCategory?: string

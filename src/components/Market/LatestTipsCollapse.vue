@@ -61,9 +61,11 @@
           </div>
           <template v-else>
             <ShareholdersSection 
+              v-if="market"
               :symbol="symbol" 
               :market="market" 
             />
+            <el-empty v-else description="请选择市场" />
           </template>
         </div>
       </el-collapse-item>
@@ -177,8 +179,7 @@ const props = defineProps<{
 const { 
   activeCollapseItems,
   loading,
-  tipsData,
-  fetchLatestTips
+  tipsData
 } = useLatestTipsCollapse(props)
 </script>
 

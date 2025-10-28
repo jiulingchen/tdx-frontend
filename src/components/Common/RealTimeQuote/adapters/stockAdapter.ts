@@ -1,4 +1,5 @@
 import { useQuoteStore } from '@/modules/market/quoteStore'
+import { useStockListStore } from '@/modules/market/stockListStore'
 import type { RealTimeQuoteData } from '../types'
 
 /**
@@ -6,12 +7,20 @@ import type { RealTimeQuoteData } from '../types'
  */
 export async function fetchStockQuote(symbol: string, market: string): Promise<RealTimeQuoteData> {
   const quoteStore = useQuoteStore()
+  const stockListStore = useStockListStore()
   const quote = await quoteStore.fetchQuote(symbol, market as 'SH' | 'SZ')
+  
+  // 尝试从 stockList 获取股票名称
+  let stockName = ''
+  const stock = stockListStore.stockList.find(item => item.symbol === symbol && item.market === market)
+  if (stock) {
+    stockName = stock.name
+  }
   
   // 将股票数据转换为通用格式
   return {
     symbol: quote.symbol || symbol,
-    name: quote.name || '',
+    name: stockName || '',
     market: quote.market || market,
     lastPrice: quote.last || 0,
     change: (quote.last || 0) - (quote.pre_close || 0),

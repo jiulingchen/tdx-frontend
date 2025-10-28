@@ -1,9 +1,9 @@
 import GenericList from './GenericList.vue'
 import { useGenericList } from './useGenericList'
-import type { GenericListItem, ColumnConfig, GenericListProps, GenericListEmits } from './types'
+import type { GenericItem, ColumnConfig, GenericListProps, GenericListEmits } from './types'
 
 export type {
-  GenericListItem,
+  GenericItem,
   ColumnConfig,
   GenericListProps,
   GenericListEmits
