@@ -2,8 +2,10 @@
  * 控股股东与实际控制人数据管理
  */
 
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import { fetchShareholdersData } from './shareholdersApiManager'
+import { marketApi } from './marketApi'
+import { parseShareholdersContent } from './parsers/shareholdersContentParser'
 import type { 
   ControllingShareholdersData, 
   ControllingShareholdersProps, 
@@ -76,8 +78,8 @@ export function useControllingShareholders(props: ControllingShareholdersProps):
     data: data.value,
     refresh,
     // 额外提供计算属性
-    hasData: hasData.value,
-    isEmpty: isEmpty.value,
+    hasData: hasData.value || false,
+    isEmpty: isEmpty.value || false,
     // 提供获取数据的方法
     fetchData: fetchControllingShareholdersData
   }
@@ -107,7 +109,7 @@ export function useControllingShareholdersReactive(props: ControllingShareholder
     error.value = null
 
     try {
-      const result = await fetchShareholdersData(props.symbol, props.market, props.limit || 1)
+      const result: any = await fetchShareholdersData(props.symbol, props.market, props.limit || 1)
       
       loading.value = result.loading
       error.value = result.error

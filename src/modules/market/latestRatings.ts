@@ -6,7 +6,7 @@ export interface LatestRatingsProps {
   }
 }
 
-export function useLatestRatings(props: LatestRatingsProps) {
+export function useLatestRatings(_props: LatestRatingsProps) {
   // 判断是否为数值
   const isNumeric = (val: unknown) => {
     if (val == null) return false

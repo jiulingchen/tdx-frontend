@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import type { IpoInfo } from '@/modules/market/companyProfile'
+import type { IpoInfo } from '../companyProfile'
 
 export interface IpoInfoProps {
   ipoInfo: IpoInfo

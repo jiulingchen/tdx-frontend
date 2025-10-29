@@ -195,7 +195,7 @@ function parseMarginTradingData(content: string): MarginTradingData {
       
       for (const row of rows) {
         const cells = row.split('｜').map(cell => cell.trim()).filter(cell => cell)
-        if (cells.length >= 6 && !cells[0].includes('交易日期') && !cells[0].includes('─')) {
+        if (cells.length >= 6 && cells[0] && !cells[0].includes('交易日期') && !cells[0].includes('─')) {
           // 根据实际API数据格式解析 - 统一表格
           marginTradingData.records.push({
             date: cells[0] || '',
@@ -238,7 +238,7 @@ function parseFundFlowData(content: string): FundFlowData {
       
       for (const row of rows) {
         const cells = row.split('｜').map(cell => cell.trim()).filter(cell => cell)
-        if (cells.length >= 7 && !cells[0].includes('日期') && !cells[0].includes('─')) {
+        if (cells.length >= 7 && cells[0] && !cells[0].includes('日期') && !cells[0].includes('─')) {
           // 根据实际API数据格式解析 - 统一表格
           fundFlowData.records.push({
             date: cells[0] || '',
@@ -274,7 +274,6 @@ function parsePriceChangeData(content: string): PriceChangeData {
   
   if (priceChangeMatches.length > 0) {
     const priceChangeIndex = priceChangeMatches[priceChangeMatches.length - 1]?.index ?? -1
-    const blockTradeMatches = [...content.matchAll(REGEX_PATTERNS.blockTradeSection)]
     const blockTradeIndex = blockTradeMatches.length > 0 ? blockTradeMatches[blockTradeMatches.length - 1]?.index ?? -1 : content.length
     const priceChangeSection = content.substring(priceChangeIndex, blockTradeIndex)
     
@@ -354,26 +353,6 @@ function cleanCellData(data: string): string {
     .trim()
 }
 
-/**
- * 处理完整的数据行
- */
-function processCompleteRow(row: string, blockTradeData: BlockTradeData): void {
-  const cells = row.split('｜').map(cell => cell.trim()).filter(cell => cell)
-  
-  // 检查是否是有效的数据行（至少7列且第一列是日期格式）
-  if (cells.length >= 7 && /^\d{4}-\d{2}-\d{2}/.test(cells[0])) {
-    // 全面清理换行符和特殊字符
-    blockTradeData.blockTrades.push({
-      date: cells[0] || '',
-      price: cells[1] || '',
-      volume: cells[2] || '',
-      amount: cells[3] || '',
-      buyer: (cells[5] || '').replace(/[\r\n\t\s]+/g, ' ').replace(/\s+/g, ' ').trim(),
-      seller: (cells[6] || '').replace(/[\r\n\t\s]+/g, ' ').replace(/\s+/g, ' ').trim(),
-      discountRatio: cells[4] || ''
-    })
-  }
-}
 
 /**
  * 解析大宗交易数据
@@ -401,6 +380,7 @@ function parseBlockTradeData(content: string): BlockTradeData {
     
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i]
+      if (!line) continue
       const trimmedLine = line.trim()
       
       // 检查是否包含表格头部

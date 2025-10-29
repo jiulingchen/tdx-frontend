@@ -1,6 +1,16 @@
 /**
  * 股东研究性能监控工具
  */
+
+// 扩展 Performance 接口以包含非标准的 memory 属性
+interface Performance {
+  memory?: {
+    usedJSHeapSize: number
+    totalJSHeapSize: number
+    jsHeapSizeLimit: number
+  }
+}
+
 interface PerformanceMetrics {
     parseTime: number;
     renderTime: number;
@@ -56,7 +66,7 @@ declare class ShareholderResearchPerformanceMonitor {
     /**
      * 获取性能指标
      */
-    getMetrics(): PerformanceMetrics;
+    getMetrics(): Promise<PerformanceMetrics>;
     /**
      * 重置指标
      */
@@ -64,13 +74,13 @@ declare class ShareholderResearchPerformanceMonitor {
     /**
      * 获取性能报告
      */
-    getReport(): string;
+    getReport(): Promise<string>;
 }
 export declare const shareholderResearchPerformanceMonitor: ShareholderResearchPerformanceMonitor;
 /**
  * 性能装饰器
  */
-export declare function measureShareholderResearchPerformance(target: any, propertyName: string, descriptor: PropertyDescriptor): PropertyDescriptor;
+export declare function measureShareholderResearchPerformance(target: any, _propertyName: string, descriptor: PropertyDescriptor): PropertyDescriptor;
 /**
  * 渲染性能监控
  */

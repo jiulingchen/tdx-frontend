@@ -147,7 +147,7 @@ export function extractLatestReminderFromContent(content: string): LatestReminde
 
     // 提取主要指标表格
     const indicatorsMatch = content.match(/主要指标[：:]\s*([\s\S]*?)(?=关键指标|最新事项|$)/i)
-    if (indicatorsMatch) {
+    if (indicatorsMatch && indicatorsMatch[1]) {
       const indicatorsText = indicatorsMatch[1]
       const parsed = parseTableFromText(indicatorsText)
       if (parsed.headers.length > 0 && parsed.rows.length > 0) {
@@ -161,7 +161,7 @@ export function extractLatestReminderFromContent(content: string): LatestReminde
 
     // 提取关键指标摘要
     const metricsMatch = content.match(/关键指标[：:]\s*([\s\S]*?)(?=最新事项|$)/i)
-    if (metricsMatch) {
+    if (metricsMatch && metricsMatch[1]) {
       const metricsText = metricsMatch[1]
       const metrics = metricsText.split('\n')
         .map(line => line.trim())
@@ -173,7 +173,7 @@ export function extractLatestReminderFromContent(content: string): LatestReminde
 
     // 提取最新事项
     const eventsMatch = content.match(/最新事项[：:]\s*([\s\S]*?)(?=附加信息|$)/i)
-    if (eventsMatch) {
+    if (eventsMatch && eventsMatch[1]) {
       const eventsText = eventsMatch[1]
       const events = parseEventsFromText(eventsText)
       if (Object.keys(events).length > 0) {
@@ -183,7 +183,7 @@ export function extractLatestReminderFromContent(content: string): LatestReminde
 
     // 提取附加表格
     const additionalMatch = content.match(/附加信息[：:]\s*([\s\S]*?)$/i)
-    if (additionalMatch) {
+    if (additionalMatch && additionalMatch[1]) {
       const additionalText = additionalMatch[1]
       const tables = parseAdditionalTablesFromText(additionalText)
       if (tables.length > 0) {
@@ -208,12 +208,15 @@ function parseTableFromText(text: string): { headers: string[]; rows: any[][] } 
 
   // 尝试解析表头
   const headerLine = lines[0]
+  if (!headerLine) return { headers: [], rows: [] }
   const headers = headerLine.split(/\s+/).filter(h => h.length > 0)
   
   // 解析数据行
   const rows: any[][] = []
   for (let i = 1; i < lines.length; i++) {
-    const row = lines[i].split(/\s+/).filter(cell => cell.length > 0)
+    const line = lines[i]
+    if (!line) continue
+    const row = line.split(/\s+/).filter(cell => cell.length > 0)
     if (row.length > 0) {
       rows.push(row)
     }
@@ -237,7 +240,7 @@ function parseEventsFromText(text: string): {
 
   // 解析公告
   const announcementsMatch = text.match(/公告[：:]\s*([\s\S]*?)(?=报道|分红|特别|$)/i)
-  if (announcementsMatch) {
+  if (announcementsMatch && announcementsMatch[1]) {
     const announcements = announcementsMatch[1]
       .split('\n')
       .map(line => line.trim())
@@ -249,7 +252,7 @@ function parseEventsFromText(text: string): {
 
   // 解析报道
   const reportsMatch = text.match(/报道[：:]\s*([\s\S]*?)(?=分红|特别|$)/i)
-  if (reportsMatch) {
+  if (reportsMatch && reportsMatch[1]) {
     const reports = reportsMatch[1]
       .split('\n')
       .map(line => line.trim())
@@ -261,7 +264,7 @@ function parseEventsFromText(text: string): {
 
   // 解析分红
   const dividendsMatch = text.match(/分红[：:]\s*([\s\S]*?)(?=特别|$)/i)
-  if (dividendsMatch) {
+  if (dividendsMatch && dividendsMatch[1]) {
     const dividends = dividendsMatch[1]
       .split('\n')
       .map(line => line.trim())
@@ -273,7 +276,7 @@ function parseEventsFromText(text: string): {
 
   // 解析特别提醒
   const specialsMatch = text.match(/特别[：:]\s*([\s\S]*?)$/i)
-  if (specialsMatch) {
+  if (specialsMatch && specialsMatch[1]) {
     const specials = specialsMatch[1]
       .split('\n')
       .map(line => line.trim())
@@ -315,7 +318,7 @@ function parseAdditionalTablesFromText(text: string): Array<{
 
     // 提取表格标题
     const titleMatch = section.match(/(表格|表\d+)[：:]\s*(.+?)(?:\n|$)/i)
-    const title = titleMatch ? titleMatch[2].trim() : '附加信息'
+    const title = titleMatch && titleMatch[2] ? titleMatch[2].trim() : '附加信息'
 
     // 解析表格数据
     const parsed = parseTableFromText(section)

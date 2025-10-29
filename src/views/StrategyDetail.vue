@@ -14,13 +14,10 @@ const {
   validateErrors,
   timelineRef,
   distRef,
-  timelineChart,
-  distChart,
-  validate,
   onSubmit,
   downloadJSON,
-  downloadCSV,
-  renderCharts
+  downloadCSV
+  // 移除了 renderCharts，因为它是内部自动调用的，不需要在模板中使用
 } = useStrategyDetail()
 </script>
 

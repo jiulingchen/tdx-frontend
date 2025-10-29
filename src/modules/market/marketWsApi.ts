@@ -33,7 +33,7 @@ export const marketWsApi = {
    * 取消订阅股票报价数据
    */
   unsubscribeQuote() {
-    marketWebSocketService.disconnect(true) // 取消订阅时清空 symbol 和 market
+    marketWebSocketService.disconnect()
   },
   
   /**

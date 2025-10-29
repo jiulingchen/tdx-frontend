@@ -85,7 +85,7 @@ export function useConceptSectorsTable(props: ConceptSectorsTableProps) {
 
   // 启动自动刷新
   const startAutoRefresh = () => {
-    if (props.autoRefresh && props.refreshInterval > 0) {
+    if (props.autoRefresh && props.refreshInterval && props.refreshInterval > 0) {
       refreshTimer.value = setInterval(() => {
         refreshData()
       }, props.refreshInterval) as unknown as number

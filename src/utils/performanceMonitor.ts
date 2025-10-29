@@ -68,6 +68,14 @@ class PerformanceMonitor {
   }
 
   /**
+   * 记录缓存未命中
+   */
+  recordCacheMiss(): void {
+    this.metrics.totalRequests++
+    this.updateCacheHitRate()
+  }
+
+  /**
    * 记录API请求
    */
   recordApiRequest(): void {

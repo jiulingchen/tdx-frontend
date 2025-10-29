@@ -159,6 +159,6 @@ class RelatedStocksPerformanceMonitor {
 export const relatedStocksPerformanceMonitor = new RelatedStocksPerformanceMonitor()
 
 // 在开发环境下暴露到全局
-if (process.env.NODE_ENV === 'development') {
+if (import.meta.env.MODE === 'development') {
   ;(window as any).relatedStocksPerformance = relatedStocksPerformanceMonitor
 }

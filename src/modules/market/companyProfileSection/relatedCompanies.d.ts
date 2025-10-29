@@ -1,4 +1,4 @@
-import type { RelatedCompany } from '@/modules/market/companyProfile';
+import type { RelatedCompany } from '../companyProfile';
 export interface RelatedCompaniesProps {
     companies?: RelatedCompany[];
     relatedSectionPreview?: string;

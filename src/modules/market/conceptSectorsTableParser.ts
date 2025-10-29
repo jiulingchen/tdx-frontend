@@ -48,7 +48,8 @@ export function parseConceptTable(content: string): ConceptTableData | null {
 
     // 查找表格开始位置（包含表头）
     for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim()
+      const line = lines[i]?.trim()
+      if (!line) continue
       // 改进匹配条件，支持更多变体
       if ((line.includes('概念名称') && line.includes('概念解析')) ||
           (line.includes('概念名称') && line.includes('概念说明')) ||
@@ -61,7 +62,8 @@ export function parseConceptTable(content: string): ConceptTableData | null {
     // 查找表格结束位置（下一个章节或文件结束）
     if (tableStartIndex !== -1) {
       for (let i = tableStartIndex + 1; i < lines.length; i++) {
-        const line = lines[i].trim()
+        const line = lines[i]?.trim()
+        if (!line) continue
         // 检查是否是新的章节标题
         if ((line.startsWith('【') && line.includes('】')) ||
             line.startsWith('##') ||
@@ -78,7 +80,8 @@ export function parseConceptTable(content: string): ConceptTableData | null {
     // 解析表格数据
     if (tableStartIndex !== -1) {
       for (let i = tableStartIndex; i < tableEndIndex; i++) {
-        const line = lines[i].trim()
+        const line = lines[i]?.trim()
+        if (!line) continue
 
         // 跳过分隔行和表头
         if (line === '' ||
@@ -132,7 +135,7 @@ export function parseConceptTable(content: string): ConceptTableData | null {
             // 匹配概念名称和描述在同一行的格式
             // 例如："冰雪产业        运营管理了吉林万科松花湖..."
             const conceptMatch = trimmedLine.match(/^(\S+?)\s{2,}(.+)$/)
-            if (conceptMatch) {
+            if (conceptMatch && conceptMatch[1] && conceptMatch[2]) {
               const name = conceptMatch[1].trim()
               const description = conceptMatch[2].trim()
 
@@ -186,7 +189,7 @@ function parseTableRow(line: string): ConceptTableItem | null {
       // 使用更精确的正则表达式
       const match = line.match(/^[｜|]\s*([^｜|]+?)\s*[｜|]\s*([^｜|]+?)\s*[｜|]/)
 
-      if (match) {
+      if (match && match[1] && match[2]) {
         const name = match[1].trim()
         const description = match[2].trim()
 
@@ -207,7 +210,7 @@ function parseTableRow(line: string): ConceptTableItem | null {
       // 回退到原来的分割方法
       const parts = line.split(/[｜|]/).map(part => part.trim()).filter(part => part !== '')
 
-      if (parts.length >= 2) {
+      if (parts.length >= 2 && parts[0] && parts[1]) {
         const name = parts[0]
         const description = parts[1]
 
@@ -230,7 +233,7 @@ function parseTableRow(line: string): ConceptTableItem | null {
     if (line.includes('  ')) {
       const parts = line.split(/\s{2,}/).map(part => part.trim()).filter(part => part !== '')
 
-      if (parts.length >= 2) {
+      if (parts.length >= 2 && parts[0]) {
         const name = parts[0]
         const description = parts.slice(1).join(' ')
 
@@ -270,7 +273,7 @@ function parseExampleFormat(content: string): ConceptTableItem[] {
     // 匹配示例格式：｜概念名称(代码)  ｜概念解析...｜
     const match = line.match(/^[｜|]\s*([^｜|]+)\s*[｜|]\s*([^｜|]+)\s*[｜|]/)
 
-    if (match) {
+    if (match && match[1] && match[2]) {
       const name = match[1].trim()
       const description = match[2].trim()
 
@@ -307,7 +310,7 @@ function parseComplexConceptText(content: string): ConceptTableItem[] {
 
   // 提取概念板块部分
   const conceptSectionMatch = content.match(/3\.概念板块\s*([\s\S]*?)(?=4\.风险提示|$)/i);
-  if (!conceptSectionMatch) {
+  if (!conceptSectionMatch || !conceptSectionMatch[1]) {
     return items;
   }
 
@@ -321,6 +324,7 @@ function parseComplexConceptText(content: string): ConceptTableItem[] {
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
+    if (!line) continue;
     const trimmedLine = line.trim();
 
     // 跳过空行、表头和无关内容
@@ -333,7 +337,7 @@ function parseComplexConceptText(content: string): ConceptTableItem[] {
 
     // 检查是否是概念项的开始（概念名称后跟多个空格和描述）
     const conceptMatch = trimmedLine.match(/^(\S+?)\s{2,}(.*)$/);
-    if (conceptMatch) {
+    if (conceptMatch && conceptMatch[1]) {
       // 如果之前有一个概念项，先保存它
       if (currentConcept && descriptionLines.length > 0) {
         currentConcept.description = descriptionLines.join('\n').trim();
@@ -342,7 +346,7 @@ function parseComplexConceptText(content: string): ConceptTableItem[] {
 
       // 开始新的概念项
       const name = conceptMatch[1].trim();
-      const initialDescription = conceptMatch[2];
+      const initialDescription = conceptMatch[2] || '';
 
       // 提取概念代码（括号内的内容）
       const codeMatch = name.match(/\(([^)]+)\)/);
@@ -352,11 +356,11 @@ function parseComplexConceptText(content: string): ConceptTableItem[] {
       currentConcept = {
         name: cleanName,
         code,
-        importance: getImportanceFromDescription(initialDescription),
-        category: getCategoryFromDescription(initialDescription)
+        importance: initialDescription ? getImportanceFromDescription(initialDescription) : 'medium',
+        category: initialDescription ? getCategoryFromDescription(initialDescription) : '其他'
       };
 
-      descriptionLines = initialDescription ? [line.substring(line.indexOf(initialDescription)).trim()] : [];
+      descriptionLines = initialDescription && line ? [line.substring(line.indexOf(initialDescription)).trim()] : [];
       continue;
     }
 
@@ -390,7 +394,9 @@ function parseComplexConceptText(content: string): ConceptTableItem[] {
       }
 
       // 添加到当前概念的描述中
-      descriptionLines.push(line);
+      if (line) {
+        descriptionLines.push(line);
+      }
     }
   }
 

@@ -11,19 +11,6 @@ import { companyProfilePerformanceMonitor } from '@/utils/companyProfilePerforma
 const parseCache = new Map<string, any>()
 const CACHE_SIZE_LIMIT = 50
 
-// 正则表达式缓存
-const regexCache = new Map<string, RegExp>()
-
-/**
- * 获取或创建正则表达式
- */
-function getRegex(pattern: string): RegExp {
-  if (!regexCache.has(pattern)) {
-    regexCache.set(pattern, new RegExp(pattern))
-  }
-  return regexCache.get(pattern)!
-}
-
 /**
  * 清理缓存
  */
@@ -247,7 +234,7 @@ function findSectionEnd(lines: string[], startIndex: number): number {
 
   for (let i = startIndex + 1; i < lines.length; i++) {
     const line = lines[i]
-    if (endPatterns.some(pattern => line.includes(pattern))) {
+    if (line && endPatterns.some(pattern => line.includes(pattern))) {
       return i
     }
   }
@@ -275,7 +262,9 @@ function parseTableDataWithDatesOptimized(tableContent: string): FinancialIndica
       if (dataMap.has(item.name)) {
         const existingItem = dataMap.get(item.name)!
         Object.keys(item.values).forEach(date => {
-          existingItem.values[date] = item.values[date]
+          if (item.values[date] !== undefined) {
+            existingItem.values[date] = item.values[date]!
+          }
         })
       } else {
         dataMap.set(item.name, item)
@@ -306,7 +295,9 @@ function parseTableDataForSummaryOptimized(tableContent: string): FinancialItemD
       if (dataMap.has(item.name)) {
         const existingItem = dataMap.get(item.name)!
         Object.keys(item.values).forEach(date => {
-          existingItem.values[date] = item.values[date]
+          if (item.values[date] !== undefined) {
+            existingItem.values[date] = item.values[date]!
+          }
         })
       } else {
         dataMap.set(item.name, item)
@@ -323,7 +314,7 @@ function parseTableDataForSummaryOptimized(tableContent: string): FinancialItemD
 function findTableStarts(lines: string[]): number[] {
   const starts: number[] = []
   for (let i = 0; i < lines.length; i++) {
-    if (lines[i].includes('┌───────────')) {
+    if (lines[i]?.includes('┌───────────')) {
       starts.push(i)
     }
   }
@@ -341,19 +332,19 @@ function parseSingleTableWithDatesOptimized(lines: string[], startIndex: number)
   if (headerIndex === -1) return data
   
   // 获取表头信息
-  const headers = parseTableRowOptimized(lines[headerIndex])
+  const headers = parseTableRowOptimized(lines[headerIndex] || '')
   const dates = headers.slice(1)
   
   // 解析数据行
   for (let i = headerIndex + 2; i < lines.length; i++) {
     const line = lines[i]
-    if (line.includes('└───────────')) break
-    if (line.includes('├───────────')) continue
-    if (line.includes('┌───────────')) break
+    if (line && line.includes('└───────────')) break
+    if (line && line.includes('├───────────')) continue
+    if (line && line.includes('┌───────────')) break
     
-    const cells = parseTableRowOptimized(line)
+    const cells = line ? parseTableRowOptimized(line) : []
     if (cells.length > 1) {
-      const name = cleanTextOptimized(cells[0])
+      const name = cells[0] ? cleanTextOptimized(cells[0]) : ''
       if (name && !name.includes('财务指标') && !name.includes('指标')) {
         const values: Record<string, { value: number | string; unit?: string; change?: number }> = {}
         
@@ -400,19 +391,19 @@ function parseSingleTableOptimized(lines: string[], startIndex: number): Financi
   if (headerIndex === -1) return data
   
   // 获取表头信息
-  const headers = parseTableRowOptimized(lines[headerIndex])
+  const headers = parseTableRowOptimized(lines[headerIndex] || '')
   const dates = headers.slice(1)
   
   // 解析数据行
   for (let i = headerIndex + 2; i < lines.length; i++) {
     const line = lines[i]
-    if (line.includes('└───────────')) break
-    if (line.includes('├───────────')) continue
-    if (line.includes('┌───────────')) break
+    if (line && line.includes('└───────────')) break
+    if (line && line.includes('├───────────')) continue
+    if (line && line.includes('┌───────────')) break
     
-    const cells = parseTableRowOptimized(line)
+    const cells = line ? parseTableRowOptimized(line) : []
     if (cells.length > 1) {
-      const name = cleanTextOptimized(cells[0])
+      const name = cells[0] ? cleanTextOptimized(cells[0]) : ''
       if (name && !name.includes('指标') && !name.includes('单位') && name !== '-') {
         const values: Record<string, { value: number | string; unit?: string }> = {}
         
@@ -444,7 +435,7 @@ function parseSingleTableOptimized(lines: string[], startIndex: number): Financi
  */
 function findHeaderIndex(lines: string[], startIndex: number): number {
   for (let i = startIndex; i < lines.length; i++) {
-    if (lines[i].includes('├───────────')) {
+    if (lines[i]?.includes('├───────────')) {
       return i - 1
     }
   }
@@ -517,8 +508,8 @@ function extractUnitOptimized(value: string): string {
 function calculateChangeOptimized(cells: string[], currentIndex: number): number | undefined {
   if (currentIndex <= 1) return undefined
   
-  const currentValue = parseValueOptimized(cleanTextOptimized(cells[currentIndex]))
-  const previousValue = parseValueOptimized(cleanTextOptimized(cells[currentIndex - 1]))
+  const currentValue = (cells[currentIndex] && currentIndex < cells.length) ? parseValueOptimized(cleanTextOptimized(cells[currentIndex])) : 0
+  const previousValue = (cells[currentIndex - 1] && currentIndex > 0) ? parseValueOptimized(cleanTextOptimized(cells[currentIndex - 1] || '')) : 0
   
   if (previousValue === 0) return undefined
   
@@ -560,5 +551,4 @@ function createEmptyReportSummary(): ReportSummary {
  */
 export function clearFinancialParseCache() {
   parseCache.clear()
-  regexCache.clear()
 }

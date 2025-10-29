@@ -1,4 +1,4 @@
-import { type ParsedFinancialContent } from "@/services/financialService";
+import { type ParsedFinancialContent } from "../../services/financialService";
 export interface LatestTipsProps {
     symbol?: string;
     market?: 'SH' | 'SZ';
@@ -207,5 +207,5 @@ export declare function useLatestTips(props: LatestTipsProps): {
     refresh: () => void;
     handleTabChange: (tabName: string) => void;
     fetchFinancialDataForSymbol: () => Promise<void>;
-    basicInfo: import("vue").ComputedRef<import("@/modules/market/companyProfile").BasicInfo>;
+    basicInfo: import("vue").ComputedRef<import("./companyProfile").BasicInfo>;
 };

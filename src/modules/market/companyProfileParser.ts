@@ -49,7 +49,7 @@ function hashString(str: string): string {
 function extractField(content: string, pattern: string, groupIndex = 1): string {
   const regex = getRegex(pattern)
   const match = content.match(regex)
-  return match ? match[groupIndex].trim().replace(/\s+/g, ' ') : ''
+  return match && match[groupIndex] ? match[groupIndex].trim().replace(/\s+/g, ' ') : ''
 }
 
 /**

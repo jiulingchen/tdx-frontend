@@ -5,7 +5,7 @@ export interface ReportSummaryProps {
   summary?: ReportSummary
 }
 
-export function useReportSummary(props: ReportSummaryProps) {
+export function useReportSummary() {
   // 判断是否为年度数据（12月31日）
   const isAnnualDate = (date: string): boolean => {
     return date.includes('-12-31')
@@ -86,15 +86,15 @@ export function useReportSummary(props: ReportSummaryProps) {
   const formatDateDisplay = (date: string) => {
     const parts = date.split('-')
     const year = parts[0]
-    const month = parseInt(parts[1], 10)
-    const day = parseInt(parts[2], 10)
+    const month = parts[1] ? parseInt(parts[1], 10) : 0
+    const day = parts[2] ? parseInt(parts[2], 10) : 0
     return `${year}/${month}/${day}`
   }
 
   // 获取季度
   const getDateQuarter = (date: string) => {
     const parts = date.split('-')
-    const month = parseInt(parts[1], 10)
+    const month = parts[1] ? parseInt(parts[1], 10) : 0
     if (month <= 3) return 'Q1'
     if (month <= 6) return 'Q2'
     if (month <= 9) return 'Q3'

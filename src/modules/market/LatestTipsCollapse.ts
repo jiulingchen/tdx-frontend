@@ -17,8 +17,9 @@ export function useLatestTipsCollapse(props: {
     loading.value = true
     try {
       // 调用实际的API获取最新提示数据
-      const data = await marketApi.getLatestTips(props.symbol, props.market)
-      tipsData.value = data
+      const response = await marketApi.getLatestTips(props.symbol, props.market)
+      // 从 AxiosResponse 中提取实际数据
+      tipsData.value = response.data || []
     } catch (error) {
       tipsData.value = []
     } finally {

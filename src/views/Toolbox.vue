@@ -8,17 +8,14 @@ const {
   duplicateRate,
   logStats,
   logs,
-  dataQuality,
-  errorTrend,
   refreshing,
-  loading,
-  error,
+  // 移除未使用的error变量
   qualityChart,
   trendChart,
   sourceChart,
-  renderCharts,
-  refresh,
-  resize
+  // 移除未使用的renderCharts，因为它是内部自动调用的，不需要在模板中使用
+  refresh
+  // resize 已在 composables 内部处理，无需在此解构
 } = useToolbox()
 </script>
 

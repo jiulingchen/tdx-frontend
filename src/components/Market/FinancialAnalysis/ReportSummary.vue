@@ -293,7 +293,7 @@ const {
   getDateQuarter,
   getValueClass,
   formatNumber
-} = useReportSummary(props)
+} = useReportSummary()
 
 // 折叠状态
 const isCollapsed = ref(true)

@@ -2,6 +2,17 @@
  * 股东研究性能监控工具
  */
 
+// 扩展 Performance 接口以包含非标准的 memory 属性
+declare global {
+  interface Performance {
+    memory?: {
+      usedJSHeapSize: number
+      totalJSHeapSize: number
+      jsHeapSizeLimit: number
+    }
+  }
+}
+
 interface PerformanceMetrics {
   parseTime: number
   renderTime: number
@@ -106,10 +117,22 @@ class ShareholderResearchPerformanceMonitor {
 
   /**
    * 记录内存使用情况
+   * 使用现代标准API或回退到非标准API
    */
-  recordMemoryUsage() {
-    if (performance.memory) {
-      this.metrics.memoryUsage = performance.memory.usedJSHeapSize / 1024 / 1024 // MB
+  async recordMemoryUsage() {
+    try {
+      // 尝试使用标准的内存测量API（如果可用）
+      if ('measureUserAgentSpecificMemory' in performance) {
+        const memoryUsage = await (performance as any).measureUserAgentSpecificMemory()
+        this.metrics.memoryUsage = memoryUsage.bytes / 1024 / 1024 // 转换为MB
+      } 
+      // 回退到非标准的memory属性（主要用于Chrome）
+      else if (performance.memory) {
+        this.metrics.memoryUsage = performance.memory.usedJSHeapSize / 1024 / 1024 // MB
+      }
+    } catch (error) {
+      // 如果两种方法都不可用，则保持memoryUsage为0
+      this.metrics.memoryUsage = 0
     }
   }
 
@@ -124,8 +147,8 @@ class ShareholderResearchPerformanceMonitor {
   /**
    * 获取性能指标
    */
-  getMetrics(): PerformanceMetrics {
-    this.recordMemoryUsage()
+  async getMetrics(): Promise<PerformanceMetrics> {
+    await this.recordMemoryUsage()
     return { ...this.metrics }
   }
 
@@ -152,8 +175,8 @@ class ShareholderResearchPerformanceMonitor {
   /**
    * 获取性能报告
    */
-  getReport(): string {
-    const metrics = this.getMetrics()
+  async getReport(): Promise<string> {
+    const metrics = await this.getMetrics()
     return `
 股东研究性能报告:
 - 平均解析时间: ${metrics.parseTime.toFixed(2)}ms
@@ -174,7 +197,7 @@ export const shareholderResearchPerformanceMonitor = new ShareholderResearchPerf
 /**
  * 性能装饰器
  */
-export function measureShareholderResearchPerformance(target: any, propertyName: string, descriptor: PropertyDescriptor) {
+export function measureShareholderResearchPerformance(_target: any, _propertyName: string, descriptor: PropertyDescriptor) {
   const method = descriptor.value
 
   descriptor.value = function (...args: any[]) {

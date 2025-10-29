@@ -48,7 +48,7 @@ function cleanupCache() {
 
 // 防抖函数
 function debounce<T extends (...args: any[]) => any>(func: T, delay: number): T {
-  let timeoutId: NodeJS.Timeout
+  let timeoutId: number
   return ((...args: any[]) => {
     clearTimeout(timeoutId)
     timeoutId = setTimeout(() => func.apply(null, args), delay)
@@ -156,22 +156,16 @@ export function useDragonTigerList(props: DragonTigerListProps) {
           // API返回成功但content为空，返回空数据而不是错误
           const emptyData: DragonTigerListData = {
             marginTradingData: {
-              marginBalance: [],
-              shortBalance: [],
-              totalBalance: [],
               records: []
             },
             fundFlowData: {
-              mainFundFlow: [],
-              superLargeOrderFlow: [],
-              largeOrderFlow: [],
-              mediumOrderFlow: [],
-              smallOrderFlow: [],
               records: []
             },
             priceChangeData: {
               priceChanges: [],
-              consecutiveLimitUpDown: []
+              consecutiveLimitUpDown: [],
+              buyRankings: [],
+              sellRankings: []
             },
             blockTradeData: {
               blockTrades: [],
@@ -203,7 +197,6 @@ export function useDragonTigerList(props: DragonTigerListProps) {
         })
 
         // 记录成功获取数据
-        performanceMonitor.recordDataFetch('dragonTigerList', true)
         dragonTigerPerformanceMonitor.recordDataFetch(true)
         
         return parsedData
@@ -231,7 +224,6 @@ export function useDragonTigerList(props: DragonTigerListProps) {
         }
         
         // 记录错误
-        performanceMonitor.recordDataFetch('dragonTigerList', false, err.message)
         dragonTigerPerformanceMonitor.recordDataFetch(false, undefined, err.message)
         dragonTigerPerformanceMonitor.recordError(err.message)
         
@@ -298,16 +290,12 @@ export function useDragonTigerList(props: DragonTigerListProps) {
     const { marginTradingData, fundFlowData, priceChangeData, blockTradeData } = data.value
     
     return (
-      (marginTradingData.marginBalance?.length > 0) ||
-      (marginTradingData.shortBalance?.length > 0) ||
-      (marginTradingData.totalBalance?.length > 0) ||
-      (fundFlowData.mainFundFlow?.length > 0) ||
-      (fundFlowData.superLargeOrderFlow?.length > 0) ||
-      (fundFlowData.largeOrderFlow?.length > 0) ||
-      (fundFlowData.mediumOrderFlow?.length > 0) ||
-      (fundFlowData.smallOrderFlow?.length > 0) ||
+      (marginTradingData.records?.length > 0) ||
+      (fundFlowData.records?.length > 0) ||
       (priceChangeData.priceChanges?.length > 0) ||
       (priceChangeData.consecutiveLimitUpDown?.length > 0) ||
+      (priceChangeData.buyRankings?.length > 0) ||
+      (priceChangeData.sellRankings?.length > 0) ||
       (blockTradeData.blockTrades?.length > 0) ||
       (blockTradeData.blockTradeStats?.length > 0)
     )
@@ -317,25 +305,13 @@ export function useDragonTigerList(props: DragonTigerListProps) {
   const hasMarginTradingData = computed(() => {
     if (!data.value?.marginTradingData) return false
     const marginTradingData = data.value.marginTradingData
-    return (
-      marginTradingData.marginBalance?.length > 0 ||
-      marginTradingData.shortBalance?.length > 0 ||
-      marginTradingData.totalBalance?.length > 0 ||
-      marginTradingData.records?.length > 0
-    )
+    return marginTradingData.records?.length > 0
   })
 
   const hasFundFlowData = computed(() => {
     if (!data.value?.fundFlowData) return false
     const fundFlowData = data.value.fundFlowData
-    return (
-      fundFlowData.mainFundFlow?.length > 0 ||
-      fundFlowData.superLargeOrderFlow?.length > 0 ||
-      fundFlowData.largeOrderFlow?.length > 0 ||
-      fundFlowData.mediumOrderFlow?.length > 0 ||
-      fundFlowData.smallOrderFlow?.length > 0 ||
-      fundFlowData.records?.length > 0
-    )
+    return fundFlowData.records?.length > 0
   })
 
   const hasPriceChangeData = computed(() => {

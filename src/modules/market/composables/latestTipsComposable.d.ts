@@ -1,4 +1,4 @@
-import { type ParsedFinancialContent } from "@/services/financialService";
+import { type ParsedFinancialContent } from "../../../services/financialService";
 export declare function useLatestTips(props: {
     symbol?: string;
     market?: 'SH' | 'SZ';
@@ -175,7 +175,7 @@ export declare function useLatestTips(props: {
     activeTab: import("vue").Ref<string, string>;
     activeCollapseItems: import("vue").Ref<number[], number[]>;
     loading: import("vue").Ref<boolean, boolean>;
-    basicInfo: import("vue").ComputedRef<import("@/modules/market/companyProfile").BasicInfo>;
+    basicInfo: import("vue").ComputedRef<import("../../companyProfile").BasicInfo>;
     getCurrentTips: import("vue").ComputedRef<any>;
     latestReminderData: import("vue").ComputedRef<any>;
     latestReminderImportance: import("vue").ComputedRef<any>;

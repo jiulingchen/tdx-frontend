@@ -57,7 +57,7 @@ import type {
   ShareholderPlansData,
   ShareholderChangesData,
   ShareholderVariationsData
-} from '../modules/market/types'
+} from '@/modules/market'
 
 /**
  * 优化的股东研究数据解析器
@@ -149,14 +149,14 @@ export const parseControllingShareholdersOptimized = measurePerformance((content
     for (const line of lines) {
       if (line.includes('控股股东') && line.includes('：')) {
         const match = line.match(/控股股东[：:]\s*([^，,；;\n]+)/)
-        if (match) {
+        if (match && match[1]) {
           result.controllingShareholder.name = match[1].trim()
         }
       }
       
       if (line.includes('实际控制人') && line.includes('：')) {
         const match = line.match(/实际控制人[：:]\s*([^，,；;\n]+)/)
-        if (match) {
+        if (match && match[1]) {
           result.actualController.name = match[1].trim()
         }
       }
@@ -249,17 +249,17 @@ export const parseShareholderChangesOptimized = measurePerformance((content: str
   try {
     const result: ShareholderChangesData = {
       changes: [],
-      hasData: false,
-      updateDate: '--'
+      updateDate: '--',
+      hasData: false
     }
 
-    // 简化的解析逻辑
+    // 查找股东持股变动
     const lines = content.split('\n')
     
     for (const line of lines) {
       if (line.includes('股东') && line.includes('变动')) {
         const match = line.match(/([^：:]+)[：:]\s*([^，,；;\n]+)[，,；;\n]\s*([^，,；;\n]+)/)
-        if (match) {
+        if (match && match[1] && match[2] && match[3]) {
           result.changes.push({
             shareholderName: match[1].trim(),
             changeType: '变动',
@@ -299,8 +299,8 @@ export const parseShareholderVariationsOptimized = measurePerformance((content: 
   try {
     const result: ShareholderVariationsData = {
       variations: [],
-      updateDate: '--',
-      hasData: false
+      updateDate: '--'
+      // Removed hasData property since it doesn't exist in the interface
     }
 
     // 简化的解析逻辑
@@ -309,7 +309,7 @@ export const parseShareholderVariationsOptimized = measurePerformance((content: 
     for (const line of lines) {
       if (line.includes('股东') && (line.includes('新增') || line.includes('退出'))) {
         const match = line.match(/([^：:]+)[：:]\s*([^，,；;\n]+)[，,；;\n]\s*([^，,；;\n]+)/)
-        if (match) {
+        if (match && match[1] && match[2] && match[3]) {
           result.variations.push({
             shareholderName: match[1].trim(),
             variationType: '--',
@@ -322,8 +322,6 @@ export const parseShareholderVariationsOptimized = measurePerformance((content: 
         }
       }
     }
-
-    result.hasData = result.variations.length > 0
 
     parseCache.set(cacheKey, result)
     cleanupCache()
@@ -342,9 +340,9 @@ function parseShareholdersTableOptimized(content: string): ShareholderInfo[] {
   
   // 使用缓存的正则表达式
   const tablePatterns = [
-    getRegex(/股东名称[：:]\s*([^，,；;]+)[，,；;]\s*持股数量[：:]\s*([^，,；;]+)[，,；;]\s*持股比例[：:]\s*([^，,；;]+)/g),
-    getRegex(/股东名称[：:]\s*([^\n]+)\n.*?持股数量[：:]\s*([^\n]+)\n.*?持股比例[：:]\s*([^\n]+)/g),
-    getRegex(/(\d+\.\s*)?([^：:]+)[：:]\s*持股数量[：:]\s*([^，,；;\n]+)[，,；;\n]\s*持股比例[：:]\s*([^，,；;\n]+)/g)
+    getRegex('股东名称[：:]\\s*([^，,；;]+)[，,；;]\\s*持股数量[：:]\\s*([^，,；;]+)[，,；;]\\s*持股比例[：:]\\s*([^，,；;]+)'),
+    getRegex('股东名称[：:]\\s*([^\\n]+).*?持股数量[：:]\\s*([^\\n]+).*?持股比例[：:]\\s*([^\\n]+)'),
+    getRegex('(\\d+\\.\\s*)?([^：:]+)[：:]\\s*持股数量[：:]\\s*([^，,；;\\n]+)[，,；;\\n]\\s*持股比例[：:]\\s*([^，,；;\\n]+)')
   ]
 
   for (const pattern of tablePatterns) {
@@ -415,10 +413,10 @@ function parseSimpleShareholderListOptimized(content: string): ShareholderInfo[]
   for (const line of lines) {
     // 匹配包含股东名称和持股信息的行
     const match = line.match(/([^：:]+)[：:]\s*([^，,；;\n]+)[，,；;\n]\s*([^，,；;\n]+)/)
-    if (match) {
-      const name = match[1]?.trim()
-      const shares = match[2]?.trim()
-      const ratio = match[3]?.trim()
+    if (match && match[1] && match[2] && match[3]) {
+      const name = match[1].trim()
+      const shares = match[2].trim()
+      const ratio = match[3].trim()
       
       if (name && shares && ratio && 
           (shares.includes('股') || shares.includes('%') || /[\d,，.]+/.test(shares))) {
@@ -467,19 +465,19 @@ function extractChangeInfoOptimized(shares: string, ratio: string): {
   changeRatio: string
 } {
   // 查找变动标识
-  const changePattern = getRegex(/([+-]?[\d,，.]+)/g)
-  const changes = [...shares.matchAll(changePattern), ...ratio.matchAll(changePattern)]
+  const changePattern = getRegex('([+-]?[\\d,，.]+)')
+  const changes = [...shares.matchAll(new RegExp(changePattern.source, 'g')), ...ratio.matchAll(new RegExp(changePattern.source, 'g'))]
   
   let change = '--'
   let changeAmount = '--'
   let changeRatio = '--'
   
-  if (changes.length > 0) {
+  if (changes.length > 0 && changes[0] && changes[0][1]) {
     const firstChange = changes[0][1]
-    if (firstChange.startsWith('+') || firstChange.startsWith('-')) {
+    if (firstChange && (firstChange.startsWith('+') || firstChange.startsWith('-'))) {
       change = firstChange.startsWith('+') ? '增持' : '减持'
       changeAmount = firstChange
-      changeRatio = changes[1]?.[1] || '--'
+      changeRatio = changes[1] && changes[1][1] ? changes[1][1] : '--'
     }
   }
   
@@ -519,13 +517,13 @@ function extractShareInfoOptimized(content: string): {
   
   // 查找总股本
   const totalMatch = content.match(/总股本[：:]\s*([^，,；;\n]+)/)
-  if (totalMatch) {
+  if (totalMatch && totalMatch[1]) {
     totalShares = cleanNumberValueOptimized(totalMatch[1])
   }
   
   // 查找流通股本
   const circulatingMatch = content.match(/流通股本[：:]\s*([^，,；;\n]+)/)
-  if (circulatingMatch) {
+  if (circulatingMatch && circulatingMatch[1]) {
     circulatingShares = cleanNumberValueOptimized(circulatingMatch[1])
   }
   
@@ -538,14 +536,14 @@ function extractShareInfoOptimized(content: string): {
 function extractUpdateDateOptimized(content: string): string {
   // 查找日期格式
   const datePatterns = [
-    getRegex(/(\d{4}[-年]\d{1,2}[-月]\d{1,2}[日]?)/),
-    getRegex(/(\d{4}\/\d{1,2}\/\d{1,2})/),
-    getRegex(/(\d{4}-\d{1,2}-\d{1,2})/)
+    getRegex('(\\d{4}[-年]\\d{1,2}[-月]\\d{1,2}[日]?)'),
+    getRegex('(\\d{4}\\/\\d{1,2}\\/\\d{1,2})'),
+    getRegex('(\\d{4}-\\d{1,2}-\\d{1,2})')
   ]
   
   for (const pattern of datePatterns) {
-    const match = content.match(pattern)
-    if (match) {
+    const match = content.match(new RegExp(pattern.source))
+    if (match && match[1]) {
       return match[1].replace(/[年月日]/g, '-').replace(/\/-/g, '-')
     }
   }

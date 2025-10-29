@@ -88,13 +88,13 @@ export function useRelatedStocks(props: RelatedStocksProps) {
 
       // 解析content
       let content = ''
-      if (resp?.items && Array.isArray(resp.items) && resp.items.length > 0 && (resp.items[0] as any).content) {
+      if (resp && resp.items && Array.isArray(resp.items) && resp.items.length > 0 && (resp.items[0] as any).content) {
         content = (resp.items[0] as any).content as string
-      } else if ((resp?.data as any)?.content) {
+      } else if (resp && resp.data && (resp.data as any).content) {
         content = (resp.data as any).content as string
-      } else if (typeof resp?.data === 'string') {
+      } else if (resp && typeof resp.data === 'string') {
         content = resp.data as string
-      } else if (typeof (resp as any)?.content === 'string') {
+      } else if (resp && typeof (resp as any).content === 'string') {
         content = (resp as any).content as string
       }
 
@@ -157,24 +157,6 @@ export function useRelatedStocks(props: RelatedStocksProps) {
   return { loading, error, data, hasData, fetchData }
 }
 
-// 性能优化：预编译正则表达式
-const REGEX_PATTERNS = {
-  // 节标题匹配
-  sectionTitle: /【(\d+)\.([^】]+)】/g,
-  // 分组标题匹配
-  groupTitle: /【([^】]+)】（共(\d+)家）/g,
-  // 表格分隔线
-  tableSeparator: /^[─\-\s]+$/gm,
-  // 数据行匹配（同大股东个股）
-  majorShareholderRow: /^\s*(\d+)\s+(\d{6})\s+([^\s]+(?:\s+[^\s]+)*?)\s{2,}([\-\d\.]+)\s{2,}([\-\d\.]+)\s{2,}(.+?)\s{2,}(.+?)\s{2,}(.+?)\s*$/,
-  // 数据行匹配（同行业个股）
-  sameIndustryRow: /^\s*(\d+)\s+(\d{6})\s+([^\s]+(?:\s+[^\s]+)*?)\s{2,}([\-\d\.]+)\s{2,}([\-\d\.]+)\s{2,}(.+?)\s{2,}([\-\d\.%]+)\s{2,}(.+?)\s*$/,
-  // 数据行匹配（同地域个股）
-  sameRegionRow: /^\s*(\d+)\s+(\d{6})\s+([^\s]+(?:\s+[^\s]+)*?)\s{2,}([\-\d\.]+)\s{2,}([\-\d\.]+)\s{2,}(.+?)\s{2,}(.+?)\s{2,}(.+?)\s*$/,
-  // 数据行匹配（股本相近个股）
-  similarShareCapitalRow: /^\s*(\d+)\s+(\d{6})\s+([^\s]+(?:\s+[^\s]+)*?)\s{2,}([\-\d\.]+)\s{2,}([\-\d\.]+)\s{2,}(.+?)\s{2,}(.+?)\s{2,}(.+?)\s*$/
-}
-
 // 性能优化：缓存解析结果
 const parseCache = new Map<string, RelatedStocksData>()
 const PARSE_CACHE_SIZE = 20
@@ -229,8 +211,10 @@ function parseRelatedStocksContent(content: string): RelatedStocksData {
   // 依据起点排序并确定终点为下一个起点
   ranges.sort((a, b) => a.start - b.start)
   for (let i = 0; i < ranges.length; i++) {
-    if (i < ranges.length - 1) {
-      ranges[i].end = ranges[i + 1].start
+    if (i < ranges.length - 1 && ranges[i] !== undefined && ranges[i + 1] !== undefined) {
+      if (ranges[i] && ranges[i + 1]) {
+        ranges[i]!.end = ranges[i + 1]!.start
+      }
     }
   }
 
@@ -293,14 +277,14 @@ function parseRelatedStocksContent(content: string): RelatedStocksData {
           const [, rank, code, name, eps, bvps, revenue, operatingProfit, netProfit] = mFull
           const reason = currentGroupReason
           result[range.key].push({ 
-            rank: rank.trim(), 
-            code: code.trim(), 
-            name: name.trim(), 
-            eps: eps.trim(), 
-            bvps: bvps.trim(), 
-            revenue: revenue.trim(), 
-            operatingProfit: operatingProfit.trim(), 
-            netProfit: netProfit.trim(), 
+            rank: rank ? rank.trim() : '', 
+            code: code ? code.trim() : '', 
+            name: name ? name.trim() : '', 
+            eps: eps ? eps.trim() : '', 
+            bvps: bvps ? bvps.trim() : '', 
+            revenue: revenue ? revenue.trim() : '', 
+            operatingProfit: operatingProfit ? operatingProfit.trim() : '', 
+            netProfit: netProfit ? netProfit.trim() : '', 
             reason 
           })
           continue
@@ -332,14 +316,14 @@ function parseRelatedStocksContent(content: string): RelatedStocksData {
           const [, rank, code, name, eps, bvps, revenue, netProfitGrowth, netProfit] = mFull
           const reason = currentGroupReason
           result[range.key].push({ 
-            rank: rank.trim(), 
-            code: code.trim(), 
-            name: name.trim(), 
-            eps: eps.trim(), 
-            bvps: bvps.trim(), 
-            revenue: revenue.trim(), 
-            netProfitGrowth: netProfitGrowth.trim(), 
-            netProfit: netProfit.trim(), 
+            rank: rank ? rank.trim() : '', 
+            code: code ? code.trim() : '', 
+            name: name ? name.trim() : '', 
+            eps: eps ? eps.trim() : '', 
+            bvps: bvps ? bvps.trim() : '', 
+            revenue: revenue ? revenue.trim() : '', 
+            netProfitGrowth: netProfitGrowth ? netProfitGrowth.trim() : '', 
+            netProfit: netProfit ? netProfit.trim() : '', 
             reason 
           })
           continue
@@ -371,14 +355,14 @@ function parseRelatedStocksContent(content: string): RelatedStocksData {
           const [, rank, code, name, eps, bvps, revenue, operatingProfit, netProfit] = mFull
           const reason = currentGroupReason
           result[range.key].push({ 
-            rank: rank.trim(), 
-            code: code.trim(), 
-            name: name.trim(), 
-            eps: eps.trim(), 
-            bvps: bvps.trim(), 
-            revenue: revenue.trim(), 
-            operatingProfit: operatingProfit.trim(), 
-            netProfit: netProfit.trim(), 
+            rank: rank ? rank.trim() : '', 
+            code: code ? code.trim() : '', 
+            name: name ? name.trim() : '', 
+            eps: eps ? eps.trim() : '', 
+            bvps: bvps ? bvps.trim() : '', 
+            revenue: revenue ? revenue.trim() : '', 
+            operatingProfit: operatingProfit ? operatingProfit.trim() : '', 
+            netProfit: netProfit ? netProfit.trim() : '', 
             reason 
           })
           continue
@@ -410,14 +394,14 @@ function parseRelatedStocksContent(content: string): RelatedStocksData {
           const [, rank, code, name, eps, bvps, revenue, operatingProfit, netProfit] = mFull
           const reason = currentGroupReason || '股本相近'
           result[range.key].push({ 
-            rank: rank.trim(), 
-            code: code.trim(), 
-            name: name.trim(), 
-            eps: eps.trim(), 
-            bvps: bvps.trim(), 
-            revenue: revenue.trim(), 
-            operatingProfit: operatingProfit.trim(), 
-            netProfit: netProfit.trim(), 
+            rank: rank ? rank.trim() : '', 
+            code: code ? code.trim() : '', 
+            name: name ? name.trim() : '', 
+            eps: eps ? eps.trim() : '', 
+            bvps: bvps ? bvps.trim() : '', 
+            revenue: revenue ? revenue.trim() : '', 
+            operatingProfit: operatingProfit ? operatingProfit.trim() : '', 
+            netProfit: netProfit ? netProfit.trim() : '', 
             reason 
           })
           continue
@@ -431,7 +415,7 @@ function parseRelatedStocksContent(content: string): RelatedStocksData {
           const code = cells[0]
           const name = cells[1]
           const reason = (cells[2] || currentGroupReason || '').trim()
-          if (looksLikeCode(code)) {
+          if (code && name && looksLikeCode(code)) {
             result[range.key].push({ code, name, reason })
             continue
           }
@@ -442,7 +426,7 @@ function parseRelatedStocksContent(content: string): RelatedStocksData {
       {
         // 名称使用惰性匹配，直到出现两个及以上空格（下一列开始）
         const m = line.match(/^\s*\d+\s+(\d{6})\s+(.+?)(\s{2,}|$)/)
-        if (m) {
+        if (m && m[1]) {
           const code = m[1]
           const name = (m[2] || '').trim()
           const reason = currentGroupReason
@@ -453,13 +437,13 @@ function parseRelatedStocksContent(content: string): RelatedStocksData {
 
       // 2) 退化匹配：尝试匹配“代码 名称 原因”样式（空格分隔）
       const parts = line.split(/\s{2,}|\s+\-\s+|\s+/).filter(Boolean)
-      if (parts.length >= 2) {
+      if (parts.length >= 2 && parts[0] && parts[1]) {
         // 情况A：行首为排名，第二列为证券代码
         if (/^\d+$/.test(parts[0]) && looksLikeCode(parts[1])) {
           const code = parts[1]
           const name = parts[2] || ''
           const reason = currentGroupReason
-          if (looksLikeCode(code) && name) {
+          if (code && name && looksLikeCode(code)) {
             result[range.key].push({ code, name, reason })
             continue
           }
@@ -469,18 +453,18 @@ function parseRelatedStocksContent(content: string): RelatedStocksData {
           const code = parts[0]
           const name = parts[1] || ''
           const reason = currentGroupReason
-          if (name) {
+          if (code && name) {
             result[range.key].push({ code, name, reason })
             continue
           }
         }
         // 情况C：无排名但整行首部匹配“代码 + 名称 + 若干列”，用惰性匹配名称
         const m2 = line.match(/^\s*(\d{6})\s+(.+?)(\s{2,}|$)/)
-        if (m2) {
+        if (m2 && m2[1]) {
           const code = m2[1]
           const name = (m2[2] || '').trim()
           const reason = currentGroupReason
-          if (looksLikeCode(code) && name) {
+          if (code && name && looksLikeCode(code)) {
             result[range.key].push({ code, name, reason })
             continue
           }
@@ -498,7 +482,9 @@ function parseRelatedStocksContent(content: string): RelatedStocksData {
   // 缓存解析结果
   if (parseCache.size >= PARSE_CACHE_SIZE) {
     const firstKey = parseCache.keys().next().value
-    parseCache.delete(firstKey)
+    if (firstKey) {
+      parseCache.delete(firstKey)
+    }
   }
   parseCache.set(content, result)
 

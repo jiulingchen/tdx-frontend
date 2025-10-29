@@ -51,12 +51,6 @@ export class MarketWebSocketService {
 
   // 连接到WebSocket服务器
   public connect(symbol: string, market: string): void {
-    // 参数验证：如果 symbol 或 market 为 null、undefined 或空字符串，则不连接
-    if (!symbol || !market || symbol === 'null' || market === 'null') {
-      console.warn('WebSocket连接失败：symbol 或 market 参数无效', { symbol, market })
-      return
-    }
-
     // 如果已回退到HTTP，则直接返回
     if (this.fallbackToHttp) {
       return
@@ -70,7 +64,7 @@ export class MarketWebSocketService {
     
     // 如果是不同的标的，先断开连接
     if (this.ws && (this.symbol !== symbol || this.market !== market)) {
-      this.disconnect(false) // 不断开时不清空 symbol 和 market
+      this.disconnect()
     }
 
     this.symbol = symbol
@@ -106,19 +100,12 @@ export class MarketWebSocketService {
       try {
         const message: WebSocketMessage = JSON.parse(event.data)
         
-        // 处理心跳响应 - 清除心跳超时定时器
-        if (message.type === 'heartbeat' || message.type === 'pong') {
+        // 处理心跳响应
+        if (message.type === 'heartbeat') {
           if (this.heartbeatTimeout) {
             clearTimeout(this.heartbeatTimeout)
-            this.heartbeatTimeout = null
           }
           return
-        }
-        
-        // 任何有效消息都清除心跳超时，因为连接是活动的
-        if (this.heartbeatTimeout) {
-          clearTimeout(this.heartbeatTimeout)
-          this.heartbeatTimeout = null
         }
         
         // 处理报价数据更新
@@ -136,6 +123,7 @@ export class MarketWebSocketService {
         
         // 处理订阅确认消息
         if (message.type === 'subscribed' || message.type === 'subscription_confirmed') {
+          console.log('WebSocket subscription confirmed for', this.symbol, this.market)
           return
         }
         
@@ -199,16 +187,13 @@ export class MarketWebSocketService {
         // 发送心跳消息
         this.sendMessage({ type: 'heartbeat', data: {} })
         
-        // 设置心跳超时（延长到15秒，因为后端可能不会立即响应心跳）
+        // 设置心跳超时
         this.heartbeatTimeout = window.setTimeout(() => {
           console.warn('WebSocket heartbeat timeout, reconnecting...')
-          // 只有在超时后才重连，并且检查连接状态
-          if (this.ws && this.status === WebSocketStatus.CONNECTED) {
-            this.reconnect()
-          }
-        }, 15000) // 15秒超时
+          this.reconnect()
+        }, 5000) // 5秒超时
       }
-    }, 60000) // 每60秒发送一次心跳（降低频率）
+    }, 30000) // 每30秒发送一次心跳
   }
 
   // 停止心跳机制
@@ -225,30 +210,14 @@ export class MarketWebSocketService {
 
   // 重新连接
   private reconnect(): void {
-    // 如果 symbol 或 market 为 null，则不应该重连
-    if (!this.symbol || !this.market) {
-      console.warn('WebSocket重连失败：symbol 或 market 为 null', { symbol: this.symbol, market: this.market })
-      return
+    if (this.symbol && this.market) {
+      this.disconnect()
+      this.connect(this.symbol, this.market)
     }
-    
-    // 检查重连次数，如果超过最大重连次数，不再重连
-    if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-      console.warn('WebSocket已达到最大重连次数，停止重连')
-      this.fallbackToHttp = true
-      return
-    }
-    
-    // 增加延迟避免频繁重连
-    this.reconnectAttempts++
-    setTimeout(() => {
-      // 重连时不清空 symbol 和 market
-      this.disconnect(false)
-      this.connect(this.symbol!, this.market!)
-    }, this.reconnectInterval)
   }
 
   // 断开WebSocket连接
-  public disconnect(clearSymbol: boolean = false): void {
+  public disconnect(): void {
     // 清理心跳机制
     this.stopHeartbeat()
     
@@ -257,13 +226,8 @@ export class MarketWebSocketService {
       this.ws = null
     }
     this.status = WebSocketStatus.DISCONNECTED
-    
-    // 只有在明确需要清空时才清空 symbol 和 market（例如组件卸载时）
-    // 在重连场景下，需要保留这些值
-    if (clearSymbol) {
-      this.symbol = null
-      this.market = null
-    }
+    this.symbol = null
+    this.market = null
     // 重置回退标志，允许重新尝试WebSocket连接
     // this.fallbackToHttp = false
   }
@@ -289,7 +253,5 @@ export class MarketWebSocketService {
 }
 
 // 创建WebSocket服务实例
-// 使用代理地址，让Vite开发服务器处理WebSocket代理
-const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-const wsUrl = import.meta.env.VITE_WEBSOCKET_URL || `${wsProtocol}//${window.location.host}/api/market/ws/quote`
+const wsUrl = import.meta.env.VITE_WEBSOCKET_URL || 'ws://localhost:8000/api/market/ws/quote'
 export const marketWebSocketService = new MarketWebSocketService(wsUrl)

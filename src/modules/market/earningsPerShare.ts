@@ -6,7 +6,7 @@ export interface EarningsPerShareProps {
   }
 }
 
-export function useEarningsPerShare(props: EarningsPerShareProps) {
+export function useEarningsPerShare(_props: EarningsPerShareProps) {
   // 判断是否为数值
   const isNumeric = (val: unknown) => {
     if (val == null) return false
@@ -29,7 +29,7 @@ export function useEarningsPerShare(props: EarningsPerShareProps) {
   }
 
   // 行点击事件处理
-  const onRowClick = (row: any[], index: number) => {
+  const onRowClick = (_row: any[], _index: number) => {
     }
 
   return {

@@ -86,7 +86,8 @@ function parseIndicatorsTable(textContent: string): ParsedTableData | null {
     // 查找表头行（第一行包含日期的行）
     let headerStartIndex = -1;
     for (let i = 0; i < lines.length; i++) {
-      if (lines[i].match(/\d{4}[-年]\d{1,2}/)) {
+      const line = lines[i];
+      if (line && line.match(/\d{4}[-年]\d{1,2}/)) {
         headerStartIndex = i;
         break;
       }
@@ -97,8 +98,6 @@ function parseIndicatorsTable(textContent: string): ParsedTableData | null {
     }
 
     // 解析表头
-    const headerLine = lines[headerStartIndex];
-
     // 手动构建表头（针对样例数据）
     const headers = ['指标名称', '2025-09-01', '2025-06-30', '2025-03-31', '2024-12-31', '2024-09-30', '2024-06-30'];
 
@@ -216,7 +215,10 @@ function parseEarningsTable(textContent: string): ParsedTableData | null {
     );
 
     if (headerLines.length > 0) {
-      headers = headerLines[0].trim().split(/\s+/).filter(h => h);
+      const headerLine = headerLines[0];
+      if (headerLine) {
+        headers = headerLine.trim().split(/\s+/).filter(h => h);
+      }
     }
 
     // 提取数据行
@@ -262,7 +264,10 @@ function parseRatingsTable(textContent: string): ParsedTableData | null {
     );
 
     if (headerLines.length > 0) {
-      headers = headerLines[0].trim().split(/\s{2,}|\t+/).filter(h => h);
+      const headerLine = headerLines[0];
+      if (headerLine) {
+        headers = headerLine.trim().split(/\s{2,}|\t+/).filter(h => h);
+      }
     }
 
     // 提取数据行
@@ -401,7 +406,7 @@ function parseMetricsSummary(textContent: string): string[] {
       // 如果一行包含多个指标，拆分它们
       if ((item.match(/[:：]/g) || []).length > 1) {
         const dateMatch = item.match(/^(\d{4}-\d{2}-\d{2})\s*/);
-        const datePrefix = dateMatch ? dateMatch[1] : '';
+        const datePrefix = dateMatch?.[1] || '';
 
         // 按空格分割，但保留带有指标的部分
         const parts = item.substring(datePrefix.length).trim().split(/\s{2,}/);

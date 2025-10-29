@@ -22,7 +22,7 @@ export function extractRelatedSection(content: string): string {
   // 使用更简单的正则表达式
   const re = /【[^】]*关联企业[^】]*】([\s\S]*?)(?=【|\Z)/m
   const m = content.match(re)
-  if (m) return m[1].trim()
+  if (m && m[1]) return m[1].trim()
 
   // 兜底：使用indexOf
   const index = content.indexOf('【4.关联企业】')
@@ -39,11 +39,15 @@ export function parseRelated(section: string): RelatedCompany[] {
   const lines = section.split(/\r\n|\n/)
   const out: RelatedCompany[] = []
 
-
   let current: RelatedCompany | null = null
 
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i]
+    
+    // 确保 raw 不是 undefined
+    if (raw === undefined) {
+      continue
+    }
 
     // 跳过边框行
     if (isBorderLine(raw)) {
@@ -109,12 +113,10 @@ export function parseRelated(section: string): RelatedCompany[] {
     out.push(current)
   }
 
-
   // 清理数据
   return out.map((r) => ({
-    ...r,
     date: (r.date || '').trim(),
-    name: (r.name || '').replace(/^[|｜]+|[|｜]+$/g, '').trim(),
+    name: normLabel(r.name || ''),
     relationship: (r.relationship || '').replace(/\s+/g, ' ').trim(),
     ownership: (r.ownership || '').replace(/\s+/g, '').replace(/%$/, '').replace(/％$/, ''),
     investBegin: (r.investBegin || '').trim(),

@@ -5,10 +5,8 @@ import '@/assets/styles/views/PortfolioOptimization.css'
 // 使用组合式函数
 const {
   riskParity,
-  frontier,
   weightsChart,
-  frontierChart,
-  gen
+  frontierChart
 } = usePortfolioOptimization()
 </script>
 

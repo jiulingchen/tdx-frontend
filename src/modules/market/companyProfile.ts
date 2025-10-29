@@ -82,8 +82,13 @@ export interface IpoInfo {
 }
 
 export interface RelatedCompany {
+  date?: string
   name: string
   relationship: string
+  ownership?: string
+  investBegin?: string
+  investEnd?: string
+  business?: string
   description?: string
 }
 

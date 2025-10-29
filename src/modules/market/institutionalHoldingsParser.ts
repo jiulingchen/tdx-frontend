@@ -73,6 +73,11 @@ function parseInstitutionalHoldingsTable(content: string): InstitutionalHoldings
     // 获取最新时期的数据
     const latestPeriod = parsedData.latest || parsedData.periods[0]
     
+    // 检查 latestPeriod 是否存在
+    if (!latestPeriod) {
+      return { headers: [], rows: [], summary: [] }
+    }
+    
     // 构建表头
     const headers = ['股东名称', '持股数(股)', '占流通股比(%)', '股东性质', '增减情况(股)']
     
@@ -106,7 +111,7 @@ function parseInstitutionalHoldingsTable(content: string): InstitutionalHoldings
       rawContent: content
     }
   } catch (error) {
-('解析机构持股明细表格失败:', error)
+    console.error('解析机构持股明细表格失败:', error)
     return { headers: [], rows: [], summary: [] }
   }
 }
@@ -137,7 +142,7 @@ function parseInstitutionalHoldingsText(content: string): InstitutionalHoldingsD
     if (orgCountLine) {
       const orgCounts = [...orgCountLine.matchAll(/(\d+)/g)]
       const row = ['机构数量(家)']
-      row.push(...orgCounts.map(match => match[1]))
+      row.push(...orgCounts.map(match => match[1] || ''))
       rows.push(row)
     }
 
@@ -146,7 +151,7 @@ function parseInstitutionalHoldingsText(content: string): InstitutionalHoldingsD
     if (totalHoldLine) {
       const holdings = [...totalHoldLine.matchAll(/(\d+\.?\d*亿|\d+\.?\d*万)/g)]
       const row = ['累计持有(股)']
-      row.push(...holdings.map(match => match[1]))
+      row.push(...holdings.map(match => match[1] || ''))
       rows.push(row)
     }
 
@@ -155,7 +160,7 @@ function parseInstitutionalHoldingsText(content: string): InstitutionalHoldingsD
     if (changeLine) {
       const changes = [...changeLine.matchAll(/([+-]?\d+\.?\d*万)/g)]
       const row = ['较上期变化(股)']
-      row.push(...changes.map(match => match[1]))
+      row.push(...changes.map(match => match[1] || ''))
       rows.push(row)
     }
 
@@ -164,7 +169,7 @@ function parseInstitutionalHoldingsText(content: string): InstitutionalHoldingsD
     if (ratioLine) {
       const ratios = [...ratioLine.matchAll(/(\d+\.?\d*%)/g)]
       const row = ['累计持仓比例']
-      row.push(...ratios.map(match => match[1]))
+      row.push(...ratios.map(match => match[1] || ''))
       rows.push(row)
     }
 
@@ -173,7 +178,7 @@ function parseInstitutionalHoldingsText(content: string): InstitutionalHoldingsD
     if (fundHoldLine) {
       const fundHoldings = [...fundHoldLine.matchAll(/(\d+\.?\d*万)/g)]
       const row = ['基金持股(股)']
-      row.push(...fundHoldings.map(match => match[1]))
+      row.push(...fundHoldings.map(match => match[1] || ''))
       rows.push(row)
     }
 
@@ -182,7 +187,7 @@ function parseInstitutionalHoldingsText(content: string): InstitutionalHoldingsD
     if (fundRatioLine) {
       const fundRatios = [...fundRatioLine.matchAll(/(\d+\.?\d*%)/g)]
       const row = ['基金持仓比例']
-      row.push(...fundRatios.map(match => match[1]))
+      row.push(...fundRatios.map(match => match[1] || ''))
       rows.push(row)
     }
 
@@ -216,13 +221,13 @@ function parseInstitutionalHoldingsText(content: string): InstitutionalHoldingsD
  * @returns 摘要信息数组
  */
 function buildSummary(rows: string[][]): InstitutionalHoldingsData['summary'] {
-  const summary = []
+  const summary: InstitutionalHoldingsData['summary'] = []
   
   // 查找机构数量变化
-  const orgRow = rows.find(row => row[0].includes('机构数量'))
+  const orgRow = rows.find(row => row[0]?.includes('机构数量'))
   if (orgRow && orgRow.length >= 3) {
-    const current = parseInt(orgRow[1])
-    const previous = parseInt(orgRow[2])
+    const current = parseInt(orgRow[1] || '0')
+    const previous = parseInt(orgRow[2] || '0')
     if (!isNaN(current) && !isNaN(previous)) {
       const diff = current - previous
       summary.push({
@@ -234,17 +239,17 @@ function buildSummary(rows: string[][]): InstitutionalHoldingsData['summary'] {
   }
   
   // 查找累计持仓比例
-  const ratioRow = rows.find(row => row[0].includes('累计持仓比例'))
+  const ratioRow = rows.find(row => row[0]?.includes('累计持仓比例'))
   if (ratioRow && ratioRow[1]) {
     summary.push({
       label: '最新持仓比例',
       value: ratioRow[1],
-      type: 'neutral'
+      type: 'neutral' as const
     })
   }
   
   // 查找较上期变化
-  const changeRow = rows.find(row => row[0].includes('较上期变化'))
+  const changeRow = rows.find(row => row[0]?.includes('较上期变化'))
   if (changeRow && changeRow[1]) {
     const changeValue = changeRow[1]
     let type: 'positive' | 'negative' | 'neutral' = 'neutral'
@@ -270,17 +275,19 @@ function buildSummary(rows: string[][]): InstitutionalHoldingsData['summary'] {
  * @returns 趋势信息数组
  */
 function buildTrends(headers: string[], rows: string[][]): InstitutionalHoldingsData['trends'] {
-  const trends = []
+  const trends: InstitutionalHoldingsData['trends'] = []
   
   if (headers.length >= 2) {
     const latestPeriod = headers[1]
+    if (!latestPeriod) return trends
+    
     const details = []
     
     // 获取机构数量变化详情
-    const orgRow = rows.find(row => row[0].includes('机构数量'))
+    const orgRow = rows.find(row => row[0]?.includes('机构数量'))
     if (orgRow && orgRow.length >= 3) {
-      const current = parseInt(orgRow[1])
-      const previous = parseInt(orgRow[2])
+      const current = parseInt(orgRow[1] || '0')
+      const previous = parseInt(orgRow[2] || '0')
       if (!isNaN(current) && !isNaN(previous)) {
         const diff = current - previous
         details.push(`机构数量${diff >= 0 ? '增加' : '减少'}${Math.abs(diff)}家`)
@@ -288,10 +295,10 @@ function buildTrends(headers: string[], rows: string[][]): InstitutionalHoldings
     }
     
     // 获取持仓比例变化详情
-    const ratioRow = rows.find(row => row[0].includes('累计持仓比例'))
+    const ratioRow = rows.find(row => row[0]?.includes('累计持仓比例'))
     if (ratioRow && ratioRow.length >= 3) {
-      const current = parseFloat(ratioRow[1].replace('%', ''))
-      const previous = parseFloat(ratioRow[2].replace('%', ''))
+      const current = parseFloat((ratioRow[1] || '0').replace('%', ''))
+      const previous = parseFloat((ratioRow[2] || '0').replace('%', ''))
       if (!isNaN(current) && !isNaN(previous)) {
         const diff = current - previous
         details.push(`持仓比例${diff >= 0 ? '上升' : '下降'}${Math.abs(diff).toFixed(2)}%`)
@@ -299,7 +306,7 @@ function buildTrends(headers: string[], rows: string[][]): InstitutionalHoldings
     }
     
     // 获取较上期变化详情
-    const changeRow = rows.find(row => row[0].includes('较上期变化'))
+    const changeRow = rows.find(row => row[0]?.includes('较上期变化'))
     if (changeRow && changeRow[1]) {
       details.push(`持股数量${changeRow[1].includes('-') ? '减少' : '增加'}${changeRow[1].replace(/^[+-]/, '')}`)
     }

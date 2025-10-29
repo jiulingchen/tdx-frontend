@@ -47,7 +47,7 @@ export function useConceptSectors(props: ConceptSectorsProps) {
     return trends.map(trend => {
       // 从 change 字符串中提取百分比数值
       const changeMatch = trend.change.match(/(-?\d+\.?\d*)%?/)
-      const value = changeMatch ? parseFloat(changeMatch[1]) : 0
+      const value = changeMatch && changeMatch[1] ? parseFloat(changeMatch[1]) : 0
       
       return {
         label: trend.concept,

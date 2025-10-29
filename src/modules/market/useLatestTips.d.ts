@@ -7,7 +7,7 @@ export declare const useLatestTips: (props: LatestTipsProps) => {
     activeCollapseItems: import("vue").Ref<number[], number[]>;
     loading: import("vue").Ref<boolean, boolean>;
     tipsData: import("vue").Ref<any[], any[]>;
-    basicInfo: import("vue").ComputedRef<import("@/modules/market/companyProfile").BasicInfo>;
+    basicInfo: import("vue").ComputedRef<import("./companyProfile").BasicInfo>;
     latestReminderData: import("vue").Ref<any, any>;
     latestReminderImportance: import("vue").Ref<string, string>;
     latestReminderDate: import("vue").Ref<string, string>;

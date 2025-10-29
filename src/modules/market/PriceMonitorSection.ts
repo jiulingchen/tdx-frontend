@@ -122,7 +122,6 @@ export function usePriceMonitorSection() {
   const removeSymbol = (symbol: string) => {
     const index = monitoredSymbols.value.findIndex((item: MonitoredSymbol) => item.symbol === symbol)
     if (index > -1) {
-      const removedItem = monitoredSymbols.value[index]
       monitoredSymbols.value.splice(index, 1)
       saveMonitoredSymbols(monitoredSymbols.value)
 

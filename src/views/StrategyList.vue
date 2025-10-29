@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {useStrategyList} from '@/modules/strategy/composables/strategyListComposable'
 import '@/assets/styles/views/StrategyList.css'
-import type {StrategyInfo} from '../modules/strategy/strategy'
 import { Loading } from '@element-plus/icons-vue'
 
 // 使用组合式函数

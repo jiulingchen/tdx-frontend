@@ -1,9 +1,9 @@
-import type { ReportSummary } from '@/utils/financialDataParser';
+import type { ReportSummary } from '../../utils/financialDataParser';
 export interface ReportSummaryProps {
     loading?: boolean;
     summary?: ReportSummary;
 }
-export declare function useReportSummary(props: ReportSummaryProps): {
+export declare function useReportSummary(): {
     isAnnualDate: (date: string) => boolean;
     isQuarterlyDate: (date: string) => boolean;
     getAnnualData: (data: any[]) => any[];

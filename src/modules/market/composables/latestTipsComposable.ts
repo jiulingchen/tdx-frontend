@@ -1,8 +1,8 @@
 import { ref, watch, onMounted, computed } from 'vue'
-import { useLatestTipsStore } from '@/modules/market/latestTipsStore'
-import { useCompanyProfile } from '@/modules/market/companyProfile'
-import { parseRiskWarning } from '@/modules/market/riskWarningParser'
-import { fetchFinancialData, type ParsedFinancialContent } from "@/services/financialService"
+import { useLatestTipsStore } from '../latestTipsStore'
+import { useCompanyProfile } from '../companyProfile'
+import { parseRiskWarning } from '../riskWarningParser'
+import { fetchFinancialData, type ParsedFinancialContent } from "../../../services/financialService"
 
 export function useLatestTips(props: { symbol?: string; market?: 'SH' | 'SZ' }) {
   // 使用公司信息组合函数

@@ -6,7 +6,7 @@ export interface KeyIndicatorsTableProps {
   }
 }
 
-export function useKeyIndicatorsTable(props: KeyIndicatorsTableProps) {
+export function useKeyIndicatorsTable(_props: KeyIndicatorsTableProps) {
   // 判断是否为数值
   const isNumeric = (val: unknown) => {
     if (val == null) return false

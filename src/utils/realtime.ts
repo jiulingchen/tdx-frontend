@@ -42,7 +42,7 @@ export class Poller {
           this.retryCount = 0
           this.timer = setTimeout(tick, this.nextDelay())
         })
-        .catch((error) => {
+        .catch((_error) => {
           // 执行失败，检查是否需要重试
           if (this.retryCount < this.options.maxRetries) {
             this.retryCount++

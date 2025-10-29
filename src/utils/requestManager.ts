@@ -25,7 +25,7 @@ class RequestManager {
 
   // 取消所有请求
   cancelAllRequests(): void {
-    for (const [key, controller] of this.controllers.entries()) {
+    for (const controller of this.controllers.values()) {
       controller.abort()
     }
     this.controllers.clear()

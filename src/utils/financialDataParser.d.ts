@@ -48,3 +48,4 @@ export declare const parseFinancialIndicators: (content: string) => FinancialInd
 export declare const parseReportSummary: (content: string) => ReportSummary;
 export declare const parseSubjectChanges: (content: string) => SubjectChange[];
 export declare const parseRingAnalysis: (content: string) => RingAnalysisData;
+

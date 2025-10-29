@@ -1,3 +1,5 @@
+import { computed } from 'vue'
+
 export interface MetricsSummaryProps {
   data: {
     title?: string

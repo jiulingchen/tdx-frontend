@@ -26,6 +26,10 @@ declare class PerformanceMonitor {
      */
     recordCacheHit(): void;
     /**
+     * 记录缓存未命中
+     */
+    recordCacheMiss(): void;
+    /**
      * 记录API请求
      */
     recordApiRequest(): void;

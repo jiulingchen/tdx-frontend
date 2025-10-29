@@ -93,7 +93,7 @@ export const parseFinancialIndicators = (content: string): FinancialIndicators =
     
     if (mainIndicatorsEnd !== -1) {
       const mainIndicatorsContent = lines.slice(mainIndicatorsStart, mainIndicatorsEnd).join('\n')
-      result.mainIndicators = parseTableDataWithDates(mainIndicatorsContent, 'main')
+      result.mainIndicators = parseTableDataWithDates(mainIndicatorsContent)
     }
   }
 
@@ -116,7 +116,7 @@ export const parseFinancialIndicators = (content: string): FinancialIndicators =
     
     if (solvencyEnd !== -1) {
       const solvencyContent = lines.slice(solvencyStart, solvencyEnd).join('\n')
-      result.solvencyIndicators = parseTableDataWithDates(solvencyContent, 'solvency')
+      result.solvencyIndicators = parseTableDataWithDates(solvencyContent)
     }
   }
 
@@ -138,7 +138,7 @@ export const parseFinancialIndicators = (content: string): FinancialIndicators =
     
     if (operationalEnd !== -1) {
       const operationalContent = lines.slice(operationalStart, operationalEnd).join('\n')
-      result.operationalIndicators = parseTableDataWithDates(operationalContent, 'operational')
+      result.operationalIndicators = parseTableDataWithDates(operationalContent)
     }
   }
 
@@ -159,7 +159,7 @@ export const parseFinancialIndicators = (content: string): FinancialIndicators =
     
     if (profitabilityEnd !== -1) {
       const profitabilityContent = lines.slice(profitabilityStart, profitabilityEnd).join('\n')
-      result.profitabilityIndicators = parseTableDataWithDates(profitabilityContent, 'profitability')
+      result.profitabilityIndicators = parseTableDataWithDates(profitabilityContent)
     }
   }
 
@@ -179,7 +179,7 @@ export const parseFinancialIndicators = (content: string): FinancialIndicators =
     
     if (growthEnd !== -1) {
       const growthContent = lines.slice(growthStart, growthEnd).join('\n')
-      result.growthIndicators = parseTableDataWithDates(growthContent, 'growth')
+      result.growthIndicators = parseTableDataWithDates(growthContent)
     }
   }
 
@@ -214,7 +214,7 @@ export const parseReportSummary = (content: string): ReportSummary => {
     
     if (balanceSheetEnd !== -1) {
       const balanceSheetContent = lines.slice(balanceSheetStart, balanceSheetEnd).join('\n')
-      result.balanceSheet = parseTableDataForSummary(balanceSheetContent, 'balance')
+      result.balanceSheet = parseTableDataForSummary(balanceSheetContent)
     }
   }
 
@@ -232,7 +232,7 @@ export const parseReportSummary = (content: string): ReportSummary => {
     
     if (incomeStatementEnd !== -1) {
       const incomeStatementContent = lines.slice(incomeStatementStart, incomeStatementEnd).join('\n')
-      result.incomeStatement = parseTableDataForSummary(incomeStatementContent, 'income')
+      result.incomeStatement = parseTableDataForSummary(incomeStatementContent)
     }
   }
 
@@ -249,7 +249,7 @@ export const parseReportSummary = (content: string): ReportSummary => {
     
     if (cashFlowEnd !== -1) {
       const cashFlowContent = lines.slice(cashFlowStart, cashFlowEnd).join('\n')
-      result.cashFlowStatement = parseTableDataForSummary(cashFlowContent, 'cashflow')
+      result.cashFlowStatement = parseTableDataForSummary(cashFlowContent)
     }
   }
 
@@ -257,13 +257,13 @@ export const parseReportSummary = (content: string): ReportSummary => {
 }
 
 // 解析异动科目
-export const parseSubjectChanges = (content: string): SubjectChange[] => {
+export const parseSubjectChanges = (_content: string): SubjectChange[] => {
   // 这里需要根据实际数据格式实现解析逻辑
   return []
 }
 
 // 解析环比分析
-export const parseRingAnalysis = (content: string): RingAnalysisData => {
+export const parseRingAnalysis = (_content: string): RingAnalysisData => {
   // 这里需要根据实际数据格式实现解析逻辑
   return {
     period: '',
@@ -272,7 +272,7 @@ export const parseRingAnalysis = (content: string): RingAnalysisData => {
 }
 
 // 解析表格数据的辅助函数 - 支持日期表头（用于财务指标）
-const parseTableDataWithDates = (tableContent: string, type: string): FinancialIndicator[] => {
+const parseTableDataWithDates = (tableContent: string): FinancialIndicator[] => {
   // 统一处理换行符，将\r\n转换为\n
   const normalizedContent = tableContent.replace(/\r\n/g, '\n')
   const lines = normalizedContent.split('\n')
@@ -281,7 +281,7 @@ const parseTableDataWithDates = (tableContent: string, type: string): FinancialI
   // 查找所有表格
   const tableStarts: number[] = []
   for (let i = 0; i < lines.length; i++) {
-    if (lines[i].includes('┌───────────')) {
+    if (lines[i]?.includes('┌───────────')) {
       tableStarts.push(i)
     }
   }
@@ -295,7 +295,9 @@ const parseTableDataWithDates = (tableContent: string, type: string): FinancialI
       if (dataMap.has(item.name)) {
         const existingItem = dataMap.get(item.name)!
         Object.keys(item.values).forEach(date => {
-          existingItem.values[date] = item.values[date]
+          if (item.values[date]) {
+            existingItem.values[date] = item.values[date]!
+          }
         })
       } else {
         dataMap.set(item.name, item)
@@ -313,7 +315,7 @@ const parseSingleTableWithDates = (lines: string[], startIndex: number): Financi
   // 查找表头行
   let headerIndex = -1
   for (let i = startIndex; i < lines.length; i++) {
-    if (lines[i].includes('├───────────')) {
+    if (lines[i]?.includes('├───────────')) {
       headerIndex = i - 1
       break
     }
@@ -322,20 +324,20 @@ const parseSingleTableWithDates = (lines: string[], startIndex: number): Financi
   if (headerIndex === -1) return data
   
   // 获取表头信息（日期等）
-  const headers = parseTableRow(lines[headerIndex])
+  const headers = parseTableRow(lines[headerIndex] || '')
   const dates = headers.slice(1) // 去掉第一列的"财务指标"
   
   // 解析数据行
   for (let i = headerIndex + 2; i < lines.length; i++) {
     const line = lines[i]
-    if (line.includes('└───────────')) break
-    if (line.includes('├───────────')) continue
-    if (line.includes('┌───────────')) break // 遇到下一个表格
+    if (line?.includes('└───────────')) break
+    if (line?.includes('├───────────')) continue
+    if (line?.includes('┌───────────')) break // 遇到下一个表格
     
-    const cells = parseTableRow(line)
+    const cells = parseTableRow(line || '')
     if (cells.length > 1) {
       // 第一列是指标名称
-      const name = cleanText(cells[0])
+      const name = cleanText(cells[0] || '')
       // 修复：移除对"审计意见"的过滤，保留审计意见信息
       if (name && !name.includes('财务指标') && !name.includes('指标')) {
         const values: Record<string, { value: number | string; unit?: string; change?: number }> = {}
@@ -344,7 +346,7 @@ const parseSingleTableWithDates = (lines: string[], startIndex: number): Financi
         dates.forEach((date, index) => {
           const cellIndex = index + 1 // 数据从第二列开始
           if (cells[cellIndex]) {
-            const value = cleanText(cells[cellIndex])
+            const value = cleanText(cells[cellIndex] || '')
             // 对于审计意见，保留原始文本值
             if (value && value !== '-') {
               if (name.includes('审计意见')) {
@@ -380,7 +382,7 @@ const parseSingleTableWithDates = (lines: string[], startIndex: number): Financi
 }
 
 // 解析表格数据的辅助函数 - 用于报表摘要（不包含变化率）
-const parseTableDataForSummary = (tableContent: string, type: string): FinancialItemDetail[] => {
+const parseTableDataForSummary = (tableContent: string): FinancialItemDetail[] => {
   // 统一处理换行符，将\r\n转换为\n
   const normalizedContent = tableContent.replace(/\r\n/g, '\n')
   const lines = normalizedContent.split('\n')
@@ -389,7 +391,7 @@ const parseTableDataForSummary = (tableContent: string, type: string): Financial
   // 查找所有表格
   const tableStarts: number[] = []
   for (let i = 0; i < lines.length; i++) {
-    if (lines[i].includes('┌───────────')) {
+    if (lines[i]?.includes('┌───────────')) {
       tableStarts.push(i)
     }
   }
@@ -403,7 +405,9 @@ const parseTableDataForSummary = (tableContent: string, type: string): Financial
       if (dataMap.has(item.name)) {
         const existingItem = dataMap.get(item.name)!
         Object.keys(item.values).forEach(date => {
-          existingItem.values[date] = item.values[date]
+          if (item.values[date]) {
+            existingItem.values[date] = item.values[date]!
+          }
         })
       } else {
         dataMap.set(item.name, item)
@@ -421,7 +425,7 @@ const parseSingleTable = (lines: string[], startIndex: number): FinancialItemDet
   // 查找表头行
   let headerIndex = -1
   for (let i = startIndex; i < lines.length; i++) {
-    if (lines[i].includes('├───────────')) {
+    if (lines[i]?.includes('├───────────')) {
       headerIndex = i - 1
       break
     }
@@ -430,20 +434,20 @@ const parseSingleTable = (lines: string[], startIndex: number): FinancialItemDet
   if (headerIndex === -1) return data
   
   // 获取表头信息（日期等）
-  const headers = parseTableRow(lines[headerIndex])
+  const headers = parseTableRow(lines[headerIndex] || '')
   const dates = headers.slice(1) // 去掉第一列的"指标"
   
   // 解析数据行
   for (let i = headerIndex + 2; i < lines.length; i++) {
     const line = lines[i]
-    if (line.includes('└───────────')) break
-    if (line.includes('├───────────')) continue
-    if (line.includes('┌───────────')) break // 遇到下一个表格
+    if (line?.includes('└───────────')) break
+    if (line?.includes('├───────────')) continue
+    if (line?.includes('┌───────────')) break // 遇到下一个表格
     
-    const cells = parseTableRow(line)
+    const cells = parseTableRow(line || '')
     if (cells.length > 1) {
       // 第一列是指标名称
-      const name = cleanText(cells[0])
+      const name = cleanText(cells[0] || '')
       if (name && !name.includes('指标') && !name.includes('单位') && name !== '-') {
         const values: Record<string, { value: number | string; unit?: string }> = {}
         
@@ -451,7 +455,7 @@ const parseSingleTable = (lines: string[], startIndex: number): FinancialItemDet
         dates.forEach((date, index) => {
           const cellIndex = index + 1 // 数据从第二列开始
           if (cells[cellIndex]) {
-            const value = cleanText(cells[cellIndex])
+            const value = cleanText(cells[cellIndex] || '')
             if (value && value !== '-') {
               values[date] = {
                 value: parseValue(value),
@@ -530,8 +534,8 @@ const extractUnit = (value: string): string => {
 const calculateChange = (cells: string[], currentIndex: number): number | undefined => {
   if (currentIndex <= 1) return undefined
   
-  const currentValue = parseValue(cleanText(cells[currentIndex]))
-  const previousValue = parseValue(cleanText(cells[currentIndex - 1]))
+  const currentValue = parseValue(cleanText(cells[currentIndex] || ''))
+  const previousValue = parseValue(cleanText(cells[currentIndex - 1] || ''))
   
   if (previousValue === 0) return undefined
   

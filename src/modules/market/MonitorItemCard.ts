@@ -1,7 +1,10 @@
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
 import {useQuoteStore} from './quoteStore'
-import type {Quote} from './market'
+import type { Schemas } from '../../types/generated/api-types'
 import {requestManager} from '../../utils/requestManager'
+
+// 使用API生成的Quote类型
+type Quote = Schemas.Quote
 
 export interface MonitorItemCardProps {
   symbol: string
@@ -11,9 +14,6 @@ export interface MonitorItemCardProps {
 
 export const useMonitorItemCard = (props: MonitorItemCardProps) => {
   const marketStore = useQuoteStore()
-
-  // 组件唯一标识
-  const componentId = `${props.symbol}-${props.market}-${Date.now()}`
 
   // 响应式状态
   const loading = ref(false)

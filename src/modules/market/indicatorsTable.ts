@@ -6,7 +6,7 @@ export interface IndicatorsTableProps {
   }
 }
 
-export function useIndicatorsTable(props: IndicatorsTableProps) {
+export function useIndicatorsTable(_props: IndicatorsTableProps) {
   const isNumeric = (val: unknown) => {
     if (val == null) return false
     const s = String(val).trim()

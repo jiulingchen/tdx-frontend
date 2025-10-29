@@ -5,7 +5,14 @@
 
 import { ref, computed, readonly } from 'vue'
 import { parseIndustryPosition } from './parsers/industryPositionParser'
-import type { IndustryPositionData } from './types/industryPositionTypes'
+import type { 
+  IndustryPositionData,
+  CompanyMarketData,
+  CompanyMarketCapData,
+  CompanyFinancialData,
+  CompanyGrowthData,
+  CompanyProfitabilityData
+} from './types/industryPositionTypes'
 
 // 全局状态
 const industryPositionData = ref<IndustryPositionData | null>(null)
@@ -72,11 +79,11 @@ export const useIndustryPositionStore = () => {
     const company = {
       code,
       name: '',
-      market: null,
-      marketCap: null,
-      financial: null,
-      growth: null,
-      profitability: null
+      market: null as CompanyMarketData | null,
+      marketCap: null as CompanyMarketCapData | null,
+      financial: null as CompanyFinancialData | null,
+      growth: null as CompanyGrowthData | null,
+      profitability: null as CompanyProfitabilityData | null
     }
 
     // 从各个数据表中查找公司信息
