@@ -1,4 +1,4 @@
-import { ref, onUnmounted } from 'vue'
+import { ref, onUnmounted, watch } from 'vue'
 import * as echarts from 'echarts'
 import { renderKline as renderKlineFunction } from '@/modules/market/klineChart/chartRenderer'
 
@@ -11,6 +11,11 @@ export function useKlineChart(props: any, emit: any) {
   let kChart: echarts.ECharts | null = null
   let chartRef: HTMLDivElement | null = null
   let renderPending = false
+
+  // 监听props.kCategory变化
+  watch(() => props.kCategory, (newVal) => {
+    localKCategory.value = newVal
+  })
 
   // 方法
   const onCategoryChange = (name: string) => {

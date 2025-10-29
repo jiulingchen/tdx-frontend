@@ -38,6 +38,7 @@ export function useMarket() {
   
   // K线图相关状态
   const klineBars = ref<Schemas.Bar[]>([])
+  const klineName = ref<string | undefined>(undefined) // 存储K线数据的名称
   const kCategory = ref<'1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'>('day')
 
   const goBack = () => {
@@ -49,6 +50,8 @@ export function useMarket() {
     queryMarket.value = 'SH'
     queryStockName.value = ''
     currentQuote.value = null
+    klineBars.value = []
+    klineName.value = undefined
   }
 
   const handleQuery = async (symbol: string, market: 'SH' | 'SZ') => {
@@ -86,11 +89,34 @@ export function useMarket() {
     try {
       const barStore = useBarStore()
       const response = await barStore.fetchBars(symbol, market as 'SH' | 'SZ', category, 200, adjust as 'none'|'qfq'|'hfq')
+      // 提取name字段（如果存在）
+      if (response.name) {
+        klineName.value = response.name
+      }
       // 修复：直接使用返回的bars数据
       const data = response.bars || []
       // 检查数据是否有效
       if (data && Array.isArray(data) && data.length > 0) {
-        klineBars.value = data
+        // 数据质量检查
+        const firstBar = data[0]
+        const lastBar = data[data.length - 1]
+        
+        if (firstBar && lastBar && firstBar.time && lastBar.time) {
+          const timeDiff = new Date(lastBar.time).getTime() - new Date(firstBar.time).getTime()
+          const timeDiffMinutes = timeDiff / (1000 * 60)
+          
+          if (timeDiffMinutes < 1) {
+            console.warn('⚠️ K线数据质量警告：', {
+              category,
+              timeRange: `${firstBar.time} 到 ${lastBar.time}`,
+              timeDiffMinutes: timeDiffMinutes.toFixed(2),
+              message: '所有K线数据都在1分钟内，可能是后端数据问题'
+            })
+          }
+        }
+        
+        // 强制创建新的数组引用，确保Vue响应式系统触发更新
+        klineBars.value = [...data]
         // 成功获取K线数据
       } else {
         // 如果没有数据，设置为空数组并记录日志
@@ -99,6 +125,7 @@ export function useMarket() {
       }
     } catch (error) {
       klineBars.value = []
+      console.error('fetchKlineData error:', error)
       // 获取K线数据失败
       // 可以考虑添加用户友好的错误提示
       // 例如: ElMessage.error('获取K线数据失败，请稍后重试')
@@ -259,6 +286,7 @@ export function useMarket() {
     showBackTop,
     isIconRotating,
     klineBars,
+    klineName,
     listMarket,
     kCategory,
 

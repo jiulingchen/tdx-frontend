@@ -123,7 +123,6 @@ export class MarketWebSocketService {
         
         // 处理订阅确认消息
         if (message.type === 'subscribed' || message.type === 'subscription_confirmed') {
-          console.log('WebSocket subscription confirmed for', this.symbol, this.market)
           return
         }
         

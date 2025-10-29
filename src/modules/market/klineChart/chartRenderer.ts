@@ -130,13 +130,39 @@ export function renderKline(params: RenderParams) {
   let { kChart, klineRef, props, localKCategory, isDark } = params;
 
   // 检查基本条件
-  if (!klineRef || !props.symbol || !props.bars || props.bars.length === 0) {
-    // 如果有图表实例但没有数据，清理图表
+  if (!klineRef || !props.symbol) {
+    // 如果有图表实例但没有symbol，清理图表
     if (kChart) {
       try {
         kChart.clear();
       } catch (e) {
         // 忽略清理错误
+      }
+    }
+    return { kChart };
+  }
+
+  // 如果没有数据，显示空图表而不是清空
+  if (!props.bars || props.bars.length === 0) {
+    // 如果有图表实例但没有数据，显示空状态
+    if (kChart) {
+      try {
+        kChart.setOption({
+          title: {
+            text: '暂无数据',
+            left: 'center',
+            top: 'center',
+            textStyle: {
+              color: isDark ? '#ffffff' : '#666666',
+              fontSize: 16
+            }
+          },
+          xAxis: { type: 'category', data: [] },
+          yAxis: { type: 'value' },
+          series: []
+        }, true);
+      } catch (e) {
+        // 忽略设置选项错误
       }
     }
     return { kChart };
@@ -173,12 +199,23 @@ export function renderKline(params: RenderParams) {
       // 创建新实例
       kChart = echarts.init(klineRef);
     }
+    // 强制重新创建图表实例以确保数据更新
+    else {
+      try {
+        kChart.dispose();
+      } catch (e) {
+        console.warn('Error disposing chart:', e);
+      }
+      kChart = echarts.init(klineRef);
+    }
     
     // 确保图表实例有效
     if (!kChart) {
       kChart = echarts.init(klineRef);
     }
+    
   } catch (error) {
+    console.error('Chart initialization error:', error);
     // 如果初始化失败，尝试重新初始化
     try {
       if (kChart) {
@@ -186,6 +223,7 @@ export function renderKline(params: RenderParams) {
       }
       kChart = echarts.init(klineRef);
     } catch (initError) {
+      console.error('Chart re-initialization failed:', initError);
       // 如果重新初始化也失败，返回当前状态
       return { kChart };
     }
@@ -194,6 +232,38 @@ export function renderKline(params: RenderParams) {
   // 准备数据
   const bars = props.bars as Schemas.Bar[];
   const len = bars.length;
+
+      // 展开Proxy对象获取真实数据
+      const firstBarData = bars[0] ? {
+        time: bars[0].time,
+        open: bars[0].open,
+        high: bars[0].high,
+        low: bars[0].low,
+        close: bars[0].close,
+        volume: bars[0].volume
+      } : null;
+      
+      const lastBarData = bars[len - 1] ? {
+        time: bars[len - 1].time,
+        open: bars[len - 1].open,
+        high: bars[len - 1].high,
+        low: bars[len - 1].low,
+        close: bars[len - 1].close,
+        volume: bars[len - 1].volume
+      } : null;
+
+
+      
+      // 数据质量检查
+      if (firstBarData && lastBarData) {
+        const timeDiff = new Date(lastBarData.time).getTime() - new Date(firstBarData.time).getTime();
+        const timeDiffMinutes = timeDiff / (1000 * 60);
+        
+        if (timeDiffMinutes < 1) {
+          console.warn('⚠️ 警告：数据时间范围异常，所有K线数据都在1分钟内！');
+          console.warn('⚠️ 这可能是后端数据问题，请检查API返回的数据质量');
+        }
+      }
 
   // 预分配数组以提高性能
   const dates: string[] = new Array(len);
@@ -251,10 +321,12 @@ export function renderKline(params: RenderParams) {
 
   // 设置图表选项
   try {
-    // 设置K线图选项
-    kChart.setOption(options, true);
-    kChart.resize();
+        // 设置K线图选项
+        kChart.setOption(options, true);
+        kChart.resize();
+        
   } catch (error) {
+    console.error('Error setting chart options:', error);
     // 设置K线图选项时出错
   }
 

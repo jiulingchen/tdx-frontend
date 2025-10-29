@@ -50,7 +50,7 @@
         <KlineChartSection
           v-if="currentQuote"
           :symbol="currentQuote.symbol"
-          :name="adaptedQuote?.name"
+          :name="klineName || adaptedQuote?.name"
           :k-category="kCategory"
           :bars="klineBars"
           :enable-realtime="true"
@@ -135,6 +135,7 @@ const {
   showBackTop,
   isIconRotating,
   klineBars,
+  klineName,
   listMarket,
   kCategory,
 

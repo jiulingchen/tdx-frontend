@@ -36,15 +36,34 @@ const {
 } = useKlineChart(props, emit)
 
 // 监听数据变化并重新渲染
-watch(() => [props.bars, props.isDark], () => {
-  // 数据变化监听触发
-  
-  nextTick(() => {
-    if (chartRef.value) {
-      renderKline(chartRef.value)
-    }
-  })
+watch(() => [props.bars, props.isDark, props.kCategory], () => {
+  // 使用防抖渲染避免频繁调用
+  debouncedRender()
 }, { deep: true })
+
+  // 专门监听 props.bars 的变化
+  watch(() => props.bars, (newBars, oldBars) => {
+    if (newBars !== oldBars) {
+      nextTick(() => {
+        if (chartRef.value) {
+          renderKline(chartRef.value)
+        }
+      })
+    }
+  }, { deep: true })
+
+  // 防抖处理，避免频繁调用
+  let renderTimeout: NodeJS.Timeout | null = null
+  const debouncedRender = () => {
+    if (renderTimeout) {
+      clearTimeout(renderTimeout)
+    }
+    renderTimeout = setTimeout(() => {
+      if (chartRef.value) {
+        renderKline(chartRef.value)
+      }
+    }, 100)
+  }
 
 // 监听DOM变化并重新渲染
 watch(chartRef, () => {

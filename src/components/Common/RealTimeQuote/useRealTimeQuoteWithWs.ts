@@ -265,7 +265,6 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
         // 这里已经通过上面的 if 检查确保了 props.symbol 和 props.market 不为 undefined
         websocketService = marketWsApi.subscribeQuote(props.symbol!, props.market as 'SH' | 'SZ', {
           onQuoteUpdate: (quote: Quote) => {
-            console.log('WebSocket收到报价更新:', quote.symbol, quote.last)
             
             // 转换数据格式
             const convertedQuote: RealTimeQuoteData = {
@@ -314,12 +313,10 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
             }
           },
           onOpen: () => {
-            console.log('WebSocket连接已建立，开始接收实时数据')
             error.value = null
             isWebSocketMode.value = true
           },
           onClose: () => {
-            console.log('WebSocket连接已关闭')
             // 连接关闭时，切换到HTTP模式
             isWebSocketMode.value = false
             startAutoRefresh()

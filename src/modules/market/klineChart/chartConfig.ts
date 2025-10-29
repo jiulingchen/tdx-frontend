@@ -28,23 +28,22 @@ export function createChartOptions(
   const axisLine = isDark ? '#4c5058' : '#999';
   const axisLabel = textColor;
 
-  // 确定是否为分钟级别数据
-  const isMinuteCategory = dates.some(date => {
-    // 检查日期字符串是否包含时间信息
-    if (typeof date === 'string') {
-      const dateStr = date.trim();
-      // 检查是否包含时间信息（冒号）或者长度超过标准日期格式
-      return dateStr.includes(':') || dateStr.includes('T') || dateStr.length > 10;
-    }
-    return false;
-  });
+  // 确定是否为分钟级别数据 - 基于周期而不是数据内容
+  const isMinuteCategory = localKCategory === '1m' || localKCategory === '5m' || localKCategory === '15m' || localKCategory === '30m' || localKCategory === '60m';
 
-  // 调试信息
-  // 图表配置数据
+
+  // 格式化标题：symbol(name) 或 symbol
+  const formatTitle = (symbol?: string, name?: string): string => {
+    if (!symbol) return ''
+    if (name && name.trim()) {
+      return `${symbol}(${name.trim()})`
+    }
+    return symbol
+  }
 
   return {
     title: {
-      text: props.symbol ? `${props.symbol} ${props.name || ''}` : '',
+      text: formatTitle(props.symbol, props.name),
       left: 'center',
       top: 10,
       textStyle: {
@@ -80,7 +79,7 @@ export function createChartOptions(
         formatter: (params: any) => {
           // 如果是X轴，使用完整的时间格式化
           if (params.axisDimension === 'x') {
-            return formatTooltipTime(params.value);
+            return formatTooltipTime(params.value, localKCategory);
           }
           return params.value;
         }

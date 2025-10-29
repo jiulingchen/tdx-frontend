@@ -4,6 +4,9 @@ import { renderKline } from '@/modules/market/klineChart/chartRenderer'
 import type { KlineChartProps, KlineChartEmits } from './types'
 import { useRealtimeKline } from '@/composables/useRealtimeKline'
 import { useCbRealtimeKline } from '@/composables/useCbRealtimeKline'
+import type { Schemas } from '@/types/generated/api-types'
+
+type Bar = Schemas.Bar
 
 export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmits) {
   // 响应式状态
@@ -55,22 +58,21 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
   const enableRealtime = computed(() => !!(props.enableRealtime && props.symbol))
   
   // 根据是否为可转债，选择不同的composable
-  // 使用一个临时的ref来确保enabled是响应式的
-  const stockEnabled = computed(() => enableRealtime.value && !isCb.value)
-  const cbEnabled = computed(() => enableRealtime.value && isCb.value)
+  // 创建一个ref来存储enabled状态
+  const enabled = computed(() => enableRealtime.value)
   
   const stockRealtimeKline = useRealtimeKline({
     symbol: props.symbol || '',
     market: market.value,
     period: props.kCategory || 'day',
-    enabled: stockEnabled.value
+    enabled: enabled.value && !isCb.value
   })
 
   const cbRealtimeKline = useCbRealtimeKline({
     symbol: props.symbol || '',
     market: market.value,
     period: props.kCategory || 'day',
-    enabled: cbEnabled.value
+    enabled: enabled.value && isCb.value
   })
 
   // 统一接口 - 始终使用两个composable，根据条件启用/禁用
@@ -82,6 +84,22 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
       return stockRealtimeKline.bars.value
     }
     return []
+  })
+  
+  // 获取WebSocket返回的名称
+  const wsName = computed(() => {
+    if (isCb.value && cbRealtimeKline) {
+      return cbRealtimeKline.name.value
+    }
+    if (!isCb.value && stockRealtimeKline) {
+      return stockRealtimeKline.name.value
+    }
+    return undefined
+  })
+  
+  // 最终使用的名称：优先使用WebSocket返回的，否则使用props.name
+  const chartName = computed(() => {
+    return wsName.value || props.name
   })
   
   const wsLoading = computed(() => {
@@ -117,7 +135,6 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
   const updateWsParams = (newSymbol?: string, newMarket?: 'SH' | 'SZ', newPeriod?: string) => {
     // 如果symbol无效，不更新参数
     if (newSymbol !== undefined && (!newSymbol || newSymbol.trim() === '')) {
-      console.warn('updateWsParams: symbol无效', { newSymbol })
       return
     }
     
@@ -126,22 +143,52 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
     stockRealtimeKline?.updateParams(newSymbol, newMarket, newPeriod)
   }
 
+  // 使用一个ref来缓存旧数据，避免切换周期时显示空数据
+  const cachedBars = ref<Bar[]>([])
+  
   // 根据是否启用实时数据，选择数据源
   const chartBars = computed(() => {
-    if (enableRealtime.value && wsBars.value && wsBars.value.length > 0) {
-      return wsBars.value as any[]
+    // 如果启用了实时数据
+    if (enableRealtime.value) {
+      // 如果WebSocket数据可用，使用WebSocket数据并更新缓存
+      if (wsBars.value && wsBars.value.length > 0) {
+        cachedBars.value = [...wsBars.value as any[]]
+        return cachedBars.value
+      }
+      // 如果WebSocket正在加载或已连接但数据为空，使用缓存的旧数据
+      if (wsLoading.value || wsConnected.value) {
+        return cachedBars.value.length > 0 ? cachedBars.value : []
+      }
     }
-    return props.bars || []
+    
+    // 如果没有启用实时数据，使用props.bars（HTTP数据）
+    if (props.bars && props.bars.length > 0) {
+      return [...props.bars]
+    }
+    
+    // 最后回退到缓存数据
+    if (cachedBars.value.length > 0) {
+      return cachedBars.value
+    }
+    
+    return []
   })
 
-  // 监听props变化
-  watch(() => props.kCategory, (newVal) => {
-    localKCategory.value = newVal
-    // 更新WebSocket参数
-    if (enableRealtime.value) {
-      updateWsParams(undefined, undefined, newVal)
-    }
-  })
+  // 移除对props.kCategory的watch监听
+  // 因为onCategoryChange已经处理了周期切换
+  // watch(() => props.kCategory, (newVal) => {
+  //   localKCategory.value = newVal
+  //   // 更新WebSocket参数
+  //   if (enableRealtime.value) {
+  //     updateWsParams(undefined, undefined, newVal)
+  //   }
+  //   // 立即触发图表重新渲染，不使用防抖
+  //   if (kChart && klineRef.value) {
+  //     const updatedProps = { ...props, bars: chartBars.value }
+  //     const result = renderKline({ kChart, klineRef: klineRef.value, props: updatedProps, localKCategory: localKCategory.value, isDark: props.isDark || false })
+  //     kChart = result.kChart
+  //   }
+  // })
 
   // 监听symbol变化
   watch(() => props.symbol, (newSymbol, oldSymbol) => {
@@ -152,11 +199,29 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
 
   // 方法
   const onCategoryChange = (name: string) => {
+    localKCategory.value = name as any
     emit('update:kCategory', name as any)
-    // 确保 props.symbol 存在再调用 emit
-    if (props.symbol) {
-      // 确保所有参数都是字符串类型，使用默认值处理可能的 undefined
-      emit('fetch-kline', props.symbol, market.value, name, props.kAdjust || 'none')
+    
+    // 如果启用了实时数据，重新订阅WebSocket
+    if (enableRealtime.value) {
+      // 使用resubscribe重新建立WebSocket连接
+      if (props.symbol) {
+        // 根据是否为可转债，只调用相应的composable
+        if (isCb.value) {
+          cbRealtimeKline.resubscribe(props.symbol, market.value, name)
+        } else {
+          stockRealtimeKline.resubscribe(props.symbol, market.value, name)
+        }
+      }
+      // 注意：不在这里立即渲染图表
+      // 当WebSocket数据到达后，watch会监听到chartBars的变化并自动重新渲染
+    } else {
+      // 如果没有启用实时数据，使用HTTP接口获取数据
+      if (props.symbol) {
+        // 确保所有参数都是字符串类型，使用默认值处理可能的 undefined
+        emit('fetch-kline', props.symbol, market.value, name, props.kAdjust || 'none')
+      }
+      // 注意：HTTP数据更新后，watch会监听到props.bars的变化并自动重新渲染
     }
   }
 
@@ -165,27 +230,30 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
   }
 
   // 监听数据变化时重绘 - 优化版本
-  watch([chartBars, () => props.isDark], () => {
+  // 监听chartBars、localKCategory、isDark、wsBars和chartName的变化
+  watch([chartBars, localKCategory, () => props.isDark, () => props.bars, wsBars, chartName], () => {
     // 使用防抖优化，避免频繁重绘
     if (watchDataChangeDebounceTimer) {
       clearTimeout(watchDataChangeDebounceTimer)
     }
-    watchDataChangeDebounceTimer = window.setTimeout(() => {
-      const updatedProps = { ...props, bars: chartBars.value }
-      const result = renderKline({ kChart, klineRef: klineRef.value, props: updatedProps, localKCategory: localKCategory.value, isDark: props.isDark || false })
-      kChart = result.kChart
-    }, 50) // 50ms防抖延迟，与股票K线图保持一致
+        watchDataChangeDebounceTimer = window.setTimeout(() => {
+          if (klineRef.value) {
+            const updatedProps = { ...props, bars: chartBars.value, name: chartName.value }
+            const result = renderKline({ kChart, klineRef: klineRef.value, props: updatedProps, localKCategory: localKCategory.value, isDark: props.isDark || false })
+            kChart = result.kChart
+          }
+        }, 50) // 50ms防抖延迟，与股票K线图保持一致
   }, { deep: true })
 
   // 在组件挂载后确保ECharts实例初始化
   onMounted(() => {
     window.addEventListener('resize', resizeKline)
-    // 确保在组件挂载后初始化图表
-    setTimeout(() => {
-      const updatedProps = { ...props, bars: chartBars.value }
-      const result = renderKline({ kChart, klineRef: klineRef.value, props: updatedProps, localKCategory: localKCategory.value, isDark: props.isDark || false })
-      kChart = result.kChart
-    }, 0)
+      // 确保在组件挂载后初始化图表
+      setTimeout(() => {
+        const updatedProps = { ...props, bars: chartBars.value, name: chartName.value }
+        const result = renderKline({ kChart, klineRef: klineRef.value, props: updatedProps, localKCategory: localKCategory.value, isDark: props.isDark || false })
+        kChart = result.kChart
+      }, 0)
   })
 
   onBeforeUnmount(() => {
@@ -207,7 +275,7 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
     klineRef,
     onCategoryChange,
     renderKline: () => {
-      const updatedProps = { ...props, bars: chartBars.value }
+      const updatedProps = { ...props, bars: chartBars.value, name: chartName.value }
       const result = renderKline({ kChart, klineRef: klineRef.value, props: updatedProps, localKCategory: localKCategory.value, isDark: props.isDark || false })
       kChart = result.kChart
     },

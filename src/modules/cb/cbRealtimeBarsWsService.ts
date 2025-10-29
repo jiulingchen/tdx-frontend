@@ -17,7 +17,7 @@ export interface WebSocketMessage {
 }
 
 export interface CbRealtimeBarsWsCallbacks {
-  onBarsUpdate?: (bars: Bar[]) => void
+  onBarsUpdate?: (bars: Bar[], name?: string) => void
   onError?: (error: Error) => void
   onOpen?: () => void
   onClose?: () => void
@@ -52,15 +52,16 @@ export class CbRealtimeBarsWsService {
 
   // 连接到WebSocket服务器
   public connect(symbol: string, market: string, period: string = '1m', limit: number = 200): void {
+    
     // 参数验证：如果 symbol 或 market 为空，则不连接
     if (!symbol || !market || symbol === 'null' || market === 'null' || !symbol.trim() || !market.trim()) {
-      console.warn('WebSocket连接失败：symbol 或 market 参数无效', { symbol, market })
+      console.warn('可转债WebSocket连接失败：symbol 或 market 参数无效', { symbol, market })
       return
     }
     
-    // 如果已回退到HTTP，则直接返回
+    // 如果之前设置过fallbackToHttp，尝试重置它（重新尝试WebSocket）
     if (this.fallbackToHttp) {
-      return
+      this.fallbackToHttp = false
     }
 
     // 如果已经连接并且是同一个标的和周期，直接返回
@@ -80,6 +81,7 @@ export class CbRealtimeBarsWsService {
     this.limit = limit
     this.status = WebSocketStatus.CONNECTING
     const fullUrl = `${this.url}?symbol=${symbol}&market=${market}&category=${period}&limit=${limit}`
+    
     
     // 清除之前的超时定时器
     if (this.connectionTimeout) {
@@ -124,12 +126,14 @@ export class CbRealtimeBarsWsService {
       try {
         const data = JSON.parse(event.data)
         
-        // 后端返回的消息格式：{symbol, market, category, count, bars, ...}
+        // 后端返回的消息格式：{symbol, market, category, count, bars, name, ...}
         // 可能没有type字段，需要直接检查是否有bars字段
         let barsToUpdate: Bar[] | null = null
+        // 提取name字段：如果字段存在（即使是null），也传递；如果字段不存在，传递undefined
+        const name = 'name' in data ? data.name : undefined
         
         if (data.bars && Array.isArray(data.bars)) {
-          // 后端返回格式：{bars: [...]}
+          // 后端返回格式：{bars: [...], name: "xxx"}
           barsToUpdate = data.bars
         } else if (data.type === 'bars' && data.data && Array.isArray(data.data)) {
           // 标准格式：{type: 'bars', data: [...]}
@@ -144,7 +148,7 @@ export class CbRealtimeBarsWsService {
         }
         
         if (barsToUpdate) {
-          this.callbacks.onBarsUpdate?.(barsToUpdate as Bar[])
+          this.callbacks.onBarsUpdate?.(barsToUpdate as Bar[], name)
         }
       } catch (error) {
         console.error('Error parsing WebSocket message:', error)
