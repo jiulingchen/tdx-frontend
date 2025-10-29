@@ -23,8 +23,7 @@
     <div v-else-if="quoteData" class="quote-content">
       <div class="header">
         <div class="symbol-info">
-          <span class="symbol">{{ quoteData.symbol }}</span>
-          <span class="name">{{ quoteData.name }}</span>
+          <span class="symbol">{{ quoteData.name ? `${quoteData.symbol}(${quoteData.name})` : quoteData.symbol }}</span>
         </div>
         <div class="market-tag">
           <el-tag :type="quoteData.market === 'SH' ? 'success' : 'warning'">

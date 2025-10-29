@@ -132,7 +132,7 @@ export function useRealTimeQuoteWs(props: RealTimeQuoteProps) {
       // 转换数据格式
       const convertedQuote: RealTimeQuoteData = {
         symbol: quote.symbol,
-        name: quoteData.value?.name || '', // 保持原有名称
+        name: quote.name || quoteData.value?.name || '', // 优先使用后端返回的名称
         market: quote.market,
         lastPrice: quote.last,
         change: quote.last - quote.pre_close,
@@ -196,7 +196,7 @@ export function useRealTimeQuoteWs(props: RealTimeQuoteProps) {
       // 转换数据格式
       const convertedQuote: RealTimeQuoteData = {
         symbol: quote.symbol,
-        name: quoteData.value?.name || '', // 保持原有名称
+        name: quote.name || quoteData.value?.name || '', // 优先使用后端返回的名称
         market: quote.market,
         lastPrice: quote.last,
         change: quote.last - quote.pre_close,
@@ -256,7 +256,7 @@ export function useRealTimeQuoteWs(props: RealTimeQuoteProps) {
           // 转换数据格式
           const convertedQuote: RealTimeQuoteData = {
             symbol: quote.symbol,
-            name: quoteData.value?.name || props.quote?.name || '', // 保持原有名称
+            name: quote.name || quoteData.value?.name || props.quote?.name || '', // 优先使用后端返回的名称
             market: quote.market,
             lastPrice: quote.last,
             change: quote.last - quote.pre_close,

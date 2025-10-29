@@ -15,8 +15,7 @@
       <div class="card-header">
         <div class="symbol-info">
           <div class="symbol-main">
-            <span class="symbol">{{ quoteData.symbol }}</span>
-            <span class="name">{{ quoteData.name }}</span>
+            <span class="symbol">{{ quoteData.name ? `${quoteData.symbol}(${quoteData.name})` : quoteData.symbol }}</span>
           </div>
         </div>
         <div class="market-tag">

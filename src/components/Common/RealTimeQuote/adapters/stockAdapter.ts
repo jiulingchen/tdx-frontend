@@ -10,17 +10,19 @@ export async function fetchStockQuote(symbol: string, market: string): Promise<R
   const stockListStore = useStockListStore()
   const quote = await quoteStore.fetchQuote(symbol, market as 'SH' | 'SZ')
   
-  // 尝试从 stockList 获取股票名称
+  // 尝试从 stockList 获取股票名称（如果后端没有返回name）
   let stockName = ''
-  const stock = stockListStore.stockList.find(item => item.symbol === symbol && item.market === market)
-  if (stock) {
-    stockName = stock.name
+  if (!quote.name) {
+    const stock = stockListStore.stockList.find(item => item.symbol === symbol && item.market === market)
+    if (stock) {
+      stockName = stock.name
+    }
   }
   
   // 将股票数据转换为通用格式
   return {
     symbol: quote.symbol || symbol,
-    name: stockName || '',
+    name: quote.name || stockName || '', // 优先使用后端返回的名称
     market: quote.market || market,
     lastPrice: quote.last || 0,
     change: (quote.last || 0) - (quote.pre_close || 0),

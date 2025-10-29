@@ -6,7 +6,7 @@
           <el-icon class="header-icon"><TrendCharts /></el-icon>
           <div class="header-text">
             <span class="header-title">实时报价</span>
-            <span class="header-subtitle">{{ quoteData.name }} ({{ quoteData.symbol }})</span>
+            <span class="header-subtitle">{{ quoteData.name ? `${quoteData.symbol}(${quoteData.name})` : quoteData.symbol }}</span>
           </div>
           <el-tag :type="quoteData.market === 'SH' ? 'success' : 'warning'" class="market-tag">
             {{ quoteData.market === 'SH' ? '沪市' : '深市' }}

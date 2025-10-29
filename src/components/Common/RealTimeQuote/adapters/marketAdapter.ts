@@ -11,7 +11,7 @@ type Quote = Schemas.Quote
 export function adaptMarketQuote(quote: Quote, name?: string): RealTimeQuoteData {
   return {
     symbol: quote.symbol,
-    name: name || '', // 使用传入的名称，如果没有则保持空字符串
+    name: quote.name || name || '', // 优先使用后端返回的名称，其次使用传入的名称
     market: quote.market,
     lastPrice: quote.last,
     change: quote.last - quote.pre_close,

@@ -254,14 +254,35 @@ export function renderKline(params: RenderParams) {
 
 
       
-      // 数据质量检查
-      if (firstBarData && lastBarData) {
+      // 数据质量检查（仅在数据量足够多时检查，避免误报）
+      if (firstBarData && lastBarData && len >= 3) {
         const timeDiff = new Date(lastBarData.time).getTime() - new Date(firstBarData.time).getTime();
         const timeDiffMinutes = timeDiff / (1000 * 60);
         
-        if (timeDiffMinutes < 1) {
-          console.warn('⚠️ 警告：数据时间范围异常，所有K线数据都在1分钟内！');
-          console.warn('⚠️ 这可能是后端数据问题，请检查API返回的数据质量');
+        // 根据K线周期估算期望的最小时间范围
+        // 如果有N条数据，期望的时间范围至少应该是 (N-1) * 周期
+        const category = localKCategory || props.kCategory || 'day';
+        let expectedMinMinutes = 0;
+        
+        // 估算每个周期对应的分钟数
+        if (category.includes('m')) {
+          // 分钟级别：1m, 5m, 15m, 30m, 60m
+          const periodMinutes = parseInt(category.replace('m', '')) || 1;
+          expectedMinMinutes = (len - 1) * periodMinutes * 0.8; // 允许20%的误差
+        } else if (category === 'day') {
+          expectedMinMinutes = (len - 1) * 24 * 60 * 0.8; // 日线
+        } else if (category === 'week') {
+          expectedMinMinutes = (len - 1) * 7 * 24 * 60 * 0.8; // 周线
+        } else if (category === 'month') {
+          expectedMinMinutes = (len - 1) * 30 * 24 * 60 * 0.8; // 月线
+        } else {
+          expectedMinMinutes = (len - 1) * 24 * 60 * 0.5; // 其他情况，保守估计
+        }
+        
+        // 只有当实际时间范围明显小于期望范围时才警告（至少小于期望的50%）
+        if (expectedMinMinutes > 0 && timeDiffMinutes < expectedMinMinutes * 0.5) {
+          console.warn(`⚠️ 警告：数据时间范围异常！期望至少 ${expectedMinMinutes.toFixed(1)} 分钟，实际只有 ${timeDiffMinutes.toFixed(1)} 分钟`);
+          console.warn(`⚠️ 这可能是后端数据问题，请检查API返回的数据质量（周期：${category}，数据量：${len}）`);
         }
       }
 
