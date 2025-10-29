@@ -17,6 +17,15 @@ export const marketWsApi = {
    * 返回: 股票报价数据
    */
   subscribeQuote(symbol: string, market: 'SH' | 'SZ', callbacks: WebSocketCallbacks) {
+    // 参数验证：确保 symbol 和 market 有效
+    if (!symbol || !market || symbol === 'null' || market === 'null' || 
+        symbol.trim() === '' || market.trim() === '') {
+      console.warn('WebSocket订阅失败：参数无效', { symbol, market })
+      const errorMessage = new Error('WebSocket订阅失败：symbol 或 market 参数无效')
+      callbacks.onError?.(errorMessage)
+      return marketWebSocketService
+    }
+    
     // 先取消之前的订阅
     this.unsubscribeQuote()
     

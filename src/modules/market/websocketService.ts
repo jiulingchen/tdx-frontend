@@ -51,6 +51,14 @@ export class MarketWebSocketService {
 
   // 连接到WebSocket服务器
   public connect(symbol: string, market: string): void {
+    // 参数验证：确保 symbol 和 market 不为 null、undefined 或空字符串
+    if (!symbol || !market || symbol === 'null' || market === 'null') {
+      console.warn('WebSocket连接失败：参数无效', { symbol, market })
+      const errorMessage = new Error('WebSocket连接失败：symbol 或 market 参数无效')
+      this.callbacks.onError?.(errorMessage)
+      return
+    }
+
     // 如果已回退到HTTP，则直接返回
     if (this.fallbackToHttp) {
       return
@@ -162,12 +170,20 @@ export class MarketWebSocketService {
 
       // 尝试重连
       if (this.reconnectAttempts < this.maxReconnectAttempts && !this.fallbackToHttp) {
-        this.reconnectAttempts++
-        setTimeout(() => {
-          if (this.symbol && this.market) {
-            this.connect(this.symbol, this.market)
-          }
-        }, this.reconnectInterval)
+        // 验证参数有效性
+        if (this.symbol && this.market && 
+            this.symbol !== 'null' && this.market !== 'null' &&
+            this.symbol.trim() !== '' && this.market.trim() !== '') {
+          this.reconnectAttempts++
+          setTimeout(() => {
+            this.connect(this.symbol!, this.market!)
+          }, this.reconnectInterval)
+        } else {
+          // 参数无效，直接回退到HTTP
+          this.fallbackToHttp = true
+          const fallbackError = new Error('WebSocket重连失败：参数无效，已回退到HTTP轮询模式')
+          this.callbacks.onError?.(fallbackError)
+        }
       } else if (!this.fallbackToHttp) {
         // 重连次数用尽，回退到HTTP
         this.fallbackToHttp = true
@@ -183,13 +199,41 @@ export class MarketWebSocketService {
     
     this.heartbeatInterval = window.setInterval(() => {
       if (this.ws && this.status === WebSocketStatus.CONNECTED) {
+        // 在发送心跳前验证参数有效性
+        if (!this.symbol || !this.market || 
+            this.symbol === 'null' || this.market === 'null' ||
+            this.symbol.trim() === '' || this.market.trim() === '') {
+          // 参数无效，停止心跳并回退到HTTP
+          console.warn('WebSocket心跳停止：参数无效', { symbol: this.symbol, market: this.market })
+          this.stopHeartbeat()
+          this.disconnect()
+          this.fallbackToHttp = true
+          const errorMessage = new Error('WebSocket参数无效，已停止心跳并回退到HTTP模式')
+          this.callbacks.onError?.(errorMessage)
+          return
+        }
+        
         // 发送心跳消息
         this.sendMessage({ type: 'heartbeat', data: {} })
         
         // 设置心跳超时
         this.heartbeatTimeout = window.setTimeout(() => {
           console.warn('WebSocket heartbeat timeout, reconnecting...')
-          this.reconnect()
+          // 在重连前再次验证参数有效性（保存当前值）
+          const savedSymbol = this.symbol
+          const savedMarket = this.market
+          if (savedSymbol && savedMarket && 
+              savedSymbol !== 'null' && savedMarket !== 'null' &&
+              savedSymbol.trim() !== '' && savedMarket.trim() !== '') {
+            this.reconnect()
+          } else {
+            console.warn('WebSocket心跳超时重连失败：参数无效', { symbol: savedSymbol, market: savedMarket })
+            this.stopHeartbeat()
+            this.disconnect()
+            this.fallbackToHttp = true
+            const errorMessage = new Error('WebSocket心跳超时，参数无效，已回退到HTTP模式')
+            this.callbacks.onError?.(errorMessage)
+          }
         }, 5000) // 5秒超时
       }
     }, 30000) // 每30秒发送一次心跳
@@ -209,9 +253,24 @@ export class MarketWebSocketService {
 
   // 重新连接
   private reconnect(): void {
-    if (this.symbol && this.market) {
+    // 在断开连接前先保存参数值
+    const savedSymbol = this.symbol
+    const savedMarket = this.market
+    
+    // 验证参数有效性
+    if (savedSymbol && savedMarket && 
+        savedSymbol !== 'null' && savedMarket !== 'null' &&
+        savedSymbol.trim() !== '' && savedMarket.trim() !== '') {
+      // 临时保存参数，因为 disconnect() 会清空它们
       this.disconnect()
-      this.connect(this.symbol, this.market)
+      // 使用保存的值重新连接
+      this.connect(savedSymbol, savedMarket)
+    } else {
+      console.warn('WebSocket重连失败：参数无效', { symbol: savedSymbol, market: savedMarket })
+      this.disconnect()
+      this.fallbackToHttp = true
+      const errorMessage = new Error('WebSocket重连失败：参数无效，已回退到HTTP模式')
+      this.callbacks.onError?.(errorMessage)
     }
   }
 
