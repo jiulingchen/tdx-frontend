@@ -44,7 +44,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { Edit, InfoFilled, ArrowDown } from '@element-plus/icons-vue'
-import type { SubjectChange } from '@/utils/financialDataParser'
+import type { SubjectChange } from '@/modules/market/utils/financialDataParser'
 import { useSubjectChanges } from '@/modules/market/subjectChanges'
 
 const props = defineProps<{

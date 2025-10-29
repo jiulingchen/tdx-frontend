@@ -2,8 +2,8 @@ import { onBeforeUnmount, onMounted, ref, watch, computed } from 'vue'
 import * as echarts from 'echarts'
 import { renderKline } from '@/modules/market/klineChart/chartRenderer'
 import type { KlineChartProps, KlineChartEmits } from './types'
-import { useRealtimeKline } from '@/composables/useRealtimeKline'
-import { useCbRealtimeKline } from '@/composables/useCbRealtimeKline'
+import { useRealtimeKline } from '@/modules/market/composables/useRealtimeKline'
+import { useCbRealtimeKline } from '@/modules/cb/composables/useCbRealtimeKline'
 import type { Schemas } from '@/types/generated/api-types'
 
 type Bar = Schemas.Bar

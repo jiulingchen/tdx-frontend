@@ -2,7 +2,7 @@
 import { ref, onMounted, onUnmounted, watch, nextTick, computed } from 'vue'
 import * as echarts from 'echarts'
 import type { EChartsType } from 'echarts'
-import { useCbRealtimeKline } from '@/composables/useCbRealtimeKline'
+import { useCbRealtimeKline } from '@/modules/cb/composables/useCbRealtimeKline'
 import { Loading } from '@element-plus/icons-vue'
 
 const props = defineProps<{

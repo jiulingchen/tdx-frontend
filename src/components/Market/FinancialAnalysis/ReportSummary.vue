@@ -275,7 +275,7 @@
 import { ref, watch } from 'vue'
 import { Document, Calendar, ScaleToOriginal, TrendCharts, Money, Clock, ArrowDown } from '@element-plus/icons-vue'
 import { useReportSummary } from '@/modules/market/reportSummary'
-import type { ReportSummary } from '@/utils/financialDataParser'
+import type { ReportSummary } from '@/modules/market/utils/financialDataParser'
 
 interface Props {
   loading?: boolean

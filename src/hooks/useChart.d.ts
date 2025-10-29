@@ -1,8 +1,3 @@
-import * as echarts from 'echarts';
-export declare function useChart(): {
-    elRef: import("vue").Ref<HTMLDivElement | null, HTMLDivElement | null>;
-    setOption: (option: echarts.EChartsOption, replace?: boolean) => void;
-    resize: () => void;
-    dispose: () => void;
-    readonly chart: echarts.ECharts | null;
-};
+// 重新导出，保持向后兼容
+// 此文件已迁移到 modules/ui/hooks/useChart.d.ts
+export * from '@/modules/ui/hooks/useChart'

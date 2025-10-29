@@ -1,4 +1,4 @@
-import type { RingAnalysisData } from '@/utils/financialDataParser';
+import type { RingAnalysisData } from '@/modules/market/utils/financialDataParser';
 export interface RingAnalysisProps {
     loading?: boolean;
     analysis?: RingAnalysisData;

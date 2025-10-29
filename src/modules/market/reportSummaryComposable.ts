@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import type { ReportSummary } from '@/utils/financialDataParser'
+import type { ReportSummary } from '@/modules/market/utils/financialDataParser'
 
 export interface ReportSummaryProps {
   loading?: boolean

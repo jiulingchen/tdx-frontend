@@ -1,4 +1,4 @@
-import type { SubjectChange } from '@/utils/financialDataParser'
+import type { SubjectChange } from '@/modules/market/utils/financialDataParser'
 
 export interface SubjectChangesProps {
   loading?: boolean

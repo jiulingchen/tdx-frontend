@@ -44,7 +44,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { TrendCharts, DataAnalysis, ArrowDown } from '@element-plus/icons-vue'
-import type { RingAnalysisData } from '@/utils/financialDataParser'
+import type { RingAnalysisData } from '@/modules/market/utils/financialDataParser'
 import { useRingAnalysis } from '@/modules/market/ringAnalysis'
 
 const props = defineProps<{

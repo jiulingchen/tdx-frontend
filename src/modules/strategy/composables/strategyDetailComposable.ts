@@ -3,7 +3,7 @@ import { useRoute } from 'vue-router'
 import { strategyModuleApi as strategyApi } from '@/modules/strategy'
 import type { StrategyInfo, StrategySignal } from '@/modules/strategy/strategy'
 import { sanitizeFilename } from '@/utils/security'
-import { useECharts } from '@/composables/useECharts'
+import { useECharts } from '@/modules/ui/composables/useECharts'
 
 export function useStrategyDetail() {
   const route = useRoute()

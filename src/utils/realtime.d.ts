@@ -1,20 +1,3 @@
-export interface PollerOptions {
-    intervalMs?: number;
-    jitterMs?: number;
-    runOnStart?: boolean;
-    visibilityPause?: boolean;
-    maxRetries?: number;
-    retryDelay?: number;
-}
-export declare class Poller {
-    private timer;
-    private readonly fn;
-    private readonly options;
-    private onVisibilityChange?;
-    private retryCount;
-    constructor(fn: () => Promise<void> | void, options?: PollerOptions);
-    private nextDelay;
-    start(): void;
-    stop(): void;
-    dispose(): void;
-}
+// 重新导出，保持向后兼容
+// 此文件已迁移到 modules/market/utils/realtime.d.ts
+export * from '@/modules/market/utils/realtime'

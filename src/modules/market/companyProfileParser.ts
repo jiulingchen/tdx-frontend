@@ -1,5 +1,5 @@
 import { measurePerformance, performanceMonitor } from '@/utils/performanceUtils'
-import { companyProfilePerformanceMonitor } from '@/utils/companyProfilePerformance'
+import { companyProfilePerformanceMonitor } from '@/modules/market/utils/companyProfilePerformance'
 
 // 解析缓存
 const parseCache = new Map<string, any>()

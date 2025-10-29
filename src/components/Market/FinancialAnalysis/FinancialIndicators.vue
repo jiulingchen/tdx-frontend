@@ -480,7 +480,7 @@
 import { ref, watch } from 'vue'
 import { TrendCharts, DataAnalysis, Money, Operation, Calendar, Clock, ArrowDown } from '@element-plus/icons-vue'
 import { useFinancialIndicators } from '@/modules/market/financialIndicators'
-import type { FinancialIndicators } from '@/utils/financialDataParser'
+import type { FinancialIndicators } from '@/modules/market/utils/financialDataParser'
 
 const props = defineProps<{
   loading?: boolean

@@ -1,8 +1,3 @@
-export declare function useECharts(containerRef: any): {
-    chartInstance: import("vue").Ref<any, any>;
-    isInitialized: import("vue").Ref<boolean, boolean>;
-    initChart: () => Promise<void>;
-    setOption: (option: any) => void;
-    resize: () => void;
-    dispose: () => void;
-};
+// 重新导出，保持向后兼容
+// 此文件已迁移到 modules/ui/composables/useECharts.d.ts
+export * from '@/modules/ui/composables/useECharts'

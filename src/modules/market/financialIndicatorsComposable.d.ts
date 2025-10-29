@@ -1,4 +1,4 @@
-import type { FinancialIndicators } from '@/utils/financialDataParser';
+import type { FinancialIndicators } from '@/modules/market/utils/financialDataParser';
 export interface FinancialIndicatorsProps {
     loading?: boolean;
     indicators?: FinancialIndicators;
