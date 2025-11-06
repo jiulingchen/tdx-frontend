@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import echarts from '@/utils/echarts'
-import { MarketApiService } from '../../market/marketApiService'
+import { toolboxApi } from '../toolboxApi'
 
 // 类型定义
 export interface IntegrityMetric { 
@@ -23,6 +23,48 @@ export interface DataQuality {
   total: number 
 }
 
+export interface SystemMetric {
+  name: string
+  value: number
+  unit: string
+}
+
+export interface TradingDay {
+  date: string
+  isTradingDay: boolean
+  market: string
+}
+
+export interface MarketStatus {
+  market: string
+  status: string
+  lastUpdate: string
+}
+
+export interface DataStatistic {
+  category: string
+  count: number
+  lastUpdate: string
+}
+
+// 存储当前的请求控制器，用于取消请求
+let currentControllers: AbortController[] = []
+
+// 取消所有正在进行的请求
+function cancelAllRequests() {
+  currentControllers.forEach(controller => {
+    controller.abort()
+  })
+  currentControllers = []
+}
+
+// 创建新的请求控制器
+function createRequestController(): AbortController {
+  const controller = new AbortController()
+  currentControllers.push(controller)
+  return controller
+}
+
 export function useToolbox() {
   // 响应式数据
   const integrity = ref<IntegrityMetric[]>([])
@@ -35,16 +77,25 @@ export function useToolbox() {
   const refreshing = ref(false)
   const loading = ref(false)
   const error = ref<string | null>(null)
+  
+  // 新增的响应式数据
+  const systemMetrics = ref<SystemMetric[]>([])
+  const tradingCalendar = ref<TradingDay[]>([])
+  const marketStatus = ref<MarketStatus[]>([])
+  const dataStatistics = ref<DataStatistic[]>([])
+  const searchResults = ref<any[]>([])
 
   // 图表引用
   const qualityChart = ref<HTMLDivElement | null>(null)
   const trendChart = ref<HTMLDivElement | null>(null)
   const sourceChart = ref<HTMLDivElement | null>(null)
+  const systemMetricsChart = ref<HTMLDivElement | null>(null)
   
   // 图表实例
   let qualityChartInstance: echarts.ECharts | null = null
   let trendChartInstance: echarts.ECharts | null = null
   let sourceChartInstance: echarts.ECharts | null = null
+  let systemMetricsChartInstance: echarts.ECharts | null = null
 
   // 获取数据质量数据
   const fetchDataQuality = async () => {
@@ -52,25 +103,195 @@ export function useToolbox() {
     error.value = null
 
     try {
-      const response = await MarketApiService.toolbox.getDataQuality()
+      createRequestController()
+      const response = await toolboxApi.getDataQuality()
       
-      if (response.success && response.data) {
-        integrity.value = response.data.integrity || []
-        missingRate.value = response.data.missingRate || 0
-        duplicateRate.value = response.data.duplicateRate || 0
-        logStats.value = response.data.logStats || { INFO: 0, WARN: 0, ERROR: 0 }
-        logs.value = response.data.logs || []
-        dataQuality.value = response.data.dataQuality || []
-        errorTrend.value = response.data.errorTrend || []
-        
-        renderCharts()
+      // 检查响应是否有效
+      if (response && response.data) {
+        // 检查是否有数据字段
+        if ('data' in response && response.data !== null) {
+          const data = response.data;
+          
+          // 处理完整性指标
+          if (data.integrity && Array.isArray(data.integrity)) {
+            integrity.value = data.integrity
+          }
+          
+          // 处理缺失率和重复率
+          missingRate.value = typeof data.missingRate === 'number' ? data.missingRate : 0
+          duplicateRate.value = typeof data.duplicateRate === 'number' ? data.duplicateRate : 0
+          
+          // 处理日志统计
+          if (data.logStats && typeof data.logStats === 'object') {
+            logStats.value = {
+              INFO: typeof data.logStats.INFO === 'number' ? data.logStats.INFO : 0,
+              WARN: typeof data.logStats.WARN === 'number' ? data.logStats.WARN : 0,
+              ERROR: typeof data.logStats.ERROR === 'number' ? data.logStats.ERROR : 0
+            }
+          }
+          
+          // 处理日志数据
+          if (data.logs && Array.isArray(data.logs)) {
+            logs.value = data.logs
+          }
+          
+          // 处理数据质量趋势
+          if (data.dataQuality && Array.isArray(data.dataQuality)) {
+            dataQuality.value = data.dataQuality
+          }
+          
+          // 处理错误趋势
+          if (data.errorTrend && Array.isArray(data.errorTrend)) {
+            errorTrend.value = data.errorTrend
+          }
+          
+          renderCharts()
+        } else {
+          error.value = '获取数据质量信息失败：响应数据为空'
+        }
       } else {
-        error.value = response.message || '获取数据质量信息失败'
+        error.value = '获取数据质量信息失败：无效响应'
       }
     } catch (err: any) {
-      error.value = err.message || '获取数据质量信息失败'
+      // 忽略取消请求的错误
+      if (err.name !== 'CanceledError') {
+        error.value = err.message || '获取数据质量信息失败'
+        console.error('获取数据质量信息失败:', err)
+      }
     } finally {
       loading.value = false
+    }
+  }
+  
+  // 获取系统指标数据
+  const fetchSystemMetrics = async () => {
+    try {
+      createRequestController()
+      const response = await toolboxApi.getSystemMetrics()
+      
+      // 检查响应是否有效
+      if (response && response.data) {
+        // 检查是否有数据字段
+        if ('data' in response && response.data !== null) {
+          const data = response.data;
+          
+          // 处理系统指标
+          if (data.metrics && Array.isArray(data.metrics)) {
+            systemMetrics.value = data.metrics
+          }
+          
+          renderSystemMetricsChart()
+        }
+      }
+    } catch (err: any) {
+      // 忽略取消请求的错误
+      if (err.name !== 'CanceledError') {
+        console.error('获取系统指标失败:', err)
+      }
+    }
+  }
+  
+  // 获取交易日历
+  const fetchTradingCalendar = async () => {
+    try {
+      createRequestController()
+      const response = await toolboxApi.getTradingCalendar()
+      
+      // 检查响应是否有效
+      if (response && response.data) {
+        // 检查是否有数据字段
+        if ('data' in response && response.data !== null) {
+          const data = response.data;
+          
+          // 处理交易日历
+          if (data.calendar && Array.isArray(data.calendar)) {
+            tradingCalendar.value = data.calendar
+          }
+        }
+      }
+    } catch (err: any) {
+      // 忽略取消请求的错误
+      if (err.name !== 'CanceledError') {
+        console.error('获取交易日历失败:', err)
+      }
+    }
+  }
+  
+  // 获取市场状态
+  const fetchMarketStatus = async () => {
+    try {
+      createRequestController()
+      const response = await toolboxApi.getMarketStatus()
+      
+      // 检查响应是否有效
+      if (response && response.data) {
+        // 检查是否有数据字段
+        if ('data' in response && response.data !== null) {
+          const data = response.data;
+          
+          // 处理市场状态
+          if (data.status && Array.isArray(data.status)) {
+            marketStatus.value = data.status
+          }
+        }
+      }
+    } catch (err: any) {
+      // 忽略取消请求的错误
+      if (err.name !== 'CanceledError') {
+        console.error('获取市场状态失败:', err)
+      }
+    }
+  }
+  
+  // 获取数据统计
+  const fetchDataStatistics = async () => {
+    try {
+      createRequestController()
+      const response = await toolboxApi.getDataStatistics()
+      
+      // 检查响应是否有效
+      if (response && response.data) {
+        // 检查是否有数据字段
+        if ('data' in response && response.data !== null) {
+          const data = response.data;
+          
+          // 处理数据统计
+          if (data.statistics && Array.isArray(data.statistics)) {
+            dataStatistics.value = data.statistics
+          }
+        }
+      }
+    } catch (err: any) {
+      // 忽略取消请求的错误
+      if (err.name !== 'CanceledError') {
+        console.error('获取数据统计失败:', err)
+      }
+    }
+  }
+  
+  // 搜索符号
+  const searchSymbols = async (keyword: string, limit: number = 10) => {
+    try {
+      createRequestController()
+      const response = await toolboxApi.searchSymbols({ keyword, limit })
+      
+      // 检查响应是否有效
+      if (response && response.data) {
+        // 检查是否有数据字段
+        if ('data' in response && response.data !== null) {
+          const data = response.data;
+          
+          // 处理搜索结果
+          if (data.results && Array.isArray(data.results)) {
+            searchResults.value = data.results
+          }
+        }
+      }
+    } catch (err: any) {
+      // 忽略取消请求的错误
+      if (err.name !== 'CanceledError') {
+        console.error('符号搜索失败:', err)
+      }
     }
   }
 
@@ -135,12 +356,48 @@ export function useToolbox() {
       ]
     })
   }
+  
+  // 渲染系统指标图表
+  function renderSystemMetricsChart() {
+    if (systemMetricsChart.value && !systemMetricsChartInstance) systemMetricsChartInstance = echarts.init(systemMetricsChart.value)
+    
+    const metricNames = systemMetrics.value.map(m => m.name)
+    const metricValues = systemMetrics.value.map(m => m.value)
+    
+    systemMetricsChartInstance?.setOption({
+      animation: false,
+      tooltip: { trigger: 'axis' },
+      xAxis: { type: 'category', data: metricNames },
+      yAxis: { type: 'value' },
+      series: [
+        {
+          type: 'bar',
+          data: metricValues,
+          itemStyle: { color: '#3b82f6' }
+        }
+      ]
+    })
+  }
 
   // 刷新数据
   async function refresh() {
+    // 取消之前的请求
+    cancelAllRequests()
+    
     refreshing.value = true
-    await fetchDataQuality()
-    refreshing.value = false
+    try {
+      await Promise.all([
+        fetchDataQuality(),
+        fetchSystemMetrics(),
+        fetchTradingCalendar(),
+        fetchMarketStatus(),
+        fetchDataStatistics()
+      ])
+    } catch (err) {
+      console.error('刷新数据失败:', err)
+    } finally {
+      refreshing.value = false
+    }
   }
 
   // 调整图表大小
@@ -148,19 +405,24 @@ export function useToolbox() {
     qualityChartInstance?.resize()
     trendChartInstance?.resize()
     sourceChartInstance?.resize()
+    systemMetricsChartInstance?.resize()
   }
 
   // 生命周期钩子
   onMounted(() => {
-    fetchDataQuality()
+    refresh()
     window.addEventListener('resize', resize)
   })
 
   onBeforeUnmount(() => {
+    // 组件卸载时取消所有请求
+    cancelAllRequests()
+    
     window.removeEventListener('resize', resize)
     if (qualityChartInstance) { qualityChartInstance.dispose(); qualityChartInstance = null }
     if (trendChartInstance) { trendChartInstance.dispose(); trendChartInstance = null }
     if (sourceChartInstance) { sourceChartInstance.dispose(); sourceChartInstance = null }
+    if (systemMetricsChartInstance) { systemMetricsChartInstance.dispose(); systemMetricsChartInstance = null }
   })
 
   return {
@@ -175,15 +437,27 @@ export function useToolbox() {
     refreshing,
     loading,
     error,
+    systemMetrics,
+    tradingCalendar,
+    marketStatus,
+    dataStatistics,
+    searchResults,
     
     // 图表引用
     qualityChart,
     trendChart,
     sourceChart,
+    systemMetricsChart,
     
     // 方法
     fetchDataQuality,
+    fetchSystemMetrics,
+    fetchTradingCalendar,
+    fetchMarketStatus,
+    fetchDataStatistics,
+    searchSymbols,
     renderCharts,
+    renderSystemMetricsChart,
     refresh,
     resize
   }

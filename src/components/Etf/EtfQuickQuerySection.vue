@@ -1,91 +1,68 @@
 <template>
-  <div class="etf-quick-query">
-    <div class="query-header">
-      <h3>ETF快速查询</h3>
-      <p>输入ETF代码，获取实时行情数据</p>
-    </div>
-    
-    <div class="query-form">
-      <div class="input-group">
-        <div class="search-container">
-          <EtfSearchInput
-            v-model="querySymbol"
-            :market="selectedMarket"
-            placeholder="输入ETF代码或名称搜索"
-            :loading="loading"
-            @select="handleEtfSelect"
-            @change="onSymbolInput"
-          />
+  <el-card class="quick-query-card" shadow="hover">
+    <template #header>
+      <div class="card-header">
+        <div class="header-left">
+          <el-icon class="header-icon"><Search /></el-icon>
+          <span class="header-title">快速查询</span>
         </div>
-        
-        <el-select
-          v-model="selectedMarket"
-          placeholder="选择市场"
-          size="large"
-          style="width: 120px; margin-left: 12px;"
-        >
-          <el-option label="上交所" value="SH" />
-          <el-option label="深交所" value="SZ" />
-        </el-select>
-        
-        <el-button
-          type="primary"
-          size="large"
-          :loading="loading"
-          @click="handleQuery"
-          style="margin-left: 12px;"
-        >
-          查询
-        </el-button>
-        
-        <el-button
-          size="large"
-          @click="handleClear"
-          style="margin-left: 8px;"
-        >
+        <el-button size="small" type="info" plain @click="clearQuery">
+          <el-icon><Refresh /></el-icon>
           清空
         </el-button>
       </div>
-      
-      <div class="query-tips">
-        <el-tag type="info" size="small">上交所ETF: 510xxx, 511xxx, 512xxx, 513xxx, 515xxx, 516xxx, 517xxx, 518xxx, 588xxx</el-tag>
-        <el-tag type="info" size="small" style="margin-left: 8px;">深交所ETF: 159xxx</el-tag>
+    </template>
+
+    <div class="query-container">
+      <div class="query-form">
+        <div class="form-row">
+          <div class="form-item">
+            <MarketSelector
+              v-model="localMarket"
+              @change="onMarketChange"
+            />
+          </div>
+
+          <div class="form-item flex-1">
+            <EtfSearchInput
+              v-model="localQuerySymbol"
+              :market="localMarket"
+              placeholder="输入ETF代码或名称搜索"
+              @select="onEtfSelect"
+            />
+          </div>
+
+          <div class="form-item">
+            <QueryButton
+              :loading="loading"
+              :disabled="!isQueryValid"
+              text="查询报价"
+              @click="handleQuery"
+            />
+          </div>
+        </div>
       </div>
+
+      <!-- 快捷操作 -->
+      <QuickActions @quick-select="handleQuickSelect" />
     </div>
-    
-    <div class="popular-etfs">
-      <h4>热门ETF</h4>
-      <div class="etf-tags">
-        <el-tag
-          v-for="etf in popularEtfs"
-          :key="etf.symbol"
-          :type="etf.type"
-          effect="plain"
-          class="etf-tag"
-          @click="selectEtf(etf)"
-        >
-          {{ etf.symbol }} {{ etf.name }}
-        </el-tag>
-      </div>
-    </div>
-  </div>
+  </el-card>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import { Search } from '@element-plus/icons-vue'
-import EtfSearchInput from './EtfSearchInput.vue'
-
-interface EtfInfo {
-  symbol: string
-  name: string
-  market: 'SH' | 'SZ'
-  type: 'primary' | 'success' | 'warning' | 'info'
-}
+import { computed } from 'vue'
+import { Refresh, Search } from '@element-plus/icons-vue'
+import { useEtfQuickQuerySection } from '../../modules/etf/EtfQuickQuerySection'
+import MarketSelector from './EtfQuickQuerySection/MarketSelector.vue'
+import EtfSearchInput from './EtfQuickQuerySection/EtfSearchInput.vue'
+import QueryButton from './EtfQuickQuerySection/QueryButton.vue'
+import QuickActions from './EtfQuickQuerySection/QuickActions.vue'
+import '@/assets/styles/market/QuickQuerySection.css'
 
 interface Props {
   querySymbol?: string
   market?: 'SH' | 'SZ'
+  loading?: boolean
 }
 
 interface Emits {
@@ -97,190 +74,62 @@ interface Emits {
 
 const props = withDefaults(defineProps<Props>(), {
   querySymbol: '',
-  market: 'SH'
+  market: 'SH',
+  loading: false
 })
 
 const emit = defineEmits<Emits>()
 
-// 响应式数据
-const querySymbol = ref(props.querySymbol)
-const selectedMarket = ref<'SH' | 'SZ'>(props.market)
-const loading = ref(false)
+// 使用组合式函数
+const {
+  localQuerySymbol,
+  localMarket,
+  onMarketChange,
+  onEtfSelect,
+  handleQuery,
+  clearQuery,
+  setQuickQuery
+} = useEtfQuickQuerySection(props, emit)
 
-// 热门ETF列表
-const popularEtfs: EtfInfo[] = [
-  { symbol: '510050', name: '华夏上证50ETF', market: 'SH', type: 'primary' },
-  { symbol: '510300', name: '华泰柏瑞沪深300ETF', market: 'SH', type: 'success' },
-  { symbol: '159919', name: '嘉实沪深300ETF', market: 'SZ', type: 'success' },
-  { symbol: '512000', name: '华安中证银行ETF', market: 'SH', type: 'warning' },
-  { symbol: '159001', name: '易方达深证100ETF', market: 'SZ', type: 'info' },
-  { symbol: '515050', name: '华夏中证5G通信主题ETF', market: 'SH', type: 'primary' },
-  { symbol: '512760', name: '国泰CES半导体芯片ETF', market: 'SH', type: 'warning' },
-  { symbol: '159928', name: '汇添富中证主要消费ETF', market: 'SZ', type: 'success' }
-]
+// 计算属性：判断查询是否有效
+const isQueryValid = computed(() => {
+  // 确保localQuerySymbol.value是字符串
+  const symbolValue = typeof localQuerySymbol.value === 'string' ? localQuerySymbol.value : '';
+  const symbol = symbolValue.trim()
+  if (!symbol) return false
 
-// 方法
-const handleQuery = async () => {
-  if (!querySymbol.value.trim()) {
-    ElMessage.warning('请输入ETF代码')
-    return
+  // 如果是6位数字，认为是ETF代码
+  if (/^[0-9]{6}$/.test(symbol)) {
+    return true
   }
 
-  loading.value = true
-  
-  try {
-    // 根据代码前缀自动推断市场
-    const market = inferMarketFromSymbol(querySymbol.value)
-    selectedMarket.value = market
-    
-    emit('query', querySymbol.value.trim(), market)
-    emit('update:querySymbol', querySymbol.value.trim())
-    emit('update:market', market)
-  } catch (error) {
-    console.error('查询失败:', error)
-    ElMessage.error('查询失败，请重试')
-  } finally {
-    loading.value = false
+  // 如果是ETF名称（至少2个字符）
+  if (symbol.length >= 2) {
+    return true
   }
-}
 
-const handleClear = () => {
-  querySymbol.value = ''
-  selectedMarket.value = 'SH'
-  emit('clear')
-  emit('update:querySymbol', '')
-  emit('update:market', 'SH')
-}
+  return false
+})
 
-const selectEtf = (etf: EtfInfo) => {
-  querySymbol.value = etf.symbol
-  selectedMarket.value = etf.market
-  handleQuery()
-}
-
-// 处理智能搜索选择
-const handleEtfSelect = (item: any) => {
-  querySymbol.value = item.symbol
-  selectedMarket.value = item.market
-  handleQuery()
-}
-
-const onSymbolInput = (value: string) => {
-  emit('update:querySymbol', value)
-}
-
-// 根据代码前缀推断市场
-const inferMarketFromSymbol = (symbol: string): 'SH' | 'SZ' => {
-  if (!symbol) return 'SH'
-  
-  // 上交所ETF代码
-  if (symbol.startsWith('510') || symbol.startsWith('511') || 
-      symbol.startsWith('512') || symbol.startsWith('513') ||
-      symbol.startsWith('515') || symbol.startsWith('516') ||
-      symbol.startsWith('517') || symbol.startsWith('518') ||
-      symbol.startsWith('588')) {
-    return 'SH'
-  }
-  
-  // 深交所ETF代码
-  if (symbol.startsWith('159')) {
-    return 'SZ'
-  }
-  
-  // 默认返回上交所
-  return 'SH'
+// 处理快捷选择
+const handleQuickSelect = (item: { symbol: string; name: string; market: string }) => {
+  // 确保市场值是有效的
+  const validMarket = item.market === 'SH' || item.market === 'SZ' ? item.market : 'SH';
+  setQuickQuery(item.symbol, validMarket)
 }
 </script>
 
 <style scoped>
-.etf-quick-query {
-  background: #fff;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-  margin-bottom: 24px;
-}
+/* 样式已移至独立的CSS文件中 */
 
-.query-header {
-  margin-bottom: 20px;
-}
-
-.query-header h3 {
-  margin: 0 0 8px 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #333;
-}
-
-.query-header p {
-  margin: 0;
-  color: #666;
-  font-size: 14px;
-}
-
-.query-form {
-  margin-bottom: 24px;
-}
-
-.input-group {
-  display: flex;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.search-container {
+.flex-1 {
   flex: 1;
-  min-width: 300px;
 }
 
-.query-tips {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.popular-etfs h4 {
-  margin: 0 0 12px 0;
-  font-size: 16px;
-  font-weight: 500;
-  color: #333;
-}
-
-.etf-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.etf-tag {
-  cursor: pointer;
-  transition: all 0.3s;
-  padding: 8px 12px;
-  border-radius: 6px;
-}
-
-.etf-tag:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
+/* 响应式设计 - 在小屏幕上调整布局 */
 @media (max-width: 768px) {
-  .input-group {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  
-  .input-group .el-input,
-  .input-group .el-select,
-  .input-group .el-button {
-    margin: 4px 0;
-    width: 100%;
-  }
-  
-  .query-tips {
-    flex-direction: column;
-    align-items: flex-start;
+  .flex-1 {
+    flex: none;
   }
 }
 </style>

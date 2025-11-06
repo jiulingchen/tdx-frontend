@@ -8,6 +8,7 @@ import App from './App.vue'
 import {router} from './router'
 import {i18n, initLocale} from './i18n'
 import {performanceMonitor} from './utils/performance'
+import {initializeWebSocketServices} from './core/services/ServiceInitializer'
 
 
 const app = createApp(App)
@@ -47,6 +48,9 @@ performanceMonitor.startAutoMonitoring()
 // Initialize locale and mount app
 async function initializeApp() {
   try {
+    // 初始化服务注册表（依赖注入）
+    await initializeWebSocketServices()
+
     // 等待i18n初始化完成
     await initLocale()
 

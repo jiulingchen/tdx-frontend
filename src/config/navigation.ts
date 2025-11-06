@@ -8,7 +8,7 @@ export const navigationStructure: NavigationStructure = [
       { key: 'market', label: 'nav.market', path: '/market' },
       { key: 'cb', label: 'nav.cb', path: '/cb' },
       { key: 'etf', label: 'nav.etf', path: '/etf' },
-      { key: 'toolbox', label: 'nav.toolbox', path: '/toolbox', requiresAuth: true },
+      { key: 'toolbox', label: 'nav.toolbox', path: '/toolbox' }, // 移除了 requiresAuth: true
       { key: 'model', label: 'nav.model', path: '/model', requiresAuth: true },
       { key: 'system', label: 'nav.system', path: '/system', requiresAuth: true }
     ]
@@ -37,7 +37,7 @@ export const navigationStructure: NavigationStructure = [
     key: 'strategy_execution',
     label: 'layer.strategy_execution',
     items: [
-      { key: 'strategy', label: 'nav.strategy', path: '/strategy', requiresAuth: true },
+      { key: 'strategy', label: 'nav.strategy', path: '/strategy-list', requiresAuth: true },
       { key: 'factor_signal', label: 'nav.factor_signal', path: '/factor-signal', requiresAuth: true },
       { key: 'factor_portfolio_strategy', label: 'nav.factor_portfolio_strategy', path: '/factor-portfolio-strategy', requiresAuth: true },
       { key: 'multi_factor_optimizer', label: 'nav.multi_factor_optimizer', path: '/multi-factor-optimizer', requiresAuth: true }

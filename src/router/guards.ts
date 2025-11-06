@@ -1,11 +1,8 @@
 import type {Router} from 'vue-router'
 import {useI18nStore} from '@/stores'
-
-// 引入WebSocket服务
-import { marketWebSocketService } from '@/modules/market/websocketService'
-import { batchQuotesWsService } from '@/modules/market/batchQuotesWsService'
-import { cbWebSocketService } from '@/modules/cb/cbWebsocketService'
-import { cbBatchQuotesWsService } from '@/modules/cb/cbBatchQuotesWsService'
+import {useAuthStore} from '@/modules/user/auth'
+import { getWebSocketServicesForMenuGroup } from '@/core/services/ServiceInitializer'
+import type { IWebSocketService } from '@/core/interfaces/IWebSocketService'
 
 // 路由到菜单组的映射
 const routeToMenuGroupMap: Record<string, string> = {
@@ -50,29 +47,26 @@ const routeToMenuGroupMap: Record<string, string> = {
   '/factor-time-series-forecast': 'system_support'
 }
 
-// 菜单组到WebSocket服务的映射
-const menuGroupToWebSocketsMap: Record<string, Array<{ disconnect: () => void }>> = {
-  data_service: [marketWebSocketService, batchQuotesWsService, cbWebSocketService, cbBatchQuotesWsService],
-  factor_calculation: [],
-  intelligent_analysis: [],
-  strategy_execution: [],
-  risk_management: [],
-  system_support: []
-}
-
 // 当前活动的菜单组
 let currentMenuGroup: string | null = null
 
 // 断开指定菜单组的WebSocket连接
-function disconnectMenuGroupWebSockets(menuGroup: string) {
-  const websockets = menuGroupToWebSocketsMap[menuGroup] || []
-  websockets.forEach(ws => {
-    try {
-      ws.disconnect()
-    } catch (error) {
-      console.error(`Error disconnecting WebSocket for menu group: ${menuGroup}`, error)
-    }
-  })
+// 使用依赖注入获取服务，而不是直接导入
+async function disconnectMenuGroupWebSockets(menuGroup: string): Promise<void> {
+  try {
+    const websockets = await getWebSocketServicesForMenuGroup(menuGroup)
+    websockets.forEach(ws => {
+      try {
+        if (ws && typeof ws.disconnect === 'function') {
+          ws.disconnect()
+        }
+      } catch (error) {
+        console.error(`Error disconnecting WebSocket for menu group: ${menuGroup}`, error)
+      }
+    })
+  } catch (error) {
+    console.error(`Error getting WebSocket services for menu group: ${menuGroup}`, error)
+  }
 }
 
 // Route to i18n resource mapping
@@ -99,13 +93,24 @@ const routeToI18nMap: Record<string, string> = {
 export function setupI18nGuards(router: Router) {
   router.beforeEach(async (to, _from, next) => {
     const i18nStore = useI18nStore()
+    const authStore = useAuthStore()
+
+    // 检查是否需要认证
+    if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+      // 如果需要认证但未认证，重定向到登录页面或首页
+      next('/')
+      return
+    }
 
     // 获取目标路由所属的菜单组
     const targetMenuGroup = routeToMenuGroupMap[to.path]
     
     // 如果菜单组发生变化，断开之前菜单组的WebSocket连接
     if (targetMenuGroup && currentMenuGroup && targetMenuGroup !== currentMenuGroup) {
-      disconnectMenuGroupWebSockets(currentMenuGroup)
+      // 异步断开连接，不阻塞路由导航
+      disconnectMenuGroupWebSockets(currentMenuGroup).catch(error => {
+        console.error('Error disconnecting WebSocket services:', error)
+      })
     }
     
     // 更新当前菜单组

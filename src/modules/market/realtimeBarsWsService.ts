@@ -1,4 +1,4 @@
-// 股票实时K线WebSocket服务
+// 股票实时K线SSE服务
 import type { Schemas } from '../../types/generated/api-types'
 
 type Bar = Schemas.Bar
@@ -23,55 +23,52 @@ export interface RealtimeBarsWsCallbacks {
   onClose?: () => void
 }
 
-// 实时K线WebSocket服务类
+// 实时K线SSE服务类（使用 EventSource）
 export class RealtimeBarsWsService {
-  private ws: WebSocket | null = null
+  private eventSource: EventSource | null = null
   private url = ''
   private status: WebSocketStatus = WebSocketStatus.DISCONNECTED
   private symbol: string = ''
   private market: string = ''
   private period: string = '1m'
   private limit: number = 200
-  private reconnectAttempts = 0
-  private maxReconnectAttempts = 5
-  private reconnectInterval = 3000
-  private reconnectTimer: ReturnType<typeof setTimeout> | null = null
-  private connectionTimeout: ReturnType<typeof setTimeout> | null = null
   private fallbackToHttp = false
   private callbacks: RealtimeBarsWsCallbacks = {}
   
   constructor(baseUrl?: string) {
-    // 使用传入的baseUrl或默认值
+    // 使用传入的baseUrl或默认值，将 WebSocket URL 转换为 SSE URL
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-    this.url = baseUrl || `${wsProtocol}//${window.location.host}/api/market/ws/realtime-bars`
+    const wsUrl = baseUrl || `${wsProtocol}//${window.location.host}/api/market/ws/realtime-bars`
+    this.url = wsUrl.replace(/^ws[s]?:\/\//, window.location.protocol === 'https:' ? 'https://' : 'http://')
+      .replace('/ws/', '/sse/')
   }
 
   public setCallbacks(callbacks: RealtimeBarsWsCallbacks): void {
     this.callbacks = callbacks
   }
 
-  // 连接到WebSocket服务器
+  // 连接到SSE服务器
   public connect(symbol: string, market: string, period: string = '1m', limit: number = 200): void {
     
     // 参数验证：如果 symbol 或 market 为空，则不连接
     if (!symbol || !market || symbol === 'null' || market === 'null' || !symbol.trim() || !market.trim()) {
-      console.warn('❌ WebSocket连接失败：symbol 或 market 参数无效', { symbol, market })
+      console.warn('❌ SSE连接失败：symbol 或 market 参数无效', { symbol, market })
       return
     }
     
-    // 如果之前设置过fallbackToHttp，尝试重置它（重新尝试WebSocket）
+    // 如果之前设置过fallbackToHttp，尝试重置它（重新尝试SSE）
     if (this.fallbackToHttp) {
       this.fallbackToHttp = false
     }
 
     // 如果已经连接并且是同一个标的和周期，直接返回
-    if (this.ws && this.status === WebSocketStatus.CONNECTED && 
+    if (this.eventSource && this.status === WebSocketStatus.CONNECTED && 
         this.symbol === symbol && this.market === market && this.period === period && this.limit === limit) {
       return
     }
     
     // 如果是不同的标的或周期，先断开连接
-    if (this.ws && (this.symbol !== symbol || this.market !== market || this.period !== period || this.limit !== limit)) {
+    if (this.eventSource && (this.symbol !== symbol || this.market !== market || this.period !== period || this.limit !== limit)) {
       this.disconnect()
     }
 
@@ -82,47 +79,23 @@ export class RealtimeBarsWsService {
     this.status = WebSocketStatus.CONNECTING
     const fullUrl = `${this.url}?symbol=${symbol}&market=${market}&category=${period}&limit=${limit}`
     
-    
-    // 清除之前的超时定时器
-    if (this.connectionTimeout) {
-      clearTimeout(this.connectionTimeout)
-      this.connectionTimeout = null
-    }
-    
     try {
-      this.ws = new WebSocket(fullUrl)
-    
-    // 设置连接超时
-    this.connectionTimeout = setTimeout(() => {
-      if (this.ws && this.status === WebSocketStatus.CONNECTING) {
-        console.warn('⏰ WebSocket连接超时')
-        this.ws.close()
-        this.fallbackToHttp = true
-        console.warn('WebSocket connection failed, falling back to HTTP')
-        const errorMessage = new Error('WebSocket连接超时，已回退到HTTP模式')
-        this.callbacks.onError?.(errorMessage)
-      }
-    }, 5000) // 5秒超时
-    
+      this.eventSource = new EventSource(fullUrl)
     } catch (error) {
-      console.error('❌ 创建WebSocket连接失败:', error)
-      const errorMessage = new Error('WebSocket连接创建失败')
+      console.error('❌ 创建SSE连接失败:', error)
+      const errorMessage = new Error('SSE连接创建失败')
       this.callbacks.onError?.(errorMessage)
       return
     }
 
-    this.ws.onopen = () => {
-      if (this.connectionTimeout) {
-        clearTimeout(this.connectionTimeout)
-        this.connectionTimeout = null
-      }
+    this.eventSource.onopen = () => {
       this.status = WebSocketStatus.CONNECTED
-      this.reconnectAttempts = 0
       this.fallbackToHttp = false
       this.callbacks.onOpen?.()
     }
 
-    this.ws.onmessage = (event) => {
+    // 监听默认的 message 事件
+    this.eventSource.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data)
         
@@ -142,7 +115,7 @@ export class RealtimeBarsWsService {
           // 直接是数组格式
           barsToUpdate = data
         } else if (data.type === 'error') {
-          const errorMessage = new Error(data.data?.message || 'WebSocket错误')
+          const errorMessage = new Error(data.data?.message || 'SSE错误')
           this.callbacks.onError?.(errorMessage)
           return
         }
@@ -151,91 +124,64 @@ export class RealtimeBarsWsService {
           this.callbacks.onBarsUpdate?.(barsToUpdate as Bar[], name)
         }
       } catch (error) {
-        console.error('Error parsing WebSocket message:', error)
+        console.error('Error parsing SSE message:', error)
       }
     }
 
-    this.ws.onerror = (error) => {
-      if (this.connectionTimeout) {
-        clearTimeout(this.connectionTimeout)
-        this.connectionTimeout = null
+    // 监听自定义事件类型
+    this.eventSource.addEventListener('bars', (event: any) => {
+      try {
+        const data = JSON.parse(event.data)
+        let barsToUpdate: Bar[] | null = null
+        const name = 'name' in data ? data.name : undefined
+        
+        if (data.bars && Array.isArray(data.bars)) {
+          barsToUpdate = data.bars
+        } else if (Array.isArray(data)) {
+          barsToUpdate = data
+        }
+        
+        if (barsToUpdate) {
+          this.callbacks.onBarsUpdate?.(barsToUpdate as Bar[], name)
+        }
+      } catch (error) {
+        console.error('Error parsing SSE bars event:', error)
       }
+    })
+
+    this.eventSource.onerror = (error) => {
       this.status = WebSocketStatus.ERROR
-      console.error('❌ WebSocket error:', error)
-      // 不要在这里设置fallbackToHttp，让onclose处理
-    }
-
-    this.ws.onclose = (event) => {
-      if (this.connectionTimeout) {
-        clearTimeout(this.connectionTimeout)
-        this.connectionTimeout = null
-      }
-      this.status = WebSocketStatus.DISCONNECTED
-      this.callbacks.onClose?.()
+      console.error('❌ SSE error:', error)
       
-      // 如果是手动关闭或正常关闭，不尝试重连
-      if (event.code === 1000) {
-        return
-      }
-      
-      // 尝试重连
-      if (!this.fallbackToHttp && this.reconnectAttempts < this.maxReconnectAttempts) {
-        this.reconnectAttempts++
-        this.reconnect()
-      } else if (this.reconnectAttempts >= this.maxReconnectAttempts) {
+      // 检查 EventSource 状态
+      if (this.eventSource && this.eventSource.readyState === EventSource.CLOSED) {
         this.fallbackToHttp = true
-        console.warn('WebSocket reconnection failed, falling back to HTTP')
-        const errorMessage = new Error('WebSocket连接失败，已回退到HTTP模式')
+        console.warn('SSE connection failed, falling back to HTTP')
+        const errorMessage = new Error('SSE连接失败，已回退到HTTP模式')
+        this.callbacks.onError?.(errorMessage)
+        this.disconnect()
+      } else if (this.eventSource && this.eventSource.readyState === EventSource.CONNECTING) {
+        const errorMessage = new Error('SSE连接错误')
         this.callbacks.onError?.(errorMessage)
       }
     }
-  }
 
-  // 重连
-  private reconnect(): void {
-    // 检查symbol和market是否有效
-    if (!this.symbol || !this.market || this.symbol.trim() === '' || this.market.trim() === '') {
-      console.warn('WebSocket重连失败：symbol 或 market 无效', { symbol: this.symbol, market: this.market })
-      this.fallbackToHttp = true
-      const errorMessage = new Error('WebSocket重连失败，已回退到HTTP模式')
-      this.callbacks.onError?.(errorMessage)
-      return
-    }
-    
-    if (this.reconnectTimer) {
-      clearTimeout(this.reconnectTimer)
-    }
-    
-    this.status = WebSocketStatus.RECONNECTING
-    this.reconnectTimer = setTimeout(() => {
-      this.connect(this.symbol, this.market, this.period, this.limit)
-    }, this.reconnectInterval)
+    // EventSource 自动处理重连，不需要手动实现
   }
 
   // 断开连接
   public disconnect(clearSymbol: boolean = false): void {
-    if (this.reconnectTimer) {
-      clearTimeout(this.reconnectTimer)
-      this.reconnectTimer = null
-    }
-    
-    if (this.connectionTimeout) {
-      clearTimeout(this.connectionTimeout)
-      this.connectionTimeout = null
-    }
-    
     // 如果是要清空symbol（组件卸载），设置fallbackToHttp标志，防止重连
     if (clearSymbol) {
       this.fallbackToHttp = true
     }
     
-    if (this.ws) {
-      this.ws.close(1000) // 使用1000作为关闭代码，表示正常关闭
-      this.ws = null
+    if (this.eventSource) {
+      this.eventSource.close()
+      this.eventSource = null
     }
     
     this.status = WebSocketStatus.DISCONNECTED
-    this.reconnectAttempts = 0
     
     // 只有在明确需要清空时才清空 symbol 和 market（例如组件卸载时）
     if (clearSymbol) {
@@ -247,6 +193,18 @@ export class RealtimeBarsWsService {
 
   // 获取连接状态
   public getStatus(): WebSocketStatus {
+    if (this.eventSource) {
+      switch (this.eventSource.readyState) {
+        case EventSource.CONNECTING:
+          return WebSocketStatus.CONNECTING
+        case EventSource.OPEN:
+          return WebSocketStatus.CONNECTED
+        case EventSource.CLOSED:
+          return WebSocketStatus.DISCONNECTED
+        default:
+          return WebSocketStatus.DISCONNECTED
+      }
+    }
     return this.status
   }
 

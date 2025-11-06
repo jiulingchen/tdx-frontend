@@ -1,35 +1,16 @@
 <template>
-  <div class="market-page">
-    <div class="page-header-wrapper">
-      <el-page-header @back="goBack">
-        <template #content>
-          <div class="page-header-content">
-            <div class="header-wrapper">
-              <div class="icon-wrapper" @mouseenter="handleIconHover" @mouseleave="handleIconLeave">
-                <el-icon class="page-icon" :class="{ 'icon-rotate': isIconRotating }"><TrendCharts /></el-icon>
-                <div class="pulse-ring"></div>
-                <div class="pulse-ring-inner"></div>
-              </div>
-              <div class="title-wrapper">
-                <h1 class="page-title">ETF基金数据服务</h1>
-                <p class="page-subtitle">实时行情 · 深度分析 · 智能监控</p>
-                <div class="header-stats">
-                  <el-tag type="primary" effect="dark" size="small">实时数据</el-tag>
-                  <el-tag type="success" effect="dark" size="small">深度分析</el-tag>
-                  <el-tag type="warning" effect="dark" size="small">智能预警</el-tag>
-                </div>
-              </div>
-            </div>
-          </div>
-        </template>
-      </el-page-header>
-    </div>
+  <div class="market-page etf-page">
+    <PageHeader
+      title="ETF基金数据服务"
+      @back="goBack"
+    />
 
     <div class="market-content">
       <!-- 快速查询区域 -->
       <EtfQuickQuerySection
         v-model:query-symbol="querySymbol"
         v-model:market="queryMarket"
+        :loading="isLoading"
         @query="handleQuery"
         @clear="clearQuery"
       />
@@ -39,9 +20,9 @@
         v-if="currentQuote"
         :symbol="currentQuote.symbol"
         :market="currentQuote.market"
-        :quote="adaptedQuote"
+        :quote="adaptedQuote || undefined"
         :price-decimals="3"
-        :fetch-data="fetchEtfQuote"
+        :fetch-data="fetchEtfQuoteWrapper"
         @close="currentQuote = null"
         @update:quote="onQuoteUpdate"
       />
@@ -51,12 +32,13 @@
         <KlineChartSection
           v-if="currentQuote"
           :symbol="currentQuote.symbol"
+          :market="currentQuote.market"
           :name="klineName || adaptedQuote?.name"
-          :k-category="kCategory"
+          :k-category="kCategory as KCategory"
           :bars="klineBars"
           :enable-realtime="true"
-          @update:k-category="kCategory = $event"
-          @fetch-kline="fetchKlineData"
+          @update:k-category="kCategory = $event as KCategory"
+          @fetch-kline="fetchKlineDataWrapper"
         />
       </transition>
 
@@ -66,7 +48,7 @@
       <div class="market-grid">
         <!-- 市场概览 -->
         <MarketOverviewSection
-          :overview="overview"
+          :overview="overviewForUi"
           @refresh="refreshOverview"
         />
 
@@ -106,8 +88,9 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, computed } from 'vue'
-import { CaretTop, TrendCharts } from '@element-plus/icons-vue'
+import { onMounted, computed } from 'vue'
+import { CaretTop } from '@element-plus/icons-vue'
+import { PageHeader } from '@/components/Common/PageHeader'
 import EtfQuickQuerySection from '@/components/Etf/EtfQuickQuerySection.vue'
 import { RealTimeQuoteWrapper } from '@/components/Common/RealTimeQuote'
 import { fetchEtfQuote } from '@/components/Common/RealTimeQuote/adapters/etfAdapter'
@@ -118,6 +101,9 @@ import EtfListSection from '@/components/Etf/EtfListSection.vue'
 import EtfLatestTips from '@/components/Etf/EtfLatestTips.vue'
 import { useEtf } from '@/modules/etf/useEtf'
 import '@/assets/styles/components/Common/EtfDataService.css'
+
+// 与 KlineChartSection 对齐的联合类型
+type KCategory = 'day' | '1m' | '5m' | '15m' | '30m' | '60m' | 'week' | 'month'
 
 // 使用ETF组合式函数
 const {
@@ -131,21 +117,19 @@ const {
   etfListPageSize,
   etfListTotal,
   showBackTop,
-  isIconRotating,
   listMarket,
   kCategory,
   klineBars,
   klineName,
   overview,
   adaptedQuote,
+  isLoading,
 
   // 方法
   goBack,
   handleQuery,
   clearQuery,
   fetchKlineData,
-  handleIconHover,
-  handleIconLeave,
   scrollToTop,
   handleFetchEtfList,
   handleEtfListPageChange,
@@ -157,10 +141,31 @@ const {
   refreshOverview
 } = useEtf()
 
+// 适配 KlineChartSection 的 @fetch-kline 签名
+// 组件触发顺序为 (symbol, market: string, category: string)
+const fetchKlineDataWrapper = (symbol: string, market: string, category: string) => {
+  return fetchKlineData(symbol, category as KCategory, market as 'SH' | 'SZ')
+}
+
+// 适配 RealTimeQuoteWrapper 的 fetch-data 签名
+// 将 string 类型的 market 转换为 'SH' | 'SZ'
+const fetchEtfQuoteWrapper = async (symbol: string, market: string) => {
+  return await fetchEtfQuote(symbol, market as 'SH' | 'SZ')
+}
+
+// 适配 FinancialOverviewData 缺失字段（为必需 totalAmount 提供默认值）
+const overviewForUi = computed(() => ({
+  ...(overview as any),
+  totalAmount: (overview as any)?.totalAmount ?? 0
+}))
+
 
 // 实时报价更新处理
-const onQuoteUpdate = () => {
-  // 可以在这里处理报价更新逻辑
+const onQuoteUpdate = (quote: any) => {
+  // 更新当前报价数据
+  if (currentQuote.value) {
+    Object.assign(currentQuote.value, quote)
+  }
 }
 
 // 根据代码前缀获取市场
@@ -193,132 +198,20 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.market-page {
-  min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-}
-
-.page-header-wrapper {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  padding: 20px 0;
-  margin-bottom: 24px;
-}
-
-.page-header-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 20px;
-}
-
-.header-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.icon-wrapper {
-  position: relative;
-  cursor: pointer;
-}
-
-.page-icon {
-  font-size: 48px;
-  transition: transform 0.3s ease;
-}
-
-.icon-rotate {
-  transform: rotate(360deg);
-}
-
-.pulse-ring,
-.pulse-ring-inner {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-radius: 50%;
-  animation: pulse 2s infinite;
-}
-
-.pulse-ring {
-  width: 60px;
-  height: 60px;
-}
-
-.pulse-ring-inner {
-  width: 80px;
-  height: 80px;
-  animation-delay: 0.5s;
-}
-
-@keyframes pulse {
-  0% {
-    transform: translate(-50%, -50%) scale(0.8);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(1.2);
-    opacity: 0;
-  }
-}
-
-.title-wrapper h1 {
-  margin: 0 0 8px 0;
-  font-size: 32px;
-  font-weight: 700;
-}
-
-.title-wrapper p {
-  margin: 0 0 16px 0;
-  font-size: 16px;
-  opacity: 0.9;
-}
-
-.header-stats {
-  display: flex;
-  gap: 8px;
-}
-
-.market-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 20px;
-}
-
-.market-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  margin-bottom: 24px;
-}
-
-.etf-list-container {
-  margin-top: 24px;
-}
-
+/* ETF 页面仅保留必要的过渡与回到顶部按钮，以与股票/可转债保持一致视觉来自公共样式 */
 .back-top {
   position: fixed;
   right: 30px;
   bottom: 30px;
   width: 50px;
   height: 50px;
-  background: #1890ff;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(24, 144, 255, 0.3);
   transition: all 0.3s ease;
   z-index: 1000;
-}
-
-.back-top:hover {
-  background: #40a9ff;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(24, 144, 255, 0.4);
 }
 
 .back-top-icon {
@@ -337,17 +230,9 @@ onMounted(() => {
 }
 
 @media (max-width: 768px) {
-  .market-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .header-wrapper {
-    flex-direction: column;
-    text-align: center;
-  }
-  
-  .title-wrapper h1 {
-    font-size: 24px;
+  .back-top {
+    right: 20px;
+    bottom: 20px;
   }
 }
 </style>

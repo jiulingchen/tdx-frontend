@@ -49,40 +49,49 @@ export default defineConfig({
         // 修复路径重写规则，确保正确转发请求
         rewrite: (path) => path
       },
-      // WebSocket 代理配置 - 为 /api/market/ws/quote 端点添加 WebSocket 支持
-      '/api/market/ws/quote': {
-        target: 'ws://127.0.0.1:8000',
-        ws: true,
+      // SSE 代理配置 - 为 /api/market/sse/quote 端点添加 SSE 支持
+      '/api/market/sse/quote': {
+        target: 'http://127.0.0.1:8000',
         changeOrigin: true
       },
-      // WebSocket 批量行情代理配置 - 为 /api/market/ws/quotes 端点添加 WebSocket 支持
-      '/api/market/ws/quotes': {
-        target: 'ws://127.0.0.1:8000',
-        ws: true,
+      // SSE 批量行情代理配置 - 为 /api/market/sse/quotes 端点添加 SSE 支持
+      '/api/market/sse/quotes': {
+        target: 'http://127.0.0.1:8000',
         changeOrigin: true
       },
-      // 可转债 WebSocket 代理配置 - 为 /api/cb/ws/quote 端点添加 WebSocket 支持
-      '/api/cb/ws/quote': {
-        target: 'ws://127.0.0.1:8000',
-        ws: true,
+      // 可转债 SSE 代理配置 - 为 /api/cb/sse/quote 端点添加 SSE 支持
+      '/api/cb/sse/quote': {
+        target: 'http://127.0.0.1:8000',
         changeOrigin: true
       },
-      // 可转债批量 WebSocket 代理配置 - 为 /api/cb/ws/quotes 端点添加 WebSocket 支持
-      '/api/cb/ws/quotes': {
-        target: 'ws://127.0.0.1:8000',
-        ws: true,
+      // 可转债批量 SSE 代理配置 - 为 /api/cb/sse/quotes 端点添加 SSE 支持
+      '/api/cb/sse/quotes': {
+        target: 'http://127.0.0.1:8000',
         changeOrigin: true
       },
-      // 股票 K 线实时数据 WebSocket 代理配置
-      '/api/market/ws/realtime-bars': {
-        target: 'ws://127.0.0.1:8000',
-        ws: true,
+      // 股票 K 线实时数据 SSE 代理配置
+      '/api/market/sse/realtime-bars': {
+        target: 'http://127.0.0.1:8000',
         changeOrigin: true
       },
-      // 可转债 K 线实时数据 WebSocket 代理配置
-      '/api/cb/ws/realtime-bars': {
-        target: 'ws://127.0.0.1:8000',
-        ws: true,
+      // 可转债 K 线实时数据 SSE 代理配置
+      '/api/cb/sse/realtime-bars': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true
+      },
+      // ETF K 线实时数据 SSE 代理配置
+      '/api/etf/sse/realtime-bars': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true
+      },
+      // ETF 批量行情 SSE 代理配置
+      '/api/etf/sse/quotes': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true
+      },
+      // ETF 实时报价 SSE 代理配置
+      '/api/etf/sse/quote': {
+        target: 'http://127.0.0.1:8000',
         changeOrigin: true
       }
     }

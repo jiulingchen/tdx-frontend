@@ -42,6 +42,7 @@
             :market="item.market"
             :auto-refresh-interval="autoRefreshInterval"
             :is-cb-mode="isCbMode"
+            :is-etf-mode="isEtfMode"
             @remove="removeSymbol"
           />
         </div>
@@ -61,11 +62,13 @@ import MonitorItemCard from './MonitorItemCard.vue'
 interface Props {
   autoRefreshInterval?: number
   isCbMode?: boolean // 添加可转债模式标志
+  isEtfMode?: boolean // 新增ETF模式
 }
 
 const props = withDefaults(defineProps<Props>(), {
   autoRefreshInterval: 30000, // 增加到30秒，避免过于频繁的请求
-  isCbMode: false // 默认为股票模式
+  isCbMode: false, // 默认为股票模式
+  isEtfMode: false
 })
 
 // 使用组合式函数
@@ -85,7 +88,8 @@ const {
   refreshAll
 } = usePriceMonitor({
   autoRefreshInterval: props.autoRefreshInterval,
-  isCbMode: props.isCbMode
+  isCbMode: props.isCbMode,
+  isEtfMode: props.isEtfMode // 传递ETF模式
 })
 </script>
 

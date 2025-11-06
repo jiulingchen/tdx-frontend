@@ -5,6 +5,8 @@ import { useQuoteStore } from '@/modules/market/quoteStore'
 import { batchQuotesWsApi } from '@/modules/market/batchQuotesWsApi'
 // 引入可转债批量行情WebSocket API
 import { cbBatchQuotesWsApi } from '@/modules/cb/cbBatchQuotesWsApi'
+import { useEtfQuoteStore } from '@/modules/etf/etfQuoteStore'
+import { etfBatchQuotesWsApi } from '@/modules/etf/etfBatchQuotesWsApi'
 import type { Schemas } from '@/types/generated/api-types'
 
 // 使用API生成的Quote类型
@@ -15,22 +17,26 @@ export interface MonitoredSymbol {
   market: 'SH' | 'SZ'
   name?: string
   isCb?: boolean // 添加可转债标志
+  isEtf?: boolean // 添加ETF标志
 }
 
 export interface PriceMonitorOptions {
   storageKey?: string
   autoRefreshInterval?: number
   isCbMode?: boolean // 添加可转债模式标志
+  isEtfMode?: boolean // 添加ETF模式标志
 }
 
 export function usePriceMonitor(options: PriceMonitorOptions = {}) {
   const {
     storageKey = 'tdx-monitored-symbols',
     autoRefreshInterval = 30000, // 增加到30秒，避免过于频繁的请求
-    isCbMode = false // 默认为股票模式
+    isCbMode = false, // 默认为股票模式
+    isEtfMode = false // 默认为非ETF模式
   } = options
 
-  const marketStore = useQuoteStore()
+  // store 按模式选择
+  const marketStore = isEtfMode ? useEtfQuoteStore() : useQuoteStore()
 
   // 响应式状态
   const showAddForm = ref(false)
@@ -80,14 +86,9 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
   // 根据模式过滤监控标的
   const monitoredSymbols = computed(() => {
     return allMonitoredSymbols.value.filter(item => {
-      // 如果是可转债模式，只显示可转债标的
-      if (isCbMode) {
-        return item.isCb === true
-      }
-      // 如果是股票模式，只显示非可转债标的
-      else {
-        return !item.isCb
-      }
+      if (isCbMode) return item.isCb === true
+      if (isEtfMode) return item.isEtf === true
+      return !item.isCb && !item.isEtf // 普通模式只显示非CB和非ETF
     })
   })
 
@@ -98,23 +99,20 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
     newMarket.value = 'SZ'
   }
 
+  // 修改addSymbolToList逻辑，区分ETF
   const addSymbolToList = () => {
     const symbol = newSymbol.value.trim().toUpperCase()
     if (!symbol) return
-
-    // 检查是否已存在
     if (allMonitoredSymbols.value.some((item: MonitoredSymbol) => item.symbol === symbol)) {
       ElMessage.warning('该标的已在监控列表中')
       return
     }
-
-    // 添加到列表
     const newItem: MonitoredSymbol = {
       symbol,
       market: newMarket.value,
-      isCb: isCbMode // 根据当前模式设置isCb标志
+      isCb: isCbMode,
+      isEtf: isEtfMode
     }
-
     allMonitoredSymbols.value.push(newItem)
     saveMonitoredSymbols(allMonitoredSymbols.value)
     showAddForm.value = false
@@ -144,7 +142,7 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
           // 可转债模式下需要使用不同的刷新逻辑
           // 这里我们暂时保持原有逻辑，让每个MonitorItemCard自己刷新
         } else {
-          // 股票模式下使用原有逻辑
+          // 股票或ETF模式下使用原有逻辑
           await Promise.all(symbols.map(({ symbol, market }) => marketStore.fetchQuote(symbol, market)))
         }
       }
@@ -155,8 +153,35 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
     }
   }
 
-  // 订阅WebSocket行情数据
+  // 订阅WebSocket逻辑增加ETF分支
   const subscribeWebSocketQuotes = () => {
+    // ETF监控
+    const etfSymbols = monitoredSymbols.value.filter(item => item.isEtf).map(item => `${item.symbol}:${item.market}`)
+    // 股票、可转债逻辑维持原状
+    if (isEtfMode && etfSymbols.length > 0) {
+      const etfSymbolsOnly = etfSymbols.map(s => s.split(':')[0]).filter(Boolean) as string[]
+      etfBatchQuotesWsApi.unsubscribeQuotes()
+      etfBatchQuotesWsApi.subscribeQuotes(etfSymbolsOnly, {
+        onQuotesUpdate: (quotes: Record<string, Schemas.Quote>) => {
+          Object.keys(quotes).forEach(symbol => {
+            const quote = quotes[symbol]
+            if (quote) {
+              const monitoredItem = monitoredSymbols.value.find(item => item.symbol === symbol && item.isEtf)
+              const key = monitoredItem ? `${symbol}:${monitoredItem.market}` : `${symbol}:${quote.market || 'SZ'}`
+              if (marketStore.quotes[key]) {
+                Object.assign(marketStore.quotes[key], quote)
+              } else {
+                marketStore.quotes[key] = quote
+              }
+              marketStore.errors[key] = null
+            }
+          })
+        },
+        onError: (_err: Error) => {},
+        onOpen: () => {},
+        onClose: () => {}
+      })
+    }
     // 获取所有非可转债的监控标的
     const stockSymbols = monitoredSymbols.value
       .filter(item => !item.isCb)
@@ -333,6 +358,8 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
     stopAutoRefresh()
     // 断开WebSocket连接
     batchQuotesWsApi.unsubscribeQuotes()
+    cbBatchQuotesWsApi.unsubscribeQuotes()
+    etfBatchQuotesWsApi.unsubscribeQuotes()
   })
 
   // 监听监控列表变化，重新订阅WebSocket

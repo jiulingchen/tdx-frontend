@@ -75,17 +75,19 @@ import KlineChart from '@/components/Common/KlineChart/KlineChart.vue'
 import { useEtfRealtimeKline } from '@/modules/etf/composables/useEtfRealtimeKline'
 import { useEtfMarket } from '@/modules/etf/composables/useEtfMarket'
 
+type KCategory = '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'
+
 interface Props {
   symbol: string
   market: 'SH' | 'SZ'
   name?: string
-  initialCategory?: string
+  initialCategory?: KCategory
   enableRealtime?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   name: '',
-  initialCategory: 'day',
+  initialCategory: 'day' as KCategory,
   enableRealtime: true
 })
 
@@ -97,9 +99,7 @@ const {
   bars: realtimeBars,
   name: wsName,
   loading: wsLoading,
-  error: wsError,
   wsConnected,
-  subscribe,
   unsubscribe,
   resubscribe,
   updateParams,
@@ -112,12 +112,12 @@ const {
 })
 
 // 本地状态
-const selectedCategory = ref(props.initialCategory)
+const selectedCategory = ref<KCategory>(props.initialCategory)
 const realtimeEnabled = ref(props.enableRealtime)
 
 // 计算属性
 const chartName = computed(() => {
-  return wsName.value || props.name || ''
+  return wsName.value || klineName.value || props.name || ''
 })
 
 const chartBars = computed(() => {

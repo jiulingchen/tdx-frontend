@@ -2,37 +2,37 @@
 @import './FinancialDataService.css';
 
 /* 可转债数据服务特定的颜色和渐变 */
-.page-header-wrapper::before {
+.cb-page .page-header-wrapper::before {
   background: linear-gradient(90deg, rgb(149, 212, 117), rgb(149, 212, 117), rgb(149, 212, 117));
 }
 
-.page-icon {
+.cb-page .page-icon {
   color: rgb(149, 212, 117);
   background: linear-gradient(135deg, rgba(149, 212, 117, 0.15) 0%, rgba(149, 212, 117, 0.15) 100%);
 }
 
-.pulse-ring {
+.cb-page .pulse-ring {
   border-color: rgba(149, 212, 117, 0.5);
 }
 
-.pulse-ring-inner {
+.cb-page .pulse-ring-inner {
   border-color: rgba(149, 212, 117, 0.3);
 }
 
-.market-page .header-icon {
+.cb-page .header-icon {
   color: rgb(149, 212, 117);
   background: rgba(149, 212, 117, 0.1);
 }
 
-.quote-display::before {
+.cb-page .quote-display::before {
   background: linear-gradient(90deg, rgb(149, 212, 117), rgb(149, 212, 117));
 }
 
-.back-top {
+.cb-page .back-top {
   background: linear-gradient(135deg, rgb(149, 212, 117), rgb(149, 212, 117));
   box-shadow: 0 6px 16px rgba(149, 212, 117, 0.4);
 }
 
-.back-top:hover {
+.cb-page .back-top:hover {
   box-shadow: 0 12px 24px rgba(149, 212, 117, 0.6);
 }

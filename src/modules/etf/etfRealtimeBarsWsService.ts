@@ -2,141 +2,149 @@ import { WebSocketStatus } from '@/modules/market/websocketService'
 import type { Schemas } from '@/types/generated/api-types'
 
 export interface EtfWebSocketCallbacks {
-  onBarsUpdate?: (bars: Schemas['Bar'][], name?: string) => void
+  onBarsUpdate?: (bars: any[], name?: string) => void
   onError?: (error: Error) => void
   onConnect?: () => void
   onDisconnect?: () => void
 }
 
 class EtfRealtimeBarsWsService {
-  private ws: WebSocket | null = null
+  private eventSource: EventSource | null = null
   private status: WebSocketStatus = WebSocketStatus.DISCONNECTED
   private callbacks: EtfWebSocketCallbacks = {}
-  private reconnectAttempts = 0
-  private maxReconnectAttempts = 5
-  private reconnectInterval = 3000
-  private connectionTimeout: NodeJS.Timeout | null = null
   private fallbackToHttp = false
+  // 保存当前连接的参数，用于检测参数变化
+  private symbol: string = ''
+  private market: 'SH' | 'SZ' = 'SH'
+  private category: string = '1m'
+  private limit: number = 100
 
-  connect(symbol: string, market: 'SH' | 'SZ', category: string = '1m', limit: number = 100, callbacks: EtfWebSocketCallbacks = {}) {
-    if (!symbol || !market || symbol === 'null' || market === 'null' || !symbol.trim() || !market.trim()) {
-      console.warn('❌ ETF WebSocket连接失败：symbol 或 market 参数无效', { symbol, market })
+  async connect(symbol: string, market: 'SH' | 'SZ', category: string = '1m', limit: number = 100, callbacks: EtfWebSocketCallbacks = {}) {
+    if (!symbol || !market || symbol === 'null' || !symbol.trim() || !market.trim()) {
+      console.warn('ETF SSE连接失败：symbol 或 market 参数无效', { symbol, market })
       return
     }
 
     this.callbacks = callbacks
     this.fallbackToHttp = false
 
-    if (this.ws && this.status === WebSocketStatus.CONNECTED) {
-      this.disconnect()
+    // 如果已经有连接，检查参数是否变化（symbol、market、category或limit）
+    // 如果参数变化，需要先断开旧连接，再建立新连接
+    if (this.eventSource && (this.status === WebSocketStatus.CONNECTED || this.status === WebSocketStatus.CONNECTING)) {
+      const paramsChanged = this.symbol !== symbol || 
+                           this.market !== market || 
+                           this.category !== category || 
+                           this.limit !== limit
+      if (paramsChanged) {
+        // 参数变化，先断开旧连接（安全关闭）
+        this.disconnect()
+        // 等待一小段时间，确保旧连接完全关闭
+        await new Promise(resolve => setTimeout(resolve, 100))
+      } else if (this.status === WebSocketStatus.CONNECTED) {
+        // 参数相同且已连接，直接返回
+        return
+      } else if (this.status === WebSocketStatus.CONNECTING) {
+        // 参数相同但正在连接中，等待连接完成或超时
+        return
+      }
     }
 
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+    // 保存当前连接参数
+    this.symbol = symbol
+    this.market = market
+    this.category = category
+    this.limit = limit
+
+    const protocol = window.location.protocol === 'https:' ? 'https://' : 'http://'
     const host = window.location.host
-    const wsUrl = `${protocol}//${host}/api/etf/ws/realtime-bars?symbol=${symbol}&market=${market}&category=${category}&limit=${limit}`
+    const sseUrl = `${protocol}${host}/api/etf/sse/realtime-bars?symbol=${symbol}&market=${market}&category=${category}&limit=${limit}`
     
     this.status = WebSocketStatus.CONNECTING
 
     try {
-      this.ws = new WebSocket(wsUrl)
+      this.eventSource = new EventSource(sseUrl)
     } catch (error) {
-      console.error('❌ 创建ETF WebSocket连接失败:', error)
-      const errorMessage = new Error('ETF WebSocket连接创建失败')
+      console.error('创建ETF SSE连接失败:', error)
+      const errorMessage = new Error('ETF SSE连接创建失败')
       this.callbacks.onError?.(errorMessage)
       return
     }
 
-    // 设置连接超时
-    this.connectionTimeout = setTimeout(() => {
-      if (this.ws && this.status === WebSocketStatus.CONNECTING) {
-        console.warn('⏰ ETF WebSocket连接超时')
-        this.ws.close()
-        this.fallbackToHttp = true
-        console.warn('ETF WebSocket connection failed, falling back to HTTP')
-        const errorMessage = new Error('ETF WebSocket连接超时，已回退到HTTP模式')
-        this.callbacks.onError?.(errorMessage)
-      }
-    }, 5000) // 5秒超时
-
-    this.ws.onopen = () => {
-      if (this.connectionTimeout) {
-        clearTimeout(this.connectionTimeout)
-        this.connectionTimeout = null
-      }
+    this.eventSource.onopen = () => {
       this.status = WebSocketStatus.CONNECTED
-      this.reconnectAttempts = 0
       this.fallbackToHttp = false
-      console.log('✅ ETF WebSocket连接已建立')
       this.callbacks.onConnect?.()
     }
 
-    this.ws.onmessage = (event) => {
+    // 监听默认的 message 事件
+    this.eventSource.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data)
         if (data.type === 'realtime_bars' && data.data) {
           const bars = data.data.bars || []
           const name = 'name' in data.data ? data.data.name : undefined
           this.callbacks.onBarsUpdate?.(bars, name)
+        } else if (data.bars && Array.isArray(data.bars)) {
+          // 直接是 bars 数组格式
+          const name = 'name' in data ? data.name : undefined
+          this.callbacks.onBarsUpdate?.(data.bars, name)
         } else if (data.type === 'error') {
-          console.error('ETF WebSocket错误消息:', data.message)
+          console.error('ETF SSE错误消息:', data.message)
           this.callbacks.onError?.(new Error(data.message))
         }
       } catch (error) {
-        console.error('Error parsing ETF WebSocket message:', error)
+        console.error('Error parsing ETF SSE message:', error)
         console.error('Raw message data:', event.data)
       }
     }
 
-    this.ws.onerror = (error) => {
-      console.error('ETF WebSocket error for', symbol, market, ':', error)
-      this.callbacks.onError?.(new Error('ETF WebSocket连接错误'))
-    }
-
-    this.ws.onclose = (event) => {
-      if (this.connectionTimeout) {
-        clearTimeout(this.connectionTimeout)
-        this.connectionTimeout = null
+    // 监听自定义事件类型
+    this.eventSource.addEventListener('realtime_bars', (event: any) => {
+      try {
+        const data = JSON.parse(event.data)
+        if (data.bars && Array.isArray(data.bars)) {
+          const name = 'name' in data ? data.name : undefined
+          this.callbacks.onBarsUpdate?.(data.bars, name)
+        }
+      } catch (error) {
+        console.error('Error parsing ETF SSE realtime_bars event:', error)
       }
+    })
+
+    this.eventSource.onerror = (error) => {
+      console.error('ETF SSE error for', symbol, market, ':', error)
       
-      this.status = WebSocketStatus.DISCONNECTED
-      this.callbacks.onDisconnect?.()
-
-      if (event.code === 1006 && !this.fallbackToHttp) { // 1006是异常关闭，可能是后端未实现
-        console.warn('ETF WebSocket连接失败，可能是因为后端未实现WebSocket端点。系统将回退到HTTP轮询模式。')
-      }
-
-      // 自动重连逻辑
-      if (!this.fallbackToHttp && this.reconnectAttempts < this.maxReconnectAttempts) {
-        this.reconnectAttempts++
-        console.log(`ETF WebSocket重连中... (${this.reconnectAttempts}/${this.maxReconnectAttempts})`)
-        setTimeout(() => {
-          this.connect(symbol, market, category, limit, this.callbacks)
-        }, this.reconnectInterval)
-      } else if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-        console.warn('ETF WebSocket重连次数已达上限，停止重连')
+      // 检查 EventSource 状态
+      if (this.eventSource && this.eventSource.readyState === EventSource.CLOSED) {
         this.fallbackToHttp = true
-        const errorMessage = new Error('ETF WebSocket重连失败，已回退到HTTP模式')
+        console.warn('ETF SSE连接失败，可能是因为后端未实现SSE端点。系统将回退到HTTP轮询模式。')
+        const errorMessage = new Error('ETF SSE连接失败，已回退到HTTP模式')
+        this.callbacks.onError?.(errorMessage)
+        this.disconnect()
+      } else if (this.eventSource && this.eventSource.readyState === EventSource.CONNECTING) {
+        const errorMessage = new Error('ETF SSE连接错误')
         this.callbacks.onError?.(errorMessage)
       }
     }
+
+    // EventSource 自动处理重连，不需要手动实现
   }
 
   disconnect() {
-    if (this.connectionTimeout) {
-      clearTimeout(this.connectionTimeout)
-      this.connectionTimeout = null
-    }
-
-    if (this.ws) {
-      this.ws.close()
-      this.ws = null
+    if (this.eventSource) {
+      this.eventSource.close()
+      this.eventSource = null
     }
     this.status = WebSocketStatus.DISCONNECTED
-    this.reconnectAttempts = 0
+    // 清空连接参数
+    this.symbol = ''
+    this.market = 'SH'
+    this.category = '1m'
+    this.limit = 100
   }
 
-  subscribe(symbol: string, market: 'SH' | 'SZ', category: string = '1m', limit: number = 100, callbacks: EtfWebSocketCallbacks = {}) {
-    this.connect(symbol, market, category, limit, callbacks)
+  async subscribe(symbol: string, market: 'SH' | 'SZ', category: string = '1m', limit: number = 100, callbacks: EtfWebSocketCallbacks = {}) {
+    return this.connect(symbol, market, category, limit, callbacks)
   }
 
   unsubscribe() {
@@ -144,6 +152,18 @@ class EtfRealtimeBarsWsService {
   }
 
   getStatus(): WebSocketStatus {
+    if (this.eventSource) {
+      switch (this.eventSource.readyState) {
+        case EventSource.CONNECTING:
+          return WebSocketStatus.CONNECTING
+        case EventSource.OPEN:
+          return WebSocketStatus.CONNECTED
+        case EventSource.CLOSED:
+          return WebSocketStatus.DISCONNECTED
+        default:
+          return WebSocketStatus.DISCONNECTED
+      }
+    }
     return this.status
   }
 
@@ -156,4 +176,5 @@ class EtfRealtimeBarsWsService {
   }
 }
 
+// 使用SSE URL
 export const etfRealtimeBarsWsService = new EtfRealtimeBarsWsService()

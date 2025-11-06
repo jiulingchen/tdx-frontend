@@ -1,12 +1,41 @@
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ElMessage } from 'element-plus'
 import { useEtfMarket } from './composables/useEtfMarket'
 import { useEtfRealtimeKline } from './composables/useEtfRealtimeKline'
 import { useEtfQuoteWs } from './composables/useEtfQuoteWs'
 import { fetchEtfQuote } from '@/components/Common/RealTimeQuote/adapters/etfAdapter'
 import { EtfDataSimulator, type EtfItem } from '@/utils/etfDataSimulator'
-import type { Schemas } from '@/types/generated/api-types'
 
 export function useEtf() {
+  // 响应式状态
+  const querySymbol = ref('')
+  const queryMarket = ref<'SH' | 'SZ'>('SH')
+  const currentQuote = ref<any>(null)
+  const kCategory = ref('day')
+  const showBackTop = ref(false)
+  const isIconRotating = ref(false)
+
+  // ETF列表相关状态
+  const etfListLoading = ref(false)
+  const etfListItems = ref<EtfItem[]>([])
+  const etfListPage = ref(1)
+  const etfListPageSize = ref(20)
+  const etfListTotal = ref(0)
+  const listMarket = ref<'SH' | 'SZ'>('SH')
+
+  // 市场概览状态
+  const overview = ref({
+    totalEtfs: 0,
+    avgChangePercent: 0,
+    totalVolume: 0,
+    risingCount: 0,
+    shCount: 0,
+    szCount: 0,
+    shPercentage: 0,
+    szPercentage: 0,
+    topCategories: [] as Array<{ name: string; count: number }>
+  })
+
   // 使用ETF市场composable
   const {
     klineBars,
@@ -32,47 +61,19 @@ export function useEtf() {
     enabled: false // 默认不启用，等待用户查询
   })
 
-  // 使用ETF报价WebSocket
+  // 实时报价WebSocket
   const {
-    quoteData,
+    quoteData: quoteWsData,
     loading: quoteLoading,
     error: quoteError,
     wsConnected: quoteWsConnected,
     connect: connectQuote,
-    disconnect: disconnectQuote
+    disconnect: disconnectQuote,
+    updateParams: updateQuoteParams
   } = useEtfQuoteWs({
-    symbol: '',
-    market: 'SH',
+    symbol: querySymbol.value,
+    market: queryMarket.value,
     enabled: false
-  })
-
-  // 响应式状态
-  const querySymbol = ref('')
-  const queryMarket = ref<'SH' | 'SZ'>('SH')
-  const currentQuote = ref<Schemas['Quote'] & { name?: string } | null>(null)
-  const kCategory = ref('day')
-  const showBackTop = ref(false)
-  const isIconRotating = ref(false)
-
-  // ETF列表相关状态
-  const etfListLoading = ref(false)
-  const etfListItems = ref<any[]>([])
-  const etfListPage = ref(1)
-  const etfListPageSize = ref(20)
-  const etfListTotal = ref(0)
-  const listMarket = ref<'SH' | 'SZ'>('SH')
-
-  // 市场概览状态
-  const overview = ref({
-    totalEtfs: 0,
-    avgChangePercent: 0,
-    totalVolume: 0,
-    risingCount: 0,
-    shCount: 0,
-    szCount: 0,
-    shPercentage: 0,
-    szPercentage: 0,
-    topCategories: [] as Array<{ name: string; count: number }>
   })
 
   // 计算属性
@@ -80,7 +81,7 @@ export function useEtf() {
     if (!currentQuote.value) return null
     return {
       ...currentQuote.value,
-      name: currentQuote.value.name || wsName.value || klineName.value
+      name: currentQuote.value.name || wsName.value || klineName.value || currentQuote.value.symbol || ''
     }
   })
 
@@ -98,29 +99,45 @@ export function useEtf() {
   }
 
   const handleQuery = async (symbol: string, market?: 'SH' | 'SZ') => {
-    if (!symbol.trim()) {
+    // 验证参数
+    if (!symbol || !symbol.trim()) {
       ElMessage.warning('请输入ETF代码')
       return
     }
 
-    querySymbol.value = symbol.trim()
-    if (market) {
-      queryMarket.value = market
+    const trimmedSymbol = symbol.trim()
+    const effectiveMarket = market || queryMarket.value
+
+    // 验证market参数
+    if (!effectiveMarket || (effectiveMarket !== 'SH' && effectiveMarket !== 'SZ')) {
+      ElMessage.warning('请选择有效的市场')
+      return
     }
+
+    querySymbol.value = trimmedSymbol
+    queryMarket.value = effectiveMarket
 
     try {
       // 获取ETF报价
-      const quote = await fetchEtfQuote(symbol, market || queryMarket.value)
+      const quote = await fetchEtfQuote(trimmedSymbol, effectiveMarket)
       currentQuote.value = quote
 
-      // 启用实时K线
-      setKlineEnabled(true)
-      updateKlineParams(symbol, market || queryMarket.value, kCategory.value)
+      // 只有在参数有效时才启用实时K线和连接报价WebSocket
+      if (trimmedSymbol && effectiveMarket) {
+        // 先更新参数，再启用实时K线（避免在参数为空时订阅）
+        updateKlineParams(trimmedSymbol, effectiveMarket, kCategory.value)
+        setKlineEnabled(true)
 
-      // 连接报价WebSocket
-      connectQuote()
-
-      ElMessage.success(`成功查询ETF: ${symbol}`)
+        // 更新报价WebSocket参数并连接
+        // 确保在下一个tick更新参数，避免竞态条件
+        nextTick(() => {
+          updateQuoteParams(trimmedSymbol, effectiveMarket)
+        })
+      } else {
+        // 如果参数无效，禁用实时K线和断开报价WebSocket
+        setKlineEnabled(false)
+        disconnectQuote()
+      }
     } catch (error) {
       console.error('查询ETF失败:', error)
       ElMessage.error('查询失败，请重试')
@@ -329,6 +346,8 @@ export function useEtf() {
     kCategory,
     klineBars,
     klineName,
+    realtimeBars,
+    wsName,
     showBackTop,
     isIconRotating,
     listMarket,
@@ -345,6 +364,7 @@ export function useEtf() {
     hasError,
     wsConnected,
     quoteWsConnected,
+    quoteWsData,
     
     // 方法
     goBack,
@@ -354,6 +374,10 @@ export function useEtf() {
     handleIconHover,
     handleIconLeave,
     scrollToTop,
+    subscribeKline,
+    unsubscribeKline,
+    connectQuote,
+    disconnectQuote,
     handleFetchEtfList,
     handleEtfListPageChange,
     handleEtfListSizeChange,

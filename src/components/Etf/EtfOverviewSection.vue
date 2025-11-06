@@ -104,7 +104,6 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import { 
   TrendCharts, 
   Refresh, 
@@ -134,7 +133,8 @@ interface Emits {
   (e: 'refresh'): void
 }
 
-const props = withDefaults(defineProps<Props>(), {
+// 直接解构props，避免声明未使用的props对象
+const { overview, loading } = withDefaults(defineProps<Props>(), {
   loading: false
 })
 

@@ -41,12 +41,28 @@ export function useCbQuote(symbol: string, market: 'SH' | 'SZ', options: CbQuote
       })
       
       // API响应处理
-      
-      if (response.success && response.data) {
-        quote.value = response.data
-        // 成功获取数据
+      if (response && typeof response === 'object') {
+        // 情况1: 标准的CbApiResponse格式 (有success和data属性)
+        if ('success' in response) {
+          if (response.success && response.data) {
+            quote.value = response.data
+            // 成功获取数据
+          } else {
+            throw new Error(response.message || '获取数据失败')
+          }
+        }
+        // 情况2: 直接返回数据格式 (没有success字段，但有symbol等数据字段)
+        else if ('symbol' in response && 'name' in response) {
+          quote.value = response as ConvertibleBondQuote
+          // 成功获取数据
+        }
+        // 情况3: 其他格式，尝试直接使用
+        else {
+          quote.value = response as ConvertibleBondQuote
+          // 成功获取数据
+        }
       } else {
-        throw new Error(response.message || '获取数据失败')
+        throw new Error('无效的响应格式')
       }
     } catch (err: any) {
       // 获取可转债数据失败

@@ -12,10 +12,11 @@
     </div>
     
     <div v-else-if="quoteData" class="quote-content">
+      
       <div class="card-header">
         <div class="symbol-info">
           <div class="symbol-main">
-            <span class="symbol">{{ quoteData.name ? `${quoteData.symbol}(${quoteData.name})` : quoteData.symbol }}</span>
+            <span class="symbol">{{ quoteData.name && quoteData.name !== 'null' ? `${quoteData.symbol}(${quoteData.name})` : quoteData.symbol }}</span>
           </div>
         </div>
         <div class="market-tag">
@@ -71,13 +72,6 @@
           <span class="timestamp">更新时间: {{ formatUpdateTime(quoteData.updateTime) }}</span>
         </div>
       </div>
-      
-      <!-- 添加刷新控制按钮 -->
-      <div v-if="props.showRefreshControls" class="refresh-controls">
-        <el-button @click="handleRefresh" size="small" type="primary">刷新</el-button>
-        <el-button @click="toggleAutoRefresh(false)" size="small">暂停自动刷新</el-button>
-        <el-button @click="toggleAutoRefresh(true)" size="small">启用自动刷新</el-button>
-      </div>
     </div>
     
     <div v-else class="no-data">
@@ -87,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, watch } from 'vue'
+import { watch } from 'vue'
 import { useRealTimeQuoteWithWs } from '@/components/Common/RealTimeQuote/useRealTimeQuoteWithWs'
 import type { RealTimeQuoteProps, RealTimeQuoteData } from './types.ts'
 
@@ -113,15 +107,8 @@ const {
   formatChangePercent,
   formatVolume,
   formatTurnover,
-  formatUpdateTime,
-  toggleAutoRefresh,
-  refreshQuote
+  formatUpdateTime
 } = useRealTimeQuoteWithWs(props)
-
-// 处理手动刷新
-const handleRefresh = () => {
-  refreshQuote()
-}
 
 // 监听报价数据变化并触发事件
 watch(quoteData, (newQuote) => {
@@ -129,16 +116,6 @@ watch(quoteData, (newQuote) => {
     emit('update:quote', newQuote)
   }
 }, { immediate: true })
-
-// 组件挂载时开始订阅
-onMounted(() => {
-  // 确保在组件挂载后开始WebSocket订阅
-})
-
-// 组件卸载时取消订阅
-onUnmounted(() => {
-  // 取消WebSocket订阅
-})
 </script>
 
 <style scoped>
@@ -283,15 +260,6 @@ onUnmounted(() => {
   border-color: rgba(144, 147, 153, 0.4) !important;
 }
 
-.refresh-controls {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid #eee;
-}
-
 @media (max-width: 768px) {
   .price-details,
   .volume-section {
@@ -304,11 +272,6 @@ onUnmounted(() => {
   
   .price-section {
     padding: 24px;
-  }
-  
-  .refresh-controls {
-    flex-direction: column;
-    align-items: center;
   }
   
   /* 在移动端，成交量和成交额也保持在一行 */

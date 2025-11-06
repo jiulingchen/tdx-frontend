@@ -4,6 +4,7 @@ import { renderKline } from '@/modules/market/klineChart/chartRenderer'
 import type { KlineChartProps, KlineChartEmits } from './types'
 import { useRealtimeKline } from '@/modules/market/composables/useRealtimeKline'
 import { useCbRealtimeKline } from '@/modules/cb/composables/useCbRealtimeKline'
+import { useEtfRealtimeKline } from '@/modules/etf/composables/useEtfRealtimeKline'
 import type { Schemas } from '@/types/generated/api-types'
 
 type Bar = Schemas.Bar
@@ -42,6 +43,17 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
       else if (props.symbol.startsWith('12')) {
         market = 'SZ'
       }
+      // ETF代码：上交所ETF代码以510-518、588开头，深交所ETF代码以159开头
+      else if (props.symbol.startsWith('510') || props.symbol.startsWith('511') || 
+               props.symbol.startsWith('512') || props.symbol.startsWith('513') ||
+               props.symbol.startsWith('515') || props.symbol.startsWith('516') ||
+               props.symbol.startsWith('517') || props.symbol.startsWith('518') ||
+               props.symbol.startsWith('588')) {
+        market = 'SH'
+      }
+      else if (props.symbol.startsWith('159')) {
+        market = 'SZ'
+      }
     }
     return market
   }
@@ -54,18 +66,35 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
     return props.symbol.startsWith('11') || props.symbol.startsWith('12')
   })
 
+  // 判断是否为ETF（ETF代码以510-518、588、159开头）
+  const isEtf = computed(() => {
+    if (!props.symbol) return false
+    return props.symbol.startsWith('510') || props.symbol.startsWith('511') || 
+           props.symbol.startsWith('512') || props.symbol.startsWith('513') ||
+           props.symbol.startsWith('515') || props.symbol.startsWith('516') ||
+           props.symbol.startsWith('517') || props.symbol.startsWith('518') ||
+           props.symbol.startsWith('588') || props.symbol.startsWith('159')
+  })
+
   // 使用WebSocket实时K线数据
   const enableRealtime = computed(() => !!(props.enableRealtime && props.symbol))
   
-  // 根据是否为可转债，选择不同的composable
+  // 根据是否为可转债或ETF，选择不同的composable
   // 创建一个ref来存储enabled状态
   const enabled = computed(() => enableRealtime.value)
+  
+  // 将kCategory转换为ETF服务需要的category格式
+  const mapCategoryToEtf = (kCategory?: string): string => {
+    if (!kCategory) return '1m'
+    // ETF服务使用 '1m', '5m', '15m', '30m', '60m', 'day', 'week', 'month'
+    return kCategory
+  }
   
   const stockRealtimeKline = useRealtimeKline({
     symbol: props.symbol || '',
     market: market.value,
     period: props.kCategory || 'day',
-    enabled: enabled.value && !isCb.value
+    enabled: enabled.value && !isCb.value && !isEtf.value
   })
 
   const cbRealtimeKline = useCbRealtimeKline({
@@ -75,12 +104,22 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
     enabled: enabled.value && isCb.value
   })
 
-  // 统一接口 - 始终使用两个composable，根据条件启用/禁用
+  const etfRealtimeKline = useEtfRealtimeKline({
+    symbol: props.symbol || '',
+    market: market.value,
+    category: mapCategoryToEtf(props.kCategory),
+    enabled: enabled.value && isEtf.value
+  })
+
+  // 统一接口 - 根据类型选择不同的composable
   const wsBars = computed(() => {
+    if (isEtf.value && etfRealtimeKline) {
+      return etfRealtimeKline.bars.value
+    }
     if (isCb.value && cbRealtimeKline) {
       return cbRealtimeKline.bars.value
     }
-    if (!isCb.value && stockRealtimeKline) {
+    if (!isCb.value && !isEtf.value && stockRealtimeKline) {
       return stockRealtimeKline.bars.value
     }
     return []
@@ -88,10 +127,13 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
   
   // 获取WebSocket返回的名称
   const wsName = computed(() => {
+    if (isEtf.value && etfRealtimeKline) {
+      return etfRealtimeKline.name.value
+    }
     if (isCb.value && cbRealtimeKline) {
       return cbRealtimeKline.name.value
     }
-    if (!isCb.value && stockRealtimeKline) {
+    if (!isCb.value && !isEtf.value && stockRealtimeKline) {
       return stockRealtimeKline.name.value
     }
     return undefined
@@ -103,46 +145,44 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
   })
   
   const wsLoading = computed(() => {
+    if (isEtf.value && etfRealtimeKline) {
+      return etfRealtimeKline.loading.value
+    }
     if (isCb.value && cbRealtimeKline) {
       return cbRealtimeKline.loading.value
     }
-    if (!isCb.value && stockRealtimeKline) {
+    if (!isCb.value && !isEtf.value && stockRealtimeKline) {
       return stockRealtimeKline.loading.value
     }
     return false
   })
   
   const wsError = computed(() => {
+    if (isEtf.value && etfRealtimeKline) {
+      return etfRealtimeKline.error.value
+    }
     if (isCb.value && cbRealtimeKline) {
       return cbRealtimeKline.error.value
     }
-    if (!isCb.value && stockRealtimeKline) {
+    if (!isCb.value && !isEtf.value && stockRealtimeKline) {
       return stockRealtimeKline.error.value
     }
     return null
   })
   
   const wsConnected = computed(() => {
+    if (isEtf.value && etfRealtimeKline) {
+      return etfRealtimeKline.wsConnected.value
+    }
     if (isCb.value && cbRealtimeKline) {
       return cbRealtimeKline.wsConnected.value
     }
-    if (!isCb.value && stockRealtimeKline) {
+    if (!isCb.value && !isEtf.value && stockRealtimeKline) {
       return stockRealtimeKline.wsConnected.value
     }
     return false
   })
   
-  const updateWsParams = (newSymbol?: string, newMarket?: 'SH' | 'SZ', newPeriod?: string) => {
-    // 如果symbol无效，不更新参数
-    if (newSymbol !== undefined && (!newSymbol || newSymbol.trim() === '')) {
-      return
-    }
-    
-    // 同时更新两个composable的参数，让它们内部决定是否启用
-    cbRealtimeKline?.updateParams(newSymbol, newMarket, newPeriod)
-    stockRealtimeKline?.updateParams(newSymbol, newMarket, newPeriod)
-  }
-
   // 使用一个ref来缓存旧数据，避免切换周期时显示空数据
   const cachedBars = ref<Bar[]>([])
   
@@ -192,8 +232,34 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
 
   // 监听symbol变化
   watch(() => props.symbol, (newSymbol, oldSymbol) => {
-    if (enableRealtime.value && newSymbol !== oldSymbol) {
-      updateWsParams(newSymbol, market.value, props.kCategory || 'day')
+    if (enableRealtime.value && newSymbol !== oldSymbol && newSymbol && oldSymbol) {
+      // symbol变化时，先关闭旧连接，清空旧数据和缓存，再建立新连接
+      // 清空缓存数据，避免显示旧symbol的数据
+      cachedBars.value = []
+      
+      if (isEtf.value && etfRealtimeKline) {
+        // ETF: 先取消订阅关闭旧连接，清空旧数据
+        etfRealtimeKline.unsubscribe()
+        if (etfRealtimeKline.bars) {
+          etfRealtimeKline.bars.value = []
+        }
+        // 更新参数并重新订阅（会先关闭旧连接，再建立新连接）
+        setTimeout(() => {
+          etfRealtimeKline.updateParams(newSymbol, market.value, mapCategoryToEtf(props.kCategory || 'day'))
+        }, 100)
+      } else if (isCb.value && cbRealtimeKline) {
+        // CB: 先清空旧数据，然后resubscribe（会先unsubscribe关闭旧连接，再subscribe建立新连接）
+        if (cbRealtimeKline.bars) {
+          cbRealtimeKline.bars.value = []
+        }
+        cbRealtimeKline.resubscribe(newSymbol, market.value, props.kCategory || 'day')
+      } else if (stockRealtimeKline) {
+        // Stock: 先清空旧数据，然后resubscribe（会先unsubscribe关闭旧连接，再subscribe建立新连接）
+        if (stockRealtimeKline.bars) {
+          stockRealtimeKline.bars.value = []
+        }
+        stockRealtimeKline.resubscribe(newSymbol, market.value, props.kCategory || 'day')
+      }
     }
   })
 
@@ -204,12 +270,32 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
     
     // 如果启用了实时数据，重新订阅WebSocket
     if (enableRealtime.value) {
-      // 使用resubscribe重新建立WebSocket连接
+      // 先关闭旧的WebSocket连接，清空旧数据和缓存，然后建立新的连接
       if (props.symbol) {
-        // 根据是否为可转债，只调用相应的composable
-        if (isCb.value) {
+        // 清空缓存数据，避免显示旧周期的数据
+        cachedBars.value = []
+        
+        // 根据类型调用相应的composable
+        // 所有类型都先关闭旧连接，再建立新连接
+        if (isEtf.value && etfRealtimeKline) {
+          // ETF: updateParams内部会调用resubscribe，resubscribe会先unsubscribe再subscribe
+          // 先清空旧周期的数据，避免显示错误的数据
+          if (etfRealtimeKline.bars) {
+            etfRealtimeKline.bars.value = []
+          }
+          // 更新参数并重新订阅（会先关闭旧连接，再建立新连接）
+          etfRealtimeKline.updateParams(props.symbol, market.value, mapCategoryToEtf(name))
+        } else if (isCb.value && cbRealtimeKline) {
+          // CB: 先清空旧周期的数据，然后resubscribe（会先unsubscribe关闭旧连接，再subscribe建立新连接）
+          if (cbRealtimeKline.bars) {
+            cbRealtimeKline.bars.value = []
+          }
           cbRealtimeKline.resubscribe(props.symbol, market.value, name)
-        } else {
+        } else if (stockRealtimeKline) {
+          // Stock: 先清空旧周期的数据，然后resubscribe（会先unsubscribe关闭旧连接，再subscribe建立新连接）
+          if (stockRealtimeKline.bars) {
+            stockRealtimeKline.bars.value = []
+          }
           stockRealtimeKline.resubscribe(props.symbol, market.value, name)
         }
       }

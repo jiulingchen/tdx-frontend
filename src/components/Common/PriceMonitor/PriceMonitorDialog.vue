@@ -10,18 +10,25 @@
       <el-form-item label="代码" prop="symbol" :rules="[{ required: true, message: '请输入代码', trigger: 'blur' }]">
         <!-- 根据模式选择不同的选择组件 -->
         <StockSelect
-          v-if="!isCbMode"
+          v-if="!isCbMode && !isEtfMode"
           v-model="formModel.symbol"
           :market="formModel.market"
           placeholder="搜索代码/名称"
           @select="onStockSelect"
         />
         <CbSelect
-          v-else
+          v-else-if="isCbMode"
           v-model="formModel.symbol"
           :market="formModel.market"
           placeholder="搜索可转债代码/名称"
           @select="onCbSelect"
+        />
+        <EtfSelect
+          v-else-if="isEtfMode"
+          v-model="formModel.symbol"
+          :market="formModel.market"
+          placeholder="搜索ETF代码/名称"
+          @select="onEtfSelect"
         />
       </el-form-item>
       <el-form-item label="市场" prop="market" :rules="[{ required: true, message: '请选择市场', trigger: 'change' }]">
@@ -44,12 +51,14 @@
 import { ref, watch } from 'vue'
 import StockSelect from '@/components/StockSelect.vue'
 import CbSelect from '@/components/CbSelect.vue'
+import EtfSelect from '@/components/Etf/EtfSelect.vue'
 
 const props = defineProps<{
   visible: boolean
   symbol: string
   market: 'SH' | 'SZ'
   isCbMode?: boolean // 添加可转债模式标志
+  isEtfMode?: boolean // 添加ETF模式标志
 }>()
 
 const emit = defineEmits<{
@@ -95,6 +104,13 @@ const onStockSelect = (item: any) => {
 
 // 处理可转债选择事件
 const onCbSelect = (item: any) => {
+  if (item && item.market) {
+    formModel.value.market = item.market
+  }
+}
+
+// 处理ETF选择事件
+const onEtfSelect = (item: any) => {
   if (item && item.market) {
     formModel.value.market = item.market
   }

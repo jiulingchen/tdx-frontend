@@ -1,29 +1,9 @@
 <template>
-  <div class="market-page">
-    <div class="page-header-wrapper">
-      <el-page-header @back="goBack">
-        <template #content>
-          <div class="page-header-content">
-            <div class="header-wrapper">
-              <div class="icon-wrapper" @mouseenter="handleIconHover" @mouseleave="handleIconLeave">
-                <el-icon class="page-icon" :class="{ 'icon-rotate': isIconRotating }"><TrendCharts /></el-icon>
-                <div class="pulse-ring"></div>
-                <div class="pulse-ring-inner"></div>
-              </div>
-              <div class="title-wrapper">
-                <h1 class="page-title">可转债数据服务</h1>
-                <p class="page-subtitle">实时行情 · 深度分析 · 智能监控</p>
-                <div class="header-stats">
-                  <el-tag type="primary" effect="dark" size="small">实时数据</el-tag>
-                  <el-tag type="success" effect="dark" size="small">深度分析</el-tag>
-                  <el-tag type="warning" effect="dark" size="small">智能预警</el-tag>
-                </div>
-              </div>
-            </div>
-          </div>
-        </template>
-      </el-page-header>
-    </div>
+  <div class="market-page cb-page">
+    <PageHeader
+      title="可转债数据服务"
+      @back="goBack"
+    />
 
     <div class="market-content">
       <!-- 快速查询区域 -->
@@ -108,7 +88,8 @@
 
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { CaretTop, TrendCharts } from '@element-plus/icons-vue'
+import { CaretTop } from '@element-plus/icons-vue'
+import { PageHeader } from '@/components/Common/PageHeader'
 import CbQuickQuerySection from '../components/Cb/QuickQuerySection.vue'
 import { RealTimeQuoteWrapper } from '@/components/Common/RealTimeQuote'
 import { fetchCbQuote } from '@/components/Common/RealTimeQuote/adapters/cbAdapter'
@@ -131,7 +112,6 @@ const {
   cbListPageSize,
   cbListTotal,
   showBackTop,
-  isIconRotating,
   listMarket,
   kCategory,
   klineBars,
@@ -142,8 +122,6 @@ const {
   clearQuery,
   handleQuery,
   fetchKlineData,
-  handleIconHover,
-  handleIconLeave,
   scrollToTop,
   handleFetchCbList,
   handleCbListPageChange,

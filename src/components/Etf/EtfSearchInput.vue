@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue'
+import { ref, watch } from 'vue'
 import { Search, Loading } from '@element-plus/icons-vue'
 
 interface EtfSuggestion {
@@ -78,7 +78,6 @@ const emit = defineEmits<Emits>()
 
 // 响应式数据
 const inputValue = ref(props.modelValue)
-const suggestions = ref<EtfSuggestion[]>([])
 const isLoading = ref(false)
 
 // 热门ETF数据

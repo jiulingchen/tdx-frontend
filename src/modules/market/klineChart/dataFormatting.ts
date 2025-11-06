@@ -157,19 +157,21 @@ export const formatTooltipContent = (params: any[], period?: string) => {
   // 处理K线数据
   if (klineParam) {
     const data = klineParam.data;
+    console.log(klineParam);
     if (data && Array.isArray(data) && data.length >= 4) {
       // ECharts K线数据格式: [open, close, low, high]
-      const open = Number(data[0]);
-      const close = Number(data[1]);
-      const low = Number(data[2]);
-      const high = Number(data[3]);
+      console.log(data);
+      const open = Number(data[1]);
+      const close = Number(data[2]);
+      const low = Number(data[3]);
+      const high = Number(data[4]);
 
       if (!isNaN(open) && !isNaN(close) && !isNaN(low) && !isNaN(high) &&
           isFinite(open) && isFinite(close) && isFinite(low) && isFinite(high)) {
-        tooltipContent += `开盘: ${open.toFixed(2)}<br/>`;
-        tooltipContent += `收盘: ${close.toFixed(2)}<br/>`;
-        tooltipContent += `最低: ${low.toFixed(2)}<br/>`;
-        tooltipContent += `最高: ${high.toFixed(2)}<br/>`;
+        tooltipContent += `开盘: ${open.toFixed(3)}<br/>`;
+        tooltipContent += `收盘: ${close.toFixed(3)}<br/>`;
+        tooltipContent += `最低: ${low.toFixed(3)}<br/>`;
+        tooltipContent += `最高: ${high.toFixed(3)}<br/>`;
 
         // 计算涨跌幅 (相对于开盘价)
         if (open && open !== 0) {

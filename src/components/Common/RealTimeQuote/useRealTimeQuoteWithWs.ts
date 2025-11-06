@@ -1,6 +1,8 @@
 import { ref, watch, onMounted, onUnmounted, computed } from 'vue'
 import type { RealTimeQuoteProps, RealTimeQuoteData } from './types'
 import { marketWsApi } from '@/modules/market/marketWsApi'
+import { useEtfQuoteWs } from '@/modules/etf/composables/useEtfQuoteWs'
+import { fetchEtfQuote } from './adapters/etfAdapter'
 import type { Schemas } from '@/types/generated/api-types'
 import http from '@/api/http'
 
@@ -18,10 +20,16 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
   const error = ref<string | null>(null)
   let previousPrice: number | null = null
   const isWebSocketMode = ref(true)
-  let websocketService: any = null
+  // 在 setup 时创建 ETF WebSocket 实例（如果 isEtfMode），避免在异步函数中创建导致生命周期钩子问题
+  let etfQuoteWs: any = props.isEtfMode ? useEtfQuoteWs({
+    symbol: props.symbol || '',
+    market: (props.market || 'SH') as 'SH' | 'SZ',
+    enabled: false // 禁用自动连接，手动控制
+  }) : null
+  let etfStopWatch: (() => void) | null = null // ETF watch清理函数
 
-  // 如果传入了报价数据，直接使用
-  if (props.quote) {
+  // 如果传入了报价数据，直接使用（ETF模式下跳过，避免初始空值覆盖WS数据）
+  if (props.quote && !props.isEtfMode) {
     quoteData.value = props.quote
   }
 
@@ -129,9 +137,22 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
     try {
       loading.value = true
       
+      // ETF 模式下不使用HTTP，避免覆盖WS实时数据
+      if (props.isEtfMode) {
+        return
+      }
+
       // 如果提供了自定义获取数据函数，则使用它
       if (props.fetchData) {
         const data = await props.fetchData(props.symbol, props.market)
+        quoteData.value = data
+        error.value = null
+        return
+      }
+      
+      // 如果是ETF模式，使用ETF专用的HTTP接口
+      if (props.isEtfMode) {
+        const data = await fetchEtfQuote(props.symbol, props.market as 'SH' | 'SZ')
         quoteData.value = data
         error.value = null
         return
@@ -191,11 +212,17 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
     try {
       loading.value = true
       
-      // 如果提供了自定义获取数据函数，则使用它
-      if (props.fetchData) {
+      // 如果提供了自定义获取数据函数，则使用它（非ETF模式）
+      if (props.fetchData && !props.isEtfMode) {
         const data = await props.fetchData(props.symbol, props.market)
         quoteData.value = data
         error.value = null
+        return
+      }
+      
+      // 如果是ETF模式，使用ETF专用的WebSocket服务
+      if (props.isEtfMode) {
+        // 仅依赖WS，不做HTTP覆盖
         return
       }
       
@@ -250,8 +277,93 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
   }
 
   // 订阅实时报价（WebSocket方式）
-  const subscribeQuote = () => {
+  const subscribeQuote = async () => {
     if (!props.symbol || !props.market) {
+      return
+    }
+    
+    // 如果是ETF模式，使用ETF专用的WebSocket服务
+    if (props.isEtfMode) {
+      // 检查参数有效性
+      if (!props.symbol || !props.market) {
+        console.warn('ETF WebSocket订阅失败：参数无效', { symbol: props.symbol, market: props.market })
+        error.value = '参数无效，无法建立WebSocket连接'
+        loading.value = false
+        return
+      }
+      
+      // 确保 ETF WebSocket 实例已创建
+      if (!etfQuoteWs) {
+        etfQuoteWs = useEtfQuoteWs({
+          symbol: props.symbol,
+          market: props.market as 'SH' | 'SZ',
+          enabled: false // 禁用自动连接，手动控制
+        })
+      }
+      
+      // 先断开之前的连接，并等待一小段时间确保完全关闭
+      if (etfQuoteWs) {
+        etfQuoteWs.disconnect()
+        // 等待旧连接完全关闭，避免在连接建立前关闭新连接
+        await new Promise(resolve => setTimeout(resolve, 150))
+        
+        // 更新参数但不自动重新连接（autoReconnect = false）
+        // 然后手动连接，确保连接时机正确
+        etfQuoteWs.updateParams(props.symbol, props.market as 'SH' | 'SZ', undefined, false)
+        
+        // 手动连接WebSocket
+        etfQuoteWs.connect()
+      }
+      
+      // 设置为WebSocket模式
+      isWebSocketMode.value = true
+      loading.value = true
+      
+      // 先清理之前的watch
+      if (etfStopWatch) {
+        etfStopWatch()
+        etfStopWatch = null
+      }
+      
+      // 监听ETF报价更新
+      etfStopWatch = watch(() => etfQuoteWs.quoteData.value, (newQuote) => {
+        if (newQuote) {
+          // 检查是否有有效数据（至少要有symbol）
+          if (!(newQuote as any).symbol) {
+            return
+          }
+          // 创建一个新的对象而不是修改现有对象，确保字段名正确
+          const lastPrice = (newQuote as any).lastPrice ?? (newQuote as any).last ?? 0
+          const prevClose = (newQuote as any).prevClose ?? (newQuote as any).pre_close ?? 0
+          const turnover = (newQuote as any).turnover ?? (newQuote as any).amount ?? 0
+          const updateTime = (newQuote as any).updateTime ?? (newQuote as any).timestamp ?? (newQuote as any).time ?? new Date().toISOString()
+          const change = (newQuote as any).change ?? (typeof lastPrice === 'number' && typeof prevClose === 'number' ? (lastPrice - prevClose) : 0)
+          const changePercent = (newQuote as any).changePercent ?? (typeof prevClose === 'number' && prevClose !== 0 && typeof lastPrice === 'number' ? ((lastPrice - prevClose) / prevClose) * 100 : 0)
+          
+          const newQuoteData: RealTimeQuoteData = {
+            symbol: (newQuote as any).symbol || props.symbol || '',
+            name: (newQuote as any).name || props.quote?.name || '',
+            market: (newQuote as any).market || props.market || 'SH',
+            lastPrice: typeof lastPrice === 'string' ? parseFloat(lastPrice) || 0 : (lastPrice || 0),
+            open: typeof (newQuote as any).open === 'string' ? parseFloat((newQuote as any).open) || 0 : ((newQuote as any).open ?? 0),
+            high: typeof (newQuote as any).high === 'string' ? parseFloat((newQuote as any).high) || 0 : ((newQuote as any).high ?? 0),
+            low: typeof (newQuote as any).low === 'string' ? parseFloat((newQuote as any).low) || 0 : ((newQuote as any).low ?? 0),
+            prevClose: typeof prevClose === 'string' ? parseFloat(prevClose) || 0 : (prevClose || 0),
+            volume: typeof (newQuote as any).volume === 'string' ? parseFloat((newQuote as any).volume) || 0 : ((newQuote as any).volume ?? 0),
+            turnover: typeof turnover === 'string' ? parseFloat(turnover) || 0 : (turnover || 0),
+            change: typeof change === 'string' ? parseFloat(change) || 0 : (change || 0),
+            changePercent: typeof changePercent === 'string' ? parseFloat(changePercent) || 0 : (changePercent || 0),
+            updateTime
+          }
+          
+          // 直接赋值，触发响应式更新
+          quoteData.value = { ...newQuoteData }
+          
+          error.value = null
+          loading.value = false
+        }
+      }, { immediate: true })
+      
       return
     }
     
@@ -263,7 +375,7 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
         
         // 建立WebSocket连接，持续接收数据更新
         // 这里已经通过上面的 if 检查确保了 props.symbol 和 props.market 不为 undefined
-        websocketService = marketWsApi.subscribeQuote(props.symbol!, props.market as 'SH' | 'SZ', {
+        marketWsApi.subscribeQuote(props.symbol!, props.market as 'SH' | 'SZ', {
           onQuoteUpdate: (quote: Quote) => {
             
             // 转换数据格式
@@ -373,8 +485,11 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
   }
 
   const refreshQuote = () => {
-    if (isWebSocketMode.value) {
+    if (isWebSocketMode.value && !props.isEtfMode) {
       fetchQuote()
+    } else if (props.isEtfMode && etfQuoteWs) {
+      // ETF模式下重新连接WebSocket
+      etfQuoteWs.retry()
     } else {
       fetchQuoteHttp()
     }
@@ -383,7 +498,9 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
   // 监听参数变化，重新获取数据
   watch(() => [props.symbol, props.market], () => {
     stopAutoRefresh()
-    if (isWebSocketMode.value) {
+    if (props.isEtfMode) {
+      subscribeQuote()
+    } else if (isWebSocketMode.value) {
       subscribeQuote()
     } else {
       fetchQuoteHttp()
@@ -394,7 +511,9 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
 
   // 组件挂载时启动WebSocket订阅
   onMounted(() => {
-    if (isWebSocketMode.value) {
+    if (props.isEtfMode) {
+      subscribeQuote()
+    } else if (isWebSocketMode.value) {
       subscribeQuote()
     } else {
       fetchQuoteHttp()
@@ -405,7 +524,17 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
 
   // 组件卸载时停止WebSocket订阅
   onUnmounted(() => {
-    marketWsApi.unsubscribeQuote()
+    if (props.isEtfMode) {
+      if (etfStopWatch) {
+        etfStopWatch()
+        etfStopWatch = null
+      }
+      if (etfQuoteWs) {
+        etfQuoteWs.disconnect()
+      }
+    } else {
+      marketWsApi.unsubscribeQuote()
+    }
     stopAutoRefresh()
   })
 

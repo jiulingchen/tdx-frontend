@@ -1,16 +1,20 @@
 <template>
   <transition name="slide-fade">
-    <el-card v-if="quoteData" class="real-time-quote-wrapper" shadow="hover">
+    <el-card class="real-time-quote-wrapper" shadow="hover">
       <template #header>
         <div class="card-header">
           <div class="header-left">
             <el-icon class="header-icon"><TrendCharts /></el-icon>
             <div class="header-text">
               <span class="header-title">实时报价</span>
-              <span class="header-subtitle">{{ quoteData.name ? `${quoteData.symbol}(${quoteData.name})` : quoteData.symbol }}</span>
+              <span class="header-subtitle">{{
+                (quoteData?.name && quoteData?.name !== 'null')
+                  ? `${(quoteData?.symbol || props.symbol) ?? ''}(${quoteData?.name})`
+                  : ((quoteData?.symbol || props.symbol) ?? '')
+              }}</span>
             </div>
-            <el-tag :type="quoteData.market === 'SH' ? 'success' : 'warning'" class="market-tag">
-              {{ quoteData.market === 'SH' ? '沪市' : '深市' }}
+            <el-tag :type="(quoteData?.market || props.market) === 'SH' ? 'success' : 'warning'" class="market-tag">
+              {{ (quoteData?.market || props.market) === 'SH' ? '沪市' : '深市' }}
             </el-tag>
           </div>
           <el-button size="small" type="danger" plain @click="onClose">
@@ -20,12 +24,13 @@
         </div>
       </template>
       <RealTimeQuoteCard
-        :symbol="quoteData.symbol"
-        :market="quoteData.market"
-        :quote="quoteData"
+        :symbol="(props.isEtfMode ? props.symbol : (quoteData?.symbol || props.symbol)) || ''"
+        :market="(props.isEtfMode ? (props.market as any) : (quoteData?.market || (props.market as any))) || ''"
+        :quote="props.isEtfMode ? undefined : (quoteData || undefined)"
         :auto-refresh-interval="autoRefreshInterval"
         :price-decimals="props.priceDecimals"
-        :fetch-data="fetchData"
+        :fetch-data="props.isEtfMode ? undefined : fetchData"
+        :is-etf-mode="props.isEtfMode"
         @update:quote="onQuoteUpdate"
       />
     </el-card>
@@ -45,9 +50,11 @@ const props = withDefaults(defineProps<{
   autoRefreshInterval?: number
   priceDecimals?: number
   fetchData?: (symbol: string, market: string) => Promise<RealTimeQuoteData>
+  isEtfMode?: boolean
 }>(), {
   autoRefreshInterval: 5000,
-  priceDecimals: 2
+  priceDecimals: 2,
+  isEtfMode: false
 })
 
 const emit = defineEmits<{
@@ -57,8 +64,8 @@ const emit = defineEmits<{
 
 const quoteData = ref<RealTimeQuoteData | null>(null)
 
-// 如果传入了报价数据，直接使用
-if (props.quote) {
+// 如果是ETF模式，不使用初始化quote，避免覆盖WS
+if (!props.isEtfMode && props.quote) {
   quoteData.value = props.quote
 }
 
@@ -78,7 +85,7 @@ const onClose = () => {
 
 // 监听报价数据变化
 watch(() => props.quote, (newQuote) => {
-  if (newQuote) {
+  if (newQuote && !props.isEtfMode) {
     // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
     if (quoteData.value) {
       Object.assign(quoteData.value, newQuote)
@@ -87,6 +94,7 @@ watch(() => props.quote, (newQuote) => {
     }
   }
 }, { immediate: true })
+
 </script>
 
 <style scoped>

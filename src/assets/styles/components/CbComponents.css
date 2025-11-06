@@ -11,6 +11,100 @@
   overflow: hidden;
 }
 
+/* 实时报价包装器样式（与可转债保持一致） */
+.real-time-quote-wrapper {
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 20px;
+  border: 1px solid rgba(228, 231, 237, 0.8);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+  padding: 28px;
+  margin-bottom: 20px;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(14px);
+}
+
+.real-time-quote-wrapper::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, rgb(149, 212, 117), rgb(149, 212, 117));
+  border-radius: 20px 20px 0 0;
+}
+
+.real-time-quote-wrapper:hover {
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
+  transform: translateY(-4px);
+  border-color: rgba(149, 212, 117, 0.4);
+}
+
+.real-time-quote-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(228, 231, 237, 0.8);
+  margin-bottom: 20px;
+}
+
+.real-time-quote-header .header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.real-time-quote-header .header-icon {
+  font-size: 22px;
+  color: rgb(149, 212, 117);
+  background: rgba(149, 212, 117, 0.1);
+  border-radius: 10px;
+  padding: 10px;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.real-time-quote-header .header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.real-time-quote-header .header-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #2c3e50;
+  letter-spacing: 0.5px;
+}
+
+.real-time-quote-header .header-subtitle {
+  font-size: 14px;
+  color: #909399;
+  font-weight: 500;
+}
+
+.real-time-quote-header .market-tag {
+  padding: 6px 16px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.real-time-quote-header .header-right {
+  display: flex;
+  gap: 12px;
+}
+
 .cb-component-card::before {
   content: '';
   position: absolute;

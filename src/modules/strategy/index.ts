@@ -1,14 +1,25 @@
-// 策略模块入口文件
-// 解决strategyApi命名冲突问题
+/**
+ * 策略模块统一导出入口
+ * 解决命名冲突，实现解耦
+ */
 
-// 明确导入并重命名以避免冲突
-import {strategyApi as strategyModuleApi} from './strategy'
-import type {StrategyApi} from './strategyApi'
-import {strategyApi as strategyApiModule} from './strategyApi'
+// 策略服务API（从strategy.ts导入）
+import { strategyApi as strategyServiceApi } from './strategy'
+export { strategyServiceApi }
 
-// 明确导出以解决命名冲突
-export { strategyModuleApi, strategyApiModule }
+// 策略数据API（从strategyApi.ts导入）
+import { strategyApi as strategyDataApi } from './strategyApi'
+import type { StrategyApi } from './strategyApi'
+export { strategyDataApi }
 export type { StrategyApi }
+
+// 统一导出，使用更明确的命名
+export const strategyApi = {
+  // 策略服务相关（原strategy.ts）
+  service: strategyServiceApi,
+  // 策略数据相关（原strategyApi.ts）
+  data: strategyDataApi
+}
 
 // 导出backtest模块的其他内容
 export * from './backtest'

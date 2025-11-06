@@ -279,8 +279,10 @@ export function renderKline(params: RenderParams) {
           expectedMinMinutes = (len - 1) * 24 * 60 * 0.5; // 其他情况，保守估计
         }
         
-        // 只有当实际时间范围明显小于期望范围时才警告（至少小于期望的50%）
-        if (expectedMinMinutes > 0 && timeDiffMinutes < expectedMinMinutes * 0.5) {
+        // 只有当实际时间范围明显小于期望范围时才警告（至少小于期望的30%）
+        // 并且只在开发环境下显示警告，避免生产环境过多的日志
+        if (expectedMinMinutes > 0 && timeDiffMinutes < expectedMinMinutes * 0.3 && 
+            (import.meta.env.DEV || import.meta.env.MODE === 'development')) {
           console.warn(`⚠️ 警告：数据时间范围异常！期望至少 ${expectedMinMinutes.toFixed(1)} 分钟，实际只有 ${timeDiffMinutes.toFixed(1)} 分钟`);
           console.warn(`⚠️ 这可能是后端数据问题，请检查API返回的数据质量（周期：${category}，数据量：${len}）`);
         }

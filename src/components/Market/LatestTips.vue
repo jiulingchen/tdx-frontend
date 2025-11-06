@@ -305,43 +305,31 @@ import { marketApi } from '@/modules/market/marketApi'
 import { industryAnalysisCache, CACHE_KEYS } from '@/modules/market/utils/industryAnalysisCache'
 import { debounce } from '@/utils/asyncParser'
 import { performanceMonitor } from '@/utils/performanceMonitor'
-import RelatedStocks from './RelatedStocks/index.vue'
+import { MarketComponents } from './index'
 
-// 懒加载行业分析组件
-const IndustryAnalysisComponents = defineAsyncComponent(() => 
-  import('./IndustryAnalysis/IndustryAnalysisComponents.vue')
-)
-import CompanyProfileSection from './CompanyProfileSection.vue'
-import LatestReminder from './LatestReminder/LatestReminder.vue'
-import InstitutionalHoldings from './InstitutionalHoldings/InstitutionalHoldings.vue'
-import ConceptSectors from './ConceptSectors/ConceptSectors.vue'
-import RiskWarning from './RiskWarning/RiskWarning.vue'
-import FinancialIndicators from "./FinancialAnalysis/FinancialIndicators.vue"
-import ReportSummary from "./FinancialAnalysis/ReportSummary.vue"
-import SubjectChanges from "./FinancialAnalysis/SubjectChanges.vue"
-import RingAnalysis from "./FinancialAnalysis/RingAnalysis.vue"
-import CapitalStructure from './CapitalStructure/index.vue'
-import ShareholdersSection from './ShareholdersSection/index.vue'
-import CapitalOperations from './CapitalOperations/index.vue'
-import IndustryComments from './IndustryComments/index.vue'
-import CompanyEventsSection from './CompanyEvents/index.vue'
-import ResearchReportsSection from './ResearchReports/index.vue'
-// 懒加载经营分析组件
-const BusinessAnalysis = defineAsyncComponent(() => 
-  import('./BusinessAnalysis/index.vue')
-)
-import MainFundsTracking from './MainFundsTracking/index.vue'
-import DividendsSplits from './DividendsSplits/index.vue'
-
-// 懒加载高层治理组件
-const ExecutiveGovernance = defineAsyncComponent(() => 
-  import('./ExecutiveGovernance/index.vue')
-)
-
-// 懒加载龙虎榜单组件
-const DragonTigerList = defineAsyncComponent(() => 
-  import('./DragonTigerList/index.vue')
-)
+// 使用统一导出入口，避免直接导入，实现解耦
+const IndustryAnalysisComponents = defineAsyncComponent(MarketComponents.IndustryAnalysisComponents)
+const CompanyProfileSection = defineAsyncComponent(MarketComponents.CompanyProfileSection)
+const LatestReminder = defineAsyncComponent(MarketComponents.LatestReminder)
+const InstitutionalHoldings = defineAsyncComponent(MarketComponents.InstitutionalHoldings)
+const ConceptSectors = defineAsyncComponent(MarketComponents.ConceptSectors)
+const RiskWarning = defineAsyncComponent(MarketComponents.RiskWarning)
+const FinancialIndicators = defineAsyncComponent(MarketComponents.FinancialIndicators)
+const ReportSummary = defineAsyncComponent(MarketComponents.ReportSummary)
+const SubjectChanges = defineAsyncComponent(MarketComponents.SubjectChanges)
+const RingAnalysis = defineAsyncComponent(MarketComponents.RingAnalysis)
+const CapitalStructure = defineAsyncComponent(MarketComponents.CapitalStructure)
+const ShareholdersSection = defineAsyncComponent(MarketComponents.ShareholdersSection)
+const CapitalOperations = defineAsyncComponent(MarketComponents.CapitalOperations)
+const IndustryComments = defineAsyncComponent(MarketComponents.IndustryComments)
+const CompanyEventsSection = defineAsyncComponent(MarketComponents.CompanyEventsSection)
+const ResearchReportsSection = defineAsyncComponent(MarketComponents.ResearchReportsSection)
+const BusinessAnalysis = defineAsyncComponent(MarketComponents.BusinessAnalysis)
+const MainFundsTracking = defineAsyncComponent(MarketComponents.MainFundsTracking)
+const DividendsSplits = defineAsyncComponent(MarketComponents.DividendsSplits)
+const ExecutiveGovernance = defineAsyncComponent(MarketComponents.ExecutiveGovernance)
+const DragonTigerList = defineAsyncComponent(MarketComponents.DragonTigerList)
+const RelatedStocks = defineAsyncComponent(MarketComponents.RelatedStocks)
 
 // 懒加载其他组件，减少初始加载时间
 // 注意：只对不常用的组件进行懒加载，避免影响核心功能

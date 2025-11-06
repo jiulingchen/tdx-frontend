@@ -1,6 +1,6 @@
 import type { ConvertibleBondQuote } from './types/cbTypes'
 
-// WebSocket连接状态枚举
+// SSE连接状态枚举
 export enum WebSocketStatus {
   CONNECTING = 'CONNECTING',
   CONNECTED = 'CONNECTED',
@@ -8,13 +8,13 @@ export enum WebSocketStatus {
   ERROR = 'ERROR'
 }
 
-// WebSocket消息类型
+// SSE消息类型
 export interface WebSocketMessage {
   type: string
   data: any
 }
 
-// WebSocket事件回调接口
+// SSE事件回调接口
 export interface CbWebSocketCallbacks {
   onQuoteUpdate?: (quote: ConvertibleBondQuote) => void
   onOpen?: () => void
@@ -22,14 +22,11 @@ export interface CbWebSocketCallbacks {
   onError?: (error: Error) => void
 }
 
-// 可转债WebSocket服务类
+// 可转债SSE服务类（使用 EventSource）
 export class CbWebSocketService {
-  private ws: WebSocket | null = null
+  private eventSource: EventSource | null = null
   private url: string
   private status: WebSocketStatus = WebSocketStatus.DISCONNECTED
-  private reconnectAttempts: number = 0
-  private maxReconnectAttempts: number = 5
-  private reconnectInterval: number = 3000
   private callbacks: CbWebSocketCallbacks = {}
   private symbol: string | null = null
   private market: string | null = null
@@ -44,11 +41,11 @@ export class CbWebSocketService {
     this.callbacks = callbacks
   }
 
-  // 连接到WebSocket服务器
+  // 连接到SSE服务器
   public connect(symbol: string, market: string): void {
     // 参数验证：如果 symbol 或 market 为 null、undefined 或空字符串，则不连接
     if (!symbol || !market || symbol === 'null' || market === 'null') {
-      console.warn('WebSocket连接失败：symbol 或 market 参数无效', { symbol, market })
+      console.warn('SSE连接失败：symbol 或 market 参数无效', { symbol, market })
       return
     }
 
@@ -58,115 +55,124 @@ export class CbWebSocketService {
     }
 
     // 如果已经连接并且是同一个标的，直接返回
-    if (this.ws && this.status === WebSocketStatus.CONNECTED && 
+    if (this.eventSource && this.status === WebSocketStatus.CONNECTED && 
         this.symbol === symbol && this.market === market) {
       return
     }
     
     // 如果是不同的标的，先断开连接
-    if (this.ws && (this.symbol !== symbol || this.market !== market)) {
+    if (this.eventSource && (this.symbol !== symbol || this.market !== market)) {
       this.disconnect()
     }
 
     this.symbol = symbol
     this.market = market
     this.status = WebSocketStatus.CONNECTING
-    const fullUrl = `${this.url}?symbol=${symbol}&market=${market}`
+    
+    // 将 WebSocket URL 转换为 SSE URL
+    const sseUrl = this.url.replace(/^ws[s]?:\/\//, window.location.protocol === 'https:' ? 'https://' : 'http://')
+      .replace('/ws/', '/sse/')
+    const fullUrl = `${sseUrl}?symbol=${symbol}&market=${market}`
     
     try {
-      this.ws = new WebSocket(fullUrl)
+      this.eventSource = new EventSource(fullUrl)
     } catch (error) {
-      console.error('Failed to create WebSocket connection:', error)
-      const errorMessage = new Error('WebSocket连接创建失败')
+      console.error('Failed to create SSE connection:', error)
+      const errorMessage = new Error('SSE连接创建失败')
       this.callbacks.onError?.(errorMessage)
       return
     }
 
-    this.ws.onopen = () => {
+    this.eventSource.onopen = () => {
       this.status = WebSocketStatus.CONNECTED
-      this.reconnectAttempts = 0
+      this.fallbackToHttp = false
       this.callbacks.onOpen?.()
     }
 
-    this.ws.onmessage = (event) => {
+    // 监听默认的 message 事件
+    this.eventSource.onmessage = (event) => {
       try {
         const message: WebSocketMessage = JSON.parse(event.data)
         if (message.type === 'quote' && message.data) {
           this.callbacks.onQuoteUpdate?.(message.data as ConvertibleBondQuote)
+        } else if (message && typeof message === 'object' && !message.type) {
+          // 直接是 quote 对象
+          this.callbacks.onQuoteUpdate?.(message as ConvertibleBondQuote)
         }
       } catch (error) {
-        console.error('Error parsing WebSocket message:', error)
+        console.error('Error parsing SSE message:', error)
         console.error('Raw message data:', event.data)
       }
     }
 
-    this.ws.onerror = (error) => {
+    // 监听自定义事件类型
+    this.eventSource.addEventListener('quote', (event: any) => {
+      try {
+        const data = JSON.parse(event.data)
+        if (data && typeof data === 'object') {
+          this.callbacks.onQuoteUpdate?.(data as ConvertibleBondQuote)
+        }
+      } catch (error) {
+        console.error('Error parsing SSE quote event:', error)
+      }
+    })
+
+    this.eventSource.onerror = (error) => {
       this.status = WebSocketStatus.ERROR
-      console.error('WebSocket error for', symbol, market, ':', error)
+      console.error('SSE error for', symbol, market, ':', error)
       
       // 检查是否是开发环境
       const isDevelopment = import.meta.env.DEV
       if (isDevelopment) {
-        console.warn('WebSocket连接失败，可能是因为后端未实现WebSocket端点。系统将回退到HTTP轮询模式。')
+        console.warn('SSE连接失败，可能是因为后端未实现SSE端点。系统将回退到HTTP轮询模式。')
       }
       
-      const errorMessage = new Error('WebSocket连接错误')
-      this.callbacks.onError?.(errorMessage)
-      
-      // 如果是第一次连接失败，尝试回退到HTTP
-      if (this.reconnectAttempts === 0) {
+      // 检查 EventSource 状态
+      if (this.eventSource && this.eventSource.readyState === EventSource.CLOSED) {
         this.fallbackToHttp = true
-        const fallbackError = new Error('WebSocket连接失败，已回退到HTTP轮询模式')
+        const fallbackError = new Error('SSE连接失败，已回退到HTTP轮询模式')
         this.callbacks.onError?.(fallbackError)
+        this.disconnect()
+      } else if (this.eventSource && this.eventSource.readyState === EventSource.CONNECTING) {
+        const errorMessage = new Error('SSE连接错误')
+        this.callbacks.onError?.(errorMessage)
       }
     }
 
-    this.ws.onclose = () => {
-      this.status = WebSocketStatus.DISCONNECTED
-      this.callbacks.onClose?.()
-
-      // 尝试重连
-      if (this.reconnectAttempts < this.maxReconnectAttempts && !this.fallbackToHttp) {
-        this.reconnectAttempts++
-        setTimeout(() => {
-          if (this.symbol && this.market) {
-            this.connect(this.symbol, this.market)
-          }
-        }, this.reconnectInterval)
-      } else if (!this.fallbackToHttp) {
-        // 重连次数用尽，回退到HTTP
-        this.fallbackToHttp = true
-        const fallbackError = new Error('WebSocket连接失败，已回退到HTTP轮询模式')
-        this.callbacks.onError?.(fallbackError)
-      }
-    }
+    // EventSource 自动处理重连，不需要手动实现
   }
 
-  // 断开WebSocket连接
+  // 断开SSE连接
   public disconnect(): void {
-    if (this.ws) {
-      this.ws.close()
-      this.ws = null
+    if (this.eventSource) {
+      this.eventSource.close()
+      this.eventSource = null
     }
     this.status = WebSocketStatus.DISCONNECTED
     this.symbol = null
     this.market = null
-    // 重置回退标志，允许重新尝试WebSocket连接
-    // this.fallbackToHttp = false
   }
 
   // 获取当前连接状态
   public getStatus(): WebSocketStatus {
+    if (this.eventSource) {
+      switch (this.eventSource.readyState) {
+        case EventSource.CONNECTING:
+          return WebSocketStatus.CONNECTING
+        case EventSource.OPEN:
+          return WebSocketStatus.CONNECTED
+        case EventSource.CLOSED:
+          return WebSocketStatus.DISCONNECTED
+        default:
+          return WebSocketStatus.DISCONNECTED
+      }
+    }
     return this.status
   }
 
-  // 发送消息到服务器
+  // SSE不支持客户端发送消息，此方法保留用于兼容性
   public sendMessage(message: WebSocketMessage): void {
-    if (this.ws && this.status === WebSocketStatus.CONNECTED) {
-      this.ws.send(JSON.stringify(message))
-    } else {
-      console.warn('WebSocket is not connected. Cannot send message.')
-    }
+    console.warn('SSE不支持客户端发送消息，参数应在连接URL中传递')
   }
   
   // 检查是否已回退到HTTP
@@ -175,6 +181,9 @@ export class CbWebSocketService {
   }
 }
 
-// 创建可转债WebSocket服务实例
-const cbWsUrl = import.meta.env.VITE_CB_WEBSOCKET_URL || 'ws://localhost:8000/api/cb/ws/quote'
-export const cbWebSocketService = new CbWebSocketService(cbWsUrl)
+// 创建可转债SSE服务实例
+// 默认URL从 ws:// 改为 http://，路径从 /ws/ 改为 /sse/
+const baseUrl = import.meta.env.VITE_CB_WEBSOCKET_URL || 'ws://localhost:8000/api/cb/ws/quote'
+const sseUrl = baseUrl.replace(/^ws[s]?:\/\//, window.location.protocol === 'https:' ? 'https://' : 'http://')
+  .replace('/ws/', '/sse/')
+export const cbWebSocketService = new CbWebSocketService(sseUrl)

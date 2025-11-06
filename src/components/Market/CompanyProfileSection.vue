@@ -51,10 +51,14 @@ import type {Props} from '@/modules/market/companyProfile'
 // 使用命名导入方式导入defaultProps和useCompanyProfile
 import {defaultProps, useCompanyProfile} from '@/modules/market/companyProfile'
 import '@/assets/styles/market/CompanyProfileSection.css'
-import BasicInfo from './CompanyProfileSection/BasicInfo.vue'
-import BusinessInfo from './CompanyProfileSection/BusinessInfo.vue'
-import IpoInfo from './CompanyProfileSection/IpoInfo.vue'
-import RelatedCompanies from './CompanyProfileSection/RelatedCompanies.vue'
+import { defineAsyncComponent } from 'vue'
+import { CompanyProfileSectionComponents } from './CompanyProfileSection'
+
+// 使用统一导出入口，避免直接导入，实现解耦
+const BasicInfo = defineAsyncComponent(CompanyProfileSectionComponents.BasicInfo)
+const BusinessInfo = defineAsyncComponent(CompanyProfileSectionComponents.BusinessInfo)
+const IpoInfo = defineAsyncComponent(CompanyProfileSectionComponents.IpoInfo)
+const RelatedCompanies = defineAsyncComponent(CompanyProfileSectionComponents.RelatedCompanies)
 // 移除了 RawContent 的导入
 
 const props = withDefaults(defineProps<Props>(), defaultProps)

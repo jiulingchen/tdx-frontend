@@ -2,37 +2,37 @@
 @import './FinancialDataService.css';
 
 /* 股票数据服务特定的颜色和渐变 */
-.page-header-wrapper::before {
+.stock-page .page-header-wrapper::before {
   background: linear-gradient(90deg, #409eff, #667eea, #8a6de9);
 }
 
-.page-icon {
+.stock-page .page-icon {
   color: #409eff;
   background: linear-gradient(135deg, rgba(64, 158, 255, 0.15) 0%, rgba(102, 126, 234, 0.15) 100%);
 }
 
-.pulse-ring {
+.stock-page .pulse-ring {
   border-color: rgba(64, 158, 255, 0.5);
 }
 
-.pulse-ring-inner {
+.stock-page .pulse-ring-inner {
   border-color: rgba(102, 126, 234, 0.3);
 }
 
-.market-page .header-icon {
+.stock-page .header-icon {
   color: #409eff;
   background: rgba(64, 158, 255, 0.1);
 }
 
-.quote-display::before {
+.stock-page .quote-display::before {
   background: linear-gradient(90deg, #409eff, #409eff);
 }
 
-.back-top {
+.stock-page .back-top {
   background: linear-gradient(135deg, #409eff, #667eea);
   box-shadow: 0 6px 16px rgba(64, 158, 255, 0.4);
 }
 
-.back-top:hover {
+.stock-page .back-top:hover {
   box-shadow: 0 12px 24px rgba(64, 158, 255, 0.6);
 }

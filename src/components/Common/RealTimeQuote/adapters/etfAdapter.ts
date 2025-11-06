@@ -1,54 +1,103 @@
+import { fetchEtfQuote as apiFetchEtfQuote } from '@/modules/etf/etfApiService'
 import type { RealTimeQuoteData } from '../types'
-import type { Schemas } from '@/types/generated/api-types'
 
+/**
+ * ETF数据适配器
+ */
 export async function fetchEtfQuote(symbol: string, market: 'SH' | 'SZ'): Promise<RealTimeQuoteData> {
   try {
-    const response = await fetch(`/api/etf/quote?symbol=${symbol}&market=${market}`)
+    // 根据ETF代码前缀自动推断市场参数（如果未提供）
+    const correctMarket = market || getMarketFromSymbol(symbol)
     
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`)
+    const apiData = await apiFetchEtfQuote(symbol, correctMarket)
+    
+    // 处理不同格式的API响应
+    const quoteData: any = apiData
+    
+    // 计算基础价格数据
+    const lastPrice = parseFloat(String(quoteData.lastPrice || quoteData.last || 0))
+    const prevClose = parseFloat(String(quoteData.prevClose || quoteData.pre_close || 0))
+    
+    // 计算涨跌额
+    let change = 0
+    if (quoteData.change !== undefined) {
+      change = parseFloat(String(quoteData.change))
+    } else if (lastPrice && prevClose) {
+      change = lastPrice - prevClose
     }
     
-    const data = await response.json()
+    // 计算涨跌幅
+    let changePercent = 0
+    if (quoteData.changePercent !== undefined) {
+      changePercent = parseFloat(String(quoteData.changePercent))
+    } else if (prevClose && prevClose !== 0) {
+      changePercent = ((lastPrice - prevClose) / prevClose) * 100
+    }
     
-    // 转换API响应为前端格式
+    // 确保我们有正确的数据格式
     const quote: RealTimeQuoteData = {
-      symbol: data.symbol,
-      name: data.name || '',
-      market: data.market,
-      last: data.last || 0,
-      open: data.open || 0,
-      high: data.high || 0,
-      low: data.low || 0,
-      pre_close: data.pre_close || 0,
-      volume: data.volume || '0',
-      amount: data.amount || 0,
-      timestamp: data.timestamp || new Date().toISOString(),
-      change: data.last && data.pre_close ? data.last - data.pre_close : 0,
-      change_percent: data.last && data.pre_close ? ((data.last - data.pre_close) / data.pre_close) * 100 : 0
+      symbol: quoteData.symbol || symbol,
+      name: quoteData.name || '',
+      market: quoteData.market || correctMarket,
+      lastPrice: lastPrice,
+      change: change,
+      changePercent: changePercent,
+      volume: parseInt(String(quoteData.volume || 0)),
+      turnover: parseFloat(String(quoteData.turnover || quoteData.amount || 0)),
+      open: parseFloat(String(quoteData.open || 0)),
+      high: parseFloat(String(quoteData.high || 0)),
+      low: parseFloat(String(quoteData.low || 0)),
+      prevClose: prevClose,
+      updateTime: quoteData.updateTime || quoteData.timestamp || new Date().toISOString()
     }
     
     return quote
-  } catch (error) {
-    console.error('获取ETF报价失败:', error)
-    throw new Error(`获取ETF报价失败: ${error instanceof Error ? error.message : '未知错误'}`)
+  } catch (error: any) {
+    // 如果是取消错误，重新抛出
+    if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+      throw error
+    }
+    // 其他错误统一处理
+    throw new Error(`获取ETF报价失败: ${error?.message || error?.toString() || '未知错误'}`)
   }
 }
 
-export function adaptEtfQuote(quote: Schemas['Quote'], name?: string): RealTimeQuoteData {
+// 根据ETF代码前缀推断市场参数
+function getMarketFromSymbol(symbol: string): 'SH' | 'SZ' {
+  if (!symbol) return 'SH'
+  
+  // 上交所ETF代码
+  if (symbol.startsWith('510') || symbol.startsWith('511') || 
+      symbol.startsWith('512') || symbol.startsWith('513') ||
+      symbol.startsWith('515') || symbol.startsWith('516') ||
+      symbol.startsWith('517') || symbol.startsWith('518') ||
+      symbol.startsWith('588')) {
+    return 'SH'
+  }
+  
+  // 深交所ETF代码
+  if (symbol.startsWith('159')) {
+    return 'SZ'
+  }
+  
+  // 默认返回上交所
+  return 'SH'
+}
+
+export function adaptEtfQuote(quote: any, name?: string): RealTimeQuoteData {
   return {
     symbol: quote.symbol,
     name: quote.name || name || '',
     market: quote.market,
-    last: quote.last || 0,
+    lastPrice: quote.last || 0,
     open: quote.open || 0,
     high: quote.high || 0,
     low: quote.low || 0,
-    pre_close: quote.pre_close || 0,
-    volume: quote.volume || '0',
-    amount: quote.amount || 0,
-    timestamp: quote.timestamp || new Date().toISOString(),
+    prevClose: quote.pre_close || 0,
+    volume: quote.volume || 0,
+    turnover: quote.amount || 0,
     change: quote.last && quote.pre_close ? quote.last - quote.pre_close : 0,
-    change_percent: quote.last && quote.pre_close ? ((quote.last - quote.pre_close) / quote.pre_close) * 100 : 0
+    changePercent: quote.last && quote.pre_close ? ((quote.last - quote.pre_close) / quote.pre_close) * 100 : 0,
+    updateTime: quote.timestamp || new Date().toISOString()
   }
 }

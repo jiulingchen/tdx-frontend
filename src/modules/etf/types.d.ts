@@ -1,0 +1,1 @@
+export type { EtfInfo } from './types/etfTypes'

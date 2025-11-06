@@ -26,7 +26,7 @@ export function useEtfRealtimeKline(options: UseEtfRealtimeKlineOptions = {}) {
   const currentLimit = ref(initialLimit)
   const enabledState = ref(enabled)
 
-  const bars = ref<Schemas['Bar'][]>([])
+  const bars = ref<Schemas.Bar[]>([])
   const name = ref<string | undefined>(undefined)
   const loading = ref(false)
   const error = ref<string | null>(null)
@@ -34,7 +34,7 @@ export function useEtfRealtimeKline(options: UseEtfRealtimeKlineOptions = {}) {
 
   // WebSocket回调
   const wsCallbacks = {
-    onBarsUpdate: (newBars: Schemas['Bar'][], newName?: string) => {
+    onBarsUpdate: (newBars: Schemas.Bar[], newName?: string) => {
       bars.value = [...newBars]
       if (newName && newName.trim()) {
         name.value = newName
@@ -63,25 +63,40 @@ export function useEtfRealtimeKline(options: UseEtfRealtimeKlineOptions = {}) {
       return
     }
 
-    if (!currentSymbol.value || !currentMarket.value) {
-      console.warn('❌ ETF subscribe failed: 参数无效', { enabled: enabledState.value, symbol: currentSymbol.value, market: currentMarket.value })
+    // 更严格的参数验证
+    if (!currentSymbol.value || !currentMarket.value || 
+        currentSymbol.value === '' || !currentSymbol.value.trim()) {
+      console.warn('ETF subscribe failed: 参数无效', { 
+        enabled: enabledState.value, 
+        symbol: currentSymbol.value, 
+        market: currentMarket.value 
+      })
       return
     }
 
-    const symbol = currentSymbol.value
+    const symbol = currentSymbol.value.trim()
     const market = currentMarket.value
     const category = currentCategory.value
     const limit = currentLimit.value
 
-    if (!symbol || !market || symbol === '' || market === '' || symbol === 'null' || market === 'null') {
-      console.warn('❌ ETF subscribe failed: 参数无效', { symbol, market })
+    // 再次验证参数
+    if (!symbol) {
+      console.warn('ETF subscribe failed: 参数无效', { symbol, market })
       return
     }
 
     try {
       loading.value = true
       error.value = null
-      etfRealtimeBarsWsService.subscribe(symbol, market, category, limit, wsCallbacks)
+      // connect 现在是 async，但我们不需要等待它完成
+      const subscribePromise = etfRealtimeBarsWsService.subscribe(symbol, market, category, limit, wsCallbacks)
+      if (subscribePromise && typeof subscribePromise.then === 'function') {
+        subscribePromise.catch((err: any) => {
+          console.error('ETF WebSocket连接失败:', err)
+          error.value = err?.message || '订阅失败'
+          loading.value = false
+        })
+      }
     } catch (err: any) {
       console.error('ETF WebSocket连接失败:', err)
       error.value = err?.message || '订阅失败'
@@ -96,12 +111,23 @@ export function useEtfRealtimeKline(options: UseEtfRealtimeKlineOptions = {}) {
     loading.value = false
   }
 
+  // 防抖定时器，避免频繁重新订阅
+  let resubscribeTimer: ReturnType<typeof setTimeout> | null = null
+
   // 重新订阅
   const resubscribe = () => {
+    // 清除之前的防抖定时器
+    if (resubscribeTimer) {
+      clearTimeout(resubscribeTimer)
+      resubscribeTimer = null
+    }
+    
     unsubscribe()
-    setTimeout(() => {
+    // 延迟重新订阅，确保旧连接完全关闭
+    resubscribeTimer = setTimeout(() => {
       subscribe()
-    }, 100)
+      resubscribeTimer = null
+    }, 150)
   }
 
   // 更新参数并重新订阅
@@ -120,16 +146,34 @@ export function useEtfRealtimeKline(options: UseEtfRealtimeKlineOptions = {}) {
   const setEnabled = (enabled: boolean) => {
     enabledState.value = enabled
     if (enabled) {
-      subscribe()
+      // 只有在参数有效时才订阅，避免空参数订阅
+      if (currentSymbol.value && currentSymbol.value.trim() && currentMarket.value) {
+        subscribe()
+      }
     } else {
+      // 清除防抖定时器
+      if (resubscribeTimer) {
+        clearTimeout(resubscribeTimer)
+        resubscribeTimer = null
+      }
       unsubscribe()
     }
   }
 
-  // 监听参数变化
+  // 监听参数变化（使用防抖，避免频繁重新订阅）
   watch([currentSymbol, currentMarket, currentCategory, currentLimit], () => {
     if (enabledState.value) {
-      resubscribe()
+      // 清除之前的防抖定时器
+      if (resubscribeTimer) {
+        clearTimeout(resubscribeTimer)
+        resubscribeTimer = null
+      }
+      
+      // 延迟重新订阅，避免参数连续变化时频繁重新订阅
+      resubscribeTimer = setTimeout(() => {
+        resubscribe()
+        resubscribeTimer = null
+      }, 200)
     }
   })
 
@@ -142,6 +186,11 @@ export function useEtfRealtimeKline(options: UseEtfRealtimeKlineOptions = {}) {
 
   // 组件卸载时取消订阅
   onUnmounted(() => {
+    // 清除防抖定时器
+    if (resubscribeTimer) {
+      clearTimeout(resubscribeTimer)
+      resubscribeTimer = null
+    }
     unsubscribe()
   })
 
