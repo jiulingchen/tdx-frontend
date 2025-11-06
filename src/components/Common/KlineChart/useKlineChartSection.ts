@@ -195,15 +195,22 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
         cachedBars.value = [...wsBars.value as any[]]
         return cachedBars.value
       }
-      // 如果WebSocket正在加载或已连接但数据为空，使用缓存的旧数据
+      // 如果WebSocket正在加载或已连接但数据为空，优先使用props.bars（HTTP数据）
       if (wsLoading.value || wsConnected.value) {
+        // 优先使用HTTP数据，如果没有则使用缓存数据
+        if (props.bars && props.bars.length > 0) {
+          cachedBars.value = [...props.bars]
+          return cachedBars.value
+        }
         return cachedBars.value.length > 0 ? cachedBars.value : []
       }
     }
     
     // 如果没有启用实时数据，使用props.bars（HTTP数据）
     if (props.bars && props.bars.length > 0) {
-      return [...props.bars]
+      // 更新缓存，以便在启用实时数据时使用
+      cachedBars.value = [...props.bars]
+      return cachedBars.value
     }
     
     // 最后回退到缓存数据

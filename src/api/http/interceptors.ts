@@ -120,8 +120,9 @@ export async function errorInterceptor(error: AxiosError | any): Promise<never> 
     removePendingRequest(error.config)
   }
 
-  // 处理取消请求
-  if (axios.isCancel(error)) {
+  // 处理取消请求（重复请求去重导致的取消）
+  if (axios.isCancel(error) || error?.code === 'ERR_CANCELED' || error?.name === 'CanceledError') {
+    // 静默处理取消的请求，这是正常的去重行为，不应该被记录为错误
     return Promise.reject(error)
   }
 

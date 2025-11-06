@@ -1,298 +1,235 @@
 <template>
-  <div class="etf-latest-tips">
-    <div class="tips-header">
-      <h3>ETF最新提示</h3>
-      <p v-if="symbol">当前ETF: {{ symbol }}{{ etfName ? `(${etfName})` : '' }}</p>
-    </div>
-    
-    <div class="tips-content">
-      <div v-if="loading" class="loading-state">
-        <el-skeleton :rows="3" animated />
-      </div>
-      
-      <div v-else-if="error" class="error-state">
-        <el-alert
-          :title="error"
-          type="error"
-          show-icon
-          :closable="false"
-        />
-      </div>
-      
-      <div v-else-if="!tips.length" class="empty-state">
-        <el-empty description="暂无ETF提示信息" />
-      </div>
-      
-      <div v-else class="tips-list">
-        <div
-          v-for="(tip, index) in tips"
-          :key="index"
-          class="tip-item"
-          :class="{ 'tip-important': tip.important }"
-        >
-          <div class="tip-icon">
-            <el-icon v-if="tip.important" color="#ff4d4f"><Warning /></el-icon>
-            <el-icon v-else color="#1890ff"><InfoFilled /></el-icon>
-          </div>
-          <div class="tip-content">
-            <div class="tip-title">{{ tip.title }}</div>
-            <div class="tip-description">{{ tip.description }}</div>
-            <div class="tip-time">{{ formatTime(tip.time) }}</div>
-          </div>
+  <el-card class="latest-tips-card">
+    <template #header>
+      <div class="card-header">
+        <span>{{ etfName || etfInfo.etfOverview.etfName || 'ETF信息' }}</span>
+        <div>
+          <el-tag size="small" v-if="symbol">{{ symbol }} · {{ market }}</el-tag>
+          <el-button size="small" type="primary" @click="refresh" :loading="loading" style="margin-left:8px;">刷新</el-button>
         </div>
       </div>
-    </div>
-  </div>
+    </template>
+    <el-tabs v-model="activeTab" class="latest-tips-tabs" @tab-change="handleTabChange">
+      <!-- 基金概况 Tab -->
+      <el-tab-pane label="基金概况" name="fundOverview">
+        <div class="fund-overview-content">
+          <el-skeleton v-if="loading" :rows="5" animated />
+          <template v-else>
+            <div v-if="!symbol" class="center">
+              <el-empty description="请选择ETF代码" />
+            </div>
+            <div v-else class="fund-overview-modules">
+              <!-- 基金概况 -->
+              <EtfOverviewSection :etf-overview="etfInfo.etfOverview" />
+              
+              <!-- 申购与赎回 -->
+              <SubscriptionRedemptionSection :subscription-redemption="etfInfo.subscriptionRedemption" />
+            </div>
+          </template>
+        </div>
+      </el-tab-pane>
+
+    </el-tabs>
+  </el-card>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue'
-import { Warning, InfoFilled } from '@element-plus/icons-vue'
+import { ref, watch } from 'vue'
+import { debounce } from 'lodash-es'
+import { EtfInfoApiService } from '@/modules/etf/etfApiService'
+import { parseEtfInfo, type ParsedEtfInfo } from '@/modules/etf/etfInfoParser'
+import EtfOverviewSection from './EtfOverviewSection.vue'
+import SubscriptionRedemptionSection from './SubscriptionRedemptionSection.vue'
 
-interface EtfTip {
-  title: string
-  description: string
-  time: string
-  important: boolean
-}
-
-interface Props {
+const props = defineProps<{
   symbol?: string
   market?: 'SH' | 'SZ'
   etfName?: string
-}
+}>()
 
-const props = withDefaults(defineProps<Props>(), {
-  symbol: '',
-  market: 'SH',
-  etfName: ''
+// 缓存ETF信息
+const etfInfoCache = new Map<string, ParsedEtfInfo>()
+
+const activeTab = ref('fundOverview')
+const loading = ref(false)
+const etfInfo = ref<ParsedEtfInfo>({
+  etfOverview: {},
+  fundManagerInfo: {},
+  indexInfo: {},
+  subscriptionRedemption: {}
 })
 
-// 响应式状态
-const tips = ref<EtfTip[]>([])
-const loading = ref(false)
-const error = ref('')
+// 防抖函数，避免频繁请求
+const debouncedFetchEtfInfo = debounce(async (symbol: string, market: 'SH' | 'SZ') => {
+  await fetchEtfInfo(symbol, market)
+}, 300)
 
-// 模拟ETF提示数据
-const mockTips: EtfTip[] = [
-  {
-    title: 'ETF净值更新',
-    description: '该ETF今日净值已更新，最新净值为2.850元，较昨日上涨1.2%',
-    time: new Date().toISOString(),
-    important: false
-  },
-  {
-    title: '成分股调整提醒',
-    description: '该ETF将于下月进行成分股调整，预计影响权重较大的个股',
-    time: new Date(Date.now() - 3600000).toISOString(),
-    important: true
-  },
-  {
-    title: '分红公告',
-    description: '该ETF将于本月底进行分红，每份分红0.05元',
-    time: new Date(Date.now() - 7200000).toISOString(),
-    important: false
-  }
-]
-
-// 方法
-const fetchTips = async () => {
-  if (!props.symbol) {
-    tips.value = []
+// 获取ETF信息
+const fetchEtfInfo = async (symbol: string, market: 'SH' | 'SZ') => {
+  const cacheKey = `${symbol}-${market}`
+  
+  // 检查缓存
+  if (etfInfoCache.has(cacheKey)) {
+    etfInfo.value = etfInfoCache.get(cacheKey)!
     return
   }
 
-  loading.value = true
-  error.value = ''
+  if (!symbol || !market) {
+    return
+  }
 
   try {
-    // 模拟API调用
-    await new Promise(resolve => setTimeout(resolve, 1000))
+    loading.value = true
+    const response = await EtfInfoApiService.getEtfInfo({ symbol, market })
     
-    // 根据ETF代码返回不同的提示
-    if (props.symbol === '510050') {
-      tips.value = [
-        {
-          title: '华夏上证50ETF',
-          description: '跟踪上证50指数，包含50只大盘蓝筹股，是投资者进行大盘投资的重要工具',
-          time: new Date().toISOString(),
-          important: false
-        },
-        {
-          title: '指数成分股调整',
-          description: '上证50指数将于下月进行成分股调整，预计调入3只新股票，调出3只现有股票',
-          time: new Date(Date.now() - 1800000).toISOString(),
-          important: true
+    // 检查实际的API响应格式
+    const apiResponse: any = response
+    if (apiResponse && typeof apiResponse === 'object') {
+      // 处理不同的响应结构
+      let content: string = ''
+      
+      // 结构1: response.data.info.content
+      if (apiResponse.data && apiResponse.data.info && apiResponse.data.info.content) {
+        content = apiResponse.data.info.content
+      }
+      // 结构2: response.data.data.info.content
+      else if (apiResponse.data && apiResponse.data.data && apiResponse.data.data.info && apiResponse.data.data.info.content) {
+        content = apiResponse.data.data.info.content
+      }
+      // 结构3: response.info.content
+      else if (apiResponse.info && apiResponse.info.content) {
+        content = apiResponse.info.content
+      }
+      // 结构4: response.data 是字符串
+      else if (apiResponse.data && typeof apiResponse.data === 'string') {
+        content = apiResponse.data
+      }
+      // 结构5: response.data.data 是字符串
+      else if (apiResponse.data && apiResponse.data.data && typeof apiResponse.data.data === 'string') {
+        content = apiResponse.data.data
+      }
+      // 结构6: response 本身是字符串
+      else if (typeof apiResponse === 'string') {
+        content = apiResponse
+      }
+      
+      if (content && content.trim()) {
+        const parsedInfo = parseEtfInfo(content)
+        etfInfo.value = parsedInfo
+        
+        // 缓存结果，5分钟有效期
+        etfInfoCache.set(cacheKey, parsedInfo)
+        setTimeout(() => {
+          etfInfoCache.delete(cacheKey)
+        }, 5 * 60 * 1000)
+      } else {
+        console.warn('未找到ETF信息内容')
+        etfInfo.value = {
+          etfOverview: {},
+          fundManagerInfo: {},
+          indexInfo: {},
+          subscriptionRedemption: {}
         }
-      ]
-    } else if (props.symbol === '510300') {
-      tips.value = [
-        {
-          title: '华泰柏瑞沪深300ETF',
-          description: '跟踪沪深300指数，覆盖沪深两市300只最具代表性的股票',
-          time: new Date().toISOString(),
-          important: false
-        },
-        {
-          title: '流动性提醒',
-          description: '该ETF流动性充足，日均成交额超过10亿元，适合大额交易',
-          time: new Date(Date.now() - 900000).toISOString(),
-          important: false
-        }
-      ]
+      }
     } else {
-      tips.value = mockTips
+      console.warn('API响应格式不正确:', apiResponse)
+      etfInfo.value = {
+        etfOverview: {},
+        fundManagerInfo: {},
+        indexInfo: {},
+        subscriptionRedemption: {}
+      }
     }
-  } catch (err) {
-    error.value = '获取ETF提示信息失败'
-    console.error('获取ETF提示失败:', err)
+  } catch (error) {
+    // 获取ETF信息失败，使用空数据
+    console.error('获取ETF信息失败:', error)
+    etfInfo.value = {
+      etfOverview: {},
+      fundManagerInfo: {},
+      indexInfo: {},
+      subscriptionRedemption: {}
+    }
   } finally {
     loading.value = false
   }
 }
 
-const formatTime = (time: string) => {
-  const date = new Date(time)
-  const now = new Date()
-  const diff = now.getTime() - date.getTime()
-  
-  if (diff < 60000) {
-    return '刚刚'
-  } else if (diff < 3600000) {
-    return `${Math.floor(diff / 60000)}分钟前`
-  } else if (diff < 86400000) {
-    return `${Math.floor(diff / 3600000)}小时前`
-  } else {
-    return date.toLocaleDateString('zh-CN')
+// 刷新数据
+const refresh = () => {
+  if (props.symbol && props.market && (props.market === 'SH' || props.market === 'SZ')) {
+    // 清除缓存
+    const cacheKey = `${props.symbol}-${props.market}`
+    etfInfoCache.delete(cacheKey)
+    
+    debouncedFetchEtfInfo(props.symbol, props.market)
   }
 }
 
-// 监听symbol变化
-watch(() => props.symbol, () => {
-  fetchTips()
-}, { immediate: true })
+// 处理Tab切换
+const handleTabChange = (tabName: string) => {
+  if (props.symbol && props.market && (props.market === 'SH' || props.market === 'SZ')) {
+    // 切换Tab时不需要重新获取数据，因为数据已经在缓存中
+    // 如果需要，可以在这里添加特定Tab的数据获取逻辑
+  }
+}
 
-// 组件挂载时获取数据
-onMounted(() => {
-  fetchTips()
-})
+// 监听 props 变化并获取数据
+watch(() => [props.symbol, props.market], ([newSymbol, newMarket]) => {
+  if (newSymbol && newMarket && (newMarket === 'SH' || newMarket === 'SZ')) {
+    // 获取ETF信息
+    debouncedFetchEtfInfo(newSymbol, newMarket)
+  }
+}, { immediate: true })
 </script>
 
 <style scoped>
-.etf-latest-tips {
-  background: #fff;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-  margin-bottom: 24px;
-}
-
-.tips-header {
+.latest-tips-card {
   margin-bottom: 20px;
-  border-bottom: 1px solid #f0f0f0;
-  padding-bottom: 16px;
 }
 
-.tips-header h3 {
-  margin: 0 0 8px 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: #333;
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
-.tips-header p {
-  margin: 0;
-  color: #666;
-  font-size: 14px;
+.latest-tips-tabs {
+  min-height: 400px;
 }
 
+.fund-overview-content,
 .tips-content {
-  min-height: 200px;
+  padding: 20px;
+  min-height: 300px;
 }
 
-.loading-state,
-.error-state,
-.empty-state {
-  padding: 20px 0;
+.center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
 }
 
-.tips-list {
+.fund-overview-modules,
+.tips-modules {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-.tip-item {
-  display: flex;
-  gap: 12px;
-  padding: 16px;
-  border-radius: 8px;
-  background: #fafafa;
-  border-left: 4px solid #1890ff;
-  transition: all 0.3s ease;
-}
-
-.tip-item:hover {
-  background: #f0f8ff;
-  transform: translateX(4px);
-}
-
-.tip-item.tip-important {
-  background: #fff2f0;
-  border-left-color: #ff4d4f;
-}
-
-.tip-item.tip-important:hover {
-  background: #ffe7e6;
-}
-
-.tip-icon {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
+  gap: 20px;
 }
 
 .tip-content {
-  flex: 1;
+  padding: 16px 0;
 }
 
-.tip-title {
-  font-size: 16px;
-  font-weight: 500;
-  color: #333;
-  margin-bottom: 8px;
+.tip-meta {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 
-.tip-description {
-  font-size: 14px;
-  color: #666;
-  line-height: 1.5;
-  margin-bottom: 8px;
-}
-
-.tip-time {
-  font-size: 12px;
-  color: #999;
-}
-
-@media (max-width: 768px) {
-  .etf-latest-tips {
-    padding: 16px;
-  }
-  
-  .tip-item {
-    padding: 12px;
-  }
-  
-  .tip-title {
-    font-size: 14px;
-  }
-  
-  .tip-description {
-    font-size: 13px;
-  }
+.no-data {
+  padding: 40px 0;
+  text-align: center;
 }
 </style>

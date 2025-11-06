@@ -1,6 +1,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { strategyModuleApi as strategyApi } from '@/modules/strategy'
+import { strategyServiceApi as strategyApi } from '@/modules/strategy'
 import type { StrategyInfo, StrategySignal } from '@/modules/strategy/strategy'
 import { sanitizeFilename } from '@/utils/security'
 import { useECharts } from '@/modules/ui/composables/useECharts'

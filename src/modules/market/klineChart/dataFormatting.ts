@@ -142,7 +142,7 @@ export const formatTooltipTime = (val: string | number, period?: string): string
 };
 
 // 格式化 tooltip 显示内容
-export const formatTooltipContent = (params: any[], period?: string) => {
+export const formatTooltipContent = (params: any[], period?: string, bars?: any[]) => {
   if (!params || params.length === 0) {
     return '';
   }
@@ -157,10 +157,8 @@ export const formatTooltipContent = (params: any[], period?: string) => {
   // 处理K线数据
   if (klineParam) {
     const data = klineParam.data;
-    console.log(klineParam);
     if (data && Array.isArray(data) && data.length >= 4) {
       // ECharts K线数据格式: [open, close, low, high]
-      console.log(data);
       const open = Number(data[1]);
       const close = Number(data[2]);
       const low = Number(data[3]);
@@ -173,12 +171,29 @@ export const formatTooltipContent = (params: any[], period?: string) => {
         tooltipContent += `最低: ${low.toFixed(3)}<br/>`;
         tooltipContent += `最高: ${high.toFixed(3)}<br/>`;
 
-        // 计算涨跌幅 (相对于开盘价)
-        if (open && open !== 0) {
-          const changeValue = (close - open) / open * 100;
-          const change = changeValue.toFixed(2);
-          const changeSymbol = changeValue >= 0 ? '+' : '';
-          tooltipContent += `涨跌幅: ${changeSymbol}${change}%<br/>`;
+        // 计算涨跌幅 (相对于前收盘价)
+        // 如果有bars数组，使用前一根K线的收盘价作为前收盘价
+        let prevClose = 0
+        if (bars && Array.isArray(bars) && klineParam.dataIndex !== undefined) {
+          const currentIndex = klineParam.dataIndex
+          if (currentIndex > 0 && bars[currentIndex - 1]) {
+            const prevBar = bars[currentIndex - 1]
+            prevClose = typeof prevBar.close === 'number' ? prevBar.close : (typeof prevBar.close === 'string' ? parseFloat(prevBar.close) : 0)
+          }
+        }
+        
+        // 如果有前收盘价，使用前收盘价计算涨跌幅；否则使用开盘价作为参考
+        if (prevClose && prevClose !== 0) {
+          const changeValue = (close - prevClose) / prevClose * 100
+          const change = changeValue.toFixed(2)
+          const changeSymbol = changeValue >= 0 ? '+' : ''
+          tooltipContent += `涨跌幅: ${changeSymbol}${change}%<br/>`
+        } else if (open && open !== 0) {
+          // 如果没有前收盘价，使用开盘价作为参考（仅作为备选方案）
+          const changeValue = (close - open) / open * 100
+          const change = changeValue.toFixed(2)
+          const changeSymbol = changeValue >= 0 ? '+' : ''
+          tooltipContent += `涨跌幅: ${changeSymbol}${change}%<br/>`
         }
       } else {
         tooltipContent += '开盘: --<br/>收盘: --<br/>最低: --<br/>最高: --<br/>';

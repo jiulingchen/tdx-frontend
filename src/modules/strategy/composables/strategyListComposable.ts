@@ -1,5 +1,5 @@
 import {computed, onMounted, ref} from 'vue'
-import {strategyModuleApi as strategyApi} from '../'
+import {strategyServiceApi as strategyApi} from '../'
 import type {StrategyInfo} from '../strategy'
 import {ElMessage} from 'element-plus'
 

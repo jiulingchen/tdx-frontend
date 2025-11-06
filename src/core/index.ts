@@ -15,7 +15,8 @@ export type { ModuleFactory } from './modules/ModuleRegistry'
 export { eventBus, type EventBus } from './events/EventBus'
 
 // 服务接口
-export { IWebSocketService, WebSocketStatus } from './interfaces/IWebSocketService'
+export type { IWebSocketService } from './interfaces/IWebSocketService'
+export { WebSocketStatus } from './interfaces/IWebSocketService'
 
 // 服务标识符
 export { SERVICE_KEYS } from './constants/ServiceKeys'

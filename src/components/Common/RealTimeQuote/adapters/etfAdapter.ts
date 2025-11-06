@@ -11,16 +11,41 @@ export async function fetchEtfQuote(symbol: string, market: 'SH' | 'SZ'): Promis
     
     const apiData = await apiFetchEtfQuote(symbol, correctMarket)
     
-    // 处理不同格式的API响应
-    const quoteData: any = apiData
+    // 检查API返回的数据是否为空
+    if (!apiData || (typeof apiData === 'object' && Object.keys(apiData).length === 0)) {
+      console.warn('ETF报价API返回空数据', { symbol, market: correctMarket, apiData })
+      // 如果API返回null，可能是请求被取消，返回默认数据而不是抛出错误
+      if (apiData === null) {
+        console.warn('ETF报价API返回null，可能是请求被取消，返回默认数据')
+        return {
+          symbol,
+          name: '',
+          market: correctMarket,
+          lastPrice: 0,
+          change: 0,
+          changePercent: 0,
+          volume: 0,
+          turnover: 0,
+          open: 0,
+          high: 0,
+          low: 0,
+          prevClose: 0,
+          updateTime: new Date().toISOString()
+        }
+      }
+      throw new Error('获取ETF报价失败: API返回空数据')
+    }
     
-    // 计算基础价格数据
-    const lastPrice = parseFloat(String(quoteData.lastPrice || quoteData.last || 0))
-    const prevClose = parseFloat(String(quoteData.prevClose || quoteData.pre_close || 0))
+    // 处理不同格式的API响应
+    const quoteData: any = apiData || {}
+    
+    // 计算基础价格数据，使用空值合并运算符处理null/undefined
+    const lastPrice = parseFloat(String(quoteData?.lastPrice ?? quoteData?.last ?? 0))
+    const prevClose = parseFloat(String(quoteData?.prevClose ?? quoteData?.pre_close ?? 0))
     
     // 计算涨跌额
     let change = 0
-    if (quoteData.change !== undefined) {
+    if (quoteData?.change !== undefined && quoteData.change !== null) {
       change = parseFloat(String(quoteData.change))
     } else if (lastPrice && prevClose) {
       change = lastPrice - prevClose
@@ -28,7 +53,7 @@ export async function fetchEtfQuote(symbol: string, market: 'SH' | 'SZ'): Promis
     
     // 计算涨跌幅
     let changePercent = 0
-    if (quoteData.changePercent !== undefined) {
+    if (quoteData?.changePercent !== undefined && quoteData.changePercent !== null) {
       changePercent = parseFloat(String(quoteData.changePercent))
     } else if (prevClose && prevClose !== 0) {
       changePercent = ((lastPrice - prevClose) / prevClose) * 100
@@ -36,19 +61,19 @@ export async function fetchEtfQuote(symbol: string, market: 'SH' | 'SZ'): Promis
     
     // 确保我们有正确的数据格式
     const quote: RealTimeQuoteData = {
-      symbol: quoteData.symbol || symbol,
-      name: quoteData.name || '',
-      market: quoteData.market || correctMarket,
+      symbol: quoteData?.symbol || symbol,
+      name: quoteData?.name || '',
+      market: quoteData?.market || correctMarket,
       lastPrice: lastPrice,
       change: change,
       changePercent: changePercent,
-      volume: parseInt(String(quoteData.volume || 0)),
-      turnover: parseFloat(String(quoteData.turnover || quoteData.amount || 0)),
-      open: parseFloat(String(quoteData.open || 0)),
-      high: parseFloat(String(quoteData.high || 0)),
-      low: parseFloat(String(quoteData.low || 0)),
+      volume: parseInt(String(quoteData?.volume ?? 0)),
+      turnover: parseFloat(String(quoteData?.turnover ?? quoteData?.amount ?? 0)),
+      open: parseFloat(String(quoteData?.open ?? 0)),
+      high: parseFloat(String(quoteData?.high ?? 0)),
+      low: parseFloat(String(quoteData?.low ?? 0)),
       prevClose: prevClose,
-      updateTime: quoteData.updateTime || quoteData.timestamp || new Date().toISOString()
+      updateTime: quoteData?.updateTime ?? quoteData?.timestamp ?? new Date().toISOString()
     }
     
     return quote

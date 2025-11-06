@@ -4,7 +4,23 @@ import { useEtfMarket } from './composables/useEtfMarket'
 import { useEtfRealtimeKline } from './composables/useEtfRealtimeKline'
 import { useEtfQuoteWs } from './composables/useEtfQuoteWs'
 import { fetchEtfQuote } from '@/components/Common/RealTimeQuote/adapters/etfAdapter'
-import { EtfDataSimulator, type EtfItem } from '@/utils/etfDataSimulator'
+import http from '@/api/http'
+
+// ETF列表项类型
+export interface EtfItem {
+  symbol: string
+  name: string
+  market: 'SH' | 'SZ'
+  lastPrice: number
+  changePercent: number
+  volume: number
+  amount: number
+  category?: string
+  open?: number
+  high?: number
+  low?: number
+  preClose?: number
+}
 
 export function useEtf() {
   // 响应式状态
@@ -22,6 +38,13 @@ export function useEtf() {
   const etfListPageSize = ref(20)
   const etfListTotal = ref(0)
   const listMarket = ref<'SH' | 'SZ'>('SH')
+  
+  // 缓存和防抖相关
+  const etfListCache = new Map<string, { data: EtfItem[], total: number, timestamp: number }>()
+  const CACHE_DURATION = 2 * 60 * 1000 // 2分钟缓存
+  const DEBOUNCE_DELAY = 300 // 防抖延迟300ms
+  let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null
+  const pendingRequests = new Map<string, Promise<any>>()
 
   // 市场概览状态
   const overview = ref({
@@ -120,10 +143,31 @@ export function useEtf() {
     try {
       // 获取ETF报价
       const quote = await fetchEtfQuote(trimmedSymbol, effectiveMarket)
-      currentQuote.value = quote
+      
+      // 即使报价获取失败，也尝试设置一个基本的quote对象，以便显示K线图表
+      if (!quote) {
+        console.warn('ETF报价为空，创建基本quote对象')
+        currentQuote.value = {
+          symbol: trimmedSymbol,
+          market: effectiveMarket,
+          name: '',
+          lastPrice: 0,
+          change: 0,
+          changePercent: 0
+        }
+      } else {
+        currentQuote.value = quote
+      }
 
       // 只有在参数有效时才启用实时K线和连接报价WebSocket
       if (trimmedSymbol && effectiveMarket) {
+        // 先获取初始K线数据，确保图表有数据可显示
+        try {
+          await fetchKlineData(trimmedSymbol, effectiveMarket, kCategory.value)
+        } catch (error) {
+          console.warn('初始K线数据获取失败，继续执行:', error)
+        }
+        
         // 先更新参数，再启用实时K线（避免在参数为空时订阅）
         updateKlineParams(trimmedSymbol, effectiveMarket, kCategory.value)
         setKlineEnabled(true)
@@ -138,9 +182,36 @@ export function useEtf() {
         setKlineEnabled(false)
         disconnectQuote()
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('查询ETF失败:', error)
-      ElMessage.error('查询失败，请重试')
+      const errorMessage = error?.message || '查询失败，请重试'
+      
+      // 即使报价获取失败，也尝试设置一个基本的quote对象，以便显示K线图表
+      if (!currentQuote.value) {
+        console.warn('查询失败，创建基本quote对象以显示K线图表')
+        currentQuote.value = {
+          symbol: trimmedSymbol,
+          market: effectiveMarket,
+          name: '',
+          lastPrice: 0,
+          change: 0,
+          changePercent: 0
+        }
+        
+        // 尝试获取K线数据
+        try {
+          await fetchKlineData(trimmedSymbol, effectiveMarket, kCategory.value)
+        } catch (klineError) {
+          console.warn('K线数据获取也失败:', klineError)
+        }
+      }
+      
+      // 如果错误信息包含"API返回空数据"，提供更友好的提示
+      if (errorMessage.includes('API返回空数据')) {
+        ElMessage.warning('该ETF暂无报价数据，请稍后再试')
+      } else {
+        ElMessage.error(errorMessage)
+      }
     }
   }
 
@@ -153,13 +224,17 @@ export function useEtf() {
   }
 
   const fetchKlineDataHandler = async (symbol: string, category: string, market?: 'SH' | 'SZ') => {
-    if (!symbol || !market) return
+    if (!symbol || !market) {
+      console.warn('ETF K线数据获取失败: 参数无效', { symbol, market, category })
+      return
+    }
 
     try {
       await fetchKlineData(symbol, market, category)
       kCategory.value = category
-    } catch (error) {
-      console.error('获取K线数据失败:', error)
+    } catch (error: any) {
+      console.error('获取K线数据失败:', error, { symbol, market, category })
+      // 不抛出错误，让组件处理空数据状态
     }
   }
 
@@ -175,56 +250,188 @@ export function useEtf() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  // ETF列表相关方法
-  const handleFetchEtfList = async (market: 'SH' | 'SZ' = listMarket.value, page: number = etfListPage.value, size: number = etfListPageSize.value) => {
-    etfListLoading.value = true
-    try {
-      // 使用模拟数据
-      const allEtfs = EtfDataSimulator.generateEtfData(100)
-      const filteredEtfs = EtfDataSimulator.filterByMarket(allEtfs, market)
-      
-      // 分页处理
-      const startIndex = (page - 1) * size
-      const endIndex = startIndex + size
-      const paginatedEtfs = filteredEtfs.slice(startIndex, endIndex)
-      
-      etfListItems.value = paginatedEtfs
-      etfListTotal.value = filteredEtfs.length
-      etfListPage.value = page
-      etfListPageSize.value = size
-      
-      // 如果API可用，尝试获取真实数据
+  // 清理过期缓存
+  const cleanupCache = () => {
+    const now = Date.now()
+    for (const [key, value] of etfListCache.entries()) {
+      if (now - value.timestamp > CACHE_DURATION) {
+        etfListCache.delete(key)
+      }
+    }
+  }
+
+  // 统一数据格式转换
+  const normalizeEtfItem = (item: any): EtfItem => {
+    return {
+      symbol: item.symbol || '',
+      name: item.name || '',
+      market: item.market || 'SH',
+      lastPrice: parseFloat(item.lastPrice || item.last || 0),
+      changePercent: parseFloat(item.changePercent || item.change_percent || 0),
+      volume: parseInt(item.volume || 0),
+      amount: parseFloat(item.amount || item.turnover || 0),
+      category: item.category || '其他',
+      open: parseFloat(item.open || 0),
+      high: parseFloat(item.high || 0),
+      low: parseFloat(item.low || 0),
+      preClose: parseFloat(item.preClose || item.pre_close || 0)
+    }
+  }
+
+  // ETF列表相关方法 - 优化版
+  const handleFetchEtfList = async (
+    market: 'SH' | 'SZ' = listMarket.value, 
+    page: number = etfListPage.value, 
+    size: number = etfListPageSize.value,
+    query?: string,
+    forceRefresh: boolean = false
+  ) => {
+    // 清理过期缓存
+    cleanupCache()
+    
+    // 生成缓存键
+    const cacheKey = `etf-list:${market}:${page}:${size}:${query || ''}`
+    
+    // 检查缓存（除非强制刷新）
+    if (!forceRefresh) {
+      const cached = etfListCache.get(cacheKey)
+      if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
+        etfListItems.value = cached.data
+        etfListTotal.value = cached.total
+        etfListPage.value = page
+        etfListPageSize.value = size
+        return
+      }
+    }
+    
+    // 检查是否有正在进行的相同请求
+    if (pendingRequests.has(cacheKey)) {
       try {
-        const response = await fetch(`/api/etf/list-paged?market=${market}&page=${page}&size=${size}`)
-        if (response.ok) {
-          const data = await response.json()
-          if (data.items && data.items.length > 0) {
-            etfListItems.value = data.items.map((item: any) => ({
-              symbol: item.symbol,
-              name: item.name || '',
-              market: item.market,
-              lastPrice: parseFloat(item.lastPrice || 0),
-              changePercent: parseFloat(item.changePercent || 0),
-              volume: parseInt(item.volume || 0),
-              amount: parseFloat(item.amount || 0),
-              category: item.category || '其他',
-              open: parseFloat(item.open || 0),
-              high: parseFloat(item.high || 0),
-              low: parseFloat(item.low || 0),
-              preClose: parseFloat(item.preClose || 0)
-            }))
-            etfListTotal.value = data.count || 0
+        const result = await pendingRequests.get(cacheKey)!
+        if (result) {
+          etfListItems.value = result.items
+          etfListTotal.value = result.total
+          etfListPage.value = page
+          etfListPageSize.value = size
+        }
+        return
+      } catch (err) {
+        // 如果现有请求失败，继续执行新的请求
+        pendingRequests.delete(cacheKey)
+      }
+    }
+
+    etfListLoading.value = true
+    
+    // 构建请求参数
+    const params: any = {
+      market,
+      page,
+      size
+    }
+    if (query && query.trim()) {
+      params.query = query.trim()
+    }
+
+    // 创建请求Promise
+    const requestPromise = (async () => {
+      try {
+        // 使用API获取真实数据
+        const response = await http.get('/api/etf/list-paged', { params })
+        
+        // 处理不同的响应结构
+        let responseData: any = null
+        let items: EtfItem[] = []
+        let total = 0
+        
+        // 检查响应结构
+        if (response) {
+          // 结构1: response.data.data 是数组（实际API响应结构）
+          if (response.data && response.data.data && Array.isArray(response.data.data)) {
+            items = response.data.data.map(normalizeEtfItem)
+            total = response.data.total || response.data.count || response.data.data.length
+          }
+          // 结构2: response.data 包含 items 和 count/total
+          else if (response.data && response.data.items && Array.isArray(response.data.items)) {
+            items = response.data.items.map(normalizeEtfItem)
+            total = response.data.total || response.data.count || response.data.items.length
+          }
+          // 结构3: response.data.data 包含 items
+          else if (response.data && response.data.data && response.data.data.items && Array.isArray(response.data.data.items)) {
+            items = response.data.data.items.map(normalizeEtfItem)
+            total = response.data.data.total || response.data.data.count || response.data.data.items.length
+          }
+          // 结构4: response.data 本身就是数组
+          else if (response.data && Array.isArray(response.data)) {
+            items = response.data.map(normalizeEtfItem)
+            total = response.data.length
+          }
+          // 结构5: response 本身包含 items
+          else if (response.items && Array.isArray(response.items)) {
+            items = response.items.map(normalizeEtfItem)
+            total = response.total || response.count || response.items.length
+          }
+          // 结构6: response 本身就是数组
+          else if (Array.isArray(response)) {
+            items = response.map(normalizeEtfItem)
+            total = response.length
           }
         }
-      } catch (apiError) {
-        // API不可用时使用模拟数据
-        console.warn('API不可用，使用模拟数据:', apiError)
+        
+        // 更新缓存（即使数据为空也缓存，避免频繁请求）
+        etfListCache.set(cacheKey, {
+          data: items,
+          total,
+          timestamp: Date.now()
+        })
+        
+        return { items, total }
+      } catch (error: any) {
+        console.error('ETF列表API请求失败:', error)
+        // 重新抛出错误，让外层处理
+        throw error
       }
-    } catch (error) {
+    })()
+
+    // 保存请求Promise用于去重
+    pendingRequests.set(cacheKey, requestPromise)
+
+    try {
+      const result = await requestPromise
+      
+      if (result && result.items) {
+        etfListItems.value = result.items
+        etfListTotal.value = result.total || result.items.length
+        etfListPage.value = page
+        etfListPageSize.value = size
+      } else {
+        // API返回空数据
+        console.warn('ETF列表API返回空数据')
+        etfListItems.value = []
+        etfListTotal.value = 0
+        etfListPage.value = page
+        etfListPageSize.value = size
+      }
+    } catch (error: any) {
       console.error('获取ETF列表失败:', error)
-      ElMessage.error('获取ETF列表失败')
+      console.error('错误详情:', {
+        message: error?.message,
+        response: error?.response,
+        status: error?.response?.status,
+        data: error?.response?.data
+      })
+      
+      // 显示错误信息
+      const errorMessage = error?.response?.data?.message || error?.message || '获取ETF列表失败，请稍后重试'
+      ElMessage.error(errorMessage)
+      
+      // 清空数据
+      etfListItems.value = []
+      etfListTotal.value = 0
     } finally {
       etfListLoading.value = false
+      // 清理pending请求
+      pendingRequests.delete(cacheKey)
     }
   }
 
@@ -246,67 +453,167 @@ export function useEtf() {
   }
 
   const handleEtfListSearch = async (query: string) => {
-    etfListLoading.value = true
-    try {
-      const response = await fetch(`/api/etf/list-paged?market=${listMarket.value}&page=1&size=${etfListPageSize.value}&query=${encodeURIComponent(query)}`)
-      const data = await response.json()
-      
-      etfListItems.value = data.items || []
-      etfListTotal.value = data.count || 0
-      etfListPage.value = 1
-    } catch (error) {
-      console.error('搜索ETF失败:', error)
-      ElMessage.error('搜索失败')
-    } finally {
-      etfListLoading.value = false
+    // 清除之前的防抖定时器
+    if (searchDebounceTimer) {
+      clearTimeout(searchDebounceTimer)
+      searchDebounceTimer = null
     }
+    
+    // 如果查询为空，直接刷新列表
+    if (!query || !query.trim()) {
+      handleFetchEtfList(listMarket.value, 1, etfListPageSize.value, undefined, true)
+      return
+    }
+    
+    // 防抖处理
+    searchDebounceTimer = setTimeout(async () => {
+      await handleFetchEtfList(listMarket.value, 1, etfListPageSize.value, query, true)
+      searchDebounceTimer = null
+    }, DEBOUNCE_DELAY)
   }
 
   const handleEtfListRefresh = () => {
-    handleFetchEtfList(listMarket.value, etfListPage.value, etfListPageSize.value)
+    // 清除相关缓存
+    const cacheKeyPrefix = `etf-list:${listMarket.value}:`
+    for (const key of etfListCache.keys()) {
+      if (key.startsWith(cacheKeyPrefix)) {
+        etfListCache.delete(key)
+      }
+    }
+    handleFetchEtfList(listMarket.value, etfListPage.value, etfListPageSize.value, undefined, true)
   }
 
   const handleViewEtfDetails = (etf: any) => {
-    handleQuery(etf.symbol, etf.market)
+    if (!etf) {
+      console.warn('ETF数据为空')
+      return
+    }
+    
+    const symbol = etf.symbol || etf.id
+    const market = etf.market || (symbol && (symbol.startsWith('510') || symbol.startsWith('511') || 
+      symbol.startsWith('512') || symbol.startsWith('513') || symbol.startsWith('515') || 
+      symbol.startsWith('516') || symbol.startsWith('517') || symbol.startsWith('518') || 
+      symbol.startsWith('588')) ? 'SH' : 'SZ')
+    
+    if (!symbol) {
+      console.warn('ETF代码为空', etf)
+      ElMessage.warning('ETF代码无效')
+      return
+    }
+    
+    if (!market || (market !== 'SH' && market !== 'SZ')) {
+      console.warn('ETF市场无效', { symbol, market, etf })
+      ElMessage.warning('ETF市场无效')
+      return
+    }
+    
+    handleQuery(symbol, market as 'SH' | 'SZ')
   }
 
-  // 市场概览相关方法
+  // 市场概览相关方法 - 优化版
   const refreshOverview = async () => {
     try {
-      const [shResponse, szResponse] = await Promise.all([
-        fetch('/api/etf/list?market=SH'),
-        fetch('/api/etf/list?market=SZ')
+      // 使用统一的http工具并发请求，使用分页接口获取总数
+      const [shResponse, szResponse] = await Promise.allSettled([
+        http.get('/api/etf/list-paged', { params: { market: 'SH', page: 1, size: 1 } }),
+        http.get('/api/etf/list-paged', { params: { market: 'SZ', page: 1, size: 1 } })
       ])
       
-      const shData = await shResponse.json()
-      const szData = await szResponse.json()
+      // 处理响应数据
+      let shCount = 0
+      let szCount = 0
       
-      // 计算市场概览数据
-      const shCount = shData.count || 0
-      const szCount = szData.count || 0
+      if (shResponse.status === 'fulfilled' && shResponse.value?.data) {
+        const shData = shResponse.value.data
+        // 尝试多种响应结构
+        if (shData.total !== undefined) {
+          shCount = shData.total
+        } else if (shData.count !== undefined) {
+          shCount = shData.count
+        } else if (shData.data && shData.data.total !== undefined) {
+          shCount = shData.data.total
+        } else if (shData.data && Array.isArray(shData.data)) {
+          // 如果没有total，尝试从实际数据估算
+          shCount = shData.data.length
+        } else if (Array.isArray(shData)) {
+          shCount = shData.length
+        }
+      }
+      
+      if (szResponse.status === 'fulfilled' && szResponse.value?.data) {
+        const szData = szResponse.value.data
+        // 尝试多种响应结构
+        if (szData.total !== undefined) {
+          szCount = szData.total
+        } else if (szData.count !== undefined) {
+          szCount = szData.count
+        } else if (szData.data && szData.data.total !== undefined) {
+          szCount = szData.data.total
+        } else if (szData.data && Array.isArray(szData.data)) {
+          // 如果没有total，尝试从实际数据估算
+          szCount = szData.data.length
+        } else if (Array.isArray(szData)) {
+          szCount = szData.length
+        }
+      }
+      
+      // 如果API失败，使用ETF列表数据估算或显示0
+      if (shResponse.status === 'rejected' || szResponse.status === 'rejected') {
+        // 如果API失败，尝试使用ETF列表数据估算
+        if (etfListItems.value.length > 0) {
+          shCount = listMarket.value === 'SH' ? etfListItems.value.length : Math.floor(etfListItems.value.length * 0.6)
+          szCount = listMarket.value === 'SZ' ? etfListItems.value.length : Math.floor(etfListItems.value.length * 0.4)
+        }
+        // 如果列表数据也没有，则显示0
+      }
+      
       const totalEtfs = shCount + szCount
       
-      // 模拟一些统计数据
-      const avgChangePercent = Math.random() * 4 - 2 // -2% 到 2%
-      const totalVolume = Math.floor(Math.random() * 1000000000) + 100000000
-      const risingCount = Math.floor(totalEtfs * (0.3 + Math.random() * 0.4)) // 30%-70% 上涨
+      // 计算统计数据（仅使用实际数据）
+      let avgChangePercent = 0
+      let totalVolume = 0
+      let risingCount = 0
+      
+      if (etfListItems.value.length > 0) {
+        // 使用实际数据计算
+        const validItems = etfListItems.value.filter(item => item.changePercent !== undefined && !isNaN(item.changePercent))
+        if (validItems.length > 0) {
+          avgChangePercent = validItems.reduce((sum, item) => sum + item.changePercent, 0) / validItems.length
+          totalVolume = validItems.reduce((sum, item) => sum + (item.volume || 0), 0)
+          risingCount = validItems.filter(item => item.changePercent > 0).length
+        }
+      }
       
       // 计算百分比
       const shPercentage = totalEtfs > 0 ? (shCount / totalEtfs) * 100 : 0
       const szPercentage = totalEtfs > 0 ? (szCount / totalEtfs) * 100 : 0
       
-      // 模拟热门分类
-      const topCategories = [
-        { name: '指数ETF', count: Math.floor(totalEtfs * 0.4) },
-        { name: '行业ETF', count: Math.floor(totalEtfs * 0.3) },
-        { name: '主题ETF', count: Math.floor(totalEtfs * 0.2) },
-        { name: '债券ETF', count: Math.floor(totalEtfs * 0.1) }
-      ].filter(cat => cat.count > 0)
+      // 计算热门分类（仅基于实际数据）
+      const categoryMap = new Map<string, number>()
+      if (etfListItems.value.length > 0) {
+        etfListItems.value.forEach(item => {
+          const category = item.category || '其他'
+          categoryMap.set(category, (categoryMap.get(category) || 0) + 1)
+        })
+      }
+      
+      const topCategories = Array.from(categoryMap.entries())
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 4)
+        .filter(cat => cat.count > 0)
+      
+      // 计算总成交额（如果有成交额数据，否则使用成交量估算）
+      let totalAmount = 0
+      if (etfListItems.value.length > 0) {
+        totalAmount = etfListItems.value.reduce((sum, item) => sum + (item.amount || 0), 0)
+      }
       
       overview.value = {
         totalEtfs,
         avgChangePercent: parseFloat(avgChangePercent.toFixed(2)),
         totalVolume,
+        totalAmount, // 添加总成交额
         risingCount,
         shCount,
         szCount,
@@ -316,6 +623,19 @@ export function useEtf() {
       }
     } catch (error) {
       console.error('获取市场概览失败:', error)
+      // 使用默认值避免显示错误
+      overview.value = {
+        totalEtfs: 0,
+        avgChangePercent: 0,
+        totalVolume: 0,
+        totalAmount: 0,
+        risingCount: 0,
+        shCount: 0,
+        szCount: 0,
+        shPercentage: 0,
+        szPercentage: 0,
+        topCategories: []
+      }
     }
   }
 
@@ -336,6 +656,15 @@ export function useEtf() {
     setKlineEnabled(false)
     disconnectQuote()
     window.removeEventListener('scroll', handleScroll)
+    
+    // 清理防抖定时器
+    if (searchDebounceTimer) {
+      clearTimeout(searchDebounceTimer)
+      searchDebounceTimer = null
+    }
+    
+    // 清理pending请求
+    pendingRequests.clear()
   })
 
   return {

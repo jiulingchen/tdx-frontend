@@ -32,25 +32,26 @@ export const detectGaps = (bars: any[], category: string): GapData[] => {
   const gaps: GapData[] = [];
 
   // 根据周期类型调整缺口检测的敏感度
+  // 对于ETF，使用更宽松的阈值，因为ETF价格波动可能较小
   let gapThreshold: number;
   let minGapSize: number;
 
   if (isMinuteLevel(category)) {
     // 分钟级别使用更小的阈值
-    gapThreshold = 0.0005;
-    minGapSize = 0.005;
+    gapThreshold = 0.0003; // 降低阈值，更容易检测到缺口
+    minGapSize = 0.001; // 降低最小缺口大小
   } else if (category === 'month') {
     // 月K线使用更严格的阈值，因为价格波动更大
-    gapThreshold = 0.001;
-    minGapSize = 0.05;
+    gapThreshold = 0.0005; // 降低阈值
+    minGapSize = 0.01; // 降低最小缺口大小
   } else if (isDayLevelOrAbove(category)) {
-    // 日K和周K使用中等阈值
-    gapThreshold = 0.0001;
-    minGapSize = 0.02;
+    // 日K和周K使用中等阈值，对ETF更宽松
+    gapThreshold = 0.00005; // 大幅降低阈值，更容易检测到缺口
+    minGapSize = 0.005; // 降低最小缺口大小
   } else {
     // 其他情况使用默认值
-    gapThreshold = 0.0003;
-    minGapSize = 0.01;
+    gapThreshold = 0.0002; // 降低阈值
+    minGapSize = 0.005; // 降低最小缺口大小
   }
 
   for (let i = 1; i < bars.length; i++) {
@@ -67,9 +68,16 @@ export const detectGaps = (bars: any[], category: string): GapData[] => {
     // 向上缺口：当前K线的最低价高于前一根K线的最高价
     if (currentBar.low > prevBar.high) {
       const gapSize = currentBar.low - prevBar.high;
+      const avgPrice = (prevBar.high + currentBar.low) / 2;
+      const gapRatio = gapSize / avgPrice;
+      
       // 根据周期类型判断是否为有效缺口
-      // 检查两个条件：1. 缺口大小超过阈值 2. 缺口大小超过最小缺口大小
-      if (gapSize > gapThreshold * Math.min(prevBar.high, currentBar.low) && gapSize > minGapSize) {
+      // 检查两个条件：1. 缺口大小超过阈值（相对价格） 2. 缺口大小超过最小缺口大小（绝对价格）
+      // 对于ETF，使用更宽松的条件
+      const thresholdCheck = gapRatio > gapThreshold || gapSize > gapThreshold * avgPrice;
+      const minSizeCheck = gapSize > minGapSize;
+      
+      if (thresholdCheck && minSizeCheck) {
         // 向右延展缺口区域，直到有价格填补缺口
         let endIndex = bars.length - 1;
 
@@ -109,9 +117,16 @@ export const detectGaps = (bars: any[], category: string): GapData[] => {
     // 向下缺口：当前K线的最高价低于前一根K线的最低价
     else if (currentBar.high < prevBar.low) {
       const gapSize = prevBar.low - currentBar.high;
+      const avgPrice = (prevBar.low + currentBar.high) / 2;
+      const gapRatio = gapSize / avgPrice;
+      
       // 根据周期类型判断是否为有效缺口
-      // 检查两个条件：1. 缺口大小超过阈值 2. 缺口大小超过最小缺口大小
-      if (gapSize > gapThreshold * Math.min(prevBar.low, currentBar.high) && gapSize > minGapSize) {
+      // 检查两个条件：1. 缺口大小超过阈值（相对价格） 2. 缺口大小超过最小缺口大小（绝对价格）
+      // 对于ETF，使用更宽松的条件
+      const thresholdCheck = gapRatio > gapThreshold || gapSize > gapThreshold * avgPrice;
+      const minSizeCheck = gapSize > minGapSize;
+      
+      if (thresholdCheck && minSizeCheck) {
         // 向右延展缺口区域，直到有价格填补缺口
         let endIndex = bars.length - 1;
 

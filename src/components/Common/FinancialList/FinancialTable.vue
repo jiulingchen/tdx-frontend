@@ -18,16 +18,6 @@
         <span class="financial-name">{{ row.name }}</span>
       </template>
     </el-table-column>
-    <el-table-column prop="lastPrice" label="价格" width="100" sortable>
-      <template #default="{ row }">
-        <span :class="getPriceChangeClass(row.change)">{{ formatPrice(row.lastPrice) }}</span>
-      </template>
-    </el-table-column>
-    <el-table-column prop="changePercent" label="涨跌幅" width="100" sortable>
-      <template #default="{ row }">
-        <span :class="getPriceChangeClass(row.change)">{{ formatChangePercent(row.changePercent) }}</span>
-      </template>
-    </el-table-column>
     <el-table-column prop="market" label="市场" width="100" sortable>
       <template #default="{ row }">
         <el-tag :type="getMarketTagType(row.market)" size="small">
@@ -61,10 +51,7 @@ const {
   tableRowClassName,
   onViewDetails,
   getMarketTagType,
-  getMarketDisplayName,
-  getPriceChangeClass,
-  formatPrice,
-  formatChangePercent
+  getMarketDisplayName
 } = useFinancialTable(props, emit)
 </script>
 

@@ -43,15 +43,17 @@ function createCandlestickSeries(ohlc: number[][], gapSeriesData: GapData[], isD
 
     for (let i = 0; i < gapSeriesData.length; i++) {
       const gap = gapSeriesData[i];
+      if (!gap) continue;
+      
       // 确保缺口区域覆盖整个K线柱，从startIndex到endIndex
       // 对于向上缺口和向下缺口，需要确保坐标正确
       let lowValue = 0, highValue = 0;
 
-      if (gap && gap.type === 'up') {
+      if (gap.type === 'up') {
         // 向上缺口：从上一根K线的最高价到当前K线的最低价
         lowValue = gap.low || 0;   // prevBar.high
         highValue = gap.high || 0; // currentBar.low
-      } else if (gap) {
+      } else if (gap.type === 'down') {
         // 向下缺口：从当前K线的最高价到上一根K线的最低价
         lowValue = gap.low || 0;   // currentBar.high
         highValue = gap.high || 0; // prevBar.low
@@ -62,43 +64,50 @@ function createCandlestickSeries(ohlc: number[][], gapSeriesData: GapData[], isD
       const actualHigh = Math.max(lowValue, highValue);
 
       // 确保索引有效（使用ohlc数组的长度来限制索引范围）
-      const startIndex = Math.max(0, Math.min(gap?.startIndex || 0, ohlc.length - 1));
-      const endIndex = Math.max(0, Math.min(gap?.endIndex || 0, ohlc.length - 1));
+      const startIndex = Math.max(0, Math.min(gap.startIndex || 0, ohlc.length - 1));
+      const endIndex = Math.max(startIndex, Math.min(gap.endIndex || startIndex, ohlc.length - 1));
 
-      markAreas.push([
-        {
-          xAxis: startIndex,
-          yAxis: actualLow
-        },
-        {
-          xAxis: endIndex,
-          yAxis: actualHigh
-        }
-      ]);
+      // 确保价格值有效
+      if (actualLow > 0 && actualHigh > 0 && actualLow < actualHigh) {
+        markAreas.push([
+          {
+            xAxis: startIndex,
+            yAxis: actualLow
+          },
+          {
+            xAxis: endIndex,
+            yAxis: actualHigh
+          }
+        ]);
+      }
     }
 
-    candlestickSeries.markArea = {
-      data: markAreas,
-      itemStyle: {
-        color: 'rgba(128, 128, 128, 0.25)', // 使用指定的灰色和透明度，符合用户偏好
-        borderColor: 'rgba(128, 128, 128, 0.5)', // 边框颜色
-        borderWidth: 1,
-        borderType: 'solid'
-      },
-      emphasis: {
+    if (markAreas.length > 0) {
+      candlestickSeries.markArea = {
+        data: markAreas,
         itemStyle: {
-          color: 'rgba(128, 128, 128, 0.35)', // 悬停时 slightly more opaque
-          borderColor: 'rgba(128, 128, 128, 0.7)',
-          borderWidth: 1.5
-        }
-      },
-      blur: {
-        itemStyle: {
-          color: 'rgba(128, 128, 128, 0.2)' // 失焦时 slightly less opaque
-        }
-      },
-      silent: false // 允许交互
-    };
+          color: 'rgba(128, 128, 128, 0.3)', // 增加透明度，使阴影更明显
+          borderColor: 'rgba(128, 128, 128, 0.6)', // 边框颜色
+          borderWidth: 1,
+          borderType: 'solid'
+        },
+        emphasis: {
+          itemStyle: {
+            color: 'rgba(128, 128, 128, 0.4)', // 悬停时更明显
+            borderColor: 'rgba(128, 128, 128, 0.8)',
+            borderWidth: 1.5
+          }
+        },
+        blur: {
+          itemStyle: {
+            color: 'rgba(128, 128, 128, 0.25)' // 失焦时稍微淡一点
+          }
+        },
+        silent: false // 允许交互
+      };
+    } else {
+      console.warn('跳空缺口数据无效，未设置markArea')
+    }
   }
 
   return candlestickSeries;
@@ -279,9 +288,11 @@ export function renderKline(params: RenderParams) {
           expectedMinMinutes = (len - 1) * 24 * 60 * 0.5; // 其他情况，保守估计
         }
         
-        // 只有当实际时间范围明显小于期望范围时才警告（至少小于期望的30%）
+        // 只有当实际时间范围明显小于期望范围时才警告（至少小于期望的10%）
         // 并且只在开发环境下显示警告，避免生产环境过多的日志
-        if (expectedMinMinutes > 0 && timeDiffMinutes < expectedMinMinutes * 0.3 && 
+        // 对于周K和月K数据，由于可能存在节假日、停牌等情况，阈值应该更宽松
+        const threshold = (category === 'week' || category === 'month') ? 0.05 : 0.1
+        if (expectedMinMinutes > 0 && timeDiffMinutes < expectedMinMinutes * threshold && 
             (import.meta.env.DEV || import.meta.env.MODE === 'development')) {
           console.warn(`⚠️ 警告：数据时间范围异常！期望至少 ${expectedMinMinutes.toFixed(1)} 分钟，实际只有 ${timeDiffMinutes.toFixed(1)} 分钟`);
           console.warn(`⚠️ 这可能是后端数据问题，请检查API返回的数据质量（周期：${category}，数据量：${len}）`);

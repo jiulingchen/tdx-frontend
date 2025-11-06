@@ -1,70 +1,22 @@
-import type { ColumnConfig, GenericItem } from '@/components/Common/GenericList/types'
+import type { FinancialItem } from '@/components/Common/FinancialList/types'
+import type { EtfItem } from '@/modules/etf/useEtf'
 
-// ETF列表列配置
-export const etfListColumns: ColumnConfig[] = [
-  { key: 'symbol', label: 'ETF代码', width: '100', sortable: true },
-  { key: 'name', label: 'ETF名称', width: '150', sortable: true },
-  { key: 'market', label: '市场', width: '80' },
-  { 
-    key: 'lastPrice', 
-    label: '最新价', 
-    width: '100', 
-    sortable: true,
-    formatter: (value: number) => value ? value.toFixed(3) : '--'
-  },
-  { 
-    key: 'changePercent', 
-    label: '涨跌幅', 
-    width: '100', 
-    sortable: true,
-    formatter: (value: number) => {
-      if (value === undefined) return '--'
-      const sign = value > 0 ? '+' : ''
-      return `${sign}${value.toFixed(2)}%`
-    }
-  },
-  { 
-    key: 'volume', 
-    label: '成交量', 
-    width: '120', 
-    sortable: true,
-    formatter: (value: number) => {
-      if (value === undefined) return '--'
-      if (value >= 100000000) {
-        return `${(value / 100000000).toFixed(2)}亿`
-      } else if (value >= 10000) {
-        return `${(value / 10000).toFixed(2)}万`
-      }
-      return value.toString()
-    }
-  },
-  { 
-    key: 'amount', 
-    label: '成交额', 
-    width: '120', 
-    sortable: true,
-    formatter: (value: number) => {
-      if (value === undefined) return '--'
-      if (value >= 100000000) {
-        return `${(value / 100000000).toFixed(2)}亿`
-      } else if (value >= 10000) {
-        return `${(value / 10000).toFixed(2)}万`
-      }
-      return value.toString()
-    }
-  }
-]
-
-// 将ETF数据转换为通用列表项
-export const convertEtfItemToGeneric = (item: any): GenericItem => {
+// 将ETF数据转换为通用金融产品列表项
+export const convertEtfItemToFinancial = (item: EtfItem): FinancialItem => {
   return {
     id: item.symbol,
     symbol: item.symbol,
-    name: item.name,
+    name: item.name || '',
     market: item.market,
     lastPrice: item.lastPrice,
     changePercent: item.changePercent,
+    change: item.lastPrice && item.preClose ? item.lastPrice - item.preClose : undefined,
     volume: item.volume,
-    amount: item.amount
+    amount: item.amount,
+    category: item.category,
+    open: item.open,
+    high: item.high,
+    low: item.low,
+    preClose: item.preClose
   }
 }

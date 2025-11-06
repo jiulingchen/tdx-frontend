@@ -57,7 +57,7 @@ export function createChartOptions(
       axisPointer: {
         type: 'cross'
       },
-      formatter: (params: any) => formatTooltipContent(params, localKCategory),
+      formatter: (params: any) => formatTooltipContent(params, localKCategory, props.bars),
       // 优化tooltip性能
       transitionDuration: 0.1,
       backgroundColor: isDark ? 'rgba(30, 30, 30, 0.9)' : 'rgba(255, 255, 255, 0.9)',

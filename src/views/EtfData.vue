@@ -47,8 +47,9 @@
 
       <div class="market-grid">
         <!-- 市场概览 -->
-        <MarketOverviewSection
+        <FinancialOverviewSection
           :overview="overviewForUi"
+          type="etf"
           @refresh="refreshOverview"
         />
 
@@ -67,7 +68,8 @@
           @search="handleEtfListSearch"
           @refresh="handleEtfListRefresh"
           @view-details="handleViewEtfDetails"
-          />
+          @quick-query="handleViewEtfDetails"
+        />
       </div>
 
       <!-- ETF最新提示与信息 -->
@@ -96,7 +98,7 @@ import { RealTimeQuoteWrapper } from '@/components/Common/RealTimeQuote'
 import { fetchEtfQuote } from '@/components/Common/RealTimeQuote/adapters/etfAdapter'
 import { KlineChartSection } from '@/components/Common/KlineChart'
 import { PriceMonitorSection } from '@/components/Common/PriceMonitor'
-import MarketOverviewSection from '@/components/Market/MarketOverviewSection.vue'
+import FinancialOverviewSection from '@/components/Market/FinancialOverviewSection.vue'
 import EtfListSection from '@/components/Etf/EtfListSection.vue'
 import EtfLatestTips from '@/components/Etf/EtfLatestTips.vue'
 import { useEtf } from '@/modules/etf/useEtf'
@@ -153,11 +155,16 @@ const fetchEtfQuoteWrapper = async (symbol: string, market: string) => {
   return await fetchEtfQuote(symbol, market as 'SH' | 'SZ')
 }
 
-// 适配 FinancialOverviewData 缺失字段（为必需 totalAmount 提供默认值）
-const overviewForUi = computed(() => ({
-  ...(overview as any),
-  totalAmount: (overview as any)?.totalAmount ?? 0
-}))
+// 适配 FinancialOverviewData 数据结构
+const overviewForUi = computed(() => {
+  const ov = overview.value as any
+  return {
+    szCount: ov?.szCount || 0,
+    shCount: ov?.shCount || 0,
+    totalVolume: ov?.totalVolume || 0,
+    totalAmount: ov?.totalAmount || ov?.totalVolume || 0 // 如果没有totalAmount，使用totalVolume
+  }
+})
 
 
 // 实时报价更新处理

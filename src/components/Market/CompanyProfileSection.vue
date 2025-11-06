@@ -52,7 +52,7 @@ import type {Props} from '@/modules/market/companyProfile'
 import {defaultProps, useCompanyProfile} from '@/modules/market/companyProfile'
 import '@/assets/styles/market/CompanyProfileSection.css'
 import { defineAsyncComponent } from 'vue'
-import { CompanyProfileSectionComponents } from './CompanyProfileSection'
+import { CompanyProfileSectionComponents } from './CompanyProfileSection/index'
 
 // 使用统一导出入口，避免直接导入，实现解耦
 const BasicInfo = defineAsyncComponent(CompanyProfileSectionComponents.BasicInfo)
