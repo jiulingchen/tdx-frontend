@@ -98,13 +98,13 @@ export function useToolbox() {
   let systemMetricsChartInstance: echarts.ECharts | null = null
 
   // 获取数据质量数据
-  const fetchDataQuality = async () => {
+  const fetchDataQuality = async (params?: { symbol?: string; market?: string; category?: string; limit?: number }) => {
     loading.value = true
     error.value = null
 
     try {
       createRequestController()
-      const response = await toolboxApi.getDataQuality()
+      const response = await toolboxApi.getDataQuality(params)
       
       // 检查响应是否有效
       if (response && response.data) {
@@ -192,10 +192,12 @@ export function useToolbox() {
   }
   
   // 获取交易日历
-  const fetchTradingCalendar = async () => {
+  const fetchTradingCalendar = async (year?: number) => {
     try {
       createRequestController()
-      const response = await toolboxApi.getTradingCalendar()
+      // 如果没有提供年份，使用当前年份
+      const currentYear = year || new Date().getFullYear()
+      const response = await toolboxApi.getTradingCalendar({ year: currentYear })
       
       // 检查响应是否有效
       if (response && response.data) {
@@ -244,10 +246,10 @@ export function useToolbox() {
   }
   
   // 获取数据统计
-  const fetchDataStatistics = async () => {
+  const fetchDataStatistics = async (params?: { symbol?: string; market?: string; category?: string; limit?: number }) => {
     try {
       createRequestController()
-      const response = await toolboxApi.getDataStatistics()
+      const response = await toolboxApi.getDataStatistics(params)
       
       // 检查响应是否有效
       if (response && response.data) {
@@ -387,11 +389,21 @@ export function useToolbox() {
     refreshing.value = true
     try {
       await Promise.all([
-        fetchDataQuality(),
+        fetchDataQuality({
+          symbol: '000001',  // 默认使用平安银行作为示例
+          market: 'SZ',      // 默认使用深圳市场
+          category: 'day',   // 默认使用日线数据
+          limit: 100         // 默认限制100条
+        }),
         fetchSystemMetrics(),
         fetchTradingCalendar(),
         fetchMarketStatus(),
-        fetchDataStatistics()
+        fetchDataStatistics({
+          symbol: '000001',  // 默认使用平安银行作为示例
+          market: 'SZ',      // 默认使用深圳市场
+          category: 'day',   // 默认使用日线数据
+          limit: 100         // 默认限制100条
+        })
       ])
     } catch (err) {
       console.error('刷新数据失败:', err)

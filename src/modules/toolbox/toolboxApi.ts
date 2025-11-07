@@ -10,8 +10,8 @@ export const toolboxApi = {
   },
   
   // 数据质量相关API
-  getDataQuality() {
-    return http.get(`/api/toolbox/data-quality`)
+  getDataQuality(params?: { symbol?: string; market?: string; category?: string; limit?: number }) {
+    return http.get(`/api/toolbox/data-quality`, { params })
   },
   
   // 日志分析相关API
@@ -25,8 +25,8 @@ export const toolboxApi = {
   },
   
   // 交易日历
-  getTradingCalendar() {
-    return http.get(`/api/toolbox/trading-calendar`)
+  getTradingCalendar(params?: { year?: number }) {
+    return http.get(`/api/toolbox/trading-calendar`, { params })
   },
   
   // 市场状态
@@ -35,8 +35,8 @@ export const toolboxApi = {
   },
   
   // 数据统计
-  getDataStatistics() {
-    return http.get(`/api/toolbox/data-statistics`)
+  getDataStatistics(params?: { symbol?: string; market?: string; category?: string; limit?: number }) {
+    return http.get(`/api/toolbox/data-statistics`, { params })
   },
   
   // 符号搜索

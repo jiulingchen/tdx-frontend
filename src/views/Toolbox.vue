@@ -33,13 +33,6 @@
         <el-tabs v-model="activeTab" class="toolbox-tabs" @tab-change="handleTabChange">
           <!-- 数据监控标签 -->
           <el-tab-pane label="数据监控" name="dashboard">
-            <div class="toolbar">
-              <el-button type="primary" :loading="toolboxRefreshing" @click="refreshToolbox">
-                <el-icon><Refresh /></el-icon>
-                刷新数据
-              </el-button>
-            </div>
-
             <div class="overview">
               <div class="card">
                 <div class="card-header">
@@ -421,7 +414,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { 
-  Refresh, 
   DataAnalysis, 
   Warning, 
   TrendCharts, 
