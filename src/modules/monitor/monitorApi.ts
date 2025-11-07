@@ -5,25 +5,31 @@ export const monitorApi = {
   getMetrics() {
     return http.get(`/api/performance/metrics`)
   },
+  /*
   getOperationMetrics(operation: string) {
     return http.get(`/api/performance/metrics/operation/${encodeURIComponent(operation)}`)
   },
+  */
   getCacheStats() {
     return http.get(`/api/performance/cache/stats`)
   },
   clearCache() {
     return http.post(`/api/performance/cache/clear`)
   },
+  /*
   getSystemStatus() {
     return http.get(`/api/performance/system/status`)
   },
+  */
   health() {
     return http.get(`/api/performance/health`)
   },
   // Error monitor
+  /*
   getErrorSummary() {
     return http.get(`/api/errors/errors/summary`)
   },
+  */
   getRecentErrors(limit = 10) {
     return http.get(`/api/errors/errors/recent`, { params: { limit } })
   },
@@ -41,4 +47,4 @@ export const monitorApi = {
   }
 }
 
-export type MonitorApi = typeof monitorApi 
+export type MonitorApi = typeof monitorApi
