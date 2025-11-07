@@ -103,7 +103,8 @@ export const useEtfSelect = (props: Props, emit: (e: any, ...args: any[]) => voi
         params.query = query.trim()
       }
 
-      const res = await http.get('/api/etf/list-paged', { params })
+      // 使用 /api/etf/list 获取所有数据，而不是分页接口
+      const res = await http.get('/api/etf/list', { params })
       const items = normalizeItems(res.data)
       
       // 前端模糊过滤：代码或名称包含

@@ -1,4 +1,4 @@
-import http from '../../api/http.js'
+import http from '@/api/http'
 import type { AxiosResponse } from 'axios'
 import type {
   CbQueryParams,
@@ -13,7 +13,7 @@ import type {
   CallTerms,
   PutTerms
 } from './types/cbTypes'
-import type { Schemas } from '../../types/generated/api-types'
+import type { Schemas } from '@/types/generated/api-types'
 
 type Bar = Schemas.Bar
 

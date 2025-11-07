@@ -1,3 +1,4 @@
+import type { Schemas } from '@/types/generated/api-types';
 export interface MonitorItemCardProps {
     symbol: string;
     market: 'SH' | 'SZ';
@@ -6,7 +7,31 @@ export interface MonitorItemCardProps {
 export declare const useMonitorItemCard: (props: MonitorItemCardProps) => {
     loading: import("vue").Ref<boolean, boolean>;
     error: import("vue").Ref<string | null, string | null>;
-    quote: any;
+    quote: import("vue").Ref<{
+        symbol: string;
+        market: "SH" | "SZ";
+        name?: any;
+        last: number;
+        open: number;
+        high: number;
+        low: number;
+        pre_close: number;
+        volume: number;
+        amount: number;
+        timestamp: string;
+    } | null, Schemas.Quote | {
+        symbol: string;
+        market: "SH" | "SZ";
+        name?: any;
+        last: number;
+        open: number;
+        high: number;
+        low: number;
+        pre_close: number;
+        volume: number;
+        amount: number;
+        timestamp: string;
+    } | null>;
     displayName: import("vue").Ref<string, string>;
     priceChangeClass: import("vue").ComputedRef<"neutral" | "positive" | "negative">;
     fetchStockName: () => Promise<void>;
@@ -23,7 +48,31 @@ declare const _default: {
     useMonitorItemCard: (props: MonitorItemCardProps) => {
         loading: import("vue").Ref<boolean, boolean>;
         error: import("vue").Ref<string | null, string | null>;
-        quote: any;
+        quote: import("vue").Ref<{
+            symbol: string;
+            market: "SH" | "SZ";
+            name?: any;
+            last: number;
+            open: number;
+            high: number;
+            low: number;
+            pre_close: number;
+            volume: number;
+            amount: number;
+            timestamp: string;
+        } | null, Schemas.Quote | {
+            symbol: string;
+            market: "SH" | "SZ";
+            name?: any;
+            last: number;
+            open: number;
+            high: number;
+            low: number;
+            pre_close: number;
+            volume: number;
+            amount: number;
+            timestamp: string;
+        } | null>;
         displayName: import("vue").Ref<string, string>;
         priceChangeClass: import("vue").ComputedRef<"neutral" | "positive" | "negative">;
         fetchStockName: () => Promise<void>;

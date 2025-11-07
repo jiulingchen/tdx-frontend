@@ -1,6 +1,17 @@
 <script setup lang="ts">
-import { useBacktestConfig } from '@/modules/strategy/composables/backtestConfigComposable'
+import { ref, onMounted } from 'vue'
 import '@/assets/styles/views/BacktestConfig.css'
+
+// 使用动态导入获取 composable，避免直接依赖
+const useBacktestConfigResult = ref<any>(null)
+
+// 初始化 composable（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const backtestConfigModule = await import('@/modules/strategy/composables/backtestConfigComposable').catch(() => null)
+  if (backtestConfigModule?.useBacktestConfig) {
+    useBacktestConfigResult.value = backtestConfigModule.useBacktestConfig()
+  }
+})
 
 const {
   startDate,
@@ -13,7 +24,18 @@ const {
   addParam,
   removeParam,
   onSubmit
-} = useBacktestConfig()
+} = useBacktestConfigResult.value || {
+  startDate: ref(''),
+  endDate: ref(''),
+  symbolsInput: ref(''),
+  paramKey: ref(''),
+  paramValue: ref(''),
+  paramSet: ref([]),
+  running: ref(false),
+  addParam: () => {},
+  removeParam: () => {},
+  onSubmit: async () => {}
+}
 </script>
 
 <template>

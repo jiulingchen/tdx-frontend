@@ -8,7 +8,16 @@ import App from './App.vue'
 import {router} from './router'
 import {i18n, initLocale} from './i18n'
 import {performanceMonitor} from './utils/performance'
-import {initializeWebSocketServices} from './core/services/ServiceInitializer'
+import {
+  initializeWebSocketServices,
+  initializeApiServices,
+  initializeStoreServices,
+  initializeRealtimeServices,
+  initializeQuoteApiServices,
+  initializeWsApiServices,
+  initializeCbApiService,
+  initializeBatchQuotesWsApiServices
+} from './core/services/ServiceInitializer'
 
 
 const app = createApp(App)
@@ -50,6 +59,13 @@ async function initializeApp() {
   try {
     // 初始化服务注册表（依赖注入）
     await initializeWebSocketServices()
+    await initializeApiServices()
+    await initializeStoreServices()
+    await initializeRealtimeServices()
+    await initializeQuoteApiServices()
+    await initializeWsApiServices()
+    await initializeCbApiService()
+    await initializeBatchQuotesWsApiServices()
 
     // 等待i18n初始化完成
     await initLocale()

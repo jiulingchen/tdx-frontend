@@ -51,7 +51,7 @@ class ServiceRegistry {
         const result = factory()
         // 如果返回Promise，不能直接使用
         if (result instanceof Promise) {
-          console.warn(`Service ${String(identifier)} factory returns Promise, use getAsync() instead`)
+          // Service factory returns Promise, use getAsync() instead
           return undefined
         }
         // 缓存实例

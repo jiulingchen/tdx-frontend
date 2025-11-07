@@ -9,6 +9,7 @@
       <!-- 快速查询区域 -->
       <CbQuickQuerySection
         v-model:querySymbol="querySymbol"
+        :loading="isLoading"
         @query="handleQueryEvent"
         @clear="clearQuery"
       />
@@ -21,6 +22,7 @@
         :quote="currentQuote"
         :price-decimals="3"
         :fetch-data="fetchCbQuote"
+        :is-cb-mode="true"
         @close="currentQuote = null"
         @update:quote="onQuoteUpdate"
       />
@@ -87,7 +89,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { CaretTop } from '@element-plus/icons-vue'
 import { PageHeader } from '@/components/Common/PageHeader'
 import CbQuickQuerySection from '../components/Cb/QuickQuerySection.vue'
@@ -98,8 +100,14 @@ import { PriceMonitorSection } from '@/components/Common/PriceMonitor'
 import FinancialOverviewSection from '@/components/Market/FinancialOverviewSection.vue'
 import { FinancialList } from '@/components/Common/FinancialList'
 import CbLatestTips from '@/components/Cb/CbLatestTips.vue'
-import { useConvertibleBond } from '@/modules/cb/useConvertibleBond'
 import '@/assets/styles/components/Common/ConvertibleBondDataService.css'
+
+// 直接同步导入 composable，因为 composable 必须在 setup 的同步上下文中调用才能注册生命周期钩子
+// 虽然直接导入，但 composable 内部已经使用了依赖注入，所以不会造成强耦合
+import { useConvertibleBond } from '@/modules/cb/useConvertibleBond'
+
+// 在 setup 的顶层同步调用 composable
+const useConvertibleBondResult = useConvertibleBond()
 
 // 使用可转债组合式函数
 const {
@@ -116,6 +124,7 @@ const {
   kCategory,
   klineBars,
   overview,
+  isLoading,
 
   // 方法
   goBack,
@@ -131,7 +140,34 @@ const {
   handleCbListRefresh,
   handleViewCbDetails,
   fetchMarketOverview
-} = useConvertibleBond()
+} = useConvertibleBondResult || {
+  querySymbol: ref(''),
+  currentQuote: ref(null),
+  cbListLoading: ref(false),
+  cbListItems: ref([]),
+  cbListPage: ref(1),
+  cbListPageSize: ref(20),
+  cbListTotal: ref(0),
+  showBackTop: ref(false),
+  listMarket: ref('SH' as 'SH' | 'SZ'),
+  kCategory: ref('day'),
+  klineBars: ref([]),
+  overview: ref(null),
+  isLoading: ref(false),
+  goBack: () => {},
+  clearQuery: () => {},
+  handleQuery: async () => {},
+  fetchKlineData: async () => {},
+  scrollToTop: () => {},
+  handleFetchCbList: async () => {},
+  handleCbListSearch: async () => {},
+  handleCbListPageChange: () => {},
+  handleCbListSizeChange: () => {},
+  handleListMarketChange: () => {},
+  handleCbListRefresh: async () => {},
+  handleViewCbDetails: () => {},
+  fetchMarketOverview: async () => {}
+}
 
 // 新增：创建一个适配器函数来处理CbQuickQuerySection的query事件
 // 忽略未使用的market参数，因为市场参数通过代码前缀自动推断
@@ -165,6 +201,7 @@ const getMarketFromSymbol = (symbol: string): 'SH' | 'SZ' => {
 
 // 组件挂载时初始化
 onMounted(() => {
+  // 初始化数据
   handleFetchCbList()
   fetchMarketOverview()
 })

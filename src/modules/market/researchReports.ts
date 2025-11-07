@@ -2,7 +2,7 @@ import { ref, computed } from 'vue'
 import { MarketApiService } from './marketApiService'
 import type { ResearchReportsData } from './researchReportsParser'
 import { parseResearchReports } from './researchReportsParser'
-import { performanceMonitor, measurePerformance } from '../../utils/performanceUtils'
+import { performanceMonitor, measurePerformance } from '@/utils/performanceUtils'
 import { isCanceledError } from '@/utils/errorHandling'
 
 // Props接口定义

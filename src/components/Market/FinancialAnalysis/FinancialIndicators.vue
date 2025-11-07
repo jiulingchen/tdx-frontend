@@ -477,15 +477,42 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { TrendCharts, DataAnalysis, Money, Operation, Calendar, Clock, ArrowDown } from '@element-plus/icons-vue'
-import { useFinancialIndicators } from '@/modules/market/financialIndicators'
-import type { FinancialIndicators } from '@/modules/market/utils/financialDataParser'
+// 使用动态导入获取 composable，避免直接依赖
+let useFinancialIndicators: any = null
+let FinancialIndicators: any = null
+
+// 初始化 composable（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const [financialIndicatorsModule, financialDataParserModule] = await Promise.all([
+    import('@/modules/market/financialIndicators').catch(() => null),
+    import('@/modules/market/utils/financialDataParser').catch(() => null)
+  ])
+  
+  if (financialIndicatorsModule?.useFinancialIndicators) {
+    useFinancialIndicators = financialIndicatorsModule.useFinancialIndicators
+  }
+  
+  if (financialDataParserModule) {
+    FinancialIndicators = financialDataParserModule.FinancialIndicators
+  }
+})
 
 const props = defineProps<{
   loading?: boolean
   indicators?: FinancialIndicators
 }>()
+
+// 使用 composable（使用可选链，避免未初始化时出错）
+const financialIndicatorsResult = ref<any>(null)
+
+// 初始化 composable 结果
+onMounted(async () => {
+  if (useFinancialIndicators) {
+    financialIndicatorsResult.value = useFinancialIndicators(props)
+  }
+})
 
 const {
   hasIndicators,
@@ -499,7 +526,19 @@ const {
   getChangeClass,
   formatNumber,
   formatChange
-} = useFinancialIndicators(props)
+} = financialIndicatorsResult.value || {
+  hasIndicators: ref(false),
+  getAnnualData: () => [],
+  getQuarterlyData: () => [],
+  getAnnualDates: () => [],
+  getQuarterlyDates: () => [],
+  formatDateDisplay: () => '',
+  getDateQuarter: () => '',
+  getValueClass: () => '',
+  getChangeClass: () => '',
+  formatNumber: () => '',
+  formatChange: () => ''
+}
 
 // 折叠状态管理
 const isCollapsed = ref(true)

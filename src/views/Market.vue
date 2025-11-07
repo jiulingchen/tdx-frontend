@@ -10,6 +10,7 @@
       <QuickQuerySection
         v-model:symbol="querySymbol"
         v-model:market="queryMarket"
+        :loading="isLoading"
         @query="handleQuery"
         @clear="clearQuery"
       />
@@ -118,6 +119,7 @@ const {
   klineName,
   listMarket,
   kCategory,
+  isLoading,
 
   // 方法
   goBack,

@@ -3,11 +3,13 @@ export interface MonitoredSymbol {
     market: 'SH' | 'SZ';
     name?: string;
     isCb?: boolean;
+    isEtf?: boolean;
 }
 export interface PriceMonitorOptions {
     storageKey?: string;
     autoRefreshInterval?: number;
     isCbMode?: boolean;
+    isEtfMode?: boolean;
 }
 export declare function usePriceMonitor(options?: PriceMonitorOptions): {
     showAddForm: import("vue").Ref<boolean, boolean>;
@@ -20,6 +22,7 @@ export declare function usePriceMonitor(options?: PriceMonitorOptions): {
         market: "SH" | "SZ";
         name?: string | undefined;
         isCb?: boolean | undefined;
+        isEtf?: boolean | undefined;
     }[]>;
     addSymbol: () => void;
     addSymbolToList: () => void;

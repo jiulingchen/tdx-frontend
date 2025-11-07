@@ -50,7 +50,7 @@
 
 <script setup lang="ts">
 import { Calendar, UserFilled, ChatDotRound } from '@element-plus/icons-vue'
-import type { ResearchActivityData } from '../../../modules/market/researchReportsParser'
+import type { ResearchActivityData } from '@/modules/market/researchReportsParser'
 
 interface Props {
   loading?: boolean

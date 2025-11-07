@@ -1,34 +1,14 @@
 /**
  * 股东研究组件
+ * 使用动态导入避免强耦合
  */
 
-import { defineComponent } from 'vue'
-import ShareholdersSection from '../../components/Market/ShareholdersSection/index.vue'
 import type { ShareholdersSectionProps } from './types/shareholdersTypes'
 
-export default defineComponent({
-  name: 'ShareholdersSection',
-  components: {
-    ShareholdersSection
-  },
-  props: {
-    symbol: {
-      type: String,
-      required: true
-    },
-    market: {
-      type: String,
-      required: true,
-      validator: (value: string) => ['SH', 'SZ'].includes(value)
-    },
-    limit: {
-      type: Number,
-      default: 1
-    }
-  },
-  setup(props) {
-    return {
-      ...props
-    }
-  }
-})
+// 使用动态导入，避免直接依赖组件
+export function getShareholdersSection() {
+  return import('@/components/Market/ShareholdersSection/index.vue')
+}
+
+// 导出类型，供外部使用
+export type { ShareholdersSectionProps }

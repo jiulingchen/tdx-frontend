@@ -114,7 +114,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Close } from '@element-plus/icons-vue'
-import type { InstitutionalHoldingsData } from '../../../modules/market/types/mainFundsTrackingTypes'
+import type { InstitutionalHoldingsData } from '@/modules/market/types/mainFundsTrackingTypes'
 
 // Props
 interface Props {

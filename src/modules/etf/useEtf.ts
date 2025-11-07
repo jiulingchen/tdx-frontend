@@ -3,7 +3,7 @@ import { ElMessage } from 'element-plus'
 import { useEtfMarket } from './composables/useEtfMarket'
 import { useEtfRealtimeKline } from './composables/useEtfRealtimeKline'
 import { useEtfQuoteWs } from './composables/useEtfQuoteWs'
-import { fetchEtfQuote } from '@/components/Common/RealTimeQuote/adapters/etfAdapter'
+import { fetchEtfQuote } from './adapters/etfQuoteAdapter'
 import http from '@/api/http'
 
 // ETF列表项类型
@@ -146,7 +146,6 @@ export function useEtf() {
       
       // 即使报价获取失败，也尝试设置一个基本的quote对象，以便显示K线图表
       if (!quote) {
-        console.warn('ETF报价为空，创建基本quote对象')
         currentQuote.value = {
           symbol: trimmedSymbol,
           market: effectiveMarket,
@@ -165,7 +164,7 @@ export function useEtf() {
         try {
           await fetchKlineData(trimmedSymbol, effectiveMarket, kCategory.value)
         } catch (error) {
-          console.warn('初始K线数据获取失败，继续执行:', error)
+          // 初始K线数据获取失败，继续执行
         }
         
         // 先更新参数，再启用实时K线（避免在参数为空时订阅）
@@ -188,7 +187,6 @@ export function useEtf() {
       
       // 即使报价获取失败，也尝试设置一个基本的quote对象，以便显示K线图表
       if (!currentQuote.value) {
-        console.warn('查询失败，创建基本quote对象以显示K线图表')
         currentQuote.value = {
           symbol: trimmedSymbol,
           market: effectiveMarket,
@@ -202,7 +200,7 @@ export function useEtf() {
         try {
           await fetchKlineData(trimmedSymbol, effectiveMarket, kCategory.value)
         } catch (klineError) {
-          console.warn('K线数据获取也失败:', klineError)
+          // K线数据获取也失败
         }
       }
       
@@ -225,7 +223,7 @@ export function useEtf() {
 
   const fetchKlineDataHandler = async (symbol: string, category: string, market?: 'SH' | 'SZ') => {
     if (!symbol || !market) {
-      console.warn('ETF K线数据获取失败: 参数无效', { symbol, market, category })
+      // 参数无效，跳过K线数据获取
       return
     }
 
@@ -406,7 +404,6 @@ export function useEtf() {
         etfListPageSize.value = size
       } else {
         // API返回空数据
-        console.warn('ETF列表API返回空数据')
         etfListItems.value = []
         etfListTotal.value = 0
         etfListPage.value = page
@@ -485,7 +482,6 @@ export function useEtf() {
 
   const handleViewEtfDetails = (etf: any) => {
     if (!etf) {
-      console.warn('ETF数据为空')
       return
     }
     
@@ -496,13 +492,11 @@ export function useEtf() {
       symbol.startsWith('588')) ? 'SH' : 'SZ')
     
     if (!symbol) {
-      console.warn('ETF代码为空', etf)
       ElMessage.warning('ETF代码无效')
       return
     }
     
     if (!market || (market !== 'SH' && market !== 'SZ')) {
-      console.warn('ETF市场无效', { symbol, market, etf })
       ElMessage.warning('ETF市场无效')
       return
     }

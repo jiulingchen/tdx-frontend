@@ -1,5 +1,5 @@
 import { ref, onMounted, onUnmounted, watch } from 'vue'
-import { etfRealtimeBarsWsService } from '@/modules/etf/etfRealtimeBarsWsService'
+import { serviceRegistry, SERVICE_KEYS, type IEtfRealtimeBarsWsService } from '@/core'
 import type { Schemas } from '@/types/generated/api-types'
 
 export interface UseEtfRealtimeKlineOptions {
@@ -66,11 +66,7 @@ export function useEtfRealtimeKline(options: UseEtfRealtimeKlineOptions = {}) {
     // 更严格的参数验证
     if (!currentSymbol.value || !currentMarket.value || 
         currentSymbol.value === '' || !currentSymbol.value.trim()) {
-      console.warn('ETF subscribe failed: 参数无效', { 
-        enabled: enabledState.value, 
-        symbol: currentSymbol.value, 
-        market: currentMarket.value 
-      })
+      // 参数无效，跳过订阅
       return
     }
 
@@ -81,15 +77,21 @@ export function useEtfRealtimeKline(options: UseEtfRealtimeKlineOptions = {}) {
 
     // 再次验证参数
     if (!symbol) {
-      console.warn('ETF subscribe failed: 参数无效', { symbol, market })
+      // 参数无效，跳过订阅
       return
     }
 
     try {
       loading.value = true
       error.value = null
+      // 通过依赖注入获取ETF RealtimeBarsWsService，避免直接依赖
+      const etfRealtimeBarsWsService = serviceRegistry.get<IEtfRealtimeBarsWsService>(SERVICE_KEYS.ETF_REALTIME_BARS_WS)
+      if (!etfRealtimeBarsWsService) {
+        throw new Error('ETF RealtimeBarsWsService服务未注册')
+      }
       // connect 现在是 async，但我们不需要等待它完成
-      const subscribePromise = etfRealtimeBarsWsService.subscribe(symbol, market, category, limit, wsCallbacks)
+      const subscribePromise = (etfRealtimeBarsWsService as any).subscribe?.(symbol, market, category, limit, wsCallbacks) || 
+                               etfRealtimeBarsWsService.connect(symbol, market, category, limit, wsCallbacks)
       if (subscribePromise && typeof subscribePromise.then === 'function') {
         subscribePromise.catch((err: any) => {
           console.error('ETF WebSocket连接失败:', err)
@@ -106,7 +108,11 @@ export function useEtfRealtimeKline(options: UseEtfRealtimeKlineOptions = {}) {
 
   // 取消订阅
   const unsubscribe = () => {
-    etfRealtimeBarsWsService.unsubscribe()
+    // 通过依赖注入获取ETF RealtimeBarsWsService，避免直接依赖
+    const etfRealtimeBarsWsService = serviceRegistry.get<IEtfRealtimeBarsWsService>(SERVICE_KEYS.ETF_REALTIME_BARS_WS)
+    if (etfRealtimeBarsWsService) {
+      (etfRealtimeBarsWsService as any).unsubscribe?.() || etfRealtimeBarsWsService.disconnect(true)
+    }
     wsConnected.value = false
     loading.value = false
   }
@@ -159,6 +165,23 @@ export function useEtfRealtimeKline(options: UseEtfRealtimeKlineOptions = {}) {
       unsubscribe()
     }
   }
+
+  // 监听enabled状态变化
+  watch(enabledState, (newEnabled, oldEnabled) => {
+    if (newEnabled && !oldEnabled) {
+      // 从禁用变为启用，如果参数有效则订阅
+      if (currentSymbol.value && currentSymbol.value.trim() && currentMarket.value) {
+        subscribe()
+      }
+    } else if (!newEnabled && oldEnabled) {
+      // 从启用变为禁用，取消订阅
+      if (resubscribeTimer) {
+        clearTimeout(resubscribeTimer)
+        resubscribeTimer = null
+      }
+      unsubscribe()
+    }
+  })
 
   // 监听参数变化（使用防抖，避免频繁重新订阅）
   watch([currentSymbol, currentMarket, currentCategory, currentLimit], () => {

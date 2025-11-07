@@ -170,9 +170,9 @@
 import { onMounted, watch, ref, defineAsyncComponent, nextTick } from 'vue'
 import { ElSkeleton, ElEmpty, ElAlert, ElIcon } from 'element-plus'
 import { TrendCharts, Money, Warning, Document, ArrowDown, Loading } from '@element-plus/icons-vue'
-import { useDragonTigerList } from '../../../modules/market/dragonTigerList'
-import type { DragonTigerListProps } from '../../../modules/market/types/dragonTigerListTypes'
-import { debounce } from '../../../utils/asyncParser'
+import { useDragonTigerList } from '@/modules/market/dragonTigerList'
+import type { DragonTigerListProps } from '@/modules/market/types/dragonTigerListTypes'
+import { debounce } from '@/utils/asyncParser'
 
 // 懒加载组件 - 性能优化版
 const MarginTrading = defineAsyncComponent({
@@ -235,8 +235,8 @@ const BlockTrade = defineAsyncComponent({
   }
 })
 
-import { performanceMonitor } from '../../../utils/performanceUtils'
-import { dragonTigerPerformanceMonitor } from '../../../utils/dragonTigerPerformance'
+import { performanceMonitor } from '@/utils/performanceUtils'
+import { dragonTigerPerformanceMonitor } from '@/utils/dragonTigerPerformance'
 
 // Props
 const props = defineProps<DragonTigerListProps>()

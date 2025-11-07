@@ -1,6 +1,6 @@
 import { batchQuotesWsService, type BatchQuotesWsCallbacks } from './batchQuotesWsService'
-import type { Schemas } from '../../types/generated/api-types'
-import http from '../../api/http'
+import type { Schemas } from '@/types/generated/api-types'
+import http from '@/api/http'
 
 // 使用API生成的Quote类型
 type Quote = Schemas.Quote
@@ -11,7 +11,7 @@ type Quote = Schemas.Quote
 export const batchQuotesWsApi = {
   /**
    * 订阅多个股票报价数据
-   * WebSocket: /api/market/ws/quotes
+   * WebSocket: /api/stock/ws/quotes
    * 功能: 实时获取多个股票的报价数据
    * 参数: symbols
    * 返回: 股票报价数据映射
@@ -42,7 +42,7 @@ export const batchQuotesWsApi = {
   getQuotes(symbols: string[]): Promise<{ data: Record<string, Quote> }> {
     // 如果已回退到HTTP，则使用HTTP请求
     if (batchQuotesWsService.isFallbackToHttp()) {
-      return http.get(`/api/market/quotes`, {
+      return http.get(`/api/stock/quotes`, {
         params: { symbols: symbols.join(',') }
       }).then(response => ({ data: response.data }));
     }
@@ -55,7 +55,7 @@ export const batchQuotesWsApi = {
         onError: (error: Error) => {
           // 如果是回退错误，则尝试使用HTTP
           if (error.message.includes('回退到HTTP')) {
-            http.get(`/api/market/quotes`, {
+            http.get(`/api/stock/quotes`, {
               params: { symbols: symbols.join(',') }
             }).then(response => {
               resolve({ data: response.data });

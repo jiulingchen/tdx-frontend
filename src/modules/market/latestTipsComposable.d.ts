@@ -1,4 +1,4 @@
-import { type ParsedFinancialContent } from "../../services/financialService";
+import { type ParsedFinancialContent } from "@/services/financialService";
 export interface LatestTipsProps {
     symbol?: string;
     market?: 'SH' | 'SZ';

@@ -1,5 +1,5 @@
 import { onUnmounted, ref, watch } from 'vue'
-import http from '../../api/http'
+import http from '@/api/http'
 
 // 将 Props 接口改为类型别名
 export type Props = {

@@ -38,7 +38,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ElSkeleton, ElEmpty, ElAlert, ElTag } from 'element-plus'
-import type { CompanyEventsListProps, CompanyEvent } from '../../../modules/market/types/companyEventsTypes'
+import type { CompanyEventsListProps, CompanyEvent } from '@/modules/market/types/companyEventsTypes'
 import CompanyEventItem from './CompanyEventItem.vue'
 
 // Props

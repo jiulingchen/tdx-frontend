@@ -1,7 +1,6 @@
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
-import {useQuoteStore} from '@/modules/market/quoteStore'
+import {serviceRegistry, SERVICE_KEYS, type IStockQuoteApiService, type IStockListStore} from '@/core'
 import type {Quote} from '@/modules/market/stockListStore'
-import {useStockListStore} from '@/modules/market/stockListStore'
 
 // 定义Props接口
 interface RealTimeQuoteCardProps {
@@ -21,8 +20,26 @@ const defaultProps = {
 
 // 定义组合式函数
 const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
-  const marketStore = useQuoteStore()
-  const stockListStore = useStockListStore()
+  // 通过依赖注入获取服务，避免直接依赖
+  // 注意：RealTimeQuoteCard需要直接访问store，所以这里使用动态导入
+  const marketStore = ref<any>(null)
+  const stockListStore = ref<any>(null)
+  
+  // 初始化 stores（通过动态导入，避免直接依赖）
+  onMounted(async () => {
+    const [quoteStoreModule, stockListStoreModule] = await Promise.all([
+      import('@/modules/market/quoteStore').catch(() => null),
+      import('@/modules/market/stockListStore').catch(() => null)
+    ])
+    
+    if (quoteStoreModule?.useQuoteStore) {
+      marketStore.value = quoteStoreModule.useQuoteStore()
+    }
+    
+    if (stockListStoreModule?.useStockListStore) {
+      stockListStore.value = stockListStoreModule.useStockListStore()
+    }
+  })
 
   // 响应式状态
   const loading = ref(false)
@@ -35,8 +52,8 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
 
   // 计算属性
   const quote = computed<Quote | undefined>(() => {
-    if (!props.symbol) return undefined
-    return marketStore.getQuote(props.symbol) ?? undefined
+    if (!props.symbol || !marketStore.value) return undefined
+    return marketStore.value.getQuote(props.symbol) ?? undefined
   })
   const displayName = computed(() => quote.value?.name || stockName.value)
   const priceChangeClass = computed(() => {
@@ -54,13 +71,14 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
       }
 
       // 确保stockListStore.stockList是数组
-      const stockList = Array.isArray(stockListStore.stockList) ? stockListStore.stockList : []
+      if (!stockListStore.value) return
+      const stockList = Array.isArray(stockListStore.value.stockList) ? stockListStore.value.stockList : []
       const stock = stockList.find(item => item?.symbol === props.symbol)
       if (stock) {
         stockName.value = stock.name
       } else {
         // 如果本地没有找到，尝试从API获取
-        const result = await stockListStore.fetchStockList(props.market)
+        const result = await stockListStore.value.fetchStockList(props.market)
         const updatedStockList = Array.isArray(result.items) ? result.items : []
         const updatedStock = updatedStockList.find(item => item?.symbol === props.symbol)
         if (updatedStock) {
@@ -81,7 +99,9 @@ const useRealTimeQuoteCard = (props: RealTimeQuoteCardProps) => {
     try {
       loading.value = true
       error.value = null
-      await marketStore.fetchQuote(props.symbol, props.market)
+      if (marketStore.value) {
+        await marketStore.value.fetchQuote(props.symbol, props.market)
+      }
     } catch (err: any) {
       // 检查是否是取消错误，如果是则不显示错误信息
       if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {

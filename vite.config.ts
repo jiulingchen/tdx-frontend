@@ -42,13 +42,13 @@ export default defineConfig({
         // 修复路径重写规则，确保正确转发请求
         rewrite: (path) => path
       },
-      // SSE 代理配置 - 为 /api/market/sse/quote 端点添加 SSE 支持
-      '/api/market/sse/quote': {
+      // SSE 代理配置 - 为 /api/stock/sse/quote 端点添加 SSE 支持
+      '/api/stock/sse/quote': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true
       },
-      // SSE 批量行情代理配置 - 为 /api/market/sse/quotes 端点添加 SSE 支持
-      '/api/market/sse/quotes': {
+      // SSE 批量行情代理配置 - 为 /api/stock/sse/quotes 端点添加 SSE 支持
+      '/api/stock/sse/quotes': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true
       },
@@ -63,7 +63,7 @@ export default defineConfig({
         changeOrigin: true
       },
       // 股票 K 线实时数据 SSE 代理配置
-      '/api/market/sse/realtime-bars': {
+      '/api/stock/sse/realtime-bars': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true
       },

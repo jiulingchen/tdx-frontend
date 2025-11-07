@@ -1,3 +1,4 @@
+import type { Schemas } from '@/types/generated/api-types';
 interface RealTimeQuoteCardProps {
     symbol?: string;
     market?: 'SH' | 'SZ';
@@ -11,7 +12,7 @@ declare const _default: {
         autoRefresh: import("vue").Ref<boolean, boolean>;
         refreshTimer: import("vue").Ref<number | null, number | null>;
         stockName: import("vue").Ref<string, string>;
-        quote: import("vue").ComputedRef<any>;
+        quote: import("vue").ComputedRef<Schemas.Quote | undefined>;
         displayName: import("vue").ComputedRef<any>;
         priceChangeClass: import("vue").ComputedRef<"" | "neutral" | "positive" | "negative">;
         priceAnimationClass: import("vue").Ref<string, string>;

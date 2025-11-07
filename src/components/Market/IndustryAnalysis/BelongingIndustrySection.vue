@@ -41,8 +41,8 @@
 import { ref, computed, watchEffect, shallowRef, nextTick } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty } from 'element-plus'
 import { OfficeBuilding, ArrowDown } from '@element-plus/icons-vue'
-import type { IndustryAnalysisData } from '../../../modules/market/types/industryAnalysisTypes'
-import { parseBelongingIndustry } from '../../../modules/market/parsers/industryAnalysisParser'
+import type { IndustryAnalysisData } from '@/modules/market/types/industryAnalysisTypes'
+import { parseBelongingIndustry } from '@/modules/market/parsers/industryAnalysisParser'
 
 interface Props {
   data: IndustryAnalysisData | null

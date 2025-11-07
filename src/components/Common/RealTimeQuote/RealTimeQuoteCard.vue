@@ -82,7 +82,7 @@
 
 <script setup lang="ts">
 import { watch } from 'vue'
-import { useRealTimeQuoteWithWs } from '@/components/Common/RealTimeQuote/useRealTimeQuoteWithWs'
+import { useRealTimeQuoteSse } from '@/components/Common/RealTimeQuote/useRealTimeQuoteSse'
 import type { RealTimeQuoteProps, RealTimeQuoteData } from './types.ts'
 
 const props = withDefaults(defineProps<RealTimeQuoteProps>(), {
@@ -95,7 +95,7 @@ const emit = defineEmits<{
   (e: 'update:quote', quote: RealTimeQuoteData): void
 }>()
 
-// 使用支持WebSocket的实时报价组合式函数
+// 使用SSE的实时报价组合式函数
 const {
   quoteData,
   loading,
@@ -108,7 +108,7 @@ const {
   formatVolume,
   formatTurnover,
   formatUpdateTime
-} = useRealTimeQuoteWithWs(props)
+} = useRealTimeQuoteSse(props)
 
 // 监听报价数据变化并触发事件
 watch(quoteData, (newQuote) => {

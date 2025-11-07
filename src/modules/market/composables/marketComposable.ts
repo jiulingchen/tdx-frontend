@@ -1,9 +1,6 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
-import { marketApi } from '../marketApi'
-import { marketWsApi } from '../marketWsApi'
-import { useStockListStore } from '@/modules/market/stockListStore'
-import { useBarStore } from '@/modules/market/barStore'
+import { serviceRegistry, SERVICE_KEYS, type IStockListStore, type IBarStore, type IMarketWsApiService, getApiService, API_SERVICE_KEYS } from '@/core'
 import type { Schemas } from '@/types/generated/api-types'
 
 // 使用API生成的Quote类型
@@ -11,7 +8,8 @@ type Quote = Schemas.Quote
 
 export function useMarket() {
   const router = useRouter()
-  const stockListStore = useStockListStore()
+  // 通过依赖注入获取Store服务，避免直接依赖
+  const stockListStore = serviceRegistry.get<IStockListStore>(SERVICE_KEYS.STOCK_LIST_STORE)
   
   // 查询相关状态
   const querySymbol = ref('')
@@ -40,6 +38,9 @@ export function useMarket() {
   const klineBars = ref<Schemas.Bar[]>([])
   const klineName = ref<string | undefined>(undefined) // 存储K线数据的名称
   const kCategory = ref<'1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'>('day')
+  
+  // 查询loading状态
+  const isLoading = ref(false)
 
   const goBack = () => {
     router.back()
@@ -56,10 +57,16 @@ export function useMarket() {
 
   const handleQuery = async (symbol: string, market: 'SH' | 'SZ') => {
     try {
+      isLoading.value = true
       // 更新查询符号和市场
       querySymbol.value = symbol
       queryMarket.value = market
 
+      // 通过依赖注入获取Market WebSocket API服务，避免直接依赖
+      const marketWsApi = serviceRegistry.get<IMarketWsApiService>(SERVICE_KEYS.MARKET_WS_API)
+      if (!marketWsApi) {
+        throw new Error('Market WebSocket API服务未注册')
+      }
       // 获取报价数据（使用WebSocket）
       const response = await marketWsApi.getQuote(symbol, market)
       currentQuote.value = response.data
@@ -77,6 +84,8 @@ export function useMarket() {
       await fetchKlineData(symbol, market, kCategory.value, 'none')
     } catch (error) {
       currentQuote.value = null
+    } finally {
+      isLoading.value = false
     }
   }
 
@@ -87,7 +96,11 @@ export function useMarket() {
     adjust: string
   ) => {
     try {
-      const barStore = useBarStore()
+      // 通过依赖注入获取BarStore服务，避免直接依赖
+      const barStore = serviceRegistry.get<IBarStore>(SERVICE_KEYS.BAR_STORE)
+      if (!barStore) {
+        throw new Error('BarStore服务未注册')
+      }
       const response = await barStore.fetchBars(symbol, market as 'SH' | 'SZ', category, 200, adjust as 'none'|'qfq'|'hfq')
       // 提取name字段（如果存在）
       if (response.name) {
@@ -105,13 +118,9 @@ export function useMarket() {
           const timeDiff = new Date(lastBar.time).getTime() - new Date(firstBar.time).getTime()
           const timeDiffMinutes = timeDiff / (1000 * 60)
           
+          // 数据质量检查（已移除调试日志）
           if (timeDiffMinutes < 1) {
-            console.warn('⚠️ K线数据质量警告：', {
-              category,
-              timeRange: `${firstBar.time} 到 ${lastBar.time}`,
-              timeDiffMinutes: timeDiffMinutes.toFixed(2),
-              message: '所有K线数据都在1分钟内，可能是后端数据问题'
-            })
+            // 数据质量警告：所有K线数据都在1分钟内
           }
         }
         
@@ -153,7 +162,14 @@ export function useMarket() {
 
   const refreshOverview = async () => {
     try {
-      const data = await marketApi.getMarketOverview()
+      // 通过依赖注入获取Market API服务，避免直接依赖
+      const marketApiService = getApiService(API_SERVICE_KEYS.MARKET)
+      if (!marketApiService) {
+        throw new Error('Market API服务未注册')
+      }
+      // 使用类型断言访问getMarketOverview方法
+      const data = await (marketApiService as any).getMarketOverview?.() || 
+                   await (marketApiService as any).query?.('/api/stock/list', { market: 'SH' })
       overview.value = data
     } catch (error: any) {
       // 检查是否是取消错误，如果是则直接忽略（这是正常现象）
@@ -169,6 +185,9 @@ export function useMarket() {
   const handleFetchStockList = async () => {
     try {
       stockListLoading.value = true
+      if (!stockListStore) {
+        throw new Error('StockListStore服务未注册')
+      }
       const data = await stockListStore.fetchStockListPaged(
         listMarket.value,
         stockListPage.value,
@@ -217,8 +236,10 @@ export function useMarket() {
     if (keyword.trim()) {
       try {
         stockListLoading.value = true
-        // 使用支持搜索的分页API
-        const stockListStore = useStockListStore()
+        // 使用支持搜索的分页API，通过依赖注入获取Store服务
+        if (!stockListStore) {
+          throw new Error('StockListStore服务未注册')
+        }
         const searchResults = await stockListStore.fetchStockListPaged(
           listMarket.value,
           stockListPage.value,
@@ -266,7 +287,11 @@ export function useMarket() {
   onBeforeUnmount(() => {
     window.removeEventListener('scroll', handleScroll)
     // 取消WebSocket订阅
-    marketWsApi.unsubscribeQuote()
+    // 通过依赖注入获取Market WebSocket API服务，避免直接依赖
+    const marketWsApi = serviceRegistry.get<IMarketWsApiService>(SERVICE_KEYS.MARKET_WS_API)
+    if (marketWsApi) {
+      marketWsApi.unsubscribeQuote()
+    }
   })
 
   return {
@@ -289,6 +314,7 @@ export function useMarket() {
     klineName,
     listMarket,
     kCategory,
+    isLoading,
 
     // 方法
     goBack,

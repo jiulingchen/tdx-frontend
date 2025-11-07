@@ -1,5 +1,5 @@
 import type { CbQueryParams, CbApiResponse, ConvertibleBondData, ConvertibleBondListItem, CbPaginationParams, CbPaginationResponse, ConvertibleBondBasicInfo, ConvertibleBondQuote, ConversionTerms, CallTerms, PutTerms } from './types/cbTypes';
-import type { Schemas } from '../../types/generated/api-types';
+import type { Schemas } from '@/types/generated/api-types';
 type Bar = Schemas.Bar;
 /**
  * 可转债基础信息API服务

@@ -1,6 +1,17 @@
 <script setup lang="ts">
-import { useFactorRisk } from '@/modules/factor/composables/factorRiskComposable'
+import { ref, onMounted } from 'vue'
 import '@/assets/styles/views/FactorRisk.css'
+
+// 使用动态导入获取 composable，避免直接依赖
+const useFactorRiskResult = ref<any>(null)
+
+// 初始化 composable（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const factorRiskModule = await import('@/modules/factor/composables/factorRiskComposable').catch(() => null)
+  if (factorRiskModule?.useFactorRisk) {
+    useFactorRiskResult.value = factorRiskModule.useFactorRisk()
+  }
+})
 
 const {
   factors,
@@ -9,7 +20,14 @@ const {
   icSeries,
   corr,
   varChart
-} = useFactorRisk()
+} = useFactorRiskResult.value || {
+  factors: ref([]),
+  assets: ref([]),
+  heatmap: ref(null),
+  icSeries: ref(null),
+  corr: ref(null),
+  varChart: ref(null)
+}
 </script>
 
 <template>

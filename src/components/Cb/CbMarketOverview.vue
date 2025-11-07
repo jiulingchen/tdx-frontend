@@ -29,19 +29,35 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, computed } from 'vue'
+import { onMounted, computed, ref } from 'vue'
 import { Loading } from '@element-plus/icons-vue'
-import { useCbMarketOverview } from '@/modules/cb/useCbMarketOverview'
 import CbMarketOverviewSection from './CbMarketOverviewSection.vue'
 
-// 使用组合式函数
+// 使用动态导入获取 composable，避免直接依赖
+const useCbMarketOverviewResult = ref<any>(null)
+
+// 初始化 composable（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const cbMarketOverviewModule = await import('@/modules/cb/useCbMarketOverview').catch(() => null)
+  if (cbMarketOverviewModule?.useCbMarketOverview) {
+    useCbMarketOverviewResult.value = cbMarketOverviewModule.useCbMarketOverview()
+  }
+})
+
+// 使用组合式函数（使用可选链，避免未初始化时出错）
 const { 
   loading, 
   error, 
   overview, 
   fetchOverview, 
   refresh 
-} = useCbMarketOverview()
+} = useCbMarketOverviewResult.value || {
+  loading: ref(false),
+  error: ref(null),
+  overview: ref(null),
+  fetchOverview: async () => {},
+  refresh: async () => {}
+}
 
 // 计算属性
 const overviewData = computed(() => overview.value || {
@@ -81,7 +97,7 @@ onMounted(() => {
 
 .loading-icon {
   font-size: 48px;
-  color: #409eff;
+  color: #67c23a;
   margin-bottom: 20px;
 }
 

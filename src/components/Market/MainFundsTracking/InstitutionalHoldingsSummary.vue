@@ -158,8 +158,8 @@
 
 <script setup lang="ts">
 import { computed, ref, watchEffect } from 'vue'
-import type { InstitutionalHoldingsData } from '../../../modules/market/types/mainFundsTrackingTypes'
-import { parseInstitutionalHoldingsSummary, formatNumber, getTrendDescription, type InstitutionalHoldingsSummaryData } from '../../../modules/market/parsers/institutionalHoldingsSummaryParser'
+import type { InstitutionalHoldingsData } from '@/modules/market/types/mainFundsTrackingTypes'
+import { parseInstitutionalHoldingsSummary, formatNumber, getTrendDescription, type InstitutionalHoldingsSummaryData } from '@/modules/market/parsers/institutionalHoldingsSummaryParser'
 
 // Props
 interface Props {

@@ -1,5 +1,5 @@
 import { ref, onMounted, onUnmounted, watch } from 'vue'
-import { realtimeBarsWsService } from '@/modules/market/realtimeBarsWsService'
+import { serviceRegistry, SERVICE_KEYS, type IRealtimeBarsWsService } from '@/core'
 import type { Schemas } from '@/types/generated/api-types'
 
 type Bar = Schemas.Bar
@@ -62,7 +62,7 @@ export function useRealtimeKline(options: UseRealtimeKlineOptions) {
     
     // 检查参数有效性
     if (!currentSymbol.value || !currentMarket.value) {
-      console.warn('❌ subscribe failed: 参数无效', { enabled, symbol: currentSymbol.value, market: currentMarket.value })
+      // 参数无效，跳过订阅
       return
     }
     
@@ -71,11 +71,16 @@ export function useRealtimeKline(options: UseRealtimeKlineOptions) {
     const market = currentMarket.value.trim()
     
     if (!symbol || !market || symbol === '' || market === '' || symbol === 'null' || market === 'null') {
-      console.warn('❌ subscribe failed: 参数无效', { symbol, market })
+      // 参数无效，跳过订阅
       return
     }
 
     try {
+      // 通过依赖注入获取RealtimeBarsWsService，避免直接依赖
+      const realtimeBarsWsService = serviceRegistry.get<IRealtimeBarsWsService>(SERVICE_KEYS.REALTIME_BARS_WS)
+      if (!realtimeBarsWsService) {
+        throw new Error('RealtimeBarsWsService服务未注册')
+      }
       realtimeBarsWsService.setCallbacks(wsCallbacks)
       realtimeBarsWsService.connect(symbol, market, currentPeriod.value)
       loading.value = true
@@ -88,7 +93,11 @@ export function useRealtimeKline(options: UseRealtimeKlineOptions) {
 
   // 取消订阅
   const unsubscribe = () => {
-    realtimeBarsWsService.disconnect(true) // 组件卸载时清空 symbol 和 market
+    // 通过依赖注入获取RealtimeBarsWsService，避免直接依赖
+    const realtimeBarsWsService = serviceRegistry.get<IRealtimeBarsWsService>(SERVICE_KEYS.REALTIME_BARS_WS)
+    if (realtimeBarsWsService) {
+      realtimeBarsWsService.disconnect(true) // 组件卸载时清空 symbol 和 market
+    }
     wsConnected.value = false
   }
 

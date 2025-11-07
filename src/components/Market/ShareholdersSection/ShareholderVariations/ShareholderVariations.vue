@@ -124,8 +124,8 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTable, ElTableColumn, ElPagination } from 'element-plus'
 import { TrendCharts, ArrowDown } from '@element-plus/icons-vue'
-import { useShareholderVariations } from '../../../../modules/market/shareholderVariations'
-import type { ShareholderVariationsProps } from '../../../../modules/market/types/shareholderVariationsTypes'
+import { useShareholderVariations } from '@/modules/market/shareholderVariations'
+import type { ShareholderVariationsProps } from '@/modules/market/types/shareholderVariationsTypes'
 
 // Props
 const props = defineProps<ShareholderVariationsProps>()

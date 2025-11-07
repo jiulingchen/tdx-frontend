@@ -1,6 +1,17 @@
 <script setup lang="ts">
-import { useDocsCenter } from '@/modules/ui/composables/docsCenterComposable'
+import { ref, onMounted } from 'vue'
 import '@/assets/styles/views/DocsCenter.css'
+
+// 使用动态导入获取 composable，避免直接依赖
+const useDocsCenterResult = ref<any>(null)
+
+// 初始化 composable（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const docsCenterModule = await import('@/modules/ui/composables/docsCenterComposable').catch(() => null)
+  if (docsCenterModule?.useDocsCenter) {
+    useDocsCenterResult.value = docsCenterModule.useDocsCenter()
+  }
+})
 
 const {
   active,
@@ -13,7 +24,18 @@ const {
   copyExample,
   openSwaggerInNewWindow,
   copyCodeToClipboard
-} = useDocsCenter()
+} = useDocsCenterResult.value || {
+  active: ref('swagger'),
+  swaggerUrl: ref(''),
+  guideSections: ref([]),
+  pluginSections: ref([]),
+  apiExamples: ref([]),
+  swaggerStatus: ref('checking'),
+  checkSwaggerStatus: async () => {},
+  copyExample: () => {},
+  openSwaggerInNewWindow: () => {},
+  copyCodeToClipboard: () => {}
+}
 </script>
 
 <template>

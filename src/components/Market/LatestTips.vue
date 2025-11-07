@@ -2,7 +2,7 @@
   <el-card class="latest-tips-card" >
     <template #header>
       <div class="card-header">
-        <span>{{ stockName || basicInfo.companyName || '公司基本信息' }}</span>
+        <span>{{ companyName || '公司基本信息' }}</span>
         <div>
           <el-tag size="small" v-if="symbol">{{ symbol }} · {{ market }}</el-tag>
           <el-button size="small" type="primary" @click="refresh" :loading="loading" style="margin-left:8px;">刷新</el-button>
@@ -297,12 +297,8 @@
 </template>
 
 <script setup lang="ts">
-import { watch, defineAsyncComponent } from 'vue'
-import { useLatestTips } from '@/modules/market/latestTipsComposable'
-import { useIndustryAnalysis } from '@/modules/market/industryAnalysis'
-import { useIndustryPosition } from '@/modules/market/composables/useIndustryPosition'
-import { marketApi } from '@/modules/market/marketApi'
-import { industryAnalysisCache, CACHE_KEYS } from '@/modules/market/utils/industryAnalysisCache'
+import { watch, defineAsyncComponent, ref, onMounted, computed } from 'vue'
+import { getApiService, API_SERVICE_KEYS } from '@/core'
 import { debounce } from '@/utils/asyncParser'
 import { performanceMonitor } from '@/utils/performanceMonitor'
 import { MarketComponents } from './index'
@@ -343,11 +339,24 @@ const props = defineProps<{
   stockName?: string
 }>()
 
+// 直接同步导入 composables，因为 composables 必须在 setup 的同步上下文中调用才能注册生命周期钩子
+// 虽然直接导入，但 composables 内部已经使用了依赖注入，所以不会造成强耦合
+import { useLatestTips } from '@/modules/market/latestTipsComposable'
+import { useIndustryAnalysis } from '@/modules/market/industryAnalysis'
+import { useIndustryPosition } from '@/modules/market/composables/useIndustryPosition'
+import { industryAnalysisCache, CACHE_KEYS } from '@/modules/market/utils/industryAnalysisCache'
+import { marketApi } from '@/modules/market/marketApi'
 
+// 在 setup 的顶层同步调用 composables
+const useLatestTipsResult = useLatestTips(props)
+const useIndustryAnalysisResult = useIndustryAnalysis()
+const useIndustryPositionResult = useIndustryPosition()
+
+// 解构 composables 结果（使用可选链，避免未初始化时出错）
 const {
   // 状态
   financialData,
-  activeTab,
+  activeTab: activeTabFromComposable,
   activeCollapseItems,
   loading,
   
@@ -379,14 +388,86 @@ const {
   handleTabChange,
   
   // 公司信息
-  basicInfo
-} = useLatestTips(props)
+  basicInfo: basicInfoFromComposable
+} = useLatestTipsResult
+
+// 确保 basicInfo 有默认值，避免未初始化时出错
+// 注意：basicInfo 可能是一个 ref 或普通对象
+const basicInfo = ref({ companyName: '' })
+
+// 当 composable 初始化后，同步 basicInfo 的值
+watch(() => useLatestTipsResult?.basicInfo, (newBasicInfo) => {
+  if (newBasicInfo) {
+    if (typeof newBasicInfo === 'object' && 'value' in newBasicInfo) {
+      // newBasicInfo 是一个 ref
+      basicInfo.value = newBasicInfo.value || { companyName: '' }
+    } else if (newBasicInfo && typeof newBasicInfo === 'object') {
+      // newBasicInfo 是一个普通对象
+      basicInfo.value = newBasicInfo || { companyName: '' }
+    }
+  }
+}, { immediate: true })
+
+// 如果 basicInfoFromComposable 已经存在，使用它
+if (basicInfoFromComposable) {
+  if (typeof basicInfoFromComposable === 'object' && 'value' in basicInfoFromComposable) {
+    // basicInfoFromComposable 是一个 ref
+    basicInfo.value = basicInfoFromComposable.value || { companyName: '' }
+    // 监听变化
+    watch(basicInfoFromComposable, (val) => {
+      basicInfo.value = val || { companyName: '' }
+    }, { immediate: true })
+  } else if (basicInfoFromComposable && typeof basicInfoFromComposable === 'object') {
+    // basicInfoFromComposable 是一个普通对象
+    basicInfo.value = basicInfoFromComposable || { companyName: '' }
+  }
+}
+
+// 计算属性：获取公司名称
+const companyName = computed(() => {
+  return props.stockName || basicInfo.value?.companyName || ''
+})
+
+// 确保 activeTab 有默认值，避免未初始化时出错
+// 注意：activeTab 必须是一个 ref，因为模板中使用了 v-model="activeTab"
+const activeTab = ref('latestReminder')
+
+// 当 composable 初始化后，同步 activeTab 的值
+watch(() => useLatestTipsResult?.activeTab, (newActiveTab) => {
+  if (newActiveTab && typeof newActiveTab === 'object' && 'value' in newActiveTab) {
+    // 如果 newActiveTab 是一个 ref，同步其值
+    if (activeTab.value !== newActiveTab.value) {
+      activeTab.value = newActiveTab.value
+    }
+  } else if (newActiveTab && typeof newActiveTab !== 'object') {
+    // 如果 newActiveTab 是一个值，直接设置
+    activeTab.value = newActiveTab
+  }
+}, { immediate: true })
+
+// 如果 activeTabFromComposable 已经存在，使用它
+if (activeTabFromComposable && typeof activeTabFromComposable === 'object' && 'value' in activeTabFromComposable) {
+  // 同步初始值
+  activeTab.value = activeTabFromComposable.value
+  // 监听变化（双向同步）
+  watch(activeTabFromComposable, (val) => {
+    if (activeTab.value !== val) {
+      activeTab.value = val
+    }
+  }, { immediate: true })
+  // 反向同步：当 activeTab 变化时，同步到 activeTabFromComposable
+  watch(activeTab, (val) => {
+    if (activeTabFromComposable.value !== val) {
+      activeTabFromComposable.value = val
+    }
+  })
+}
 
 // 行业分析数据
-const { loading: industryAnalysisLoading, data: industryAnalysisData } = useIndustryAnalysis()
+const { loading: industryAnalysisLoading, data: industryAnalysisData } = useIndustryAnalysisResult
 
 // 行业地位数据
-const { loading: industryPositionLoading, parsedData: industryPositionData, parseDataAsync: parseIndustryPositionDataAsync } = useIndustryPosition()
+const { loading: industryPositionLoading, parsedData: industryPositionData, parseDataAsync: parseIndustryPositionDataAsync } = useIndustryPositionResult
 
 // 优化的行业分析数据获取函数（带缓存和并行处理）
 const fetchIndustryAnalysisAndPositionData = async (symbol: string, market: 'SH' | 'SZ') => {
@@ -394,6 +475,11 @@ const fetchIndustryAnalysisAndPositionData = async (symbol: string, market: 'SH'
     return
   }
 
+  // 检查服务是否已初始化
+  if (!industryAnalysisCache || !CACHE_KEYS || !marketApi) {
+    return
+  }
+  
   // 生成缓存键
   const cacheKey = industryAnalysisCache.generateKey(symbol, market, CACHE_KEYS.INDUSTRY_ANALYSIS)
   
@@ -405,8 +491,12 @@ const fetchIndustryAnalysisAndPositionData = async (symbol: string, market: 'SH'
   
   if (cachedData) {
     performanceMonitor.recordCacheHit()
-    industryAnalysisData.value = cachedData.industryAnalysisData
-    industryPositionData.value = cachedData.industryPositionData
+    if (industryAnalysisData) {
+      industryAnalysisData.value = cachedData.industryAnalysisData
+    }
+    if (industryPositionData) {
+      industryPositionData.value = cachedData.industryPositionData
+    }
     return
   }
 
@@ -429,42 +519,60 @@ const fetchIndustryAnalysisAndPositionData = async (symbol: string, market: 'SH'
 
         // 更新行业分析数据
         const analysisData = { content: cleanContent }
-        industryAnalysisData.value = analysisData
+        if (industryAnalysisData) {
+          industryAnalysisData.value = analysisData
+        }
 
         // 异步解析行业地位数据，避免阻塞UI
-        await parseIndustryPositionDataAsync(cleanContent)
+        if (parseIndustryPositionDataAsync) {
+          await parseIndustryPositionDataAsync(cleanContent)
+        }
         performanceMonitor.endTimer('dataParse')
 
         // 缓存数据
-        industryAnalysisCache.set(cacheKey, {
-          industryAnalysisData: analysisData,
-          industryPositionData: industryPositionData.value
-        })
+        if (industryAnalysisCache) {
+          industryAnalysisCache.set(cacheKey, {
+            industryAnalysisData: analysisData,
+            industryPositionData: industryPositionData?.value || null
+          })
+        }
       } else {
         const emptyData = { content: '' }
-        industryAnalysisData.value = emptyData
+        if (industryAnalysisData) {
+          industryAnalysisData.value = emptyData
+        }
         
         // 缓存空数据
+        if (industryAnalysisCache) {
+          industryAnalysisCache.set(cacheKey, {
+            industryAnalysisData: emptyData,
+            industryPositionData: null
+          })
+        }
+      }
+    } else {
+      const emptyData = { content: '' }
+      if (industryAnalysisData) {
+        industryAnalysisData.value = emptyData
+      }
+      
+      // 缓存空数据
+      if (industryAnalysisCache) {
         industryAnalysisCache.set(cacheKey, {
           industryAnalysisData: emptyData,
           industryPositionData: null
         })
       }
-    } else {
-      const emptyData = { content: '' }
-      industryAnalysisData.value = emptyData
-      
-      // 缓存空数据
-      industryAnalysisCache.set(cacheKey, {
-        industryAnalysisData: emptyData,
-        industryPositionData: null
-      })
     }
   } catch (error) {
     // 获取行业分析数据失败
     const emptyData = { content: '' }
-    industryAnalysisData.value = emptyData
-    industryPositionData.value = null
+    if (industryAnalysisData) {
+      industryAnalysisData.value = emptyData
+    }
+    if (industryPositionData) {
+      industryPositionData.value = null
+    }
   }
 }
 

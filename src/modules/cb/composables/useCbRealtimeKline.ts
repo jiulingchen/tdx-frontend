@@ -1,5 +1,5 @@
 import { ref, onMounted, onUnmounted, watch } from 'vue'
-import { cbRealtimeBarsWsService } from '@/modules/cb/cbRealtimeBarsWsService'
+import { serviceRegistry, SERVICE_KEYS, type ICbRealtimeBarsWsService } from '@/core'
 import type { Schemas } from '@/types/generated/api-types'
 
 type Bar = Schemas.Bar
@@ -62,7 +62,7 @@ export function useCbRealtimeKline(options: UseCbRealtimeKlineOptions) {
     
     // 检查参数有效性
     if (!currentSymbol.value || !currentMarket.value) {
-      console.warn('❌ 可转债subscribe failed: 参数无效', { enabled, symbol: currentSymbol.value, market: currentMarket.value })
+      // 参数无效，跳过订阅
       return
     }
     
@@ -71,11 +71,16 @@ export function useCbRealtimeKline(options: UseCbRealtimeKlineOptions) {
     const market = currentMarket.value.trim()
     
     if (!symbol || !market || symbol === '' || market === '' || symbol === 'null' || market === 'null') {
-      console.warn('❌ 可转债subscribe failed: 参数无效', { symbol, market })
+      // 参数无效，跳过订阅
       return
     }
 
     try {
+      // 通过依赖注入获取CB RealtimeBarsWsService，避免直接依赖
+      const cbRealtimeBarsWsService = serviceRegistry.get<ICbRealtimeBarsWsService>(SERVICE_KEYS.CB_REALTIME_BARS_WS)
+      if (!cbRealtimeBarsWsService) {
+        throw new Error('CB RealtimeBarsWsService服务未注册')
+      }
       cbRealtimeBarsWsService.setCallbacks(wsCallbacks)
       cbRealtimeBarsWsService.connect(symbol, market, currentPeriod.value)
       loading.value = true
@@ -88,7 +93,11 @@ export function useCbRealtimeKline(options: UseCbRealtimeKlineOptions) {
 
   // 取消订阅
   const unsubscribe = () => {
-    cbRealtimeBarsWsService.disconnect(true) // 组件卸载时清空 symbol 和 market
+    // 通过依赖注入获取CB RealtimeBarsWsService，避免直接依赖
+    const cbRealtimeBarsWsService = serviceRegistry.get<ICbRealtimeBarsWsService>(SERVICE_KEYS.CB_REALTIME_BARS_WS)
+    if (cbRealtimeBarsWsService) {
+      cbRealtimeBarsWsService.disconnect(true) // 组件卸载时清空 symbol 和 market
+    }
     wsConnected.value = false
   }
 

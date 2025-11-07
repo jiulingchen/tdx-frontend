@@ -1,5 +1,5 @@
 import { ref, onUnmounted } from 'vue'
-import { CbApiService } from '@/modules/cb/cbApiService'
+import { serviceRegistry, SERVICE_KEYS, type ICbApiService } from '@/core'
 import type { ConvertibleBondQuote } from '@/modules/cb/types/cbTypes'
 
 export interface CbQuoteOptions {
@@ -34,8 +34,13 @@ export function useCbQuote(symbol: string, market: 'SH' | 'SZ', options: CbQuote
     error.value = null
 
     try {
+      // 通过依赖注入获取CB API服务，避免直接依赖
+      const cbApiService = serviceRegistry.get<ICbApiService>(SERVICE_KEYS.CB_API)
+      if (!cbApiService) {
+        throw new Error('CB API服务未注册')
+      }
       // 调用API: /api/cb/quote
-      const response = await CbApiService.quote.getQuote({
+      const response = await cbApiService.quote.getQuote({
         symbol,
         market
       })

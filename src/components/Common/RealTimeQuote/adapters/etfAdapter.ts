@@ -1,5 +1,5 @@
-import { fetchEtfQuote as apiFetchEtfQuote } from '@/modules/etf/etfApiService'
-import type { RealTimeQuoteData } from '../types'
+import { serviceRegistry, SERVICE_KEYS, type IEtfQuoteApiService } from '@/core'
+import type { RealTimeQuoteData } from '@/core/types/shared'
 
 /**
  * ETF数据适配器
@@ -9,14 +9,17 @@ export async function fetchEtfQuote(symbol: string, market: 'SH' | 'SZ'): Promis
     // 根据ETF代码前缀自动推断市场参数（如果未提供）
     const correctMarket = market || getMarketFromSymbol(symbol)
     
-    const apiData = await apiFetchEtfQuote(symbol, correctMarket)
+    // 通过依赖注入获取ETF报价API服务，避免直接依赖
+    const etfQuoteApiService = serviceRegistry.get<IEtfQuoteApiService>(SERVICE_KEYS.ETF_QUOTE_API)
+    if (!etfQuoteApiService) {
+      throw new Error('ETF报价API服务未注册')
+    }
+    const apiData = await etfQuoteApiService.fetchEtfQuote(symbol, correctMarket)
     
     // 检查API返回的数据是否为空
     if (!apiData || (typeof apiData === 'object' && Object.keys(apiData).length === 0)) {
-      console.warn('ETF报价API返回空数据', { symbol, market: correctMarket, apiData })
       // 如果API返回null，可能是请求被取消，返回默认数据而不是抛出错误
       if (apiData === null) {
-        console.warn('ETF报价API返回null，可能是请求被取消，返回默认数据')
         return {
           symbol,
           name: '',
@@ -26,6 +29,7 @@ export async function fetchEtfQuote(symbol: string, market: 'SH' | 'SZ'): Promis
           changePercent: 0,
           volume: 0,
           turnover: 0,
+          openPrice: 0,
           open: 0,
           high: 0,
           low: 0,
@@ -69,9 +73,13 @@ export async function fetchEtfQuote(symbol: string, market: 'SH' | 'SZ'): Promis
       changePercent: changePercent,
       volume: parseInt(String(quoteData?.volume ?? 0)),
       turnover: parseFloat(String(quoteData?.turnover ?? quoteData?.amount ?? 0)),
+      openPrice: parseFloat(String(quoteData?.open ?? 0)),
       open: parseFloat(String(quoteData?.open ?? 0)),
+      highPrice: parseFloat(String(quoteData?.high ?? 0)),
       high: parseFloat(String(quoteData?.high ?? 0)),
+      lowPrice: parseFloat(String(quoteData?.low ?? 0)),
       low: parseFloat(String(quoteData?.low ?? 0)),
+      preClosePrice: prevClose,
       prevClose: prevClose,
       updateTime: quoteData?.updateTime ?? quoteData?.timestamp ?? new Date().toISOString()
     }
@@ -110,19 +118,28 @@ function getMarketFromSymbol(symbol: string): 'SH' | 'SZ' {
 }
 
 export function adaptEtfQuote(quote: any, name?: string): RealTimeQuoteData {
+  const lastPrice = quote.last || 0
+  const prevClose = quote.pre_close || 0
+  const change = quote.last && quote.pre_close ? quote.last - quote.pre_close : 0
+  const changePercent = quote.last && quote.pre_close ? ((quote.last - quote.pre_close) / quote.pre_close) * 100 : 0
+  
   return {
     symbol: quote.symbol,
     name: quote.name || name || '',
     market: quote.market,
-    lastPrice: quote.last || 0,
-    open: quote.open || 0,
-    high: quote.high || 0,
-    low: quote.low || 0,
-    prevClose: quote.pre_close || 0,
+    lastPrice,
+    openPrice: quote.open,
+    open: quote.open,
+    highPrice: quote.high,
+    high: quote.high,
+    lowPrice: quote.low,
+    low: quote.low,
+    preClosePrice: prevClose,
+    prevClose,
     volume: quote.volume || 0,
-    turnover: quote.amount || 0,
-    change: quote.last && quote.pre_close ? quote.last - quote.pre_close : 0,
-    changePercent: quote.last && quote.pre_close ? ((quote.last - quote.pre_close) / quote.pre_close) * 100 : 0,
+    turnover: quote.amount,
+    change,
+    changePercent,
     updateTime: quote.timestamp || new Date().toISOString()
   }
 }

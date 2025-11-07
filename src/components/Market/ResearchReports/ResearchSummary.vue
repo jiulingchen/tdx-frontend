@@ -57,7 +57,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { ChatDotRound } from '@element-plus/icons-vue'
-import type { ResearchSummaryData } from '../../../modules/market/researchReportsParser'
+import type { ResearchSummaryData } from '@/modules/market/researchReportsParser'
 
 interface Props {
   loading?: boolean

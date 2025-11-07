@@ -1,6 +1,6 @@
 import { etfWebSocketService, type EtfWebSocketCallbacks } from './etfWebsocketService'
-import type { RealTimeQuoteData } from '@/components/Common/RealTimeQuote/types'
-import { fetchEtfQuote } from '@/components/Common/RealTimeQuote/adapters/etfAdapter'
+import type { RealTimeQuoteData } from '@/core/types/shared'
+import { fetchEtfQuote } from './adapters/etfQuoteAdapter'
 
 /**
  * ETF WebSocket API服务

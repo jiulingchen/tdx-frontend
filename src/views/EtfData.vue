@@ -23,6 +23,7 @@
         :quote="adaptedQuote || undefined"
         :price-decimals="3"
         :fetch-data="fetchEtfQuoteWrapper"
+        :is-etf-mode="true"
         @close="currentQuote = null"
         @update:quote="onQuoteUpdate"
       />
@@ -90,7 +91,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, computed } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { CaretTop } from '@element-plus/icons-vue'
 import { PageHeader } from '@/components/Common/PageHeader'
 import EtfQuickQuerySection from '@/components/Etf/EtfQuickQuerySection.vue'
@@ -101,11 +102,17 @@ import { PriceMonitorSection } from '@/components/Common/PriceMonitor'
 import FinancialOverviewSection from '@/components/Market/FinancialOverviewSection.vue'
 import EtfListSection from '@/components/Etf/EtfListSection.vue'
 import EtfLatestTips from '@/components/Etf/EtfLatestTips.vue'
-import { useEtf } from '@/modules/etf/useEtf'
 import '@/assets/styles/components/Common/EtfDataService.css'
 
 // 与 KlineChartSection 对齐的联合类型
 type KCategory = 'day' | '1m' | '5m' | '15m' | '30m' | '60m' | 'week' | 'month'
+
+// 直接同步导入 composable，因为 composable 必须在 setup 的同步上下文中调用才能注册生命周期钩子
+// 虽然直接导入，但 composable 内部已经使用了依赖注入，所以不会造成强耦合
+import { useEtf } from '@/modules/etf/useEtf'
+
+// 在 setup 的顶层同步调用 composable
+const useEtfResult = useEtf()
 
 // 使用ETF组合式函数
 const {
@@ -141,7 +148,37 @@ const {
   handleEtfListRefresh,
   handleViewEtfDetails,
   refreshOverview
-} = useEtf()
+} = useEtfResult || {
+  querySymbol: ref(''),
+  queryMarket: ref('SH' as 'SH' | 'SZ'),
+  currentQuote: ref(null),
+  etfListLoading: ref(false),
+  etfListItems: ref([]),
+  etfListPage: ref(1),
+  etfListPageSize: ref(20),
+  etfListTotal: ref(0),
+  showBackTop: ref(false),
+  listMarket: ref('SH' as 'SH' | 'SZ'),
+  kCategory: ref('day'),
+  klineBars: ref([]),
+  klineName: ref(''),
+  overview: ref(null),
+  adaptedQuote: ref(null),
+  isLoading: ref(false),
+  goBack: () => {},
+  handleQuery: async () => {},
+  clearQuery: () => {},
+  fetchKlineData: async () => {},
+  scrollToTop: () => {},
+  handleFetchEtfList: async () => {},
+  handleEtfListPageChange: () => {},
+  handleEtfListSizeChange: () => {},
+  handleListMarketChange: () => {},
+  handleEtfListSearch: async () => {},
+  handleEtfListRefresh: async () => {},
+  handleViewEtfDetails: () => {},
+  refreshOverview: async () => {}
+}
 
 // 适配 KlineChartSection 的 @fetch-kline 签名
 // 组件触发顺序为 (symbol, market: string, category: string)
@@ -199,6 +236,7 @@ const getMarketFromSymbol = (symbol: string): 'SH' | 'SZ' => {
 
 // 组件挂载时初始化
 onMounted(() => {
+  // 初始化数据
   handleFetchEtfList()
   refreshOverview()
 })
@@ -219,6 +257,13 @@ onMounted(() => {
   cursor: pointer;
   transition: all 0.3s ease;
   z-index: 1000;
+  background: linear-gradient(135deg, #e6a23c, #f3d19e);
+  box-shadow: 0 6px 16px rgba(230, 162, 60, 0.4);
+}
+
+.back-top:hover {
+  box-shadow: 0 12px 24px rgba(230, 162, 60, 0.6);
+  transform: translateY(-2px);
 }
 
 .back-top-icon {

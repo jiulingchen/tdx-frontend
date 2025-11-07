@@ -1,9 +1,9 @@
 // K线数据状态管理
 import {defineStore} from 'pinia'
-import type { Schemas } from '../../types/generated/api-types'
+import type { Schemas } from '@/types/generated/api-types'
 import {marketApi} from './marketApi'
-import {marketCache} from '../../utils/cache'
-import {Poller} from '../../utils/realtime'
+import {marketCache} from '@/utils/cache'
+import {Poller} from '@/utils/realtime'
 
 // 使用API生成的Bar类型
 type Bar = Schemas.Bar
@@ -44,7 +44,7 @@ export const useBarStore = defineStore('bar', {
   actions: {
     /**
      * 获取历史K线数据
-     * 根据开发计划：/api/market/bars - 获取历史K线数据
+     * 根据开发计划：/api/stock/bars - 获取历史K线数据
      */
     async fetchBars(symbol: string, market: 'SH' | 'SZ' = 'SZ', period: string = 'day', limit: number = 200, adjust: 'none' | 'qfq' | 'hfq' = 'none') {
       this.loading.bars = true
@@ -73,7 +73,7 @@ export const useBarStore = defineStore('bar', {
 
     /**
      * 获取实时K线数据
-     * 根据开发计划：/api/market/realtime-bars - 获取实时K线数据
+     * 根据开发计划：/api/stock/realtime-bars - 获取实时K线数据
      */
     async fetchRealtimeBars(symbol: string, market: 'SH' | 'SZ' = 'SZ', period: string = '1m', limit: number = 100, adjust: 'none' | 'qfq' | 'hfq' = 'none') {
       this.loading.bars = true

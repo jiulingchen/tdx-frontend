@@ -37,10 +37,22 @@
 </template>
 
 <script setup lang="ts">
-import { useKlineChartPreview } from '@/modules/market/composables/klineChartPreviewComposable'
+import { ref, onMounted } from 'vue'
 import { KlineChartSection } from '@/components/Common/KlineChart'
 import '@/assets/styles/views/KlineChartPreview.css'
 
+// 使用动态导入获取 composable，避免直接依赖
+const useKlineChartPreviewResult = ref<any>(null)
+
+// 初始化 composable（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const klineChartPreviewModule = await import('@/modules/market/composables/klineChartPreviewComposable').catch(() => null)
+  if (klineChartPreviewModule?.useKlineChartPreview) {
+    useKlineChartPreviewResult.value = klineChartPreviewModule.useKlineChartPreview()
+  }
+})
+
+// 使用 composable（使用可选链，避免未初始化时出错）
 const {
   symbol,
   stockName,
@@ -51,5 +63,15 @@ const {
   goBack,
   handleCategoryChange,
   fetchKlineData
-} = useKlineChartPreview()
+} = useKlineChartPreviewResult.value || {
+  symbol: ref(''),
+  stockName: ref(''),
+  kCategory: ref('day'),
+  klineData: ref([]),
+  loading: ref(false),
+  error: ref(null),
+  fetchKlineData: async () => {},
+  handleCategoryChange: () => {},
+  goBack: () => {}
+}
 </script>

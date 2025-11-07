@@ -52,7 +52,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Refresh, Search } from '@element-plus/icons-vue'
-import { useEtfQuickQuerySection } from '../../modules/etf/EtfQuickQuerySection'
+import { useEtfQuickQuerySection } from '@/modules/etf/EtfQuickQuerySection'
 import MarketSelector from './EtfQuickQuerySection/MarketSelector.vue'
 import EtfSearchInput from './EtfQuickQuerySection/EtfSearchInput.vue'
 import QueryButton from './EtfQuickQuerySection/QueryButton.vue'

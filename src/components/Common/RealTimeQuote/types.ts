@@ -36,4 +36,5 @@ export interface RealTimeQuoteProps {
   priceDecimals?: number
   fetchData?: (symbol: string, market: string) => Promise<RealTimeQuoteData>
   isEtfMode?: boolean              // ETF模式标志
+  isCbMode?: boolean               // 可转债模式标志
 }

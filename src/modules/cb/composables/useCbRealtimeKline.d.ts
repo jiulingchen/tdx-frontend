@@ -1,5 +1,5 @@
 import type { Schemas } from '@/types/generated/api-types';
-interface UseCbRealtimeKlineOptions {
+export interface UseCbRealtimeKlineOptions {
     symbol: string;
     market: 'SH' | 'SZ';
     period?: string;
@@ -29,6 +29,7 @@ export declare function useCbRealtimeKline(options: UseCbRealtimeKlineOptions): 
         volume: number;
         amount: number;
     }[]>;
+    name: import("vue").Ref<string | undefined, string | undefined>;
     loading: import("vue").Ref<boolean, boolean>;
     error: import("vue").Ref<string | null, string | null>;
     wsConnected: import("vue").Ref<boolean, boolean>;
@@ -37,4 +38,3 @@ export declare function useCbRealtimeKline(options: UseCbRealtimeKlineOptions): 
     resubscribe: (newSymbol?: string, newMarket?: "SH" | "SZ", newPeriod?: string) => void;
     updateParams: (newSymbol?: string, newMarket?: "SH" | "SZ", newPeriod?: string) => void;
 };
-export {};

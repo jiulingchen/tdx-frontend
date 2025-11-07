@@ -1,6 +1,6 @@
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
 import {useQuoteStore} from './quoteStore'
-import type { Schemas } from '../../types/generated/api-types'
+import type { Schemas } from '@/types/generated/api-types'
 import {useStockListStore} from './stockListStore'
 
 // 为方便使用，创建 Quote 类型别名

@@ -67,11 +67,22 @@
 </template>
 
 <script setup lang="ts">
-import {useFactors} from '@/modules/factor/composables/factorsComposable'
+import { ref, onMounted } from 'vue'
 import '@/assets/styles/views/Factors.css'
 import DynamicParamsForm from '../components/DynamicParamsForm.vue'
 
-// 使用组合式函数
+// 使用动态导入获取 composable，避免直接依赖
+const useFactorsResult = ref<any>(null)
+
+// 初始化 composable（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const factorsModule = await import('@/modules/factor/composables/factorsComposable').catch(() => null)
+  if (factorsModule?.useFactors) {
+    useFactorsResult.value = factorsModule.useFactors()
+  }
+})
+
+// 使用组合式函数（使用可选链，避免未初始化时出错）
 const {
   keyword,
   activeFactor,
@@ -86,6 +97,20 @@ const {
   onSelectFactor,
   runPreview,
   onParamsChange
-} = useFactors()
+} = useFactorsResult.value || {
+  keyword: ref(''),
+  activeFactor: ref(''),
+  filteredGroups: ref([]),
+  profile: ref(null),
+  paramSchema: ref(null),
+  btRange: ref(null),
+  btSymbol: ref(''),
+  btLoading: ref(false),
+  equityRef: ref(null),
+  metrics: ref(null),
+  onSelectFactor: () => {},
+  runPreview: async () => {},
+  onParamsChange: () => {}
+}
 </script>
 

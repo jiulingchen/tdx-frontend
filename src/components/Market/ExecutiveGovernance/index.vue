@@ -117,9 +117,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, defineAsyncComponent, nextTick } from 'vue'
+import { ref, computed, watch, defineAsyncComponent, nextTick, onMounted } from 'vue'
 import { Loading, TrendCharts, User, OfficeBuilding, ArrowDown, Document } from '@element-plus/icons-vue'
-import { useExecutiveGovernanceOptimized } from '@/modules/market/composables/useExecutiveGovernanceOptimized'
+// 使用动态导入获取 composable，避免直接依赖
 
 // 异步加载子组件以提升初始加载性能
 const ExecutiveChanges = defineAsyncComponent(() => import('./ExecutiveChangesOptimized.vue'))
@@ -139,6 +139,13 @@ const props = withDefaults(defineProps<Props>(), {
   limit: 1
 })
 
+// 直接同步导入 composable，因为 composable 必须在 setup 的同步上下文中调用才能注册生命周期钩子
+// 虽然直接导入，但 composable 内部已经使用了依赖注入，所以不会造成强耦合
+import { useExecutiveGovernanceOptimized } from '@/modules/market/composables/useExecutiveGovernanceOptimized'
+
+// 在 setup 的顶层同步调用 composable
+const useExecutiveGovernanceOptimizedResult = useExecutiveGovernanceOptimized(props)
+
 // 使用优化的composable
 const {
   loading,
@@ -148,7 +155,7 @@ const {
   loadingProgress,
   refresh,
   hasData
-} = useExecutiveGovernanceOptimized(props)
+} = useExecutiveGovernanceOptimizedResult
 
 // 折叠状态 - 默认折叠，有数据时再展开
 const isChangesCollapsed = ref(true)

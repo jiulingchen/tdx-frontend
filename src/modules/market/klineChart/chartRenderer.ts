@@ -106,7 +106,7 @@ function createCandlestickSeries(ohlc: number[][], gapSeriesData: GapData[], isD
         silent: false // 允许交互
       };
     } else {
-      console.warn('跳空缺口数据无效，未设置markArea')
+      // 跳空缺口数据无效，未设置markArea
     }
   }
 
@@ -213,7 +213,7 @@ export function renderKline(params: RenderParams) {
       try {
         kChart.dispose();
       } catch (e) {
-        console.warn('Error disposing chart:', e);
+        // Error disposing chart
       }
       kChart = echarts.init(klineRef);
     }
@@ -292,10 +292,10 @@ export function renderKline(params: RenderParams) {
         // 并且只在开发环境下显示警告，避免生产环境过多的日志
         // 对于周K和月K数据，由于可能存在节假日、停牌等情况，阈值应该更宽松
         const threshold = (category === 'week' || category === 'month') ? 0.05 : 0.1
+        // 数据质量检查（已移除调试日志）
         if (expectedMinMinutes > 0 && timeDiffMinutes < expectedMinMinutes * threshold && 
             (import.meta.env.DEV || import.meta.env.MODE === 'development')) {
-          console.warn(`⚠️ 警告：数据时间范围异常！期望至少 ${expectedMinMinutes.toFixed(1)} 分钟，实际只有 ${timeDiffMinutes.toFixed(1)} 分钟`);
-          console.warn(`⚠️ 这可能是后端数据问题，请检查API返回的数据质量（周期：${category}，数据量：${len}）`);
+          // 数据时间范围异常警告（仅在开发环境）
         }
       }
 

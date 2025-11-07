@@ -34,12 +34,24 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { debounce } from 'lodash-es'
-import { EtfInfoApiService } from '@/modules/etf/etfApiService'
-import { parseEtfInfo, type ParsedEtfInfo } from '@/modules/etf/etfInfoParser'
+import { getApiService, API_SERVICE_KEYS } from '@/core'
 import EtfOverviewSection from './EtfOverviewSection.vue'
 import SubscriptionRedemptionSection from './SubscriptionRedemptionSection.vue'
+
+// 使用动态导入获取解析函数，避免直接依赖
+let parseEtfInfo: any = null
+let ParsedEtfInfo: any = null
+
+// 初始化解析函数（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const etfInfoParserModule = await import('@/modules/etf/etfInfoParser').catch(() => null)
+  if (etfInfoParserModule) {
+    parseEtfInfo = etfInfoParserModule.parseEtfInfo
+    ParsedEtfInfo = etfInfoParserModule.ParsedEtfInfo
+  }
+})
 
 const props = defineProps<{
   symbol?: string
@@ -80,7 +92,14 @@ const fetchEtfInfo = async (symbol: string, market: 'SH' | 'SZ') => {
 
   try {
     loading.value = true
-    const response = await EtfInfoApiService.getEtfInfo({ symbol, market })
+    // 通过依赖注入获取ETF API服务，避免直接依赖
+    const etfApiService = getApiService(API_SERVICE_KEYS.ETF)
+    if (!etfApiService) {
+      throw new Error('ETF API服务未注册')
+    }
+    // 使用类型断言访问getEtfInfo方法
+    const response = await (etfApiService as any).getEtfInfo?.({ symbol, market }) ||
+                     await (etfApiService as any).query?.('/api/etf/info', { symbol, market })
     
     // 检查实际的API响应格式
     const apiResponse: any = response
@@ -113,7 +132,7 @@ const fetchEtfInfo = async (symbol: string, market: 'SH' | 'SZ') => {
         content = apiResponse
       }
       
-      if (content && content.trim()) {
+      if (content && content.trim() && parseEtfInfo) {
         const parsedInfo = parseEtfInfo(content)
         etfInfo.value = parsedInfo
         
@@ -123,7 +142,6 @@ const fetchEtfInfo = async (symbol: string, market: 'SH' | 'SZ') => {
           etfInfoCache.delete(cacheKey)
         }, 5 * 60 * 1000)
       } else {
-        console.warn('未找到ETF信息内容')
         etfInfo.value = {
           etfOverview: {},
           fundManagerInfo: {},
@@ -132,7 +150,6 @@ const fetchEtfInfo = async (symbol: string, market: 'SH' | 'SZ') => {
         }
       }
     } else {
-      console.warn('API响应格式不正确:', apiResponse)
       etfInfo.value = {
         etfOverview: {},
         fundManagerInfo: {},

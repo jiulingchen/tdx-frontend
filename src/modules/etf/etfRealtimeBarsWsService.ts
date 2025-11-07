@@ -1,4 +1,4 @@
-import { WebSocketStatus } from '@/modules/market/websocketService'
+import { WebSocketStatus } from '@/core/types/shared'
 import type { Schemas } from '@/types/generated/api-types'
 
 export interface EtfWebSocketCallbacks {
@@ -21,7 +21,7 @@ class EtfRealtimeBarsWsService {
 
   async connect(symbol: string, market: 'SH' | 'SZ', category: string = '1m', limit: number = 100, callbacks: EtfWebSocketCallbacks = {}) {
     if (!symbol || !market || symbol === 'null' || !symbol.trim() || !market.trim()) {
-      console.warn('ETF SSE连接失败：symbol 或 market 参数无效', { symbol, market })
+      // 参数无效，跳过连接
       return
     }
 
@@ -117,7 +117,7 @@ class EtfRealtimeBarsWsService {
       // 检查 EventSource 状态
       if (this.eventSource && this.eventSource.readyState === EventSource.CLOSED) {
         this.fallbackToHttp = true
-        console.warn('ETF SSE连接失败，可能是因为后端未实现SSE端点。系统将回退到HTTP轮询模式。')
+        // ETF SSE连接失败，系统将回退到HTTP轮询模式
         const errorMessage = new Error('ETF SSE连接失败，已回退到HTTP模式')
         this.callbacks.onError?.(errorMessage)
         this.disconnect()

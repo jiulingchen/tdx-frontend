@@ -1,12 +1,9 @@
-import { WebSocketStatus, type WebSocketMessage } from '@/modules/market/batchQuotesWsService'
+import { WebSocketStatus, type BatchQuotesCallbacks } from '@/core/types/shared'
 import type { Schemas } from '@/types/generated/api-types'
 
-export interface EtfBatchQuotesWsCallbacks {
-  onQuotesUpdate?: (quotes: Record<string, Schemas.Quote>) => void
-  onOpen?: () => void
-  onClose?: () => void
-  onError?: (error: Error) => void
-}
+type Quote = Schemas.Quote
+
+export interface EtfBatchQuotesWsCallbacks extends BatchQuotesCallbacks<Quote> {}
 
 export class EtfBatchQuotesWsService {
   private eventSource: EventSource | null = null

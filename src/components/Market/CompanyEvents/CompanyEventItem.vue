@@ -93,7 +93,7 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { ElTag, ElButton, ElIcon, ElTooltip, ElSkeleton } from 'element-plus'
 import { Calendar, Document, ArrowUp, ArrowDown } from '@element-plus/icons-vue'
-import type { CompanyEventItemProps } from '../../../modules/market/types/companyEventsTypes'
+import type { CompanyEventItemProps } from '@/modules/market/types/companyEventsTypes'
 
 // Props
 const props = defineProps<CompanyEventItemProps>()

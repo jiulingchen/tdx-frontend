@@ -24,13 +24,14 @@
         </div>
       </template>
       <RealTimeQuoteCard
-        :symbol="(props.isEtfMode ? props.symbol : (quoteData?.symbol || props.symbol)) || ''"
-        :market="(props.isEtfMode ? (props.market as any) : (quoteData?.market || (props.market as any))) || ''"
-        :quote="props.isEtfMode ? undefined : (quoteData || undefined)"
+        :symbol="((props.isEtfMode || props.isCbMode) ? props.symbol : (quoteData?.symbol || props.symbol)) || ''"
+        :market="((props.isEtfMode || props.isCbMode) ? (props.market as any) : (quoteData?.market || (props.market as any))) || ''"
+        :quote="(props.isEtfMode || props.isCbMode) ? undefined : (quoteData || undefined)"
         :auto-refresh-interval="autoRefreshInterval"
         :price-decimals="props.priceDecimals"
-        :fetch-data="props.isEtfMode ? undefined : fetchData"
+        :fetch-data="(props.isEtfMode || props.isCbMode) ? undefined : fetchData"
         :is-etf-mode="props.isEtfMode"
+        :is-cb-mode="props.isCbMode"
         @update:quote="onQuoteUpdate"
       />
     </el-card>
@@ -51,10 +52,12 @@ const props = withDefaults(defineProps<{
   priceDecimals?: number
   fetchData?: (symbol: string, market: string) => Promise<RealTimeQuoteData>
   isEtfMode?: boolean
+  isCbMode?: boolean
 }>(), {
   autoRefreshInterval: 5000,
   priceDecimals: 2,
-  isEtfMode: false
+  isEtfMode: false,
+  isCbMode: false
 })
 
 const emit = defineEmits<{
@@ -64,8 +67,8 @@ const emit = defineEmits<{
 
 const quoteData = ref<RealTimeQuoteData | null>(null)
 
-// 如果是ETF模式，不使用初始化quote，避免覆盖WS
-if (!props.isEtfMode && props.quote) {
+// 如果是ETF或可转债模式，不使用初始化quote，避免覆盖SSE数据
+if (!props.isEtfMode && !props.isCbMode && props.quote) {
   quoteData.value = props.quote
 }
 
@@ -85,7 +88,7 @@ const onClose = () => {
 
 // 监听报价数据变化
 watch(() => props.quote, (newQuote) => {
-  if (newQuote && !props.isEtfMode) {
+  if (newQuote && !props.isEtfMode && !props.isCbMode) {
     // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
     if (quoteData.value) {
       Object.assign(quoteData.value, newQuote)

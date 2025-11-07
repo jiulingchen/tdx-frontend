@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import ShareholderVariations from './ShareholderVariations.vue'
-import type { ShareholderVariationsProps } from '../../../../modules/market/types/shareholderVariationsTypes'
+import type { ShareholderVariationsProps } from '@/modules/market/types/shareholderVariationsTypes'
 
 // Props
 defineProps<ShareholderVariationsProps>()

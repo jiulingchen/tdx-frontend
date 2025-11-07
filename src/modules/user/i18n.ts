@@ -8,7 +8,7 @@ import {
     loadRouteMessages,
     preloadRouteMessages,
     setLocale as setI18nLocale
-} from "../../i18n";
+} from "@/i18n";
 
 type Locale = "zh-CN" | "en-US";
 

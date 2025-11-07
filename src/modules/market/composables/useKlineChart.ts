@@ -2,11 +2,29 @@
 import {onMounted, onUnmounted, ref} from 'vue'
 import type {EChartsType} from 'echarts'
 import * as echarts from 'echarts'
-import {useBarStore} from '../stores'
-import {calculateBOLL, calculateEMA, calculateSMA} from '@/modules/market/utils/indicatorCalculations'
+import {serviceRegistry, SERVICE_KEYS, type IBarStore} from '@/core'
 
 export function useKlineChart(symbol: string) {
-  const barStore = useBarStore()
+  // 通过依赖注入获取BarStore服务，避免直接依赖
+  const barStore = serviceRegistry.get<IBarStore>(SERVICE_KEYS.BAR_STORE)
+  if (!barStore) {
+    throw new Error('BarStore服务未注册')
+  }
+  
+  // 使用动态导入获取指标计算函数，避免直接依赖
+  let calculateBOLL: any = null
+  let calculateEMA: any = null
+  let calculateSMA: any = null
+  
+  // 初始化指标计算函数（通过动态导入，避免直接依赖）
+  onMounted(async () => {
+    const indicatorCalculationsModule = await import('@/modules/market/utils/indicatorCalculations').catch(() => null)
+    if (indicatorCalculationsModule) {
+      calculateBOLL = indicatorCalculationsModule.calculateBOLL
+      calculateEMA = indicatorCalculationsModule.calculateEMA
+      calculateSMA = indicatorCalculationsModule.calculateSMA
+    }
+  })
   const chartRef = ref<HTMLElement | null>(null)
   let chartInstance: EChartsType | null = null
 
@@ -19,18 +37,19 @@ export function useKlineChart(symbol: string) {
   }
 
   // 渲染图表
-  const renderChart = (period: string = 'day') => {
+  const renderChart = async (period: string = 'day') => {
     if (!chartInstance) return
 
-    // 获取K线数据
-    const bars = barStore.getBars(symbol)
+    // 获取K线数据（通过依赖注入获取，避免直接依赖）
+    const barsResult = await barStore.fetchBars(symbol, 'SH', period, 100).catch(() => ({ bars: [] }))
+    const bars = barsResult.bars || []
 
-    // 计算技术指标
-    const sma5 = calculateSMA(bars, 5)
-    const sma10 = calculateSMA(bars, 10)
-    const sma20 = calculateSMA(bars, 20)
-    const ema12 = calculateEMA(bars, 12)
-    const boll = calculateBOLL(bars, 20, 2)
+    // 计算技术指标（使用可选链，避免未初始化时出错）
+    const sma5 = calculateSMA ? calculateSMA(bars, 5) : []
+    const sma10 = calculateSMA ? calculateSMA(bars, 10) : []
+    const sma20 = calculateSMA ? calculateSMA(bars, 20) : []
+    const ema12 = calculateEMA ? calculateEMA(bars, 12) : []
+    const boll = calculateBOLL ? calculateBOLL(bars, 20, 2) : { upper: [], middle: [], lower: [] }
     // const macd = calculateMACD(bars, 12, 26, 9)
     // const rsi6 = calculateRSI(bars, 6)
     // const rsi12 = calculateRSI(bars, 12)

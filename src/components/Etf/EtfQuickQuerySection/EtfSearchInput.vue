@@ -72,7 +72,7 @@ const onEtfSelect = (item: EtfItem | null) => {
 
 .form-label {
   font-weight: 600;
-  color: #667eea;
+  color: #e6a23c;
   font-size: 14px;
   letter-spacing: 0.3px;
 }

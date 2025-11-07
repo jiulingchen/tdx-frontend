@@ -1,4 +1,4 @@
-import type { Schemas } from '../../types/generated/api-types';
+import type { Schemas } from '@/types/generated/api-types';
 type Bar = Schemas.Bar;
 export declare enum WebSocketStatus {
     DISCONNECTED = "DISCONNECTED",
@@ -12,30 +12,24 @@ export interface WebSocketMessage {
     data?: any;
 }
 export interface RealtimeBarsWsCallbacks {
-    onBarsUpdate?: (bars: Bar[]) => void;
+    onBarsUpdate?: (bars: Bar[], name?: string) => void;
     onError?: (error: Error) => void;
     onOpen?: () => void;
     onClose?: () => void;
 }
 export declare class RealtimeBarsWsService {
-    private ws;
+    private eventSource;
     private url;
     private status;
     private symbol;
     private market;
     private period;
     private limit;
-    private reconnectAttempts;
-    private maxReconnectAttempts;
-    private reconnectInterval;
-    private reconnectTimer;
-    private connectionTimeout;
     private fallbackToHttp;
     private callbacks;
     constructor(baseUrl?: string);
     setCallbacks(callbacks: RealtimeBarsWsCallbacks): void;
     connect(symbol: string, market: string, period?: string, limit?: number): void;
-    private reconnect;
     disconnect(clearSymbol?: boolean): void;
     getStatus(): WebSocketStatus;
     isFallbackToHttp(): boolean;

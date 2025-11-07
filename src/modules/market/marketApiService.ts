@@ -2,9 +2,11 @@
  * 市场数据API服务
  * 统一封装所有市场相关的API调用，使用项目的HTTP客户端
  */
-import http from '../../api/http.js'
+import http from '@/api/http'
 import type { AxiosResponse } from 'axios'
-import { GpuMonitorApiService } from '../gpu/gpuMonitorApiService'
+import { getApiService, API_SERVICE_KEYS } from '@/core'
+// 移除直接导入，使用依赖注入
+// import { GpuMonitorApiService } from '../gpu/gpuMonitorApiService'
 
 // API响应基础类型
 interface ApiResponse<T = any> {
@@ -34,7 +36,7 @@ export class IndustryCommentsApiService {
       throw new Error('symbol and market are required')
     }
     
-    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/industry-comments', {
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/stock/industry-comments', {
       params: {
         symbol: params.symbol,
         market: params.market,
@@ -57,7 +59,7 @@ export class ResearchReportsApiService {
       throw new Error('symbol and market are required')
     }
     
-    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/research-reports', {
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/stock/research-reports', {
       params: {
         symbol: params.symbol,
         market: params.market,
@@ -80,7 +82,7 @@ export class CompanyEventsApiService {
       throw new Error('symbol and market are required')
     }
     
-    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/company-events', {
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/stock/company-events', {
       params: {
         symbol: params.symbol,
         market: params.market,
@@ -103,7 +105,7 @@ export class BusinessAnalysisApiService {
       throw new Error('symbol and market are required')
     }
     
-    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/business-analysis', {
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/stock/business-analysis', {
       params: {
         symbol: params.symbol,
         market: params.market,
@@ -127,7 +129,7 @@ export class MainFundsTrackingApiService {
       throw new Error('symbol and market are required')
     }
     
-    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/main-funds-tracking', {
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/stock/main-funds-tracking', {
       params: {
         symbol: params.symbol,
         market: params.market,
@@ -151,7 +153,7 @@ export class InstitutionalHoldingsApiService {
       throw new Error('symbol and market are required')
     }
     
-    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/institutional-holdings', {
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/stock/institutional-holdings', {
       params: {
         symbol: params.symbol,
         market: params.market,
@@ -175,7 +177,7 @@ export class DividendsSplitsApiService {
       throw new Error('symbol and market are required')
     }
     
-    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/dividends-splits', {
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/stock/dividends-splits', {
       params: {
         symbol: params.symbol,
         market: params.market,
@@ -199,7 +201,7 @@ export class ExecutiveGovernanceApiService {
       throw new Error('symbol and market are required')
     }
     
-    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/executive-governance', {
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/stock/executive-governance', {
       params: {
         symbol: params.symbol,
         market: params.market,
@@ -223,7 +225,7 @@ export class DragonTigerListApiService {
       throw new Error('symbol and market are required')
     }
     
-    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/dragon-tiger-list', {
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/stock/dragon-tiger-list', {
       params: {
         symbol: params.symbol,
         market: params.market,
@@ -246,7 +248,7 @@ export class RelatedStocksApiService {
     if (!params.symbol || !params.market) {
       throw new Error('symbol and market are required')
     }
-    const response: AxiosResponse<ApiResponse> = await http.get('/api/market/related-stocks', {
+    const response: AxiosResponse<ApiResponse> = await http.get('/api/stock/related-stocks', {
       params: {
         symbol: params.symbol,
         market: params.market,
@@ -271,7 +273,15 @@ export class MarketApiService {
   static readonly executiveGovernance = ExecutiveGovernanceApiService
   static readonly dragonTigerList = DragonTigerListApiService
   static readonly relatedStocks = RelatedStocksApiService
-  static readonly gpu = GpuMonitorApiService
+  // GPU服务通过依赖注入获取，避免直接依赖
+  static get gpu() {
+    try {
+      return getApiService(API_SERVICE_KEYS.GPU) || null
+    } catch {
+      // 如果服务未注册，返回null
+      return null
+    }
+  }
 
   /**
    * 批量获取市场数据

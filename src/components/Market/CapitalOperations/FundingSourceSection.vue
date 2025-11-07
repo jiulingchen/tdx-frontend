@@ -117,7 +117,7 @@
 import { ref, computed, watch } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTable, ElTableColumn, ElTag, ElPagination } from 'element-plus'
 import { DataAnalysis, ArrowDown } from '@element-plus/icons-vue'
-import type { FundingSourceItem } from '../../../modules/market/types/capitalOperationsTypes'
+import type { FundingSourceItem } from '@/modules/market/types/capitalOperationsTypes'
 
 interface Props {
   data?: FundingSourceItem[]

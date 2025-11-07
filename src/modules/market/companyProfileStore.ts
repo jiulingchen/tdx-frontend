@@ -1,6 +1,6 @@
 // 公司基本信息状态管理
 import {defineStore} from 'pinia'
-import {marketCache} from '../../utils/cache'
+import {marketCache} from '@/utils/cache'
 import {marketApi} from './marketApi'
 
 export interface CompanyProfileState {
@@ -37,7 +37,7 @@ export const useCompanyProfileStore = defineStore('companyProfile', {
   actions: {
     /**
      * 获取公司基本信息
-     * 根据开发计划：/api/market/company-profile - 获取公司基本信息
+     * 根据开发计划：/api/stock/company-profile - 获取公司基本信息
      */
     async fetchCompanyProfile(symbol: string, market: 'SH' | 'SZ' = 'SZ') {
       this.loading.companyProfile = true

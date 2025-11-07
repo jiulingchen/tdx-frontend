@@ -16,9 +16,7 @@ import { ref, watch } from 'vue'
 import { RealTimeQuoteCard } from '@/components/Common/RealTimeQuote'
 import { fetchEtfQuote } from '@/components/Common/RealTimeQuote/adapters/etfAdapter'
 import type { RealTimeQuoteData } from '@/components/Common/RealTimeQuote/types'
-
-// 引入ETF WebSocket API
-import { etfWsApi } from '@/modules/etf/etfWsApi'
+import { serviceRegistry, SERVICE_KEYS, type IEtfWsApiService } from '@/core'
 
 const props = withDefaults(defineProps<{
   symbol?: string
@@ -59,6 +57,11 @@ const fetchEtfQuoteWs = async (symbol: string): Promise<RealTimeQuoteData> => {
     }
 
     try {
+      // 通过依赖注入获取ETF WebSocket API服务，避免直接依赖
+      const etfWsApi = serviceRegistry.get<IEtfWsApiService>(SERVICE_KEYS.ETF_WS_API)
+      if (!etfWsApi) {
+        throw new Error('ETF WebSocket API服务未注册')
+      }
       // 确保market不为undefined
       const market = props.market || 'SH'
       etfWsApi.subscribeQuote(symbol, market, callbacks)
@@ -75,7 +78,6 @@ const fetchEtfQuoteWithFallback = async (symbol: string, market: string): Promis
       // 尝试使用WebSocket获取数据
       return await fetchEtfQuoteWs(symbol)
     } catch (error) {
-      console.warn('WebSocket failed, falling back to HTTP:', error)
       // WebSocket失败时回退到HTTP
       return await fetchEtfQuote(symbol, props.market)
     }

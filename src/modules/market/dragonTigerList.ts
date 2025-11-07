@@ -2,8 +2,8 @@ import { ref, computed } from 'vue'
 import { MarketApiService } from './marketApiService'
 import type { DragonTigerListData } from './dragonTigerListParser'
 import { parseDragonTigerList } from './dragonTigerListParser'
-import { performanceMonitor, measurePerformance } from '../../utils/performanceUtils'
-import { dragonTigerPerformanceMonitor } from '../../utils/dragonTigerPerformance'
+import { performanceMonitor, measurePerformance } from '@/utils/performanceUtils'
+import { dragonTigerPerformanceMonitor } from '@/utils/dragonTigerPerformance'
 import { isCanceledError } from '@/utils/errorHandling'
 
 // Props接口定义

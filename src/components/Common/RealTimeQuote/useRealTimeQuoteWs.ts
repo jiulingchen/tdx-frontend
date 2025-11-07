@@ -123,7 +123,7 @@ export function useRealTimeQuoteWs(props: RealTimeQuoteProps) {
       }
       
       // 使用HTTP API获取数据
-      const response = await http.get('/api/market/quote', {
+      const response = await http.get('/api/stock/quote', {
         params: { symbol: props.symbol, market: props.market }
       })
       

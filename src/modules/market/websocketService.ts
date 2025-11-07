@@ -1,28 +1,15 @@
-import type { Schemas } from '../../types/generated/api-types'
+import type { Schemas } from '@/types/generated/api-types'
+import { WebSocketStatus, type WebSocketMessage, type WebSocketCallbacks as BaseWebSocketCallbacks } from '@/core/types/shared'
 
 // 使用API生成的Quote类型
 type Quote = Schemas.Quote
 
-// SSE连接状态枚举
-export enum WebSocketStatus {
-  CONNECTING = 'CONNECTING',
-  CONNECTED = 'CONNECTED',
-  DISCONNECTED = 'DISCONNECTED',
-  ERROR = 'ERROR'
-}
-
-// SSE消息类型
-export interface WebSocketMessage {
-  type: string
-  data: any
-}
+// 重新导出共享类型
+export { WebSocketStatus, type WebSocketMessage }
 
 // SSE事件回调接口
-export interface WebSocketCallbacks {
+export interface WebSocketCallbacks extends BaseWebSocketCallbacks<Quote> {
   onQuoteUpdate?: (quote: Quote) => void
-  onOpen?: () => void
-  onClose?: () => void
-  onError?: (error: Error) => void
 }
 
 // SSE服务类（使用 EventSource）
@@ -48,7 +35,6 @@ export class MarketWebSocketService {
   public connect(symbol: string, market: string): void {
     // 参数验证：确保 symbol 和 market 不为 null、undefined 或空字符串
     if (!symbol || !market || symbol === 'null' || market === 'null') {
-      console.warn('SSE连接失败：参数无效', { symbol, market })
       const errorMessage = new Error('SSE连接失败：symbol 或 market 参数无效')
       this.callbacks.onError?.(errorMessage)
       return
@@ -75,9 +61,11 @@ export class MarketWebSocketService {
     this.status = WebSocketStatus.CONNECTING
     
     // 将 WebSocket URL 转换为 SSE URL
-    // ws://localhost:8000/api/market/ws/quote -> http://localhost:8000/api/market/sse/quote
+    // ws://localhost:8000/api/stock/ws/quote -> http://localhost:8000/api/stock/sse/quote
+    // 同时将 /api/market 替换为 /api/stock 以保持API路径一致性
     const sseUrl = this.url.replace(/^ws[s]?:\/\//, window.location.protocol === 'https:' ? 'https://' : 'http://')
       .replace('/ws/', '/sse/')
+      .replace('/api/market/', '/api/stock/')
     const fullUrl = `${sseUrl}?symbol=${symbol}&market=${market}`
     
     try {
@@ -139,10 +127,10 @@ export class MarketWebSocketService {
       this.status = WebSocketStatus.ERROR
       console.error('SSE error for', symbol, market, ':', error)
       
-      // 检查是否是开发环境
+      // 检查是否是开发环境（已移除调试日志）
       const isDevelopment = import.meta.env.DEV
       if (isDevelopment) {
-        console.warn('SSE连接失败，可能是因为后端未实现SSE端点。系统将回退到HTTP轮询模式。')
+        // SSE连接失败，系统将回退到HTTP轮询模式
       }
       
       // 检查 EventSource 状态
@@ -191,8 +179,8 @@ export class MarketWebSocketService {
   }
 
   // SSE不支持客户端发送消息，此方法保留用于兼容性
-  public sendMessage(message: WebSocketMessage): void {
-    console.warn('SSE不支持客户端发送消息，参数应在连接URL中传递')
+  public sendMessage(_message: WebSocketMessage): void {
+    // SSE不支持客户端发送消息，参数应在连接URL中传递
   }
   
   // 检查是否已回退到HTTP
@@ -203,7 +191,9 @@ export class MarketWebSocketService {
 
 // 创建SSE服务实例
 // 默认URL从 ws:// 改为 http://，路径从 /ws/ 改为 /sse/
-const baseUrl = import.meta.env.VITE_WEBSOCKET_URL || 'ws://localhost:8000/api/market/ws/quote'
+// 同时将 /api/market 替换为 /api/stock 以保持API路径一致性
+const baseUrl = import.meta.env.VITE_WEBSOCKET_URL || 'ws://localhost:8000/api/stock/ws/quote'
 const sseUrl = baseUrl.replace(/^ws[s]?:\/\//, window.location.protocol === 'https:' ? 'https://' : 'http://')
   .replace('/ws/', '/sse/')
+  .replace('/api/market/', '/api/stock/')
 export const marketWebSocketService = new MarketWebSocketService(sseUrl)

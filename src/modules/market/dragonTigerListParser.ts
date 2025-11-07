@@ -1,4 +1,4 @@
-import { measurePerformance } from '../../utils/performanceUtils'
+import { measurePerformance } from '@/utils/performanceUtils'
 
 // 解析缓存
 const parseCache = new Map<string, any>()

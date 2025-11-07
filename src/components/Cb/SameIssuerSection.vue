@@ -123,8 +123,8 @@ const showNoData = computed(() => {
 
 .header-icon {
   font-size: 20px;
-  color: #409eff;
-  background: #f0f9ff;
+  color: #67c23a;
+  background: rgba(103, 194, 58, 0.1);
   padding: 8px;
   border-radius: 6px;
 }

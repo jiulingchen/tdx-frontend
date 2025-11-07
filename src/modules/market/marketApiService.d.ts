@@ -1,4 +1,3 @@
-import { GpuMonitorApiService } from '../gpu/gpuMonitorApiService';
 interface ApiResponse<T = any> {
     items?: T[];
     data?: T;
@@ -115,7 +114,7 @@ export declare class MarketApiService {
     static readonly executiveGovernance: typeof ExecutiveGovernanceApiService;
     static readonly dragonTigerList: typeof DragonTigerListApiService;
     static readonly relatedStocks: typeof RelatedStocksApiService;
-    static readonly gpu: typeof GpuMonitorApiService;
+    static get gpu(): any;
     /**
      * 批量获取市场数据
      */

@@ -47,7 +47,6 @@ export function useEtfQuoteWs(options: UseEtfQuoteWsOptions) {
     if (!symbol || !market || 
         symbol === '' || market === '' || 
         !symbol.trim() || !market.trim()) {
-      console.warn('❌ ETF报价SSE连接失败：symbol 或 market 参数无效', { symbol, market })
       handleError(new Error('参数无效，无法建立SSE连接'))
       return
     }

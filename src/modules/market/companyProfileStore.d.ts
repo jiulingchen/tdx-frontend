@@ -20,7 +20,7 @@ export declare const useCompanyProfileStore: import("pinia").StoreDefinition<"co
 }, {
     /**
      * 获取公司基本信息
-     * 根据开发计划：/api/market/company-profile - 获取公司基本信息
+     * 根据开发计划：/api/stock/company-profile - 获取公司基本信息
      */
     fetchCompanyProfile(symbol: string, market?: "SH" | "SZ"): Promise<any>;
     invalidateSymbol(symbol: string): void;

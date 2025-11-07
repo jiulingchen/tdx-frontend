@@ -2,7 +2,7 @@ import { ref, watch, onMounted, computed } from 'vue'
 import { useLatestTipsStore } from './latestTipsStore'
 import { useCompanyProfile } from './companyProfile'
 import { parseRiskWarning } from './riskWarningParser'
-import { fetchFinancialData, type ParsedFinancialContent } from "../../services/financialService"
+import { fetchFinancialData, type ParsedFinancialContent } from "@/services/financialService"
 
 export interface LatestTipsProps {
   symbol?: string

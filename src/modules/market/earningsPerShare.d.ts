@@ -5,9 +5,9 @@ export interface EarningsPerShareProps {
         rows: any[];
     };
 }
-export declare function useEarningsPerShare(props: EarningsPerShareProps): {
+export declare function useEarningsPerShare(_props: EarningsPerShareProps): {
     isNumeric: (val: unknown) => boolean;
     classifyNumeric: (val: unknown) => "" | "num-down" | "num-up";
     formatCell: (cell: any) => any;
-    onRowClick: (row: any[], index: number) => void;
+    onRowClick: (_row: any[], _index: number) => void;
 };

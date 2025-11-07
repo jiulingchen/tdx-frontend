@@ -2,7 +2,7 @@
  * GPU监控API服务
  * 提供GPU节点监控、任务状态等API调用
  */
-import http from '../../api/http.js'
+import http from '@/api/http'
 import type { AxiosResponse } from 'axios'
 
 // API响应基础类型

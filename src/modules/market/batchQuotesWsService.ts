@@ -1,29 +1,14 @@
-import type { Schemas } from '../../types/generated/api-types'
+import type { Schemas } from '@/types/generated/api-types'
+import { WebSocketStatus, type WebSocketMessage, type BatchQuotesCallbacks } from '@/core/types/shared'
 
 // 使用API生成的Quote类型
 type Quote = Schemas.Quote
 
-// SSE连接状态枚举
-export enum WebSocketStatus {
-  CONNECTING = 'CONNECTING',
-  CONNECTED = 'CONNECTED',
-  DISCONNECTED = 'DISCONNECTED',
-  ERROR = 'ERROR'
-}
-
-// SSE消息类型
-export interface WebSocketMessage {
-  type: string
-  data: any
-}
+// 重新导出共享类型
+export { WebSocketStatus, type WebSocketMessage }
 
 // SSE事件回调接口
-export interface BatchQuotesWsCallbacks {
-  onQuotesUpdate?: (quotes: Record<string, Quote>) => void
-  onOpen?: () => void
-  onClose?: () => void
-  onError?: (error: Error) => void
-}
+export interface BatchQuotesWsCallbacks extends BatchQuotesCallbacks<Quote> {}
 
 // 批量行情SSE服务类（使用 EventSource）
 export class BatchQuotesWsService {
@@ -117,10 +102,10 @@ export class BatchQuotesWsService {
       this.status = WebSocketStatus.ERROR
       console.error('SSE error for symbols', symbols, ':', error)
       
-      // 检查是否是开发环境
+      // 检查是否是开发环境（已移除调试日志）
       const isDevelopment = import.meta.env.DEV
       if (isDevelopment) {
-        console.warn('SSE连接失败，可能是因为后端未实现SSE端点。系统将回退到HTTP轮询模式。')
+        // SSE连接失败，系统将回退到HTTP轮询模式
       }
       
       // 检查 EventSource 状态
@@ -167,7 +152,7 @@ export class BatchQuotesWsService {
 
   // SSE不支持客户端发送消息，此方法保留用于兼容性
   public sendMessage(message: WebSocketMessage): void {
-    console.warn('SSE不支持客户端发送消息，参数应在连接URL中传递')
+    // SSE不支持客户端发送消息，参数应在连接URL中传递
   }
   
   // 检查是否已回退到HTTP
@@ -178,7 +163,7 @@ export class BatchQuotesWsService {
 
 // 创建批量行情SSE服务实例
 // 默认URL从 ws:// 改为 http://，路径从 /ws/ 改为 /sse/
-const baseUrl = import.meta.env.VITE_WEBSOCKET_URL_BATCH || 'ws://localhost:8000/api/market/ws/quotes'
+const baseUrl = import.meta.env.VITE_WEBSOCKET_URL_BATCH || 'ws://localhost:8000/api/stock/ws/quotes'
 const sseUrl = baseUrl.replace(/^ws[s]?:\/\//, window.location.protocol === 'https:' ? 'https://' : 'http://')
   .replace('/ws/', '/sse/')
 export const batchQuotesWsService = new BatchQuotesWsService(sseUrl)

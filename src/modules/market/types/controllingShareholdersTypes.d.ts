@@ -62,4 +62,10 @@ export interface ControllingShareholdersSectionData {
     data: ControllingShareholdersData | null;
     /** 刷新数据 */
     refresh: () => Promise<void>;
+    /** 是否有数据 */
+    hasData?: boolean;
+    /** 是否为空 */
+    isEmpty?: boolean;
+    /** 获取数据方法 */
+    fetchData?: () => Promise<void>;
 }

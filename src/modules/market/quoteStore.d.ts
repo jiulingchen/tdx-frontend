@@ -1,4 +1,4 @@
-import type { Schemas } from '../../types/generated/api-types';
+import type { Schemas } from '@/types/generated/api-types';
 type Quote = Schemas.Quote;
 export interface StockItem {
     symbol: string;
@@ -39,7 +39,7 @@ export declare const useQuoteStore: import("pinia").StoreDefinition<"quote", Quo
 }, {
     /**
      * 获取单只标的实时报价（HTTP方式）
-     * 根据开发计划：/api/market/quote - 获取单只标的实时报价
+     * 根据开发计划：/api/stock/quote - 获取单只标的实时报价
      */
     fetchQuote(symbol: string, market?: "SH" | "SZ"): Promise<Schemas.Quote>;
     /**
@@ -52,7 +52,7 @@ export declare const useQuoteStore: import("pinia").StoreDefinition<"quote", Quo
     unsubscribeQuote(): void;
     /**
      * 获取股票列表
-     * API: /api/market/list
+     * API: /api/stock/list
      * 功能: 股票代码、名称、市场分类
      * 参数: market, limit (可选)
      * 返回: 股票列表

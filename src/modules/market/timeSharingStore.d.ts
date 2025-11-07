@@ -20,7 +20,7 @@ export declare const useTimeSharingStore: import("pinia").StoreDefinition<"timeS
 }, {
     /**
      * 获取分时数据
-     * 根据开发计划：/api/market/time-sharing - 获取分时数据
+     * 根据开发计划：/api/stock/time-sharing - 获取分时数据
      */
     fetchTimeSharing(symbol: string, market?: "SH" | "SZ"): Promise<any>;
     startPollingTimeSharing(symbol: string, market?: "SH" | "SZ", intervalMs?: number): void;

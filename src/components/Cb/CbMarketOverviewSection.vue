@@ -58,7 +58,7 @@
           <el-card class="top-card" shadow="never">
             <template #header>
               <div class="top-card-header">
-                <el-icon class="top-icon" color="#409eff"><TrendCharts /></el-icon>
+                <el-icon class="top-icon" color="#67c23a"><TrendCharts /></el-icon>
                 <span class="top-card-title">跌幅前五</span>
               </div>
             </template>

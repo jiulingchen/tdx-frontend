@@ -14,8 +14,8 @@
 </template>
 
 <script setup lang="ts">
-import CbSelect from '../../CbSelect.vue'
-import { useCbSearchInput } from '../../../modules/cb/CbSearchInput'
+import CbSelect from '@/components/Cb/CbSelect.vue'
+import { useCbSearchInput } from '@/modules/cb/CbSearchInput'
 
 const props = withDefaults(defineProps<{
   modelValue?: string
@@ -52,7 +52,7 @@ const {
 
 .form-label {
   font-weight: 600;
-  color: #667eea;
+  color: #67c23a;
   font-size: 14px;
   letter-spacing: 0.3px;
 }

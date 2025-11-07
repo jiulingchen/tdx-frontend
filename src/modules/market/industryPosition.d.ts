@@ -2,7 +2,7 @@
  * 行业地位模块
  * 提供行业地位数据的获取、解析和展示功能
  */
-import type { IndustryPositionData } from './types/industryPositionTypes';
+import type { IndustryPositionData, CompanyMarketData, CompanyMarketCapData, CompanyFinancialData, CompanyGrowthData, CompanyProfitabilityData } from './types/industryPositionTypes';
 /**
  * 行业地位数据管理
  */
@@ -478,11 +478,11 @@ export declare const useIndustryPositionStore: () => {
     getCompanySummary: (code: string) => {
         code: string;
         name: string;
-        market: null;
-        marketCap: null;
-        financial: null;
-        growth: null;
-        profitability: null;
+        market: CompanyMarketData | null;
+        marketCap: CompanyMarketCapData | null;
+        financial: CompanyFinancialData | null;
+        growth: CompanyGrowthData | null;
+        profitability: CompanyProfitabilityData | null;
     } | null;
     getIndustryRankingStats: () => {
         totalCompanies: number;

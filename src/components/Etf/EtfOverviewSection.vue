@@ -275,8 +275,8 @@ const extractFieldValue = (text: string, fieldName: string): string => {
 
 .header-icon {
   font-size: 20px;
-  color: #409eff;
-  background: #f0f9ff;
+  color: #e6a23c;
+  background: rgba(230, 162, 60, 0.1);
   padding: 8px;
   border-radius: 6px;
 }
@@ -334,7 +334,7 @@ const extractFieldValue = (text: string, fieldName: string): string => {
 
 .section-icon {
   font-size: 16px;
-  color: #409eff;
+  color: #e6a23c;
 }
 
 .section-title {
@@ -413,7 +413,7 @@ const extractFieldValue = (text: string, fieldName: string): string => {
 }
 
 .website-link {
-  color: #409eff;
+  color: #e6a23c;
   text-decoration: none;
 }
 

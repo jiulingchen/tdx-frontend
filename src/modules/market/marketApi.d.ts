@@ -25,6 +25,7 @@ export declare const marketApi: {
     getStockListPaged(market?: "SZ" | "SH", page?: number, size?: number, sortBy?: string): Promise<import("axios").AxiosResponse<any, any, {}>>;
     getCompanyProfile(symbol: string, market: "SH" | "SZ"): Promise<import("axios").AxiosResponse<any, any, {}>>;
     getCapitalOperations(symbol: string, market: "SH" | "SZ", limit?: number): Promise<import("axios").AxiosResponse<any, any, {}>>;
+    getCapitalStructure(symbol: string, market: "SH" | "SZ", limit?: number): Promise<import("axios").AxiosResponse<any, any, {}>>;
     subscribeQuote(symbol: string, market: "SH" | "SZ", callbacks: any): import("./websocketService").MarketWebSocketService;
     unsubscribeQuote(): void;
 };

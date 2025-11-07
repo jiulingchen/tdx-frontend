@@ -1,19 +1,22 @@
-import { useQuoteStore } from '@/modules/market/quoteStore'
-import { useStockListStore } from '@/modules/market/stockListStore'
+import { serviceRegistry, SERVICE_KEYS, type IStockQuoteApiService } from '@/core'
 import type { RealTimeQuoteData } from '../types'
 
 /**
  * 股票数据适配器
  */
 export async function fetchStockQuote(symbol: string, market: string): Promise<RealTimeQuoteData> {
-  const quoteStore = useQuoteStore()
-  const stockListStore = useStockListStore()
-  const quote = await quoteStore.fetchQuote(symbol, market as 'SH' | 'SZ')
+  // 通过依赖注入获取股票报价API服务，避免直接依赖
+  const stockQuoteApiService = serviceRegistry.get<IStockQuoteApiService>(SERVICE_KEYS.STOCK_QUOTE_API)
+  if (!stockQuoteApiService) {
+    throw new Error('股票报价API服务未注册')
+  }
+  const quote = await stockQuoteApiService.fetchQuote(symbol, market as 'SH' | 'SZ')
   
   // 尝试从 stockList 获取股票名称（如果后端没有返回name）
   let stockName = ''
   if (!quote.name) {
-    const stock = stockListStore.stockList.find(item => item.symbol === symbol && item.market === market)
+    const stockList = await stockQuoteApiService.getStockList()
+    const stock = stockList.find(item => item.symbol === symbol && item.market === market)
     if (stock) {
       stockName = stock.name
     }

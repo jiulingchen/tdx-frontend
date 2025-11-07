@@ -108,7 +108,7 @@
 import { computed, ref, watch } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTag, ElPagination } from 'element-plus'
 import { Document, ArrowDown, Calendar } from '@element-plus/icons-vue'
-import type { IndustryCommentsSectionProps } from '../../../modules/market/types/industryCommentsTypes'
+import type { IndustryCommentsSectionProps } from '@/modules/market/types/industryCommentsTypes'
 
 // Props
 const props = defineProps<IndustryCommentsSectionProps>()

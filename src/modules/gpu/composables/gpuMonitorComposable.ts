@@ -1,6 +1,8 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import echarts from '@/utils/echarts'
-import { MarketApiService } from '../../market/marketApiService'
+// 使用依赖注入获取服务，避免直接导入
+import { getApiService, API_SERVICE_KEYS } from '@/core/services/ApiServiceRegistry'
+import type { IApiService } from '@/core/interfaces/IApiService'
 import type { GpuNode, Task } from '../gpuMonitorApiService'
 
 export function useGpuMonitor() {
@@ -25,7 +27,14 @@ export function useGpuMonitor() {
     error.value = null
 
     try {
-      const response = await MarketApiService.gpu.getGpuMonitorData()
+      // 通过依赖注入获取服务
+      const marketApiService = getApiService(API_SERVICE_KEYS.MARKET)
+      if (!marketApiService) {
+        throw new Error('MarketApiService not available')
+      }
+      
+      // 使用接口方法，避免直接依赖实现
+      const response = await (marketApiService as any).gpu?.getGpuMonitorData()
       
       if (response.success && response.data) {
         nodes.value = response.data.nodes || []

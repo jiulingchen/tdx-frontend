@@ -103,7 +103,7 @@
 import { ref, watch } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTable, ElTableColumn } from 'element-plus'
 import { Lock, ArrowDown } from '@element-plus/icons-vue'
-import type { EquityFreezeItem } from '../../../modules/market/types/capitalOperationsTypes'
+import type { EquityFreezeItem } from '@/modules/market/types/capitalOperationsTypes'
 
 interface Props {
   data?: EquityFreezeItem[]

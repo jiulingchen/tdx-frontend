@@ -46,7 +46,7 @@ export const fetchFinancialData = async (symbol: string, market?: string): Promi
       params.market = market
     }
 
-    const response = await http.get<FinancialData>(`/api/market/financials`, { params })
+    const response = await http.get<FinancialData>(`/api/stock/financials`, { params })
 
     // 解析content字段
     let parsedContent: ParsedFinancialContent = {

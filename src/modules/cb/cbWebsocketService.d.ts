@@ -16,12 +16,9 @@ export interface CbWebSocketCallbacks {
     onError?: (error: Error) => void;
 }
 export declare class CbWebSocketService {
-    private ws;
+    private eventSource;
     private url;
     private status;
-    private reconnectAttempts;
-    private maxReconnectAttempts;
-    private reconnectInterval;
     private callbacks;
     private symbol;
     private market;

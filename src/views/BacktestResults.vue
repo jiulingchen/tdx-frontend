@@ -1,6 +1,17 @@
 <script setup lang="ts">
-import { useBacktestResults } from '@/modules/strategy/composables/backtestResultsComposable'
+import { ref, onMounted } from 'vue'
 import '@/assets/styles/views/BacktestResults.css'
+
+// 使用动态导入获取 composable，避免直接依赖
+const useBacktestResultsResult = ref<any>(null)
+
+// 初始化 composable（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const backtestResultsModule = await import('@/modules/strategy/composables/backtestResultsComposable').catch(() => null)
+  if (backtestResultsModule?.useBacktestResults) {
+    useBacktestResultsResult.value = backtestResultsModule.useBacktestResults()
+  }
+})
 
 const {
   store,
@@ -8,7 +19,13 @@ const {
   ddRef,
   distRef,
   metrics,
-} = useBacktestResults()
+} = useBacktestResultsResult.value || {
+  store: ref({ result: null }),
+  chartRef: ref(null),
+  ddRef: ref(null),
+  distRef: ref(null),
+  metrics: ref(null)
+}
 </script>
 
 <template>

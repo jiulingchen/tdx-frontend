@@ -42,17 +42,46 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { Edit, InfoFilled, ArrowDown } from '@element-plus/icons-vue'
-import type { SubjectChange } from '@/modules/market/utils/financialDataParser'
-import { useSubjectChanges } from '@/modules/market/subjectChanges'
+// 使用动态导入获取 composable，避免直接依赖
+let useSubjectChanges: any = null
+let SubjectChange: any = null
+
+// 初始化 composable（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const [subjectChangesModule, financialDataParserModule] = await Promise.all([
+    import('@/modules/market/subjectChanges').catch(() => null),
+    import('@/modules/market/utils/financialDataParser').catch(() => null)
+  ])
+  
+  if (subjectChangesModule?.useSubjectChanges) {
+    useSubjectChanges = subjectChangesModule.useSubjectChanges
+  }
+  
+  if (financialDataParserModule) {
+    SubjectChange = financialDataParserModule.SubjectChange
+  }
+})
 
 const props = defineProps<{
   loading?: boolean
   changes?: SubjectChange[]
 }>()
 
-const { getChangeType } = useSubjectChanges(props)
+// 使用 composable（使用可选链，避免未初始化时出错）
+const subjectChangesResult = ref<any>(null)
+
+// 初始化 composable 结果
+onMounted(async () => {
+  if (useSubjectChanges) {
+    subjectChangesResult.value = useSubjectChanges(props)
+  }
+})
+
+const { getChangeType } = subjectChangesResult.value || {
+  getChangeType: () => 'info'
+}
 
 // 折叠状态 - 初始时根据数据状态决定是否折叠
 const isCollapsed = ref(!props.changes || props.changes.length === 0)

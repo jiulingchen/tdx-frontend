@@ -45,10 +45,18 @@ interface FinancialOverviewData {
   totalAmount: number
 }
 
-const props = defineProps<{
-  overview: FinancialOverviewData
+const props = withDefaults(defineProps<{
+  overview?: FinancialOverviewData
   type?: 'stock' | 'cb' | 'etf'
-}>()
+}>(), {
+  overview: () => ({
+    szCount: 0,
+    shCount: 0,
+    totalVolume: 0,
+    totalAmount: 0
+  }),
+  type: 'stock'
+})
 
 const emit = defineEmits<{
   (e: 'refresh'): void

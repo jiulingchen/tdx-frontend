@@ -123,7 +123,7 @@
 import { ref, computed, watch } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTable, ElTableColumn, ElPagination } from 'element-plus'
 import { TrendCharts, ArrowDown } from '@element-plus/icons-vue'
-import type { ProjectInvestmentItem } from '../../../modules/market/types/capitalOperationsTypes'
+import type { ProjectInvestmentItem } from '@/modules/market/types/capitalOperationsTypes'
 
 interface Props {
   data?: ProjectInvestmentItem[]

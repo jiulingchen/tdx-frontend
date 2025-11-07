@@ -27,4 +27,6 @@ export interface RealTimeQuoteProps {
     showRefreshControls?: boolean;
     priceDecimals?: number;
     fetchData?: (symbol: string, market: string) => Promise<RealTimeQuoteData>;
+    isEtfMode?: boolean;
+    isCbMode?: boolean;
 }

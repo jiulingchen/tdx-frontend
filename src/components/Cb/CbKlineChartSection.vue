@@ -2,7 +2,6 @@
 import { ref, onMounted, onUnmounted, watch, nextTick, computed } from 'vue'
 import * as echarts from 'echarts'
 import type { EChartsType } from 'echarts'
-import { useCbRealtimeKline } from '@/modules/cb/composables/useCbRealtimeKline'
 import { Loading } from '@element-plus/icons-vue'
 
 const props = defineProps<{
@@ -24,17 +23,32 @@ const chart = ref<EChartsType | null>(null)
 const loading = ref(false)
 const localKCategory = ref(props.kCategory || 'day')
 
-// 使用WebSocket实时K线数据
+// 使用动态导入获取 composable，避免直接依赖
+const useCbRealtimeKlineResult = ref<any>(null)
+
+// 初始化 composable（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const cbRealtimeKlineModule = await import('@/modules/cb/composables/useCbRealtimeKline').catch(() => null)
+  if (cbRealtimeKlineModule?.useCbRealtimeKline) {
+    useCbRealtimeKlineResult.value = cbRealtimeKlineModule.useCbRealtimeKline({
+      symbol: props.symbol || '',
+      market: props.market || 'SH',
+      period: props.kCategory || 'day',
+      enabled: props.enableRealtime && !!props.symbol && !!props.market
+    })
+  }
+})
+
+// 使用WebSocket实时K线数据（使用可选链，避免未初始化时出错）
 const {
   bars: wsBars,
   loading: wsLoading,
   updateParams: updateWsParams
-} = useCbRealtimeKline({
-  symbol: props.symbol || '',
-  market: props.market || 'SH',
-  period: props.kCategory || 'day',
-  enabled: props.enableRealtime && !!props.symbol && !!props.market
-})
+} = useCbRealtimeKlineResult.value || {
+  bars: ref([]),
+  loading: ref(false),
+  updateParams: () => {}
+}
 
 // 根据是否启用实时数据，选择数据源
 const chartBars = computed(() => {

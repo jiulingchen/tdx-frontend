@@ -38,7 +38,7 @@ const { localQueryMarket, onMarketChange } = useMarketSelector(props, emit)
 
 .form-label {
   font-weight: 600;
-  color: #667eea;
+  color: #409eff;
   font-size: 14px;
   letter-spacing: 0.3px;
 }

@@ -7,4 +7,4 @@ export interface LatestEventsProps {
         specials?: string[];
     };
 }
-export declare function useLatestEvents(props: LatestEventsProps): {};
+export declare function useLatestEvents(_props: LatestEventsProps): {};

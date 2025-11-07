@@ -1,7 +1,6 @@
 import { ref, watch, onMounted, onUnmounted, computed } from 'vue'
 import type { RealTimeQuoteProps, RealTimeQuoteData } from './types'
-import { marketWsApi } from '@/modules/market/marketWsApi'
-import { useEtfQuoteWs } from '@/modules/etf/composables/useEtfQuoteWs'
+import { serviceRegistry, SERVICE_KEYS, type IMarketWsApiService, type IEtfWsApiService } from '@/core'
 import { fetchEtfQuote } from './adapters/etfAdapter'
 import type { Schemas } from '@/types/generated/api-types'
 import http from '@/api/http'
@@ -20,13 +19,22 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
   const error = ref<string | null>(null)
   let previousPrice: number | null = null
   const isWebSocketMode = ref(true)
-  // 在 setup 时创建 ETF WebSocket 实例（如果 isEtfMode），避免在异步函数中创建导致生命周期钩子问题
-  let etfQuoteWs: any = props.isEtfMode ? useEtfQuoteWs({
-    symbol: props.symbol || '',
-    market: (props.market || 'SH') as 'SH' | 'SZ',
-    enabled: false // 禁用自动连接，手动控制
-  }) : null
+  // ETF WebSocket 实例（通过依赖注入获取，避免直接依赖）
+  let etfQuoteWs: any = null
   let etfStopWatch: (() => void) | null = null // ETF watch清理函数
+  
+  // 延迟初始化ETF WebSocket（如果需要）
+  const initEtfQuoteWs = async () => {
+    if (props.isEtfMode && !etfQuoteWs) {
+      // 动态导入useEtfQuoteWs，避免直接依赖
+      const { useEtfQuoteWs } = await import('@/modules/etf/composables/useEtfQuoteWs')
+      etfQuoteWs = useEtfQuoteWs({
+        symbol: props.symbol || '',
+        market: (props.market || 'SH') as 'SH' | 'SZ',
+        enabled: false // 禁用自动连接，手动控制
+      })
+    }
+  }
 
   // 如果传入了报价数据，直接使用（ETF模式下跳过，避免初始空值覆盖WS数据）
   if (props.quote && !props.isEtfMode) {
@@ -159,7 +167,7 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
       }
       
       // 使用HTTP API获取数据
-      const response = await http.get('/api/market/quote', {
+      const response = await http.get('/api/stock/quote', {
         params: { symbol: props.symbol, market: props.market }
       })
       
@@ -226,6 +234,11 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
         return
       }
       
+      // 通过依赖注入获取Market WebSocket API服务，避免直接依赖
+      const marketWsApi = serviceRegistry.get<IMarketWsApiService>(SERVICE_KEYS.MARKET_WS_API)
+      if (!marketWsApi) {
+        throw new Error('Market WebSocket API服务未注册')
+      }
       // 使用WebSocket API获取数据
       const response = await marketWsApi.getQuote(props.symbol, props.market as 'SH' | 'SZ')
       const quote: Quote = response.data
@@ -286,14 +299,14 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
     if (props.isEtfMode) {
       // 检查参数有效性
       if (!props.symbol || !props.market) {
-        console.warn('ETF WebSocket订阅失败：参数无效', { symbol: props.symbol, market: props.market })
         error.value = '参数无效，无法建立WebSocket连接'
         loading.value = false
         return
       }
       
-      // 确保 ETF WebSocket 实例已创建
+      // 确保 ETF WebSocket 实例已创建（通过动态导入，避免直接依赖）
       if (!etfQuoteWs) {
+        const { useEtfQuoteWs } = await import('@/modules/etf/composables/useEtfQuoteWs')
         etfQuoteWs = useEtfQuoteWs({
           symbol: props.symbol,
           market: props.market as 'SH' | 'SZ',
@@ -370,6 +383,11 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
     // 先获取初始数据，然后建立WebSocket连接
     fetchQuoteHttp().then(() => {
       try {
+        // 通过依赖注入获取Market WebSocket API服务，避免直接依赖
+        const marketWsApi = serviceRegistry.get<IMarketWsApiService>(SERVICE_KEYS.MARKET_WS_API)
+        if (!marketWsApi) {
+          throw new Error('Market WebSocket API服务未注册')
+        }
         // 先取消之前的订阅
         marketWsApi.unsubscribeQuote()
         
@@ -533,7 +551,11 @@ export function useRealTimeQuoteWithWs(props: RealTimeQuoteProps) {
         etfQuoteWs.disconnect()
       }
     } else {
-      marketWsApi.unsubscribeQuote()
+      // 通过依赖注入获取Market WebSocket API服务，避免直接依赖
+      const marketWsApi = serviceRegistry.get<IMarketWsApiService>(SERVICE_KEYS.MARKET_WS_API)
+      if (marketWsApi) {
+        marketWsApi.unsubscribeQuote()
+      }
     }
     stopAutoRefresh()
   })

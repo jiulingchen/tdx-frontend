@@ -1,8 +1,8 @@
 // 股票列表状态管理
 import {defineStore} from 'pinia'
 import {marketApi} from './marketApi'
-import {marketCache} from '../../utils/cache'
-import {requestWithRetry} from '../../api'
+import {marketCache} from '@/utils/cache'
+import {requestWithRetry} from '@/api/http'
 
 // 定义股票项接口（与market.ts中的StockItem接口保持一致）
 export interface StockItem {
@@ -57,7 +57,7 @@ export const useStockListStore = defineStore('stockList', {
   actions: {
     /**
      * 获取股票列表
-     * API: /api/market/list
+     * API: /api/stock/list
      * 功能: 股票代码、名称、市场分类
      * 参数: market, limit (可选)
      * 返回: 股票列表
@@ -73,7 +73,7 @@ export const useStockListStore = defineStore('stockList', {
         if (limit) params.limit = limit
 
         const res = await requestWithRetry<{ market: string; count: number; items: StockItem[] }>({
-          url: '/api/market/list',
+          url: '/api/stock/list',
           method: 'GET',
           params
         })
@@ -90,7 +90,7 @@ export const useStockListStore = defineStore('stockList', {
 
     /**
      * 获取分页股票列表
-     * API: /api/market/list-paged
+     * API: /api/stock/list-paged
      * 功能: 支持分页的股票列表
      * 参数: market, page, size, sort_by
      * 返回: 分页结果 + 总数

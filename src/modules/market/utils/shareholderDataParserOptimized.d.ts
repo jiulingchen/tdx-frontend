@@ -2,11 +2,7 @@
  * 优化的股东研究数据解析器
  * 提供缓存、性能监控和并行处理能力
  */
-import type { ShareholdersData } from '../modules/market/types/shareholdersTypes';
-import type { ControllingShareholdersData } from '../modules/market/types/controllingShareholdersTypes';
-import type { ShareholderPlansData } from '../modules/market/types/shareholderPlansTypes';
-import type { ShareholderChangesData } from '../modules/market/types/shareholderChangesTypes';
-import type { ShareholderVariationsData } from '../modules/market/types/shareholderVariationsTypes';
+import type { ShareholdersData, ControllingShareholdersData, ShareholderPlansData, ShareholderChangesData, ShareholderVariationsData } from '@/modules/market';
 /**
  * 优化的股东研究数据解析器
  */

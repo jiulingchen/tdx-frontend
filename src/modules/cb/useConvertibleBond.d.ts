@@ -1,5 +1,5 @@
 import type { ConvertibleBondQuote, ConvertibleBondListItem } from './types/cbTypes';
-import type { Schemas } from '../../types/generated/api-types';
+import type { Schemas } from '@/types/generated/api-types';
 export declare function useConvertibleBond(): {
     querySymbol: import("vue").Ref<string, string>;
     currentQuote: import("vue").Ref<{
@@ -84,7 +84,7 @@ export declare function useConvertibleBond(): {
     showBackTop: import("vue").Ref<boolean, boolean>;
     isIconRotating: import("vue").Ref<boolean, boolean>;
     showMonitor: import("vue").Ref<boolean, boolean>;
-    kCategory: import("vue").Ref<"day" | "1m" | "5m" | "15m" | "30m" | "60m" | "week" | "month", "day" | "1m" | "5m" | "15m" | "30m" | "60m" | "week" | "month">;
+    kCategory: import("vue").Ref<"1m" | "5m" | "15m" | "30m" | "60m" | "day" | "week" | "month", "1m" | "5m" | "15m" | "30m" | "60m" | "day" | "week" | "month">;
     klineBars: import("vue").Ref<{
         symbol: string;
         market: "SH" | "SZ";

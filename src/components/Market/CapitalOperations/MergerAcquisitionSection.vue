@@ -94,7 +94,7 @@
 import { ref, computed, watch } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTable, ElTableColumn, ElPagination } from 'element-plus'
 import { DataAnalysis, ArrowDown } from '@element-plus/icons-vue'
-import type { MergerAcquisitionItem } from '../../../modules/market/types/capitalOperationsTypes'
+import type { MergerAcquisitionItem } from '@/modules/market/types/capitalOperationsTypes'
 
 interface Props {
   data?: MergerAcquisitionItem[]

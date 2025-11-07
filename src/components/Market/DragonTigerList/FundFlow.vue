@@ -49,7 +49,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { ElTable, ElTableColumn, ElSkeleton, ElEmpty, ElPagination } from 'element-plus'
-import type { FundFlowData } from '../../../modules/market/dragonTigerListParser'
+import type { FundFlowData } from '@/modules/market/dragonTigerListParser'
 
 interface Props {
   loading?: boolean

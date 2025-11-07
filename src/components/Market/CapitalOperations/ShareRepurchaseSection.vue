@@ -136,7 +136,7 @@
 import { ref, watch } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTag } from 'element-plus'
 import { TrendCharts, ArrowDown } from '@element-plus/icons-vue'
-import type { ShareRepurchaseItem } from '../../../modules/market/types/capitalOperationsTypes'
+import type { ShareRepurchaseItem } from '@/modules/market/types/capitalOperationsTypes'
 
 interface Props {
   data?: ShareRepurchaseItem[]

@@ -1,6 +1,6 @@
 import { marketWebSocketService, type WebSocketCallbacks } from './websocketService'
-import type { Schemas } from '../../types/generated/api-types'
-import http from '../../api/http'
+import type { Schemas } from '@/types/generated/api-types'
+import http from '@/api/http'
 
 // 使用API生成的Quote类型
 type Quote = Schemas.Quote
@@ -11,7 +11,7 @@ type Quote = Schemas.Quote
 export const marketWsApi = {
   /**
    * 订阅股票报价数据
-   * WebSocket: /api/market/ws/quote
+   * WebSocket: /api/stock/ws/quote
    * 功能: 实时获取单只股票的报价数据
    * 参数: symbol, market
    * 返回: 股票报价数据
@@ -20,7 +20,6 @@ export const marketWsApi = {
     // 参数验证：确保 symbol 和 market 有效
     if (!symbol || !market || symbol === 'null' || market === 'null' || 
         symbol.trim() === '' || market.trim() === '') {
-      console.warn('WebSocket订阅失败：参数无效', { symbol, market })
       const errorMessage = new Error('WebSocket订阅失败：symbol 或 market 参数无效')
       callbacks.onError?.(errorMessage)
       return marketWebSocketService
@@ -51,13 +50,13 @@ export const marketWsApi = {
   getQuote(symbol: string, market: 'SH' | 'SZ'): Promise<{ data: Quote }> {
     // 如果已回退到HTTP，则使用HTTP请求
     if (marketWebSocketService.isFallbackToHttp()) {
-      return http.get(`/api/market/quote`, {
+      return http.get(`/api/stock/quote`, {
         params: { symbol, market }
       }).then(response => ({ data: response.data }));
     }
     
     // 使用HTTP轮询方式获取初始数据（不建立WebSocket连接）
-    return http.get(`/api/market/quote`, {
+    return http.get(`/api/stock/quote`, {
       params: { symbol, market }
     }).then(response => ({ data: response.data }));
   }

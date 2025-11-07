@@ -1,7 +1,7 @@
 import { ref, computed, watch } from 'vue'
 import { MarketApiService } from './marketApiService'
 import { parseBusinessAnalysisAsync } from './parsers/businessAnalysisParser.js'
-import { isCanceledError } from '../../utils/errorHandling.js'
+import { isCanceledError } from '@/utils/errorHandling'
 import { performanceMonitor } from './utils/performanceMonitor.js'
 import { businessAnalysisPerformanceMonitor } from './utils/businessAnalysisPerformance.js'
 import { businessAnalysisCache } from './utils/smartCacheManager.js'

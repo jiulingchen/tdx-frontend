@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import ControllingShareholders from './ControllingShareholders.vue'
-import type { ControllingShareholdersProps } from '../../../../modules/market/types/controllingShareholdersTypes'
+import type { ControllingShareholdersProps } from '@/modules/market/types/controllingShareholdersTypes'
 
 // Props
 defineProps<ControllingShareholdersProps>()

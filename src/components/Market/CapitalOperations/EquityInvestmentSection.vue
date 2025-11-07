@@ -148,7 +148,7 @@
 import { ref, computed, watch } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTable, ElTableColumn, ElPagination } from 'element-plus'
 import { Star, ArrowDown } from '@element-plus/icons-vue'
-import type { EquityInvestmentItem } from '../../../modules/market/types/capitalOperationsTypes'
+import type { EquityInvestmentItem } from '@/modules/market/types/capitalOperationsTypes'
 
 interface Props {
   data?: EquityInvestmentItem[]

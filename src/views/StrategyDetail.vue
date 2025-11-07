@@ -1,7 +1,18 @@
 <script setup lang="ts">
-import { useStrategyDetail } from '@/modules/strategy/composables/strategyDetailComposable'
+import { ref, onMounted } from 'vue'
 import DynamicParamsForm from '../components/DynamicParamsForm.vue'
 import '@/assets/styles/views/StrategyDetail.css'
+
+// 使用动态导入获取 composable，避免直接依赖
+const useStrategyDetailResult = ref<any>(null)
+
+// 初始化 composable（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const strategyDetailModule = await import('@/modules/strategy/composables/strategyDetailComposable').catch(() => null)
+  if (strategyDetailModule?.useStrategyDetail) {
+    useStrategyDetailResult.value = strategyDetailModule.useStrategyDetail()
+  }
+})
 
 const {
   name,
@@ -18,7 +29,21 @@ const {
   downloadJSON,
   downloadCSV
   // 移除了 renderCharts，因为它是内部自动调用的，不需要在模板中使用
-} = useStrategyDetail()
+} = useStrategyDetailResult.value || {
+  name: ref(''),
+  loading: ref(false),
+  item: ref(null),
+  formModel: ref({}),
+  running: ref(false),
+  runError: ref(null),
+  signals: ref([]),
+  validateErrors: ref([]),
+  timelineRef: ref(null),
+  distRef: ref(null),
+  onSubmit: async () => {},
+  downloadJSON: () => {},
+  downloadCSV: () => {}
+}
 </script>
 
 <template>

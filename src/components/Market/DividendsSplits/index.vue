@@ -114,10 +114,22 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import { Loading, TrendCharts, Money } from '@element-plus/icons-vue'
-import MarketApiService from '@/modules/market/marketApiService'
-import { parseDividendsSplits, type DividendsSplitsData } from '@/modules/market/parsers/dividendsSplitsParser'
+import { getApiService, API_SERVICE_KEYS } from '@/core'
 import LatestDividendsSplits from './LatestDividendsSplits.vue'
 import Dividends from './Dividends.vue'
+
+// 使用动态导入获取解析函数，避免直接依赖
+let parseDividendsSplits: any = null
+let DividendsSplitsData: any = null
+
+// 初始化解析函数（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const dividendsSplitsParserModule = await import('@/modules/market/parsers/dividendsSplitsParser').catch(() => null)
+  if (dividendsSplitsParserModule) {
+    parseDividendsSplits = dividendsSplitsParserModule.parseDividendsSplits
+    DividendsSplitsData = dividendsSplitsParserModule.DividendsSplitsData
+  }
+})
 
 // Props
 interface Props {
@@ -246,9 +258,9 @@ const performanceMonitor = {
     this.endTime = performance.now()
     const duration = this.endTime - this.startTime
     
-    // 如果耗时超过1秒，发出警告
+    // 如果耗时超过1秒，记录性能警告（已移除调试日志）
     if (duration > 1000) {
-      console.warn(`[性能警告] ${label} 耗时过长: ${duration.toFixed(2)}ms`)
+      // 性能警告：耗时过长
     }
   }
 }
@@ -305,6 +317,9 @@ const parseDataOptimized = async (content: string) => {
       return data.value
     }
     
+    if (!parseDividendsSplits) {
+      throw new Error('解析函数未初始化')
+    }
     const parsed = parseDividendsSplits(content)
     data.value = parsed
     performanceMonitor.end('数据解析')
@@ -385,11 +400,20 @@ const fetchData = async () => {
   startProgress()
 
   try {
-    const response = await MarketApiService.dividendsSplits.getDividendsSplits({
+    // 通过依赖注入获取Market API服务，避免直接依赖
+    const marketApiService = getApiService(API_SERVICE_KEYS.MARKET)
+    if (!marketApiService) {
+      throw new Error('Market API服务未注册')
+    }
+    // 使用类型断言访问dividendsSplits方法
+    const response = await (marketApiService as any).dividendsSplits?.getDividendsSplits({
       symbol: props.symbol,
       market: props.market,
       limit: props.limit
     })
+    if (!response) {
+      throw new Error('获取分红扩股数据失败')
+    }
     
     let contentToParse = ''
     
@@ -404,7 +428,6 @@ const fetchData = async () => {
       } else if (firstItem && typeof firstItem === 'string') {
         contentToParse = firstItem
       } else {
-        console.warn('第一个item格式不符合预期:', firstItem)
         error.value = '数据格式不符合预期'
         return
       }
@@ -415,7 +438,6 @@ const fetchData = async () => {
       // 字符串格式
       contentToParse = response
     } else {
-      console.warn('响应格式不符合预期:', response)
       error.value = 'API返回数据格式不符合预期'
       return
     }

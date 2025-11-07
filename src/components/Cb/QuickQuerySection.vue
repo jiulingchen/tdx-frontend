@@ -45,14 +45,14 @@
       </div>
 
       <!-- 快捷操作 -->
-      <QuickActions @quick-select="handleQuickSelect" />
+      <QuickActions @quick-select="setQuickQuery" />
     </div>
   </el-card>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useQuickQuerySection } from '../../modules/cb/CbQuickQuerySection'
+import { useQuickQuerySection } from '@/modules/cb/CbQuickQuerySection'
 import '@/assets/styles/market/QuickQuerySection.css'
 import { Refresh, Search } from '@element-plus/icons-vue'
 import MarketSelector from './QuickQuerySection/MarketSelector.vue'
@@ -88,13 +88,6 @@ const {
   setQuickQuery,
   onSymbolChange
 } = useQuickQuerySection(props, emit)
-
-// 处理快捷选择
-const handleQuickSelect = (item: { symbol: string; name: string; market: string }) => {
-  // 确保市场值是有效的
-  const validMarket = item.market === 'SH' || item.market === 'SZ' ? item.market : 'SH';
-  setQuickQuery(item.symbol, validMarket)
-}
 
 // 计算属性：判断查询是否有效
 const isQueryValid = computed(() => {

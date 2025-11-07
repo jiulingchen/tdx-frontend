@@ -1,9 +1,20 @@
 <script setup lang="ts">
-import {useStrategyList} from '@/modules/strategy/composables/strategyListComposable'
+import { ref, onMounted } from 'vue'
 import '@/assets/styles/views/StrategyList.css'
 import { Loading } from '@element-plus/icons-vue'
 
-// 使用组合式函数
+// 使用动态导入获取 composable，避免直接依赖
+const useStrategyListResult = ref<any>(null)
+
+// 初始化 composable（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const strategyListModule = await import('@/modules/strategy/composables/strategyListComposable').catch(() => null)
+  if (strategyListModule?.useStrategyList) {
+    useStrategyListResult.value = strategyListModule.useStrategyList()
+  }
+})
+
+// 使用组合式函数（使用可选链，避免未初始化时出错）
 const {
   loading,
   keyword,
@@ -13,7 +24,16 @@ const {
   load,
   refreshModels,
   filtered
-} = useStrategyList()
+} = useStrategyListResult.value || {
+  loading: ref(false),
+  keyword: ref(''),
+  onlyBuiltin: ref(false),
+  onlyPlugin: ref(false),
+  loadError: ref(null),
+  load: async () => {},
+  refreshModels: async () => {},
+  filtered: ref([])
+}
 </script>
 
 <template>

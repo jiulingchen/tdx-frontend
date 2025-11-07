@@ -95,7 +95,7 @@
 import { ref, watch } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTable, ElTableColumn } from 'element-plus'
 import { Star, ArrowDown } from '@element-plus/icons-vue'
-import type { AssetSaleItem } from '../../../modules/market/types/capitalOperationsTypes'
+import type { AssetSaleItem } from '@/modules/market/types/capitalOperationsTypes'
 
 interface Props {
   data?: AssetSaleItem[]

@@ -1,12 +1,12 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { CbApiService } from './cbApiService'
+import { serviceRegistry, SERVICE_KEYS, type ICbApiService } from '@/core'
 import type { 
   ConvertibleBondQuote, 
   ConvertibleBondListItem,
   CbQuoteApiResponse
 } from './types/cbTypes'
-import type { Schemas } from '../../types/generated/api-types'
+import type { Schemas } from '@/types/generated/api-types'
 
 // 可转债数据服务组合式函数
 export function useConvertibleBond() {
@@ -35,6 +35,9 @@ export function useConvertibleBond() {
   const klineBars = ref<Schemas.Bar[]>([])
   const klineLoading = ref(false)
   let klineController: AbortController | null = null
+
+  // 查询loading状态
+  const isLoading = ref(false)
 
   // 市场概览状态
   const overview = ref<any>({})
@@ -77,17 +80,25 @@ export function useConvertibleBond() {
       return;
     }
     
-    // 根据可转债代码前缀自动推断市场参数
-    const correctMarket = getMarketFromSymbol(symbol)
-    
-    let lastError: any = null;
-    
-    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      isLoading.value = true
+      
+      // 根据可转债代码前缀自动推断市场参数
+      const correctMarket = getMarketFromSymbol(symbol)
+      
+      let lastError: any = null;
+      
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
         // 创建AbortController用于取消请求
         const controller = new AbortController()
         
-        const response = await CbApiService.quote.getQuote({
+        // 通过依赖注入获取CB API服务，避免直接依赖
+        const cbApiService = serviceRegistry.get<ICbApiService>(SERVICE_KEYS.CB_API)
+        if (!cbApiService) {
+          throw new Error('CB API服务未注册')
+        }
+        const response = await cbApiService.quote.getQuote({
           symbol: symbol,
           market: correctMarket
         }, controller.signal) // 传递AbortSignal参数
@@ -179,11 +190,14 @@ export function useConvertibleBond() {
           await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
         }
       }
-    }
-    
-    // 所有重试都失败了，输出错误信息
-    if (lastError) {
-      console.error('❌ [可转债查询] 查询失败:', lastError)
+      }
+      
+      // 所有重试都失败了，输出错误信息
+      if (lastError) {
+        console.error('❌ [可转债查询] 查询失败:', lastError)
+      }
+    } finally {
+      isLoading.value = false
     }
   }
   
@@ -227,7 +241,12 @@ export function useConvertibleBond() {
       klineController = new AbortController()
       
       klineLoading.value = true
-      const response = await CbApiService.data.getCbBars(symbol, actualMarket, category, 200, 'none', klineController.signal)
+      // 通过依赖注入获取CB API服务，避免直接依赖
+      const cbApiService = serviceRegistry.get<ICbApiService>(SERVICE_KEYS.CB_API)
+      if (!cbApiService) {
+        throw new Error('CB API服务未注册')
+      }
+      const response = await cbApiService.data.getCbBars(symbol, actualMarket, category, 200, 'none', klineController.signal)
       
       if (response.success && response.data) {
         klineBars.value = response.data.map((item: any) => ({
@@ -293,7 +312,12 @@ export function useConvertibleBond() {
     try {
       cbListLoading.value = true
       
-      const response = await CbApiService.list.listPaged({
+      // 通过依赖注入获取CB API服务，避免直接依赖
+      const cbApiService = serviceRegistry.get<ICbApiService>(SERVICE_KEYS.CB_API)
+      if (!cbApiService) {
+        throw new Error('CB API服务未注册')
+      }
+      const response = await cbApiService.list.listPaged({
         market: listMarket.value,
         page: cbListPage.value,
         size: cbListPageSize.value
@@ -365,7 +389,12 @@ export function useConvertibleBond() {
     try {
       cbListLoading.value = true
       
-      const response = await CbApiService.list.searchPaged({
+      // 通过依赖注入获取CB API服务，避免直接依赖
+      const cbApiService = serviceRegistry.get<ICbApiService>(SERVICE_KEYS.CB_API)
+      if (!cbApiService) {
+        throw new Error('CB API服务未注册')
+      }
+      const response = await cbApiService.list.searchPaged({
         keyword,
         page: cbListPage.value,
         size: cbListPageSize.value
@@ -422,7 +451,12 @@ export function useConvertibleBond() {
     const controller = new AbortController()
     
     try {
-      const response = await CbApiService.market.getMarketOverview(controller.signal)
+      // 通过依赖注入获取CB API服务，避免直接依赖
+      const cbApiService = serviceRegistry.get<ICbApiService>(SERVICE_KEYS.CB_API)
+      if (!cbApiService) {
+        throw new Error('CB API服务未注册')
+      }
+      const response = await cbApiService.market.getMarketOverview(controller.signal)
       
       // 注意：与其它API不同，getMarketOverview直接返回数据对象，而不是{success: boolean, data: any}格式
       overview.value = response
@@ -469,6 +503,7 @@ export function useConvertibleBond() {
     cbListTotal,
     listMarket,
     showBackTop,
+    isLoading,
     isIconRotating,
     showMonitor,
     kCategory,

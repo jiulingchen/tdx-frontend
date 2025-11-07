@@ -33,8 +33,8 @@
 <script setup lang="ts">
 import { onMounted, watch } from 'vue'
 import { ElSkeleton, ElEmpty, ElAlert } from 'element-plus'
-import { useIndustryComments } from '../../../modules/market/industryComments'
-import type { IndustryCommentsProps } from '../../../modules/market/types/industryCommentsTypes'
+import { useIndustryComments } from '@/modules/market/industryComments'
+import type { IndustryCommentsProps } from '@/modules/market/types/industryCommentsTypes'
 import InvestorInteractions from './InvestorInteractions.vue'
 import IndustryCommentsSection from './IndustryCommentsSection.vue'
 

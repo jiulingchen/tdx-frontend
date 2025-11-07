@@ -145,9 +145,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { Loading, Clock, ArrowDown, OfficeBuilding, User, TrendCharts, PieChart } from '@element-plus/icons-vue'
-import { marketApi } from '../../../modules/market/marketApi'
-import { parseMainFundsTracking, parseShareholderChanges } from '../../../modules/market/parsers/mainFundsTrackingParser'
-import type { MainFundsTrackingData } from '../../../modules/market/types/mainFundsTrackingTypes'
+import { marketApi } from '@/modules/market/marketApi'
+import { parseMainFundsTracking, parseShareholderChanges } from '@/modules/market/parsers/mainFundsTrackingParser'
+import type { MainFundsTrackingData } from '@/modules/market/types/mainFundsTrackingTypes'
 
 // 导入子组件
 import InstitutionalHoldingsSummary from './InstitutionalHoldingsSummary.vue'

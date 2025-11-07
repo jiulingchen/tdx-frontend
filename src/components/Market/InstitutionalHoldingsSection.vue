@@ -155,9 +155,9 @@ import type {
   InstitutionalHoldingsSectionProps, 
   CompleteInstitutionalHoldingsData,
   InstitutionalHoldingsData
-} from '../../modules/market/types/institutionalHoldingsTypes'
-import { parseInstitutionalHoldingsData, formatShares, formatRatio, formatChange } from '../../modules/market/parsers/institutionalHoldingsParser'
-import { marketApi } from '../../modules/market/marketApi'
+} from '@/modules/market/types/institutionalHoldingsTypes'
+import { parseInstitutionalHoldingsData, formatShares, formatRatio, formatChange } from '@/modules/market/parsers/institutionalHoldingsParser'
+import { marketApi } from '@/modules/market/marketApi'
 
 // Props
 const props = withDefaults(defineProps<InstitutionalHoldingsSectionProps>(), {

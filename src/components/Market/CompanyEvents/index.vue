@@ -50,10 +50,10 @@
 <script setup lang="ts">
 import { onMounted, watch } from 'vue'
 import { ElSkeleton, ElEmpty, ElAlert, ElRow, ElCol, ElStatistic, ElDivider } from 'element-plus'
-import { useCompanyEvents } from '../../../modules/market/companyEvents'
-import type { CompanyEventsProps } from '../../../modules/market/types/companyEventsTypes'
+import { useCompanyEvents } from '@/modules/market/companyEvents'
+import type { CompanyEventsProps } from '@/modules/market/types/companyEventsTypes'
 import CompanyEventsList from '@/components/Market/CompanyEvents/CompanyEventsList.vue'
-import { performanceMonitor } from '../../../utils/performanceUtils'
+import { performanceMonitor } from '@/utils/performanceUtils'
 
 // Props
 const props = defineProps<CompanyEventsProps>()

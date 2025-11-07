@@ -129,10 +129,10 @@ export class CbBatchQuotesWsService {
       this.status = WebSocketStatus.ERROR
       console.error('SSE error for symbols', symbols, ':', error)
       
-      // 检查是否是开发环境
+      // 检查是否是开发环境（已移除调试日志）
       const isDevelopment = import.meta.env.DEV
       if (isDevelopment) {
-        console.warn('SSE连接失败，可能是因为后端未实现SSE端点。系统将回退到HTTP轮询模式。')
+        // SSE连接失败，系统将回退到HTTP轮询模式
       }
       
       // 检查 EventSource 状态
@@ -179,7 +179,7 @@ export class CbBatchQuotesWsService {
 
   // SSE不支持客户端发送消息，此方法保留用于兼容性
   public sendMessage(message: WebSocketMessage): void {
-    console.warn('SSE不支持客户端发送消息，参数应在连接URL中传递')
+    // SSE不支持客户端发送消息，参数应在连接URL中传递
   }
   
   // 检查是否已回退到HTTP

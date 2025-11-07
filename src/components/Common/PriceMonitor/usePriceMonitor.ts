@@ -1,12 +1,6 @@
 import { onMounted, onUnmounted, ref, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { useQuoteStore } from '@/modules/market/quoteStore'
-// 引入批量行情WebSocket API
-import { batchQuotesWsApi } from '@/modules/market/batchQuotesWsApi'
-// 引入可转债批量行情WebSocket API
-import { cbBatchQuotesWsApi } from '@/modules/cb/cbBatchQuotesWsApi'
-import { useEtfQuoteStore } from '@/modules/etf/etfQuoteStore'
-import { etfBatchQuotesWsApi } from '@/modules/etf/etfBatchQuotesWsApi'
+import { serviceRegistry, SERVICE_KEYS, type IBatchQuotesWsApi, type ICbBatchQuotesWsApi, type IEtfBatchQuotesWsApi } from '@/core'
 import type { Schemas } from '@/types/generated/api-types'
 
 // 使用API生成的Quote类型
@@ -35,8 +29,18 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
     isEtfMode = false // 默认为非ETF模式
   } = options
 
-  // store 按模式选择
-  const marketStore = isEtfMode ? useEtfQuoteStore() : useQuoteStore()
+  // store 按模式选择（通过动态导入，避免直接依赖）
+  let marketStore: any = null
+  const initStore = async () => {
+    if (isEtfMode) {
+      const { useEtfQuoteStore } = await import('@/modules/etf/etfQuoteStore')
+      marketStore = useEtfQuoteStore()
+    } else {
+      const { useQuoteStore } = await import('@/modules/market/quoteStore')
+      marketStore = useQuoteStore()
+    }
+  }
+  initStore()
 
   // 响应式状态
   const showAddForm = ref(false)
@@ -159,6 +163,11 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
     const etfSymbols = monitoredSymbols.value.filter(item => item.isEtf).map(item => `${item.symbol}:${item.market}`)
     // 股票、可转债逻辑维持原状
     if (isEtfMode && etfSymbols.length > 0) {
+      // 通过依赖注入获取ETF批量报价WebSocket API服务，避免直接依赖
+      const etfBatchQuotesWsApi = serviceRegistry.get<IEtfBatchQuotesWsApi>(SERVICE_KEYS.ETF_BATCH_QUOTES_WS_API)
+      if (!etfBatchQuotesWsApi) {
+        throw new Error('ETF批量报价WebSocket API服务未注册')
+      }
       const etfSymbolsOnly = etfSymbols.map(s => s.split(':')[0]).filter(Boolean) as string[]
       etfBatchQuotesWsApi.unsubscribeQuotes()
       etfBatchQuotesWsApi.subscribeQuotes(etfSymbolsOnly, {
@@ -194,6 +203,11 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
     
     // 处理股票模式的WebSocket订阅
     if (stockSymbols.length > 0) {
+      // 通过依赖注入获取Market批量报价WebSocket API服务，避免直接依赖
+      const batchQuotesWsApi = serviceRegistry.get<IBatchQuotesWsApi>(SERVICE_KEYS.BATCH_QUOTES_WS_API)
+      if (!batchQuotesWsApi) {
+        throw new Error('Market批量报价WebSocket API服务未注册')
+      }
       // 提取symbols部分用于WebSocket订阅
       const symbolsOnly = stockSymbols.map(s => s.split(':')[0]).filter(Boolean) as string[]
       
@@ -256,6 +270,11 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
     
     // 处理可转债模式的WebSocket订阅
     if (cbSymbols.length > 0) {
+      // 通过依赖注入获取CB批量报价WebSocket API服务，避免直接依赖
+      const cbBatchQuotesWsApi = serviceRegistry.get<ICbBatchQuotesWsApi>(SERVICE_KEYS.CB_BATCH_QUOTES_WS_API)
+      if (!cbBatchQuotesWsApi) {
+        throw new Error('CB批量报价WebSocket API服务未注册')
+      }
       // 提取symbols部分用于WebSocket订阅
       const cbSymbolsOnly = cbSymbols.map(s => s.split(':')[0]).filter(Boolean) as string[]
       
@@ -356,10 +375,20 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
   // 组件卸载时停止自动刷新和WebSocket连接
   onUnmounted(() => {
     stopAutoRefresh()
+    // 通过依赖注入获取批量报价WebSocket API服务，避免直接依赖
+    const batchQuotesWsApi = serviceRegistry.get<IBatchQuotesWsApi>(SERVICE_KEYS.BATCH_QUOTES_WS_API)
+    const cbBatchQuotesWsApi = serviceRegistry.get<ICbBatchQuotesWsApi>(SERVICE_KEYS.CB_BATCH_QUOTES_WS_API)
+    const etfBatchQuotesWsApi = serviceRegistry.get<IEtfBatchQuotesWsApi>(SERVICE_KEYS.ETF_BATCH_QUOTES_WS_API)
     // 断开WebSocket连接
-    batchQuotesWsApi.unsubscribeQuotes()
-    cbBatchQuotesWsApi.unsubscribeQuotes()
-    etfBatchQuotesWsApi.unsubscribeQuotes()
+    if (batchQuotesWsApi) {
+      batchQuotesWsApi.unsubscribeQuotes()
+    }
+    if (cbBatchQuotesWsApi) {
+      cbBatchQuotesWsApi.unsubscribeQuotes()
+    }
+    if (etfBatchQuotesWsApi) {
+      etfBatchQuotesWsApi.unsubscribeQuotes()
+    }
   })
 
   // 监听监控列表变化，重新订阅WebSocket

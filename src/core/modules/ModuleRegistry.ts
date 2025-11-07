@@ -56,7 +56,7 @@ class ModuleRegistry {
       const factory = this.factories.get(key)!
       const result = factory()
       if (result instanceof Promise) {
-        console.warn(`Module ${String(key)} factory returns Promise, use getAsync() instead`)
+        // Module factory returns Promise, use getAsync() instead
         return undefined
       }
       this.modules.set(key, result)

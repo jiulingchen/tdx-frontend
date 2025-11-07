@@ -29,7 +29,7 @@ export interface StockListState {
 export declare const useStockListStore: import("pinia").StoreDefinition<"stockList", StockListState, {}, {
     /**
      * 获取股票列表
-     * API: /api/market/list
+     * API: /api/stock/list
      * 功能: 股票代码、名称、市场分类
      * 参数: market, limit (可选)
      * 返回: 股票列表
@@ -41,7 +41,7 @@ export declare const useStockListStore: import("pinia").StoreDefinition<"stockLi
     }>;
     /**
      * 获取分页股票列表
-     * API: /api/market/list-paged
+     * API: /api/stock/list-paged
      * 功能: 支持分页的股票列表
      * 参数: market, page, size, sort_by
      * 返回: 分页结果 + 总数

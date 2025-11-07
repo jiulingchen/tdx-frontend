@@ -272,10 +272,27 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { Document, Calendar, ScaleToOriginal, TrendCharts, Money, Clock, ArrowDown } from '@element-plus/icons-vue'
-import { useReportSummary } from '@/modules/market/reportSummary'
-import type { ReportSummary } from '@/modules/market/utils/financialDataParser'
+// 使用动态导入获取 composable，避免直接依赖
+let useReportSummary: any = null
+let ReportSummary: any = null
+
+// 初始化 composable（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const [reportSummaryModule, financialDataParserModule] = await Promise.all([
+    import('@/modules/market/reportSummary').catch(() => null),
+    import('@/modules/market/utils/financialDataParser').catch(() => null)
+  ])
+  
+  if (reportSummaryModule?.useReportSummary) {
+    useReportSummary = reportSummaryModule.useReportSummary
+  }
+  
+  if (financialDataParserModule) {
+    ReportSummary = financialDataParserModule.ReportSummary
+  }
+})
 
 interface Props {
   loading?: boolean
@@ -283,6 +300,16 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+
+// 使用 composable（使用可选链，避免未初始化时出错）
+const reportSummaryResult = ref<any>(null)
+
+// 初始化 composable 结果
+onMounted(async () => {
+  if (useReportSummary) {
+    reportSummaryResult.value = useReportSummary()
+  }
+})
 
 const {
   getAnnualData,
@@ -293,7 +320,16 @@ const {
   getDateQuarter,
   getValueClass,
   formatNumber
-} = useReportSummary()
+} = reportSummaryResult.value || {
+  getAnnualData: () => [],
+  getQuarterlyData: () => [],
+  getAnnualDates: () => [],
+  getQuarterlyDates: () => [],
+  formatDateDisplay: () => '',
+  getDateQuarter: () => '',
+  getValueClass: () => '',
+  formatNumber: () => ''
+}
 
 // 折叠状态
 const isCollapsed = ref(true)

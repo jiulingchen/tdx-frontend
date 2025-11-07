@@ -60,7 +60,7 @@ export const useStockSelect = (props: Props, emit: (e: any, ...args: any[]) => v
         params.limit = props.limit
       }
 
-      const res = await http.get('/api/market/list', { params })
+      const res = await http.get('/api/stock/list', { params })
       const items = normalizeItems(res.data)
       // 前端模糊过滤：代码或名称包含
       const q = query.trim().toUpperCase()

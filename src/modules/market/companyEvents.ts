@@ -1,7 +1,7 @@
 import { ref, computed } from 'vue'
 import { MarketApiService } from './marketApiService'
 import type { CompanyEventsData, CompanyEventsProps, CompanyEvent } from './types/companyEventsTypes'
-import { performanceMonitor, measurePerformance } from '../../utils/performanceUtils'
+import { performanceMonitor, measurePerformance } from '@/utils/performanceUtils'
 import { isCanceledError } from '@/utils/errorHandling'
 
 // 全局缓存

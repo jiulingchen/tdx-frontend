@@ -1,15 +1,13 @@
 <template>
   <div class="quick-actions">
-    <div class="section-title">快捷操作</div>
-    <div class="actions-grid">
+    <div class="actions-title">快捷操作</div>
+    <div class="actions-list">
       <el-button 
         v-for="item in quickItems" 
-        :key="item.symbol"
-        size="small"
-        type="primary"
-        plain
-        @click="handleQuickSelect(item)"
-        class="quick-action-button"
+        :key="item.symbol" 
+        size="small" 
+        @click="() => onQuickSelect(item.symbol, item.market)"
+        class="quick-btn"
       >
         {{ item.name }}({{ item.symbol }})
       </el-button>
@@ -18,58 +16,80 @@
 </template>
 
 <script setup lang="ts">
-// 定义可转债快捷查询项
-const quickItems = [
-  { symbol: '113001', name: '中石化转债', market: 'SH' },
-  { symbol: '128001', name: '平安转债', market: 'SZ' },
-  { symbol: '110001', name: '中信转债', market: 'SH' },
-  { symbol: '127001', name: '希望转债', market: 'SZ' }
-]
+import { useQuickActions } from '@/modules/market/QuickQuerySection/quickActions'
+
+interface QuickItem {
+  symbol: string
+  market: 'SH' | 'SZ'
+  name: string
+}
+
+const props = withDefaults(defineProps<{
+  quickItems?: QuickItem[]
+}>(), {
+  quickItems: () => [
+    { symbol: '113001', market: 'SH', name: '中石化转债' },
+    { symbol: '128001', market: 'SZ', name: '平安转债' },
+    { symbol: '110001', market: 'SH', name: '中信转债' },
+    { symbol: '127001', market: 'SZ', name: '希望转债' }
+  ]
+})
 
 const emit = defineEmits<{
-  (e: 'quickSelect', item: { symbol: string; name: string; market: string }): void
+  (e: 'quick-select', symbol: string, market: 'SH' | 'SZ'): void
 }>()
 
-const handleQuickSelect = (item: { symbol: string; name: string; market: string }) => {
-  emit('quickSelect', item)
-}
+const { onQuickSelect } = useQuickActions(props, emit)
 </script>
 
 <style scoped>
 .quick-actions {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid #ebeef5;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #f0f0f0;
 }
 
-.section-title {
-  font-size: 14px;
-  font-weight: 500;
+.actions-title {
+  font-weight: 600;
   color: #606266;
   margin-bottom: 12px;
+  font-size: 14px;
 }
 
-.actions-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 8px;
+.actions-list {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.quick-action-button {
-  font-size: 12px;
-  padding: 8px 12px;
+.quick-btn {
+  border-radius: 20px;
+  padding: 8px 16px;
+  background-color: #f5f7fa;
+  border-color: #e4e7ed;
+  color: #606266;
+}
+
+.quick-btn:hover {
+  background-color: #ecf5ff;
+  border-color: #67c23a;
+  color: #67c23a;
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .actions-grid {
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-    gap: 6px;
+  .actions-list {
+    gap: 8px;
   }
   
-  .quick-action-button {
+  .quick-btn {
+    padding: 6px 12px;
     font-size: 12px;
-    padding: 6px 10px;
+  }
+  
+  .quick-actions {
+    margin-top: 16px;
+    padding-top: 16px;
   }
 }
 </style>

@@ -1,14 +1,14 @@
 /* 股票数据服务特定样式 */
 @import './FinancialDataService.css';
 
-/* 股票数据服务特定的颜色和渐变 */
+/* 股票数据服务特定的颜色和渐变 - 与股票市场概览保持一致 */
 .stock-page .page-header-wrapper::before {
-  background: linear-gradient(90deg, #409eff, #667eea, #8a6de9);
+  background: linear-gradient(90deg, #409eff, #36D9FF);
 }
 
 .stock-page .page-icon {
   color: #409eff;
-  background: linear-gradient(135deg, rgba(64, 158, 255, 0.15) 0%, rgba(102, 126, 234, 0.15) 100%);
+  background: linear-gradient(135deg, rgba(64, 158, 255, 0.2), rgba(54, 217, 255, 0.2));
 }
 
 .stock-page .pulse-ring {
@@ -16,7 +16,7 @@
 }
 
 .stock-page .pulse-ring-inner {
-  border-color: rgba(102, 126, 234, 0.3);
+  border-color: rgba(64, 158, 255, 0.3);
 }
 
 .stock-page .header-icon {
@@ -25,11 +25,11 @@
 }
 
 .stock-page .quote-display::before {
-  background: linear-gradient(90deg, #409eff, #409eff);
+  background: linear-gradient(90deg, #409eff, #36D9FF);
 }
 
 .stock-page .back-top {
-  background: linear-gradient(135deg, #409eff, #667eea);
+  background: linear-gradient(135deg, #409eff, #36D9FF);
   box-shadow: 0 6px 16px rgba(64, 158, 255, 0.4);
 }
 

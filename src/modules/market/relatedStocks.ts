@@ -1,7 +1,7 @@
 import { ref, computed } from 'vue'
 import { MarketApiService } from './marketApiService'
 import type { RelatedStocksData, RelatedStocksProps } from './types/relatedStocksTypes'
-import { relatedStocksPerformanceMonitor } from '../../utils/relatedStocksPerformance'
+import { relatedStocksPerformanceMonitor } from '@/utils/relatedStocksPerformance'
 
 // 性能优化：缓存和请求去重
 const cache = new Map<string, { 

@@ -1,33 +1,59 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { strategyServiceApi as strategyApi } from '@/modules/strategy'
-import type { StrategyInfo, StrategySignal } from '@/modules/strategy/strategy'
 import { sanitizeFilename } from '@/utils/security'
-import { useECharts } from '@/modules/ui/composables/useECharts'
 
 export function useStrategyDetail() {
   const route = useRoute()
   const name = computed(() => String(route.params.name || ''))
   const loading = ref(false)
-  const item = ref<StrategyInfo | null>(null)
+  const item = ref<any>(null)
   const formModel = ref<Record<string, any>>({})
 
   const running = ref(false)
   const runError = ref<string | null>(null)
-  const signals = ref<StrategySignal[]>([])
+  const signals = ref<any[]>([])
   const validateErrors = ref<string[]>([])
+
+  // 使用动态导入获取服务，避免直接依赖
+  let strategyApi: any = null
+  let useECharts: any = null
+  
+  // 初始化服务（通过动态导入，避免直接依赖）
+  onMounted(async () => {
+    const [strategyModule, eChartsModule] = await Promise.all([
+      import('@/modules/strategy').catch(() => null),
+      import('@/modules/ui/composables/useECharts').catch(() => null)
+    ])
+    
+    if (strategyModule?.strategyServiceApi) {
+      strategyApi = strategyModule.strategyServiceApi
+    }
+    
+    if (eChartsModule?.useECharts) {
+      useECharts = eChartsModule.useECharts
+    }
+  })
 
   // charts
   const timelineRef = ref<HTMLDivElement | null>(null)
   const distRef = ref<HTMLDivElement | null>(null)
-  const timelineChart = useECharts(timelineRef)
-  const distChart = useECharts(distRef)
+  const timelineChart = ref<any>(null)
+  const distChart = ref<any>(null)
+  
+  // 初始化图表（使用可选链，避免未初始化时出错）
+  onMounted(async () => {
+    if (useECharts) {
+      timelineChart.value = useECharts(timelineRef)
+      distChart.value = useECharts(distRef)
+    }
+  })
 
   onMounted(async () => {
+    if (!strategyApi) return
     loading.value = true
     try {
       const res = await strategyApi.listDetail()
-      item.value = (res.items || []).find((x) => x.name === name.value) || null
+      item.value = (res.items || []).find((x: any) => x.name === name.value) || null
     } finally {
       loading.value = false
     }
@@ -51,7 +77,7 @@ export function useStrategyDetail() {
   }
 
   const onSubmit = async (v: Record<string, any>) => {
-    if (!item.value) return
+    if (!item.value || !strategyApi) return
     formModel.value = v
     if (!validate()) return
     running.value = true
@@ -65,7 +91,7 @@ export function useStrategyDetail() {
         params: v,
       }
       const res = await strategyApi.run(payload)
-      signals.value = (res.items as StrategySignal[]) || []
+      signals.value = (res.items as any[]) || []
       renderCharts()
     } catch (e: any) {
       const details = e?.details
@@ -116,6 +142,8 @@ export function useStrategyDetail() {
   }
 
   function renderCharts() {
+    if (!timelineChart.value || !distChart.value) return
+    
     // timeline: count per day
     const byDay = new Map<string, number>()
     for (const s of signals.value) {

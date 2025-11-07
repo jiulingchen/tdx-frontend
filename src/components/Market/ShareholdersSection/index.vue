@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import ShareholdersSection from './ShareholdersSection.vue'
-import type { ShareholdersSectionProps } from '../../../modules/market/types/shareholdersTypes'
+import type { ShareholdersSectionProps } from '@/modules/market/types/shareholdersTypes'
 
 // Props
 const props = defineProps<ShareholdersSectionProps>()

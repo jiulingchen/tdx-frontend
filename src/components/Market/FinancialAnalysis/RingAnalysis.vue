@@ -42,17 +42,46 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { TrendCharts, DataAnalysis, ArrowDown } from '@element-plus/icons-vue'
-import type { RingAnalysisData } from '@/modules/market/utils/financialDataParser'
-import { useRingAnalysis } from '@/modules/market/ringAnalysis'
+// 使用动态导入获取 composable，避免直接依赖
+let useRingAnalysis: any = null
+let RingAnalysisData: any = null
+
+// 初始化 composable（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const [ringAnalysisModule, financialDataParserModule] = await Promise.all([
+    import('@/modules/market/ringAnalysis').catch(() => null),
+    import('@/modules/market/utils/financialDataParser').catch(() => null)
+  ])
+  
+  if (ringAnalysisModule?.useRingAnalysis) {
+    useRingAnalysis = ringAnalysisModule.useRingAnalysis
+  }
+  
+  if (financialDataParserModule) {
+    RingAnalysisData = financialDataParserModule.RingAnalysisData
+  }
+})
 
 const props = defineProps<{
   loading?: boolean
   analysis?: RingAnalysisData
 }>()
 
-const { getAnalysisType } = useRingAnalysis(props)
+// 使用 composable（使用可选链，避免未初始化时出错）
+const ringAnalysisResult = ref<any>(null)
+
+// 初始化 composable 结果
+onMounted(async () => {
+  if (useRingAnalysis) {
+    ringAnalysisResult.value = useRingAnalysis(props)
+  }
+})
+
+const { getAnalysisType } = ringAnalysisResult.value || {
+  getAnalysisType: () => 'info'
+}
 
 // 折叠状态 - 初始时根据数据状态决定是否折叠
 const isCollapsed = ref(!props.analysis || !props.analysis.items || props.analysis.items.length === 0)

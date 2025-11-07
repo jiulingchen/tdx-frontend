@@ -1,28 +1,13 @@
-import type { Schemas } from '../../types/generated/api-types';
+import type { Schemas } from '@/types/generated/api-types';
+import { WebSocketStatus, type WebSocketMessage, type BatchQuotesCallbacks } from '@/core/types/shared';
 type Quote = Schemas.Quote;
-export declare enum WebSocketStatus {
-    CONNECTING = "CONNECTING",
-    CONNECTED = "CONNECTED",
-    DISCONNECTED = "DISCONNECTED",
-    ERROR = "ERROR"
-}
-export interface WebSocketMessage {
-    type: string;
-    data: any;
-}
-export interface BatchQuotesWsCallbacks {
-    onQuotesUpdate?: (quotes: Record<string, Quote>) => void;
-    onOpen?: () => void;
-    onClose?: () => void;
-    onError?: (error: Error) => void;
+export { WebSocketStatus, type WebSocketMessage };
+export interface BatchQuotesWsCallbacks extends BatchQuotesCallbacks<Quote> {
 }
 export declare class BatchQuotesWsService {
-    private ws;
+    private eventSource;
     private url;
     private status;
-    private reconnectAttempts;
-    private maxReconnectAttempts;
-    private reconnectInterval;
     private callbacks;
     private symbols;
     private fallbackToHttp;
@@ -35,4 +20,3 @@ export declare class BatchQuotesWsService {
     isFallbackToHttp(): boolean;
 }
 export declare const batchQuotesWsService: BatchQuotesWsService;
-export {};

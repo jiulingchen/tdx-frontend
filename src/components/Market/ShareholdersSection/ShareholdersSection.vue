@@ -35,8 +35,8 @@
 
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import type { ShareholdersSectionProps } from '../../../modules/market/types/shareholdersTypes'
-import { preloadShareholdersData } from '../../../modules/market/shareholdersApiManager'
+import type { ShareholdersSectionProps } from '@/modules/market/types/shareholdersTypes'
+import { preloadShareholdersData } from '@/modules/market/shareholdersApiManager'
 import ControllingShareholders from './ControllingShareholders/index.vue'
 import ShareholderPlans from './ShareholderPlans/ShareholderPlans.vue'
 import ShareholderChanges from './ShareholderChanges/ShareholderChanges.vue'

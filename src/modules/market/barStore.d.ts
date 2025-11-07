@@ -22,12 +22,12 @@ export declare const useBarStore: import("pinia").StoreDefinition<"bar", BarStat
 }, {
     /**
      * 获取历史K线数据
-     * 根据开发计划：/api/market/bars - 获取历史K线数据
+     * 根据开发计划：/api/stock/bars - 获取历史K线数据
      */
     fetchBars(symbol: string, market?: "SH" | "SZ", period?: string, limit?: number, adjust?: "none" | "qfq" | "hfq"): Promise<any>;
     /**
      * 获取实时K线数据
-     * 根据开发计划：/api/market/realtime-bars - 获取实时K线数据
+     * 根据开发计划：/api/stock/realtime-bars - 获取实时K线数据
      */
     fetchRealtimeBars(symbol: string, market?: "SH" | "SZ", period?: string, limit?: number, adjust?: "none" | "qfq" | "hfq"): Promise<any>;
     startPollingRealtimeBars(symbol: string, market?: "SH" | "SZ", period?: string, limit?: number, adjust?: "none" | "qfq" | "hfq", intervalMs?: number): void;

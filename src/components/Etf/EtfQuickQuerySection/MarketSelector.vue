@@ -53,7 +53,7 @@ const onMarketChange = (value: string) => {
 
 .form-label {
   font-weight: 600;
-  color: #667eea;
+  color: #e6a23c;
   font-size: 14px;
   letter-spacing: 0.3px;
 }
@@ -69,12 +69,12 @@ const onMarketChange = (value: string) => {
 }
 
 .market-select :deep(.el-input__inner:hover) {
-  border-color: #409eff;
+  border-color: #e6a23c;
 }
 
 .market-select :deep(.el-input__inner:focus) {
-  border-color: #409eff;
-  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+  border-color: #e6a23c;
+  box-shadow: 0 0 0 2px rgba(230, 162, 60, 0.2);
 }
 
 /* 响应式设计 */

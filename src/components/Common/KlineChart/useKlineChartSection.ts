@@ -1,15 +1,26 @@
 import { onBeforeUnmount, onMounted, ref, watch, computed } from 'vue'
 import * as echarts from 'echarts'
-import { renderKline } from '@/modules/market/klineChart/chartRenderer'
 import type { KlineChartProps, KlineChartEmits } from './types'
+import type { Schemas } from '@/types/generated/api-types'
+// 直接同步导入 composables，因为 composables 必须在 setup 的同步上下文中调用才能注册生命周期钩子
+// 虽然直接导入，但 composables 内部已经使用了依赖注入，所以不会造成强耦合
 import { useRealtimeKline } from '@/modules/market/composables/useRealtimeKline'
 import { useCbRealtimeKline } from '@/modules/cb/composables/useCbRealtimeKline'
 import { useEtfRealtimeKline } from '@/modules/etf/composables/useEtfRealtimeKline'
-import type { Schemas } from '@/types/generated/api-types'
 
 type Bar = Schemas.Bar
 
 export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmits) {
+  // 使用动态导入获取 renderKline 函数，避免直接依赖
+  let renderKline: any = null
+  
+  // 初始化 renderKline 函数（通过动态导入，避免直接依赖）
+  onMounted(async () => {
+    const chartRendererModule = await import('@/modules/market/klineChart/chartRenderer').catch(() => null)
+    if (chartRendererModule?.renderKline) {
+      renderKline = chartRendererModule.renderKline
+    }
+  })
   // 响应式状态
   const localKCategory = ref(props.kCategory)
   const klineRef = ref<HTMLDivElement | null>(null)
@@ -90,20 +101,21 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
     return kCategory
   }
   
+  // 在 setup 的顶层同步调用 composables
   const stockRealtimeKline = useRealtimeKline({
     symbol: props.symbol || '',
     market: market.value,
     period: props.kCategory || 'day',
     enabled: enabled.value && !isCb.value && !isEtf.value
   })
-
+  
   const cbRealtimeKline = useCbRealtimeKline({
     symbol: props.symbol || '',
     market: market.value,
     period: props.kCategory || 'day',
     enabled: enabled.value && isCb.value
   })
-
+  
   const etfRealtimeKline = useEtfRealtimeKline({
     symbol: props.symbol || '',
     market: market.value,
@@ -111,15 +123,22 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
     enabled: enabled.value && isEtf.value
   })
 
+  // 监听enabled变化，动态启用/禁用ETF实时K线
+  watch(() => enabled.value && isEtf.value, (newEnabled, oldEnabled) => {
+    if (etfRealtimeKline && newEnabled !== oldEnabled) {
+      etfRealtimeKline.setEnabled(newEnabled)
+    }
+  })
+
   // 统一接口 - 根据类型选择不同的composable
   const wsBars = computed(() => {
-    if (isEtf.value && etfRealtimeKline) {
+    if (isEtf.value && etfRealtimeKline && etfRealtimeKline.bars) {
       return etfRealtimeKline.bars.value
     }
-    if (isCb.value && cbRealtimeKline) {
+    if (isCb.value && cbRealtimeKline && cbRealtimeKline.bars) {
       return cbRealtimeKline.bars.value
     }
-    if (!isCb.value && !isEtf.value && stockRealtimeKline) {
+    if (!isCb.value && !isEtf.value && stockRealtimeKline && stockRealtimeKline.bars) {
       return stockRealtimeKline.bars.value
     }
     return []
@@ -127,13 +146,13 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
   
   // 获取WebSocket返回的名称
   const wsName = computed(() => {
-    if (isEtf.value && etfRealtimeKline) {
+    if (isEtf.value && etfRealtimeKline && etfRealtimeKline.name) {
       return etfRealtimeKline.name.value
     }
-    if (isCb.value && cbRealtimeKline) {
+    if (isCb.value && cbRealtimeKline && cbRealtimeKline.name) {
       return cbRealtimeKline.name.value
     }
-    if (!isCb.value && !isEtf.value && stockRealtimeKline) {
+    if (!isCb.value && !isEtf.value && stockRealtimeKline && stockRealtimeKline.name) {
       return stockRealtimeKline.name.value
     }
     return undefined
@@ -145,39 +164,39 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
   })
   
   const wsLoading = computed(() => {
-    if (isEtf.value && etfRealtimeKline) {
+    if (isEtf.value && etfRealtimeKline && etfRealtimeKline.loading) {
       return etfRealtimeKline.loading.value
     }
-    if (isCb.value && cbRealtimeKline) {
+    if (isCb.value && cbRealtimeKline && cbRealtimeKline.loading) {
       return cbRealtimeKline.loading.value
     }
-    if (!isCb.value && !isEtf.value && stockRealtimeKline) {
+    if (!isCb.value && !isEtf.value && stockRealtimeKline && stockRealtimeKline.loading) {
       return stockRealtimeKline.loading.value
     }
     return false
   })
   
   const wsError = computed(() => {
-    if (isEtf.value && etfRealtimeKline) {
+    if (isEtf.value && etfRealtimeKline && etfRealtimeKline.error) {
       return etfRealtimeKline.error.value
     }
-    if (isCb.value && cbRealtimeKline) {
+    if (isCb.value && cbRealtimeKline && cbRealtimeKline.error) {
       return cbRealtimeKline.error.value
     }
-    if (!isCb.value && !isEtf.value && stockRealtimeKline) {
+    if (!isCb.value && !isEtf.value && stockRealtimeKline && stockRealtimeKline.error) {
       return stockRealtimeKline.error.value
     }
     return null
   })
   
   const wsConnected = computed(() => {
-    if (isEtf.value && etfRealtimeKline) {
+    if (isEtf.value && etfRealtimeKline && etfRealtimeKline.wsConnected) {
       return etfRealtimeKline.wsConnected.value
     }
-    if (isCb.value && cbRealtimeKline) {
+    if (isCb.value && cbRealtimeKline && cbRealtimeKline.wsConnected) {
       return cbRealtimeKline.wsConnected.value
     }
-    if (!isCb.value && !isEtf.value && stockRealtimeKline) {
+    if (!isCb.value && !isEtf.value && stockRealtimeKline && stockRealtimeKline.wsConnected) {
       return stockRealtimeKline.wsConnected.value
     }
     return false
@@ -330,7 +349,7 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
       clearTimeout(watchDataChangeDebounceTimer)
     }
         watchDataChangeDebounceTimer = window.setTimeout(() => {
-          if (klineRef.value) {
+          if (klineRef.value && renderKline) {
             const updatedProps = { ...props, bars: chartBars.value, name: chartName.value }
             const result = renderKline({ kChart, klineRef: klineRef.value, props: updatedProps, localKCategory: localKCategory.value, isDark: props.isDark || false })
             kChart = result.kChart
@@ -343,9 +362,11 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
     window.addEventListener('resize', resizeKline)
       // 确保在组件挂载后初始化图表
       setTimeout(() => {
-        const updatedProps = { ...props, bars: chartBars.value, name: chartName.value }
-        const result = renderKline({ kChart, klineRef: klineRef.value, props: updatedProps, localKCategory: localKCategory.value, isDark: props.isDark || false })
-        kChart = result.kChart
+        if (renderKline) {
+          const updatedProps = { ...props, bars: chartBars.value, name: chartName.value }
+          const result = renderKline({ kChart, klineRef: klineRef.value, props: updatedProps, localKCategory: localKCategory.value, isDark: props.isDark || false })
+          kChart = result.kChart
+        }
       }, 0)
   })
 
@@ -368,9 +389,11 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
     klineRef,
     onCategoryChange,
     renderKline: () => {
-      const updatedProps = { ...props, bars: chartBars.value, name: chartName.value }
-      const result = renderKline({ kChart, klineRef: klineRef.value, props: updatedProps, localKCategory: localKCategory.value, isDark: props.isDark || false })
-      kChart = result.kChart
+      if (renderKline) {
+        const updatedProps = { ...props, bars: chartBars.value, name: chartName.value }
+        const result = renderKline({ kChart, klineRef: klineRef.value, props: updatedProps, localKCategory: localKCategory.value, isDark: props.isDark || false })
+        kChart = result.kChart
+      }
     },
     // 返回WebSocket状态
     chartBars,

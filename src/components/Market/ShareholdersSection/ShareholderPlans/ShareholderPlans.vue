@@ -160,8 +160,8 @@
 import { ref, watch, onMounted } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTag, ElProgress } from 'element-plus'
 import { TrendCharts, Check, ArrowUp, ArrowDown, Minus } from '@element-plus/icons-vue'
-import { useShareholderPlans } from '../../../../modules/market/shareholderPlans'
-import type { ShareholderPlansProps } from '../../../../modules/market/types/shareholderPlansTypes'
+import { useShareholderPlans } from '@/modules/market/shareholderPlans'
+import type { ShareholderPlansProps } from '@/modules/market/types/shareholderPlansTypes'
 
 // Props
 const props = defineProps<ShareholderPlansProps>()

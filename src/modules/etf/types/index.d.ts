@@ -1,1 +1,1 @@
-export type { EtfInfo } from './etfTypes.ts'
+export type { EtfInfo } from './etfTypes';

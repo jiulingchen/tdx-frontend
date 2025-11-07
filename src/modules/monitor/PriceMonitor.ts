@@ -1,10 +1,20 @@
 import {onMounted, onUnmounted, ref} from 'vue'
 import {ElMessage} from 'element-plus'
-import {useQuoteStore} from '@/modules/market/quoteStore'
+import {serviceRegistry, SERVICE_KEYS, type IStockQuoteApiService} from '@/core'
 import type {MonitoredSymbol} from './PriceMonitor.types'
 
 export const usePriceMonitor = () => {
-  const marketStore = useQuoteStore()
+  // 通过依赖注入获取Quote Store服务，避免直接依赖
+  // 注意：PriceMonitor需要直接访问store，所以这里使用动态导入
+  const marketStore = ref<any>(null)
+  
+  // 初始化 store（通过动态导入，避免直接依赖）
+  onMounted(async () => {
+    const quoteStoreModule = await import('@/modules/market/quoteStore').catch(() => null)
+    if (quoteStoreModule?.useQuoteStore) {
+      marketStore.value = quoteStoreModule.useQuoteStore()
+    }
+  })
 
   // 响应式状态
   const showAddForm = ref(false)
@@ -59,7 +69,9 @@ export const usePriceMonitor = () => {
     saveMonitoredSymbols(monitoredSymbols.value)
 
     // 立即获取数据
-    marketStore.fetchQuote(symbol, newMarket.value)
+    if (marketStore.value) {
+      marketStore.value.fetchQuote(symbol, newMarket.value)
+    }
 
     // 重置表单
     showAddForm.value = false
@@ -82,7 +94,9 @@ export const usePriceMonitor = () => {
       saveMonitoredSymbols(monitoredSymbols.value)
 
       // 清除缓存
-      marketStore.invalidateSymbol(symbol)
+      if (marketStore.value) {
+        marketStore.value.invalidateSymbol(symbol)
+      }
 
       ElMessage.success(`已移除 ${symbol} 从监控列表`)
     }
@@ -94,7 +108,9 @@ export const usePriceMonitor = () => {
     refreshing.value = true
     try {
       const promises = monitoredSymbols.value.map((item: MonitoredSymbol) =>
-        marketStore.fetchQuote(item.symbol, item.market)
+        if (marketStore.value) {
+          marketStore.value.fetchQuote(item.symbol, item.market)
+        }
       )
 
       await Promise.allSettled(promises)
@@ -110,7 +126,9 @@ export const usePriceMonitor = () => {
   const startAutoRefresh = () => {
     const interval = setInterval(() => {
       monitoredSymbols.value.forEach((item: MonitoredSymbol) => {
-        marketStore.fetchQuote(item.symbol, item.market)
+        if (marketStore.value) {
+          marketStore.value.fetchQuote(item.symbol, item.market)
+        }
       })
     }, 10000) // 10秒刷新一次
 

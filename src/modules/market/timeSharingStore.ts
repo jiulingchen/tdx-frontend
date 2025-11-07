@@ -1,8 +1,8 @@
 // 分时数据状态管理
 import {defineStore} from 'pinia'
-import {requestWithRetry} from '../../api'
-import {marketCache} from '../../utils/cache'
-import {Poller} from '../../utils/realtime'
+import {requestWithRetry} from '@/api/http'
+import {marketCache} from '@/utils/cache'
+import {Poller} from '@/utils/realtime'
 
 export interface TimeSharingState {
   // 分时数据
@@ -40,7 +40,7 @@ export const useTimeSharingStore = defineStore('timeSharing', {
   actions: {
     /**
      * 获取分时数据
-     * 根据开发计划：/api/market/time-sharing - 获取分时数据
+     * 根据开发计划：/api/stock/time-sharing - 获取分时数据
      */
     async fetchTimeSharing(symbol: string, market: 'SH' | 'SZ' = 'SZ') {
       this.loading.timeSharing = true
@@ -48,7 +48,7 @@ export const useTimeSharingStore = defineStore('timeSharing', {
 
       try {
         const res = await requestWithRetry<{ data: any }>({
-          url: '/api/market/time-sharing',
+          url: '/api/stock/time-sharing',
           method: 'GET',
           params: { symbol, market }
         })

@@ -72,8 +72,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import KlineChart from '@/components/Common/KlineChart/KlineChart.vue'
-import { useEtfRealtimeKline } from '@/modules/etf/composables/useEtfRealtimeKline'
-import { useEtfMarket } from '@/modules/etf/composables/useEtfMarket'
 
 type KCategory = '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month'
 
@@ -91,10 +89,42 @@ const props = withDefaults(defineProps<Props>(), {
   enableRealtime: true
 })
 
-// 使用ETF市场composable
-const { klineBars, klineName, loading, error, fetchKlineData, clearQuery } = useEtfMarket()
+// 使用动态导入获取 composables，避免直接依赖
+const useEtfMarketResult = ref<any>(null)
+const useEtfRealtimeKlineResult = ref<any>(null)
 
-// 使用ETF实时K线composable
+// 初始化 composables（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const [etfMarketModule, etfRealtimeKlineModule] = await Promise.all([
+    import('@/modules/etf/composables/useEtfMarket').catch(() => null),
+    import('@/modules/etf/composables/useEtfRealtimeKline').catch(() => null)
+  ])
+  
+  if (etfMarketModule?.useEtfMarket) {
+    useEtfMarketResult.value = etfMarketModule.useEtfMarket()
+  }
+  
+  if (etfRealtimeKlineModule?.useEtfRealtimeKline) {
+    useEtfRealtimeKlineResult.value = etfRealtimeKlineModule.useEtfRealtimeKline({
+      symbol: props.symbol,
+      market: props.market,
+      category: props.initialCategory,
+      enabled: props.enableRealtime
+    })
+  }
+})
+
+// 使用ETF市场composable（使用可选链，避免未初始化时出错）
+const { klineBars, klineName, loading, error, fetchKlineData, clearQuery } = useEtfMarketResult.value || {
+  klineBars: ref([]),
+  klineName: ref(''),
+  loading: ref(false),
+  error: ref(null),
+  fetchKlineData: async () => {},
+  clearQuery: () => {}
+}
+
+// 使用ETF实时K线composable（使用可选链，避免未初始化时出错）
 const {
   bars: realtimeBars,
   name: wsName,
@@ -104,12 +134,16 @@ const {
   resubscribe,
   updateParams,
   setEnabled
-} = useEtfRealtimeKline({
-  symbol: props.symbol,
-  market: props.market,
-  category: props.initialCategory,
-  enabled: props.enableRealtime
-})
+} = useEtfRealtimeKlineResult.value || {
+  bars: ref([]),
+  name: ref(''),
+  loading: ref(false),
+  wsConnected: ref(false),
+  unsubscribe: () => {},
+  resubscribe: () => {},
+  updateParams: () => {},
+  setEnabled: () => {}
+}
 
 // 本地状态
 const selectedCategory = ref<KCategory>(props.initialCategory)

@@ -18,9 +18,16 @@ interface FinancialOverviewData {
 }
 
 // Props are used in the template to maintain type safety and avoid unused variable warnings
-const props = defineProps<{
-  overview: FinancialOverviewData
-}>()
+const props = withDefaults(defineProps<{
+  overview?: FinancialOverviewData
+}>(), {
+  overview: () => ({
+    szCount: 0,
+    shCount: 0,
+    totalVolume: 0,
+    totalAmount: 0
+  })
+})
 
 const emit = defineEmits<{
   (e: 'refresh'): void

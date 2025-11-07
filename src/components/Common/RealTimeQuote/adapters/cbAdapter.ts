@@ -1,4 +1,4 @@
-import { CbApiService } from '@/modules/cb/cbApiService'
+import { serviceRegistry, SERVICE_KEYS, type ICbQuoteApiService } from '@/core'
 import type { RealTimeQuoteData } from '../types'
 
 /**
@@ -9,7 +9,12 @@ export async function fetchCbQuote(symbol: string): Promise<RealTimeQuoteData> {
     // 根据可转债代码前缀自动推断市场参数
     const correctMarket = getMarketFromSymbol(symbol);
     
-    const response = await CbApiService.quote.getQuote({
+    // 通过依赖注入获取CB报价API服务，避免直接依赖
+    const cbQuoteApiService = serviceRegistry.get<ICbQuoteApiService>(SERVICE_KEYS.CB_QUOTE_API)
+    if (!cbQuoteApiService) {
+      throw new Error('CB报价API服务未注册')
+    }
+    const response = await cbQuoteApiService.getQuote({
       symbol,
       market: correctMarket
     })

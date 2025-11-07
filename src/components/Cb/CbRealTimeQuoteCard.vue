@@ -17,9 +17,7 @@ import { RealTimeQuoteCard } from '@/components/Common/RealTimeQuote'
 import { fetchCbQuote } from '@/components/Common/RealTimeQuote/adapters/cbAdapter'
 import type { ConvertibleBondQuote } from '@/modules/cb/types/cbTypes'
 import type { RealTimeQuoteData } from '@/components/Common/RealTimeQuote/types'
-
-// 引入可转债WebSocket API
-import { cbWsApi } from '@/modules/cb/cbWsApi'
+import { serviceRegistry, SERVICE_KEYS, type ICbWsApiService } from '@/core'
 
 const props = withDefaults(defineProps<{
   symbol?: string
@@ -75,6 +73,11 @@ const fetchCbQuoteWs = async (symbol: string): Promise<RealTimeQuoteData> => {
     }
 
     try {
+      // 通过依赖注入获取CB WebSocket API服务，避免直接依赖
+      const cbWsApi = serviceRegistry.get<ICbWsApiService>(SERVICE_KEYS.CB_WS_API)
+      if (!cbWsApi) {
+        throw new Error('CB WebSocket API服务未注册')
+      }
       // 确保market不为undefined
       const market = props.market || 'SH'
       cbWsApi.subscribeQuote(symbol, market, callbacks)
@@ -91,13 +94,18 @@ const fetchCbQuoteWithFallback = async (symbol: string): Promise<RealTimeQuoteDa
       // 尝试使用WebSocket获取数据
       return await fetchCbQuoteWs(symbol)
     } catch (error) {
-      console.warn('WebSocket failed, falling back to HTTP:', error)
-      // WebSocket失败时回退到HTTP
-      return await fetchCbQuote(symbol)
+      // WebSocket失败时回退到HTTP（使用可选链，避免未初始化时出错）
+      if (fetchCbQuote) {
+        return await fetchCbQuote(symbol)
+      }
+      throw new Error('CB报价适配器未初始化')
     }
   } else {
-    // 没有提供symbol和market时使用HTTP
-    return await fetchCbQuote(symbol)
+    // 没有提供symbol和market时使用HTTP（使用可选链，避免未初始化时出错）
+    if (fetchCbQuote) {
+      return await fetchCbQuote(symbol)
+    }
+    throw new Error('CB报价适配器未初始化')
   }
 }
 

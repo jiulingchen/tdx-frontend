@@ -19,15 +19,39 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #667eea, #764ba2);
+  background: linear-gradient(90deg, #409eff, #36D9FF);
   border-radius: 18px 18px 0 0;
 }
 
+/* ETF主题样式覆盖 */
+.etf-page .quick-query-card::before {
+  background: linear-gradient(90deg, #e6a23c, #f3d19e);
+}
+
+/* 可转债主题样式覆盖 */
+.cb-page .quick-query-card::before {
+  background: linear-gradient(90deg, #67c23a, #95de64);
+}
+
 .quick-query-card :deep(.el-card__header) {
-  background: rgba(102, 126, 234, 0.08);
-  border-bottom: 1px solid rgba(102, 126, 234, 0.2);
-  color: #667eea;
+  background: rgba(64, 158, 255, 0.08);
+  border-bottom: 1px solid rgba(64, 158, 255, 0.2);
+  color: #409eff;
   padding: 20px 24px;
+}
+
+/* ETF主题样式覆盖 */
+.etf-page .quick-query-card :deep(.el-card__header) {
+  background: rgba(230, 162, 60, 0.08);
+  border-bottom: 1px solid rgba(230, 162, 60, 0.2);
+  color: #e6a23c;
+}
+
+/* 可转债主题样式覆盖 */
+.cb-page .quick-query-card :deep(.el-card__header) {
+  background: rgba(103, 194, 58, 0.08);
+  border-bottom: 1px solid rgba(103, 194, 58, 0.2);
+  color: #67c23a;
 }
 
 .card-header {
@@ -46,8 +70,8 @@
 
 .header-icon {
   font-size: 22px;
-  color: #667eea;
-  background: rgba(102, 126, 234, 0.1);
+  color: #409eff;
+  background: rgba(64, 158, 255, 0.1);
   border-radius: 10px;
   padding: 10px;
   width: 42px;
@@ -56,6 +80,18 @@
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ETF主题样式覆盖 */
+.etf-page .header-icon {
+  color: #e6a23c;
+  background: rgba(230, 162, 60, 0.1);
+}
+
+/* 可转债主题样式覆盖 */
+.cb-page .header-icon {
+  color: #67c23a;
+  background: rgba(103, 194, 58, 0.1);
 }
 
 .header-title {
@@ -72,12 +108,24 @@
 }
 
 .query-form {
-  background: rgba(102, 126, 234, 0.05);
+  background: rgba(64, 158, 255, 0.05);
   border-radius: 16px;
   padding: 28px;
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(102, 126, 234, 0.15);
+  border: 1px solid rgba(64, 158, 255, 0.15);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+/* ETF主题样式覆盖 */
+.etf-page .query-form {
+  background: rgba(230, 162, 60, 0.05);
+  border: 1px solid rgba(230, 162, 60, 0.15);
+}
+
+/* 可转债主题样式覆盖 */
+.cb-page .query-form {
+  background: rgba(103, 194, 58, 0.05);
+  border: 1px solid rgba(103, 194, 58, 0.15);
 }
 
 .form-row {
@@ -102,8 +150,18 @@
 .form-label {
   font-size: 14px;
   font-weight: 600;
-  color: #667eea;
+  color: #409eff;
   letter-spacing: 0.3px;
+}
+
+/* ETF主题样式覆盖 */
+.etf-page .form-label {
+  color: #e6a23c;
+}
+
+/* 可转债主题样式覆盖 */
+.cb-page .form-label {
+  color: #67c23a;
 }
 
 .query-button {
@@ -112,16 +170,36 @@
   font-weight: 600;
   font-size: 15px;
   letter-spacing: 0.5px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #409eff 0%, #36D9FF 100%);
   border: none;
-  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 16px rgba(64, 158, 255, 0.3);
   transition: all 0.3s ease;
   align-self: flex-end;
 }
 
 .query-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 6px 20px rgba(64, 158, 255, 0.4);
+}
+
+/* ETF主题样式覆盖 */
+.etf-page .query-button {
+  background: linear-gradient(135deg, #e6a23c 0%, #f3d19e 100%);
+  box-shadow: 0 4px 16px rgba(230, 162, 60, 0.3);
+}
+
+.etf-page .query-button:hover {
+  box-shadow: 0 6px 20px rgba(230, 162, 60, 0.4);
+}
+
+/* 可转债主题样式覆盖 */
+.cb-page .query-button {
+  background: linear-gradient(135deg, #67c23a 0%, #95de64 100%);
+  box-shadow: 0 4px 16px rgba(103, 194, 58, 0.3);
+}
+
+.cb-page .query-button:hover {
+  box-shadow: 0 6px 20px rgba(103, 194, 58, 0.4);
 }
 
 .query-button:active {
@@ -129,18 +207,30 @@
 }
 
 .quick-actions {
-  background: rgba(102, 126, 234, 0.05);
+  background: rgba(64, 158, 255, 0.05);
   border-radius: 16px;
   padding: 24px;
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(102, 126, 234, 0.15);
+  border: 1px solid rgba(64, 158, 255, 0.15);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+/* ETF主题样式覆盖 */
+.etf-page .quick-actions {
+  background: rgba(230, 162, 60, 0.05);
+  border: 1px solid rgba(230, 162, 60, 0.15);
+}
+
+/* 可转债主题样式覆盖 */
+.cb-page .quick-actions {
+  background: rgba(103, 194, 58, 0.05);
+  border: 1px solid rgba(103, 194, 58, 0.15);
 }
 
 .actions-title {
   font-size: 16px;
   font-weight: 700;
-  color: #667eea;
+  color: #409eff;
   margin-bottom: 16px;
   letter-spacing: 0.3px;
   display: flex;
@@ -152,8 +242,26 @@
   content: '';
   width: 4px;
   height: 16px;
-  background: linear-gradient(to bottom, #667eea, #764ba2);
+  background: linear-gradient(to bottom, #409eff, #36D9FF);
   border-radius: 2px;
+}
+
+/* ETF主题样式覆盖 */
+.etf-page .actions-title {
+  color: #e6a23c;
+}
+
+.etf-page .actions-title::before {
+  background: linear-gradient(to bottom, #e6a23c, #f3d19e);
+}
+
+/* 可转债主题样式覆盖 */
+.cb-page .actions-title {
+  color: #67c23a;
+}
+
+.cb-page .actions-title::before {
+  background: linear-gradient(to bottom, #67c23a, #95de64);
 }
 
 .actions-list {
@@ -164,8 +272,8 @@
 
 .quick-btn {
   background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(102, 126, 234, 0.3);
-  color: #667eea;
+  border: 1px solid rgba(64, 158, 255, 0.3);
+  color: #409eff;
   font-weight: 500;
   transition: all 0.3s ease;
   border-radius: 12px;
@@ -174,11 +282,33 @@
 }
 
 .quick-btn:hover {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #409eff 0%, #36D9FF 100%);
   color: white;
   border-color: transparent;
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 6px 16px rgba(64, 158, 255, 0.3);
+}
+
+/* ETF主题样式覆盖 */
+.etf-page .quick-btn {
+  border: 1px solid rgba(230, 162, 60, 0.3);
+  color: #e6a23c;
+}
+
+.etf-page .quick-btn:hover {
+  background: linear-gradient(135deg, #e6a23c 0%, #f3d19e 100%);
+  box-shadow: 0 6px 16px rgba(230, 162, 60, 0.3);
+}
+
+/* 可转债主题样式覆盖 */
+.cb-page .quick-btn {
+  border: 1px solid rgba(103, 194, 58, 0.3);
+  color: #67c23a;
+}
+
+.cb-page .quick-btn:hover {
+  background: linear-gradient(135deg, #67c23a 0%, #95de64 100%);
+  box-shadow: 0 6px 16px rgba(103, 194, 58, 0.3);
 }
 
 .quick-btn:active {
@@ -328,5 +458,15 @@
 }
 
 .stock-select :deep(.el-select:focus-within) {
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
+}
+
+/* ETF主题样式覆盖 */
+.etf-page .stock-select :deep(.el-select:focus-within) {
+  box-shadow: 0 4px 12px rgba(230, 162, 60, 0.3);
+}
+
+/* 可转债主题样式覆盖 */
+.cb-page .stock-select :deep(.el-select:focus-within) {
+  box-shadow: 0 4px 12px rgba(103, 194, 58, 0.3);
 }

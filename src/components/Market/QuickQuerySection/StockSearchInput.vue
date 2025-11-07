@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import StockSelect from '../../StockSelect.vue'
+import StockSelect from '@/components/StockSelect.vue'
 import { useStockSearchInput } from '@/modules/market/QuickQuerySection/stockSearchInput'
 
 const props = withDefaults(defineProps<{
@@ -52,7 +52,7 @@ const {
 
 .form-label {
   font-weight: 600;
-  color: #667eea;
+  color: #409eff;
   font-size: 14px;
   letter-spacing: 0.3px;
 }

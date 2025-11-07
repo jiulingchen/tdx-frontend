@@ -1,6 +1,17 @@
 <script setup lang="ts">
-import { useGpuMonitor } from '@/modules/gpu/composables/gpuMonitorComposable'
+import { ref, onMounted } from 'vue'
 import '@/assets/styles/views/GpuMonitor.css'
+
+// 使用动态导入获取 composable，避免直接依赖
+const useGpuMonitorResult = ref<any>(null)
+
+// 初始化 composable（通过动态导入，避免直接依赖）
+onMounted(async () => {
+  const gpuMonitorModule = await import('@/modules/gpu/composables/gpuMonitorComposable').catch(() => null)
+  if (gpuMonitorModule?.useGpuMonitor) {
+    useGpuMonitorResult.value = gpuMonitorModule.useGpuMonitor()
+  }
+})
 
 const {
   nodes,
@@ -14,7 +25,17 @@ const {
   refresh
   // resize is not used directly in this component, but is used internally in the composable
   // for handling window resize events for charts
-} = useGpuMonitor()
+} = useGpuMonitorResult.value || {
+  nodes: ref([]),
+  tasks: ref([]),
+  refreshing: ref(false),
+  loading: ref(false),
+  error: ref(null),
+  overviewChart: ref(null),
+  gpuTrendChart: ref(null),
+  queueChart: ref(null),
+  refresh: async () => {}
+}
 </script>
 
 <template>

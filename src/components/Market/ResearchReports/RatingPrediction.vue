@@ -274,7 +274,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { TrendCharts, DataAnalysis, Document, Money, InfoFilled } from '@element-plus/icons-vue'
-import type { ResearchRatingData } from '../../../modules/market/researchReportsParser'
+import type { ResearchRatingData } from '@/modules/market/researchReportsParser'
 
 interface Props {
   loading?: boolean

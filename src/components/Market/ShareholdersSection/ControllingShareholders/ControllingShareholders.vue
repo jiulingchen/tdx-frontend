@@ -74,8 +74,8 @@
 import { onMounted, ref, watch } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTag } from 'element-plus'
 import { Star, ArrowDown } from '@element-plus/icons-vue'
-import { useControllingShareholdersReactive } from '../../../../modules/market/controllingShareholders'
-import type { ControllingShareholdersProps } from '../../../../modules/market/types/controllingShareholdersTypes'
+import { useControllingShareholdersReactive } from '@/modules/market/controllingShareholders'
+import type { ControllingShareholdersProps } from '@/modules/market/types/controllingShareholdersTypes'
 
 // Props
 const props = defineProps<ControllingShareholdersProps>()

@@ -115,8 +115,8 @@
 import { onMounted, watch, ref, computed, defineAsyncComponent, nextTick } from 'vue'
 import { ElSkeleton, ElEmpty, ElAlert, ElIcon } from 'element-plus'
 import { TrendCharts, Document, Calendar, ArrowDown, Loading } from '@element-plus/icons-vue'
-import { useResearchReports } from '../../../modules/market/researchReports'
-import type { ResearchReportsProps } from '../../../modules/market/types/researchReportsTypes'
+import { useResearchReports } from '@/modules/market/researchReports'
+import type { ResearchReportsProps } from '@/modules/market/types/researchReportsTypes'
 
 // 懒加载组件
 const RatingPrediction = defineAsyncComponent({
@@ -139,7 +139,7 @@ const ResearchActivity = defineAsyncComponent({
   delay: 200,
   timeout: 3000
 })
-import { performanceMonitor } from '../../../utils/performanceUtils'
+import { performanceMonitor } from '@/utils/performanceUtils'
 
 // Props
 const props = defineProps<ResearchReportsProps>()

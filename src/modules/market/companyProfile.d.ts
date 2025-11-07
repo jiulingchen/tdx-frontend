@@ -57,9 +57,20 @@ export interface IpoInfo {
     sponsor: string;
 }
 export interface RelatedCompany {
+    date?: string;
     name: string;
     relationship: string;
+    ownership?: string;
+    investBegin?: string;
+    investEnd?: string;
+    business?: string;
     description?: string;
+}
+export interface ParsedProfile {
+    basic: BasicInfo;
+    business: BusinessInfo;
+    ipo: IpoInfo;
+    related: RelatedCompany[];
 }
 export interface Props {
     symbol?: string;

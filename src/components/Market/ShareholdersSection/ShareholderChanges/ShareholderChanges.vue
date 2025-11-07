@@ -148,8 +148,8 @@
 import { ref, watch, onMounted } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTable, ElTableColumn, ElTag } from 'element-plus'
 import { TrendCharts, ArrowDown } from '@element-plus/icons-vue'
-import { useShareholderChanges } from '../../../../modules/market/shareholderChanges'
-import type { ShareholderChangesProps } from '../../../../modules/market/types/shareholderChangesTypes'
+import { useShareholderChanges } from '@/modules/market/shareholderChanges'
+import type { ShareholderChangesProps } from '@/modules/market/types/shareholderChangesTypes'
 
 // Props
 const props = defineProps<ShareholderChangesProps>()

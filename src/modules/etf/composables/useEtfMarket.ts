@@ -25,7 +25,6 @@ export function useEtfMarket() {
   // 获取ETF K线数据
   const fetchKlineData = async (symbol: string, market: 'SH' | 'SZ', category: string = 'day', limit: number = 200, adjust: string = 'none') => {
     if (!symbol || !market) {
-      console.warn('ETF K线数据获取失败: 参数无效', { symbol, market })
       error.value = 'ETF代码和市场不能为空'
       return
     }
@@ -98,19 +97,15 @@ export function useEtfMarket() {
           })
           
           if (validBars.length === 0) {
-            console.warn('⚠️ ETF K线数据无效: 所有数据都缺少必要字段')
             error.value = 'K线数据无效'
             klineBars.value = []
             klineName.value = undefined
             return
           }
           
+          // 数据质量检查（已移除调试日志）
           if (validBars.length < responseData.bars.length) {
-            console.warn('⚠️ ETF K线数据部分无效:', {
-              total: responseData.bars.length,
-              valid: validBars.length,
-              invalid: responseData.bars.length - validBars.length
-            })
+            // ETF K线数据部分无效
           }
           
           const firstBar = validBars[0]
@@ -120,34 +115,25 @@ export function useEtfMarket() {
             const firstTime = new Date(firstBar.time).getTime()
             const lastTime = new Date(lastBar.time).getTime()
             
+            // 数据质量检查（已移除调试日志）
             if (isNaN(firstTime) || isNaN(lastTime)) {
-              console.warn('⚠️ ETF K线数据时间格式错误:', {
-                firstTime: firstBar.time,
-                lastTime: lastBar.time
-              })
+              // ETF K线数据时间格式错误
             } else {
               const timeDiffMinutes = (lastTime - firstTime) / (1000 * 60)
               
               if (timeDiffMinutes < 1) {
-                console.warn('⚠️ ETF K线数据质量警告：', {
-                  category,
-                  timeRange: `${firstBar.time} 到 ${lastBar.time}`,
-                  timeDiffMinutes: timeDiffMinutes.toFixed(2),
-                  message: '所有K线数据都在1分钟内，可能是后端数据问题'
-                })
+                // ETF K线数据质量警告：所有数据都在1分钟内
               }
             }
           }
           
           klineBars.value = [...validBars] // 使用验证后的数据
         } else {
-          console.warn('ETF K线数据为空', { symbol, market, category })
           klineBars.value = []
         }
         
         klineName.value = responseData.name // 从响应中获取名称
       } else {
-        console.warn('ETF K线API返回空数据', { symbol, market, category, responseData })
         klineBars.value = []
         klineName.value = undefined
         error.value = '未获取到K线数据'

@@ -271,8 +271,8 @@ const hasData = computed(() => Object.keys(props.bondOverview).length > 0)
 
 .header-icon {
   font-size: 20px;
-  color: #409eff;
-  background: #f0f9ff;
+  color: #67c23a;
+  background: rgba(103, 194, 58, 0.1);
   padding: 8px;
   border-radius: 6px;
 }
@@ -330,7 +330,7 @@ const hasData = computed(() => Object.keys(props.bondOverview).length > 0)
 
 .section-icon {
   font-size: 16px;
-  color: #409eff;
+  color: #67c23a;
 }
 
 .section-title {

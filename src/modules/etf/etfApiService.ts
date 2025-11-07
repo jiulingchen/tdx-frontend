@@ -147,13 +147,11 @@ export const fetchEtfQuote = async (symbol: string, market: 'SH' | 'SZ'): Promis
     
     // 检查数据是否为空或无效
     if (!apiData || (typeof apiData === 'object' && Object.keys(apiData).length === 0)) {
-      console.warn('ETF报价API返回空数据', { symbol, market, response, apiData })
       throw new Error('获取ETF报价失败: API返回空数据')
     }
     
     // 验证数据是否包含必要的字段
     if (!('symbol' in apiData || 'last' in apiData || 'lastPrice' in apiData)) {
-      console.warn('ETF报价API返回数据格式无效', { symbol, market, response, apiData })
       throw new Error('获取ETF报价失败: API返回数据格式无效')
     }
     

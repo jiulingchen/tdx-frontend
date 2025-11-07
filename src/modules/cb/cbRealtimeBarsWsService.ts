@@ -1,5 +1,5 @@
 // 可转债实时K线WebSocket服务
-import type { Schemas } from '../../types/generated/api-types'
+import type { Schemas } from '@/types/generated/api-types'
 
 type Bar = Schemas.Bar
 
@@ -52,7 +52,7 @@ export class CbRealtimeBarsWsService {
     
     // 参数验证：如果 symbol 或 market 为空，则不连接
     if (!symbol || !market || symbol === 'null' || market === 'null' || !symbol.trim() || !market.trim()) {
-      console.warn('可转债SSE连接失败：symbol 或 market 参数无效', { symbol, market })
+      // 参数无效，跳过连接
       return
     }
     
@@ -77,6 +77,7 @@ export class CbRealtimeBarsWsService {
     this.period = period
     this.limit = limit
     this.status = WebSocketStatus.CONNECTING
+    // 使用 category 参数名（与后端API一致）
     const fullUrl = `${this.url}?symbol=${symbol}&market=${market}&category=${period}&limit=${limit}`
     
     try {
@@ -157,7 +158,7 @@ export class CbRealtimeBarsWsService {
       // 检查 EventSource 状态
       if (this.eventSource && this.eventSource.readyState === EventSource.CLOSED) {
         this.fallbackToHttp = true
-        console.warn('SSE connection failed, falling back to HTTP')
+        // SSE连接失败，已回退到HTTP模式
         const errorMessage = new Error('SSE连接失败，已回退到HTTP模式')
         this.callbacks.onError?.(errorMessage)
         this.disconnect()

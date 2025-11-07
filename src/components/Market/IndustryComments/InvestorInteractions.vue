@@ -81,7 +81,7 @@
 import { computed, ref, watch } from 'vue'
 import { ElIcon, ElSkeleton, ElEmpty, ElTag, ElPagination } from 'element-plus'
 import { ChatDotRound, ArrowDown, Calendar } from '@element-plus/icons-vue'
-import type { InvestorInteractionsProps } from '../../../modules/market/types/industryCommentsTypes'
+import type { InvestorInteractionsProps } from '@/modules/market/types/industryCommentsTypes'
 
 // Props
 const props = defineProps<InvestorInteractionsProps>()

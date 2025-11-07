@@ -1,7 +1,7 @@
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
 import {useQuoteStore} from './quoteStore'
-import type { Schemas } from '../../types/generated/api-types'
-import {requestManager} from '../../utils/requestManager'
+import type { Schemas } from '@/types/generated/api-types'
+import {requestManager} from '@/utils/requestManager'
 
 // 使用API生成的Quote类型
 type Quote = Schemas.Quote

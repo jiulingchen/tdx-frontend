@@ -152,7 +152,7 @@ export type { ParsedProfile } from './companyProfile'
 export * from './marketApiService'
 
 // 分红扩股组件和解析器
-export { default as DividendsSplits } from '../../components/Market/DividendsSplits/index.vue'
+export { default as DividendsSplits } from '@/components/Market/DividendsSplits/index.vue'
 export * from './parsers/dividendsSplitsParser'
 
 // Composables
@@ -201,5 +201,5 @@ export * from './ExecutiveGovernanceSection'
 export * from './composables/useExecutiveGovernance'
 
 // 高层治理组件
-export { default as ExecutiveGovernance } from '../../components/Market/ExecutiveGovernance/index.vue'
-export * from '../../components/Market/ExecutiveGovernance'
+export { default as ExecutiveGovernance } from '@/components/Market/ExecutiveGovernance/index.vue'
+export * from '@/components/Market/ExecutiveGovernance'

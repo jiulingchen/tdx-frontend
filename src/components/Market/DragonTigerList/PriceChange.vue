@@ -118,7 +118,7 @@
 import { computed, ref } from 'vue'
 import { ElTable, ElTableColumn, ElSkeleton, ElEmpty, ElPagination, ElIcon } from 'element-plus'
 import { TrendCharts } from '@element-plus/icons-vue'
-import type { PriceChangeData } from '../../../modules/market/dragonTigerListParser'
+import type { PriceChangeData } from '@/modules/market/dragonTigerListParser'
 
 interface Props {
   loading?: boolean

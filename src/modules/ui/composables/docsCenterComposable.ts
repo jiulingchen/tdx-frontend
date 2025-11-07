@@ -83,7 +83,7 @@ class MyFactor(FactorPlugin):
     {
       name: '获取市场数据',
       method: 'GET',
-      endpoint: '/api/market/ohlcv',
+      endpoint: '/api/stock/ohlcv',
       description: '获取指定标的的K线数据',
       params: { symbol: '000001.SZ', period: '1d', start_date: '2024-01-01' }
     },

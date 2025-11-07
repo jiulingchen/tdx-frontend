@@ -46,6 +46,5 @@ export interface RingAnalysisItem {
 }
 export declare const parseFinancialIndicators: (content: string) => FinancialIndicators;
 export declare const parseReportSummary: (content: string) => ReportSummary;
-export declare const parseSubjectChanges: (content: string) => SubjectChange[];
-export declare const parseRingAnalysis: (content: string) => RingAnalysisData;
-
+export declare const parseSubjectChanges: (_content: string) => SubjectChange[];
+export declare const parseRingAnalysis: (_content: string) => RingAnalysisData;

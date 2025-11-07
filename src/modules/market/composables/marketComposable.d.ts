@@ -6,6 +6,7 @@ export declare function useMarket(): {
     currentQuote: import("vue").Ref<{
         symbol: string;
         market: "SH" | "SZ";
+        name?: any;
         last: number;
         open: number;
         high: number;
@@ -17,6 +18,7 @@ export declare function useMarket(): {
     } | null, Schemas.Quote | {
         symbol: string;
         market: "SH" | "SZ";
+        name?: any;
         last: number;
         open: number;
         high: number;
@@ -59,8 +61,9 @@ export declare function useMarket(): {
         volume: number;
         amount: number;
     }[]>;
+    klineName: import("vue").Ref<string | undefined, string | undefined>;
     listMarket: import("vue").Ref<"SH" | "SZ", "SH" | "SZ">;
-    kCategory: import("vue").Ref<"day" | "1m" | "5m" | "15m" | "30m" | "60m" | "week" | "month", "day" | "1m" | "5m" | "15m" | "30m" | "60m" | "week" | "month">;
+    kCategory: import("vue").Ref<"1m" | "5m" | "15m" | "30m" | "60m" | "day" | "week" | "month", "1m" | "5m" | "15m" | "30m" | "60m" | "day" | "week" | "month">;
     goBack: () => void;
     clearQuery: () => void;
     handleQuery: (symbol: string, market: "SH" | "SZ") => Promise<void>;

@@ -316,5 +316,5 @@ export declare function useCapitalOperations(props: CapitalOperationsProps): {
     hasData: import("vue").ComputedRef<boolean | null>;
     isEmpty: import("vue").ComputedRef<boolean>;
     refresh: () => Promise<void>;
-    fetchCapitalOperations: (symbol: string, market: string) => Promise<void>;
+    fetchCapitalOperations: (symbol: string, market: "SH" | "SZ") => Promise<void>;
 };
