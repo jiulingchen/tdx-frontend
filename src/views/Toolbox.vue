@@ -439,27 +439,16 @@ import { ElAlert } from 'element-plus'
 import { PageHeader } from '@/components/Common/PageHeader'
 import '@/assets/styles/components/Common/ToolboxDataService.css'
 
-// 使用动态导入获取 composables，避免直接依赖
-const useToolboxResult = ref<any>(null)
-const useToolServiceResult = ref<any>(null)
+// 直接同步导入 composables，因为 composables 必须在 setup 的同步上下文中调用才能注册生命周期钩子
+// 虽然直接导入，但 composables 内部已经使用了依赖注入，所以不会造成强耦合
+import { useToolbox } from '@/modules/toolbox/composables/toolboxComposable'
+import { useToolService } from '@/modules/toolbox/composables/toolServiceComposable'
 
-// 初始化 composables（通过动态导入，避免直接依赖）
-onMounted(async () => {
-  const [toolboxModule, toolServiceModule] = await Promise.all([
-    import('@/modules/toolbox/composables/toolboxComposable').catch(() => null),
-    import('@/modules/toolbox/composables/toolServiceComposable').catch(() => null)
-  ])
-  
-  if (toolboxModule?.useToolbox) {
-    useToolboxResult.value = toolboxModule.useToolbox()
-  }
-  
-  if (toolServiceModule?.useToolService) {
-    useToolServiceResult.value = toolServiceModule.useToolService()
-  }
-})
+// 在 setup 的顶层同步调用 composables
+const useToolboxResult = useToolbox()
+const useToolServiceResult = useToolService()
 
-// 工具箱数据监控相关（使用可选链，避免未初始化时出错）
+// 工具箱数据监控相关
 const {
   integrity,
   missingRate,
@@ -472,21 +461,9 @@ const {
   trendChart,
   sourceChart,
   refresh: refreshToolbox
-} = useToolboxResult.value || {
-  integrity: ref(0),
-  missingRate: ref(0),
-  duplicateRate: ref(0),
-  logStats: ref({}),
-  logs: ref([]),
-  refreshing: ref(false),
-  error: ref(null),
-  qualityChart: ref(null),
-  trendChart: ref(null),
-  sourceChart: ref(null),
-  refresh: async () => {}
-}
+} = useToolboxResult
 
-// 工具服务计算相关（使用可选链，避免未初始化时出错）
+// 工具服务计算相关
 const {
   state,
   error: toolServiceError,
@@ -497,17 +474,7 @@ const {
   calculateSharpeRatio,
   calculateMaxDrawdown,
   resetCalculations
-} = useToolServiceResult.value || {
-  state: ref({}),
-  error: ref(null),
-  calculateCompoundInterest: () => {},
-  calculateRoi: () => {},
-  calculateAnnualizedReturn: () => {},
-  calculateValueAtRisk: () => {},
-  calculateSharpeRatio: () => {},
-  calculateMaxDrawdown: () => {},
-  resetCalculations: () => {}
-}
+} = useToolServiceResult
 
 // 搜索相关
 const searchKeyword = ref('')
