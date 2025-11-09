@@ -10,8 +10,11 @@ export const toolboxApi = {
   },
   
   // 数据质量相关API
-  getDataQuality(params?: { symbol?: string; market?: string; category?: string; limit?: number }) {
-    return http.get(`/api/toolbox/data-quality`, { params })
+  getDataQuality(params?: { symbol?: string; market?: string; category?: string; limit?: number }, config?: { timeout?: number }) {
+    return http.get(`/api/toolbox/data-quality`, { 
+      params,
+      timeout: config?.timeout || 60000 // 默认60秒超时，因为数据质量分析可能需要较长时间
+    })
   },
   
   // 日志分析相关API
@@ -39,9 +42,17 @@ export const toolboxApi = {
     return http.get(`/api/toolbox/data-statistics`, { params })
   },
   
-  // 符号搜索
-  searchSymbols(params: { keyword: string; limit?: number }) {
-    return http.get(`/api/toolbox/symbol-search`, { params })
+  // 符号搜索（使用股票列表API进行搜索）
+  searchSymbols(params: { keyword?: string; market?: string; limit?: number }) {
+    // 使用 /api/stock/list API，支持多市场搜索
+    const searchParams: any = {}
+    if (params.market) {
+      searchParams.market = params.market
+    }
+    if (params.limit) {
+      searchParams.limit = params.limit
+    }
+    return http.get(`/api/stock/list`, { params: searchParams })
   },
   
   // 市场交易时间

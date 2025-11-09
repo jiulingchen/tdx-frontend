@@ -19,6 +19,7 @@
       v-model:symbol="newSymbol"
       v-model:market="newMarket"
       :is-cb-mode="isCbMode"
+      :is-etf-mode="isEtfMode"
       @confirm="addSymbolToList"
       @cancel="cancelAdd"
     />

@@ -51,37 +51,75 @@ export function parseCbBasicInfo(rawData: any): ConvertibleBondBasicInfo {
 
 /**
  * 解析可转债行情数据
+ * 支持多种字段名格式：下划线格式（last_price）、驼峰格式（lastPrice）、直接格式（last）
  */
 export function parseCbQuote(rawData: any): ConvertibleBondQuote {
+  // 辅助函数：获取数值，支持多种字段名
+  const getNumber = (fields: string[], defaultValue = 0): number => {
+    for (const field of fields) {
+      if (rawData[field] !== undefined && rawData[field] !== null) {
+        const value = parseFloat(rawData[field])
+        if (!isNaN(value)) {
+          return value
+        }
+      }
+    }
+    return defaultValue
+  }
+  
+  // 辅助函数：获取字符串
+  const getString = (fields: string[], defaultValue = ''): string => {
+    for (const field of fields) {
+      if (rawData[field] !== undefined && rawData[field] !== null) {
+        return String(rawData[field]).trim() || defaultValue
+      }
+    }
+    return defaultValue
+  }
+  
+  // 计算涨跌额和涨跌幅（如果未提供）
+  const lastPrice = getNumber(['lastPrice', 'last_price', 'last'], 0)
+  const prevClose = getNumber(['prevClose', 'prev_close', 'pre_close', 'preClose'], 0)
+  let change = getNumber(['change', 'changeAmount'], 0)
+  let changePercent = getNumber(['changePercent', 'change_percent', 'change_percentage'], 0)
+  
+  // 如果涨跌额或涨跌幅未提供，则计算
+  if (change === 0 && lastPrice > 0 && prevClose > 0) {
+    change = lastPrice - prevClose
+  }
+  if (changePercent === 0 && lastPrice > 0 && prevClose > 0) {
+    changePercent = ((lastPrice - prevClose) / prevClose) * 100
+  }
+  
   return {
     // 基础行情
-    symbol: rawData.symbol || '',
-    name: rawData.name || '',
-    market: rawData.market || 'SZ',
-    lastPrice: parseFloat(rawData.last_price) || 0,
-    change: parseFloat(rawData.change) || 0,
-    changePercent: parseFloat(rawData.change_percent) || 0,
-    volume: parseFloat(rawData.volume) || 0,
-    turnover: parseFloat(rawData.turnover) || 0,
+    symbol: getString(['symbol'], ''),
+    name: getString(['name'], ''),
+    market: (getString(['market'], 'SZ') as 'SH' | 'SZ') || 'SZ',
+    lastPrice: lastPrice,
+    change: change,
+    changePercent: changePercent,
+    volume: getNumber(['volume'], 0),
+    turnover: getNumber(['turnover', 'amount'], 0), // 支持 turnover 和 amount
     
     // 价格信息
-    open: parseFloat(rawData.open) || 0,
-    high: parseFloat(rawData.high) || 0,
-    low: parseFloat(rawData.low) || 0,
-    prevClose: parseFloat(rawData.prev_close) || 0,
+    open: getNumber(['open'], 0),
+    high: getNumber(['high'], 0),
+    low: getNumber(['low'], 0),
+    prevClose: prevClose,
     
     // 转债特有指标
-    conversionPremium: parseFloat(rawData.conversion_premium) || 0,
-    bondYield: parseFloat(rawData.bond_yield) || 0,
-    impliedVolatility: parseFloat(rawData.implied_volatility) || 0,
+    conversionPremium: getNumber(['conversionPremium', 'conversion_premium'], 0),
+    bondYield: getNumber(['bondYield', 'bond_yield'], 0),
+    impliedVolatility: getNumber(['impliedVolatility', 'implied_volatility'], 0),
     
     // 正股信息
-    underlyingPrice: parseFloat(rawData.underlying_price) || 0,
-    underlyingChange: parseFloat(rawData.underlying_change) || 0,
-    underlyingChangePercent: parseFloat(rawData.underlying_change_percent) || 0,
+    underlyingPrice: getNumber(['underlyingPrice', 'underlying_price'], 0),
+    underlyingChange: getNumber(['underlyingChange', 'underlying_change'], 0),
+    underlyingChangePercent: getNumber(['underlyingChangePercent', 'underlying_change_percent'], 0),
     
     // 时间信息
-    updateTime: rawData.update_time || ''
+    updateTime: getString(['updateTime', 'update_time', 'timestamp', 'time'], '')
   }
 }
 

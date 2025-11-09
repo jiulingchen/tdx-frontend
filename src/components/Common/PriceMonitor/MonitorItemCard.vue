@@ -2,18 +2,6 @@
 import { computed, onMounted, onUnmounted, watch, ref } from 'vue'
 import { Close, Warning } from '@element-plus/icons-vue'
 import type { Schemas } from '@/types/generated/api-types'
-import type { ConvertibleBondQuote } from '@/modules/cb/types/cbTypes'
-
-// 使用动态导入获取 useCbQuote，避免直接依赖
-let useCbQuote: any = null
-
-// 初始化 useCbQuote（通过动态导入，避免直接依赖）
-onMounted(async () => {
-  const useCbQuoteModule = await import('./useCbQuote').catch(() => null)
-  if (useCbQuoteModule?.useCbQuote) {
-    useCbQuote = useCbQuoteModule.useCbQuote
-  }
-})
 
 // 使用API生成的Quote类型
 type Quote = Schemas.Quote
@@ -36,60 +24,75 @@ const emit = defineEmits<{
   (e: 'remove', symbol: string): void
 }>()
 
-// 使用动态导入获取 stores，避免直接依赖
-const useQuoteStoreResult = ref<any>(null)
-const useEtfQuoteStoreResult = ref<any>(null)
+// 直接同步导入 stores，确保在使用前已初始化
+// Pinia store 是同步的，可以直接导入
+import { useQuoteStore } from '@/modules/market/quoteStore'
+import { useEtfQuoteStore } from '@/modules/etf/etfQuoteStore'
 
-// 初始化 stores（通过动态导入，避免直接依赖）
-onMounted(async () => {
-  if (!props.isEtfMode) {
-    const quoteStoreModule = await import('@/modules/market/quoteStore').catch(() => null)
-    if (quoteStoreModule?.useQuoteStore) {
-      useQuoteStoreResult.value = quoteStoreModule.useQuoteStore()
-    }
-  } else {
-    const etfQuoteStoreModule = await import('@/modules/etf/etfQuoteStore').catch(() => null)
-    if (etfQuoteStoreModule?.useEtfQuoteStore) {
-      useEtfQuoteStoreResult.value = etfQuoteStoreModule.useEtfQuoteStore()
-    }
-  }
-})
-
-// 根据模式选择不同的数据源（使用计算属性，避免未初始化时出错）
+// 根据模式选择不同的数据源
 const marketStore = computed(() => {
-  return props.isEtfMode ? useEtfQuoteStoreResult.value : useQuoteStoreResult.value
+  return props.isEtfMode ? useEtfQuoteStore() : useQuoteStore()
 })
 const cbQuote = ref<any>(null)
 
-// 初始化 cbQuote（通过动态导入，避免直接依赖）
-onMounted(async () => {
-  if (props.isCbMode && useCbQuote) {
-    cbQuote.value = useCbQuote(props.symbol, props.market, {
-      autoRefreshInterval: props.autoRefreshInterval,
-      maxRetries: 2
-    })
-  }
-})
-
 // 响应式状态
+// store 已经同步初始化，所以标记为已初始化
+const isStoreInitialized = ref(true)
+
 const loading = computed(() => {
-  if (props.isCbMode && cbQuote.value) {
-    return cbQuote.value.loading.value
+  if (props.isCbMode) {
+    // 可转债模式：安全访问 loading 属性
+    if (!cbQuote.value) return false
+    try {
+      const cbLoading = cbQuote.value.loading
+      // 检查是否是 Vue Ref 对象
+      if (cbLoading != null && typeof cbLoading === 'object') {
+        // 如果是 Ref 对象，访问其 value 属性
+        if ('value' in cbLoading) {
+          return Boolean(cbLoading.value)
+        }
+        // 如果不是 Ref 对象，直接使用（理论上不应该发生）
+        return Boolean(cbLoading)
+      }
+    } catch (error) {
+      // 如果访问出错，返回 false
+      console.warn('Error accessing cbQuote.loading:', error)
+      return false
+    }
+    return false
   }
   // 股票模式下检查marketStore中的加载状态
   const store = marketStore.value
-  if (!store) return false
+  if (!store || !isStoreInitialized.value) return false
   const key = `${props.symbol}:${props.market}`;
   return store.loading?.[key] || false
 })
 
 const error = computed(() => {
-  if (props.isCbMode && cbQuote.value) {
-    return cbQuote.value.error.value
+  if (props.isCbMode) {
+    // 可转债模式：安全访问 error 属性
+    if (!cbQuote.value) return null
+    try {
+      const cbError = cbQuote.value.error
+      // 检查是否是 Vue Ref 对象
+      if (cbError != null && typeof cbError === 'object') {
+        // 如果是 Ref 对象，访问其 value 属性
+        if ('value' in cbError) {
+          return cbError.value || null
+        }
+        // 如果不是 Ref 对象，直接使用（理论上不应该发生）
+        return cbError || null
+      }
+    } catch (error) {
+      // 如果访问出错，返回 null
+      console.warn('Error accessing cbQuote.error:', error)
+      return null
+    }
+    return null
   }
   // 股票模式下检查marketStore中的错误状态
   const store = marketStore.value
-  if (!store) return null
+  if (!store || !isStoreInitialized.value) return null
   const key = `${props.symbol}:${props.market}`;
   return store.errors?.[key] || null
 })
@@ -98,12 +101,51 @@ const error = computed(() => {
 const quoteData = computed(() => {
   if (props.isCbMode) {
     // 可转债模式优先使用useCbQuote获取的数据
-    if (cbQuote.value && cbQuote.value.quote.value) {
-      return cbQuote.value.quote.value
+    if (cbQuote.value && cbQuote.value.quote) {
+      try {
+        // cbQuote.value.quote 是一个 ref<ConvertibleBondQuote | null>
+        // 在 Vue 3 的 computed 中访问 ref 时，需要显式访问 .value 属性
+        const quoteRef = cbQuote.value.quote
+        
+        // 尝试获取 quote 的值
+        // 如果 quoteRef 是一个 ref 对象，访问 .value
+        // 如果已经是解包后的值，直接使用
+        let quoteValue: any = null
+        
+        // 检查是否是 ref 对象（RefImpl）
+        if (quoteRef && typeof quoteRef === 'object') {
+          // 尝试访问 .value 属性
+          if ('value' in quoteRef) {
+            quoteValue = (quoteRef as any).value
+          } else {
+            // 没有 .value 属性，说明可能已经是解包后的值
+            quoteValue = quoteRef
+          }
+        } else {
+          quoteValue = quoteRef
+        }
+        
+        // 检查数据是否有效
+        // 根据日志，数据对象已经有 symbol、lastPrice 等属性
+        if (quoteValue && typeof quoteValue === 'object' && quoteValue !== null) {
+          // 检查是否有 symbol 属性（这是最可靠的检查方式）
+          if (quoteValue.symbol !== undefined && quoteValue.symbol !== null) {
+            return quoteValue
+          }
+          // 或者检查是否有 lastPrice 属性
+          if (quoteValue.lastPrice !== undefined || quoteValue.last_price !== undefined || quoteValue.last !== undefined) {
+            return quoteValue
+          }
+        }
+      } catch (error) {
+        console.warn('[MonitorItemCard] Error accessing cbQuote.quote:', error)
+      }
     }
     // 如果useCbQuote没有数据，尝试从marketStore获取（WebSocket数据）
     const store = marketStore.value
-    if (!store) return null
+    if (!store) {
+      return null
+    }
     const key = `${props.symbol}:${props.market}`;
     return store.quotes?.[key] || null;
   } else {
@@ -119,12 +161,19 @@ const quoteData = computed(() => {
 const formatPrice = computed(() => {
   if (!quoteData.value) return '--'
 
-  if (props.isCbMode && 'lastPrice' in quoteData.value) {
+  if (props.isCbMode) {
     // 可转债数据 - 保留三位小数
-    const cbQuote = quoteData.value as unknown as ConvertibleBondQuote
-    const lastPrice = cbQuote.lastPrice
-    if (typeof lastPrice === 'number' && !isNaN(lastPrice)) {
-      return lastPrice.toFixed(3)
+    const cbQuote = quoteData.value as any
+    // 支持多种字段名：lastPrice, last_price, last
+    const lastPrice = cbQuote.lastPrice !== undefined ? cbQuote.lastPrice : 
+                     (cbQuote.last_price !== undefined ? cbQuote.last_price : 
+                     (cbQuote.last !== undefined ? cbQuote.last : null))
+    
+    if (lastPrice !== null && lastPrice !== undefined) {
+      const priceNum = typeof lastPrice === 'string' ? parseFloat(lastPrice) : lastPrice
+      if (typeof priceNum === 'number' && !isNaN(priceNum)) {
+        return priceNum.toFixed(3)
+      }
     }
     return '--'
   } else if (props.isEtfMode && 'last' in quoteData.value) {
@@ -156,12 +205,36 @@ const formatChange = computed(() => {
   if (!quoteData.value) return '--'
 
   let changePercent = 0
-  if (props.isCbMode && 'changePercent' in quoteData.value) {
+  if (props.isCbMode) {
     // 可转债数据
-    const cbQuote = quoteData.value as unknown as ConvertibleBondQuote
-    const changePercentValue = cbQuote.changePercent
-    if (typeof changePercentValue === 'number' && !isNaN(changePercentValue)) {
-      changePercent = changePercentValue
+    const cbQuote = quoteData.value as any
+    // 支持多种字段名：changePercent, change_percent, change_percentage
+    const changePercentValue = cbQuote.changePercent !== undefined ? cbQuote.changePercent :
+                              (cbQuote.change_percent !== undefined ? cbQuote.change_percent :
+                              (cbQuote.change_percentage !== undefined ? cbQuote.change_percentage : null))
+    
+    if (changePercentValue !== null && changePercentValue !== undefined) {
+      const percentNum = typeof changePercentValue === 'string' ? parseFloat(changePercentValue) : changePercentValue
+      if (typeof percentNum === 'number' && !isNaN(percentNum)) {
+        changePercent = percentNum
+      }
+    } else {
+      // 如果没有涨跌幅，尝试计算：使用 lastPrice 和 prevClose
+      const lastPrice = cbQuote.lastPrice !== undefined ? cbQuote.lastPrice : 
+                       (cbQuote.last_price !== undefined ? cbQuote.last_price : 
+                       (cbQuote.last !== undefined ? cbQuote.last : null))
+      const prevClose = cbQuote.prevClose !== undefined ? cbQuote.prevClose :
+                       (cbQuote.prev_close !== undefined ? cbQuote.prev_close :
+                       (cbQuote.pre_close !== undefined ? cbQuote.pre_close : null))
+      
+      if (lastPrice !== null && prevClose !== null && prevClose !== 0) {
+        const lastNum = typeof lastPrice === 'string' ? parseFloat(lastPrice) : lastPrice
+        const prevCloseNum = typeof prevClose === 'string' ? parseFloat(prevClose) : prevClose
+        if (typeof lastNum === 'number' && typeof prevCloseNum === 'number' && 
+            !isNaN(lastNum) && !isNaN(prevCloseNum) && prevCloseNum !== 0) {
+          changePercent = ((lastNum - prevCloseNum) / prevCloseNum) * 100
+        }
+      }
     }
   } else if ((props.isEtfMode || (!props.isCbMode && !props.isEtfMode)) && 'last' in quoteData.value && ('pre_close' in quoteData.value || 'prevClose' in quoteData.value)) {
     // ETF或股票数据
@@ -188,12 +261,35 @@ const formatChangeAmount = computed(() => {
   if (!quoteData.value) return '--'
 
   let change = 0
-  if (props.isCbMode && 'change' in quoteData.value) {
+  if (props.isCbMode) {
     // 可转债数据 - 保留三位小数
-    const cbQuote = quoteData.value as unknown as ConvertibleBondQuote
-    const changeValue = cbQuote.change
-    if (typeof changeValue === 'number' && !isNaN(changeValue)) {
-      change = changeValue
+    const cbQuote = quoteData.value as any
+    // 支持多种字段名：change, changeAmount
+    const changeValue = cbQuote.change !== undefined ? cbQuote.change :
+                       (cbQuote.changeAmount !== undefined ? cbQuote.changeAmount : null)
+    
+    if (changeValue !== null && changeValue !== undefined) {
+      const changeNum = typeof changeValue === 'string' ? parseFloat(changeValue) : changeValue
+      if (typeof changeNum === 'number' && !isNaN(changeNum)) {
+        change = changeNum
+      }
+    } else {
+      // 如果没有涨跌额，尝试计算：使用 lastPrice 和 prevClose
+      const lastPrice = cbQuote.lastPrice !== undefined ? cbQuote.lastPrice : 
+                       (cbQuote.last_price !== undefined ? cbQuote.last_price : 
+                       (cbQuote.last !== undefined ? cbQuote.last : null))
+      const prevClose = cbQuote.prevClose !== undefined ? cbQuote.prevClose :
+                       (cbQuote.prev_close !== undefined ? cbQuote.prev_close :
+                       (cbQuote.pre_close !== undefined ? cbQuote.pre_close : null))
+      
+      if (lastPrice !== null && prevClose !== null) {
+        const lastNum = typeof lastPrice === 'string' ? parseFloat(lastPrice) : lastPrice
+        const prevCloseNum = typeof prevClose === 'string' ? parseFloat(prevClose) : prevClose
+        if (typeof lastNum === 'number' && typeof prevCloseNum === 'number' && 
+            !isNaN(lastNum) && !isNaN(prevCloseNum)) {
+          change = lastNum - prevCloseNum
+        }
+      }
     }
   } else if ((props.isEtfMode || (!props.isCbMode && !props.isEtfMode)) && 'last' in quoteData.value && ('pre_close' in quoteData.value || 'prevClose' in quoteData.value)) {
     // ETF或股票数据
@@ -244,12 +340,28 @@ const formatAmount = computed(() => {
   if (!quoteData.value) return '--'
 
   let amount = 0
-  if ('amount' in quoteData.value) {
-    const amountValue = quoteData.value.amount
+  // 可转债使用 turnover 字段，股票/ETF 使用 amount 字段
+  if (props.isCbMode && 'turnover' in quoteData.value) {
+    const turnoverValue = (quoteData.value as any).turnover
+    if (typeof turnoverValue === 'number' && !isNaN(turnoverValue)) {
+      amount = turnoverValue
+    } else if (typeof turnoverValue === 'string') {
+      amount = parseFloat(turnoverValue) || 0
+    }
+  } else if ('amount' in quoteData.value) {
+    const amountValue = (quoteData.value as any).amount
     if (typeof amountValue === 'number' && !isNaN(amountValue)) {
       amount = amountValue
     } else if (typeof amountValue === 'string') {
       amount = parseFloat(amountValue) || 0
+    }
+  } else if ('turnover' in quoteData.value) {
+    // 降级处理：如果没有 amount，尝试使用 turnover
+    const turnoverValue = (quoteData.value as any).turnover
+    if (typeof turnoverValue === 'number' && !isNaN(turnoverValue)) {
+      amount = turnoverValue
+    } else if (typeof turnoverValue === 'string') {
+      amount = parseFloat(turnoverValue) || 0
     }
   }
 
@@ -308,12 +420,35 @@ const priceChangeClass = computed(() => {
   if (!quoteData.value) return 'neutral'
 
   let changeValue = 0
-  if (props.isCbMode && 'lastPrice' in quoteData.value) {
+  if (props.isCbMode) {
     // 可转债数据
-    const cbQuote = quoteData.value as unknown as ConvertibleBondQuote
-    const change = cbQuote.change
-    if (typeof change === 'number' && !isNaN(change)) {
-      changeValue = change
+    const cbQuote = quoteData.value as any
+    // 支持多种字段名：change, changeAmount
+    const change = cbQuote.change !== undefined ? cbQuote.change :
+                   (cbQuote.changeAmount !== undefined ? cbQuote.changeAmount : null)
+    
+    if (change !== null && change !== undefined) {
+      const changeNum = typeof change === 'string' ? parseFloat(change) : change
+      if (typeof changeNum === 'number' && !isNaN(changeNum)) {
+        changeValue = changeNum
+      }
+    } else {
+      // 如果没有涨跌额，尝试计算
+      const lastPrice = cbQuote.lastPrice !== undefined ? cbQuote.lastPrice : 
+                       (cbQuote.last_price !== undefined ? cbQuote.last_price : 
+                       (cbQuote.last !== undefined ? cbQuote.last : null))
+      const prevClose = cbQuote.prevClose !== undefined ? cbQuote.prevClose :
+                       (cbQuote.prev_close !== undefined ? cbQuote.prev_close :
+                       (cbQuote.pre_close !== undefined ? cbQuote.pre_close : null))
+      
+      if (lastPrice !== null && prevClose !== null) {
+        const lastNum = typeof lastPrice === 'string' ? parseFloat(lastPrice) : lastPrice
+        const prevCloseNum = typeof prevClose === 'string' ? parseFloat(prevClose) : prevClose
+        if (typeof lastNum === 'number' && typeof prevCloseNum === 'number' && 
+            !isNaN(lastNum) && !isNaN(prevCloseNum)) {
+          changeValue = lastNum - prevCloseNum
+        }
+      }
     }
   } else if ((props.isEtfMode || (!props.isCbMode && !props.isEtfMode)) && 'last' in quoteData.value && ('pre_close' in quoteData.value || 'prevClose' in quoteData.value)) {
     // ETF或股票数据
@@ -338,20 +473,44 @@ const priceChangeClass = computed(() => {
 
 // 获取报价数据
 const fetchQuote = async () => {
-  if (props.isCbMode && cbQuote.value) {
-    await cbQuote.value.fetchQuote()
+  // 确保 store 已初始化
+  if (!isStoreInitialized.value) {
+    console.warn('Store not initialized yet, skip fetchQuote')
+    return
+  }
+  
+  if (props.isCbMode) {
+    // 可转债模式
+    if (cbQuote.value && typeof cbQuote.value.fetchQuote === 'function') {
+      try {
+        await cbQuote.value.fetchQuote()
+      } catch (error: any) {
+        // 忽略请求取消错误，这是正常现象
+        if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+          return;
+        }
+        // 对于其他错误，记录日志但不中断执行
+        console.error('Failed to fetch cb quote:', error)
+      }
+    } else {
+      console.warn('cbQuote not initialized or fetchQuote method not available')
+    }
   } else {
     // 股票或ETF模式保持原有逻辑
     try {
       const store = marketStore.value
-      if (store) {
+      if (store && typeof store.fetchQuote === 'function') {
         await store.fetchQuote(props.symbol, props.market)
+      } else {
+        console.warn('Store or fetchQuote method not available')
       }
     } catch (error: any) {
       // 忽略请求取消错误，这是正常现象
       if (error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
         return;
       }
+      // 对于其他错误，记录日志但不中断执行
+      console.error('Failed to fetch quote:', error)
     }
   }
 }
@@ -389,21 +548,60 @@ const stopAutoRefresh = () => {
 }
 
 // 组件挂载时获取数据并启动自动刷新
-onMounted(() => {
-  // 延迟执行第一次数据获取，避免与其他初始化操作冲突
-  setTimeout(() => {
-    fetchQuote()
-  }, 100);
+onMounted(async () => {
+  // 初始化 cbQuote（如果是可转债模式）
+  if (props.isCbMode) {
+    try {
+      const useCbQuoteModule = await import('./useCbQuote').catch((err) => {
+        console.error('[MonitorItemCard] Failed to import useCbQuote:', err)
+        return null
+      })
+      if (useCbQuoteModule?.useCbQuote) {
+        // useCbQuote 会在初始化时立即调用 fetchQuote，所以不需要再次调用
+        cbQuote.value = useCbQuoteModule.useCbQuote(props.symbol, props.market, {
+          autoRefreshInterval: props.autoRefreshInterval,
+          maxRetries: 2
+        })
+        // 可转债模式下，useCbQuote 已经自动启动了刷新，不需要手动启动
+      } else {
+        console.error('[MonitorItemCard] useCbQuote module not found')
+      }
+    } catch (error) {
+      console.error('[MonitorItemCard] Failed to load useCbQuote:', error)
+    }
+  } else {
+    // 股票或ETF模式下，延迟执行第一次数据获取
+    // 使用稍长的延迟，确保 WebSocket 订阅已完成
+    setTimeout(() => {
+      fetchQuote()
+    }, 300);
 
-  // 延迟启动自动刷新，确保第一次手动获取完成
-  setTimeout(() => {
-    startAutoRefresh()
-  }, 500);
+    // 延迟启动自动刷新，确保第一次手动获取完成
+    // ETF模式下也会启动自动刷新，但主要依赖WebSocket实时更新
+    setTimeout(() => {
+      startAutoRefresh()
+    }, 800);
+  }
 })
 
 // 组件卸载时停止自动刷新
 onUnmounted(() => {
   stopAutoRefresh()
+
+  // 可转债模式下清理 useCbQuote 资源
+  if (props.isCbMode && cbQuote.value) {
+    try {
+      // 优先使用 dispose 方法进行完整清理
+      if (typeof cbQuote.value.dispose === 'function') {
+        cbQuote.value.dispose()
+      } else if (typeof cbQuote.value.stopAutoRefresh === 'function') {
+        // 降级处理：如果没有 dispose 方法，只停止自动刷新
+        cbQuote.value.stopAutoRefresh()
+      }
+    } catch (error) {
+      console.warn('Failed to dispose cbQuote:', error)
+    }
+  }
 
   // 取消正在进行的请求
   if (!props.isCbMode) {
@@ -427,6 +625,33 @@ watch(() => [props.symbol, props.market], () => {
 // 监听store中的数据变化
 watch(() => marketStore.value?.quotes?.[`${props.symbol}:${props.market}`], () => {
 }, { immediate: true })
+
+// 监听可转债数据变化（条件监听）
+watch(
+  () => props.isCbMode && cbQuote.value?.quote,
+  () => {
+    // 数据变化时自动更新
+  },
+  { deep: true, immediate: true }
+)
+
+// 监听 loading 状态变化（条件监听）
+watch(
+  () => props.isCbMode && cbQuote.value?.loading,
+  () => {
+    // 加载状态变化时自动更新
+  },
+  { deep: true, immediate: true }
+)
+
+// 监听 error 状态变化（条件监听）
+watch(
+  () => props.isCbMode && cbQuote.value?.error,
+  () => {
+    // 错误状态变化时自动更新
+  },
+  { deep: true, immediate: true }
+)
 </script>
 
 <template>
@@ -478,16 +703,24 @@ watch(() => marketStore.value?.quotes?.[`${props.symbol}:${props.market}`], () =
 
       <!-- 加载和错误状态 -->
       <div v-else class="loading-state">
-        <el-skeleton v-if="loading" :rows="4" animated />
+        <!-- 显示加载状态（正在加载或 store 未初始化） -->
+        <el-skeleton v-if="loading || !isStoreInitialized" :rows="4" animated />
+        <!-- 显示错误状态（有明确的错误信息） -->
         <div v-else-if="error" class="error-state">
           <el-icon class="error-icon"><Warning /></el-icon>
           <span class="error-text">{{ error }}</span>
           <el-button size="small" type="primary" @click="retryFetch" link>重试</el-button>
         </div>
-        <div v-else class="error-state">
-          <el-icon class="error-icon"><Warning /></el-icon>
-          <span>数据加载失败，请点击重试按钮</span>
-          <el-button size="small" type="primary" @click="retryFetch" link>重试</el-button>
+        <!-- 等待数据加载（store 已初始化，但没有数据，也没有错误） -->
+        <div v-else class="loading-state">
+          <el-skeleton :rows="4" animated />
+          <p style="margin-top: 10px; color: #909399; font-size: 12px;">
+            正在加载数据...
+            <br />
+            <span v-if="isCbMode">可转债模式</span>
+            <span v-else-if="isEtfMode">ETF模式</span>
+            <span v-else>股票模式</span>
+          </p>
         </div>
       </div>
     </div>

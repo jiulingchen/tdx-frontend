@@ -1,6 +1,6 @@
 <template>
   <div class="business-analysis">
-    <div v-if="!symbol" class="center">
+    <div v-if="!props.symbol" class="center">
       <el-empty description="请选择股票代码" />
     </div>
 
@@ -130,98 +130,21 @@
 import { onMounted, onUnmounted, ref, computed, watch, nextTick, shallowRef } from 'vue'
 import { ElSkeleton, ElEmpty, ElAlert, ElIcon } from 'element-plus'
 import { TrendCharts, PieChart, Money, OfficeBuilding, ArrowDown, Loading } from '@element-plus/icons-vue'
-// 使用动态导入获取 composables 和工具函数，避免直接依赖
-let useBusinessAnalysis: any = null
-let businessAnalysisPerformanceMonitor: any = null
-let lazyLoadUtils: any = null
-let BusinessAnalysisProps: any = null
-
-// 初始化 composables 和工具函数（通过动态导入，避免直接依赖）
-onMounted(async () => {
-  const [businessAnalysisModule, performanceMonitorModule, lazyLoaderModule, typesModule] = await Promise.all([
-    import('@/modules/market/businessAnalysis').catch(() => null),
-    import('@/modules/market/utils/businessAnalysisPerformance').catch(() => null),
-    import('@/modules/market/utils/componentLazyLoader').catch(() => null),
-    import('@/modules/market/types/businessAnalysisTypes').catch(() => null)
-  ])
-  
-  if (businessAnalysisModule?.useBusinessAnalysis) {
-    useBusinessAnalysis = businessAnalysisModule.useBusinessAnalysis
-  }
-  
-  if (performanceMonitorModule?.businessAnalysisPerformanceMonitor) {
-    businessAnalysisPerformanceMonitor = performanceMonitorModule.businessAnalysisPerformanceMonitor
-  }
-  
-  if (lazyLoaderModule?.lazyLoadUtils) {
-    lazyLoadUtils = lazyLoaderModule.lazyLoadUtils
-  }
-  
-  if (typesModule) {
-    BusinessAnalysisProps = typesModule.BusinessAnalysisProps
-  }
-})
-
-// 使用智能懒加载管理器创建组件（使用可选链，避免未初始化时出错）
-const MainBusinessSection = computed(() => {
-  if (lazyLoadUtils) {
-    return lazyLoadUtils.createHighPriorityComponent(
-      'MainBusinessSection',
-      () => import('./MainBusinessSection.vue')
-    )
-  }
-  return () => import('./MainBusinessSection.vue')
-})
-
-const BusinessCompositionSection = computed(() => {
-  if (lazyLoadUtils) {
-    return lazyLoadUtils.createHighPriorityComponent(
-      'BusinessCompositionSection',
-      () => import('./BusinessCompositionSection.vue')
-    )
-  }
-  return () => import('./BusinessCompositionSection.vue')
-})
-
-const BusinessInvestmentSection = computed(() => {
-  if (lazyLoadUtils) {
-    return lazyLoadUtils.createMediumPriorityComponent(
-      'BusinessInvestmentSection',
-      () => import('./BusinessInvestmentSection.vue')
-    )
-  }
-  return () => import('./BusinessInvestmentSection.vue')
-})
-
-const RelatedCompaniesSection = computed(() => {
-  if (lazyLoadUtils) {
-    return lazyLoadUtils.createLowPriorityComponent(
-      'RelatedCompaniesSection',
-      () => import('./RelatedCompaniesSection.vue')
-    )
-  }
-  return () => import('./RelatedCompaniesSection.vue')
-})
+// 直接同步导入 composables 和工具函数
+import { useBusinessAnalysis } from '@/modules/market/businessAnalysis'
+import { businessAnalysisPerformanceMonitor } from '@/modules/market/utils/businessAnalysisPerformance'
+import { lazyLoadUtils } from '@/modules/market/utils/componentLazyLoader'
+import type { BusinessAnalysisProps } from '@/modules/market/types/businessAnalysisTypes'
 
 // Props
-const props = withDefaults(defineProps<{
-  symbol?: string
-  market?: 'SH' | 'SZ'
-  limit?: number
-}>(), {
+const props = withDefaults(defineProps<BusinessAnalysisProps>(), {
   limit: 1
 })
 
-// 使用经营分析数据（使用可选链，避免未初始化时出错）
-const businessAnalysisResult = ref<any>(null)
+// 在 setup 的顶层同步调用 composable，确保响应式数据正确
+const businessAnalysisResult = useBusinessAnalysis(props)
 
-// 初始化 composable 结果
-onMounted(async () => {
-  if (useBusinessAnalysis) {
-    businessAnalysisResult.value = useBusinessAnalysis(props)
-  }
-})
-
+// 直接从 composable 返回对象中访问属性，保持响应式
 const {
   loading,
   error,
@@ -234,19 +157,36 @@ const {
   fetchData,
   refreshData,
   preloadPopularStocks
-} = businessAnalysisResult.value || {
-  loading: ref(false),
-  error: ref(null),
-  hasData: ref(false),
-  mainBusinessData: ref(null),
-  businessCompositionData: ref(null),
-  businessInvestmentData: ref(null),
-  relatedCompaniesData: ref(null),
-  isInitialized: ref(false),
-  fetchData: async () => {},
-  refreshData: async () => {},
-  preloadPopularStocks: async () => {}
-}
+} = businessAnalysisResult
+
+// 使用智能懒加载管理器创建组件
+const MainBusinessSection = computed(() => {
+  return lazyLoadUtils?.createHighPriorityComponent(
+    'MainBusinessSection',
+    () => import('./MainBusinessSection.vue')
+  ) || (() => import('./MainBusinessSection.vue'))
+})
+
+const BusinessCompositionSection = computed(() => {
+  return lazyLoadUtils?.createHighPriorityComponent(
+    'BusinessCompositionSection',
+    () => import('./BusinessCompositionSection.vue')
+  ) || (() => import('./BusinessCompositionSection.vue'))
+})
+
+const BusinessInvestmentSection = computed(() => {
+  return lazyLoadUtils?.createMediumPriorityComponent(
+    'BusinessInvestmentSection',
+    () => import('./BusinessInvestmentSection.vue')
+  ) || (() => import('./BusinessInvestmentSection.vue'))
+})
+
+const RelatedCompaniesSection = computed(() => {
+  return lazyLoadUtils?.createLowPriorityComponent(
+    'RelatedCompaniesSection',
+    () => import('./RelatedCompaniesSection.vue')
+  ) || (() => import('./RelatedCompaniesSection.vue'))
+})
 
 // 折叠状态管理 - 使用shallowRef优化性能
 const collapseStates = shallowRef({
@@ -271,9 +211,27 @@ const isRelatedCompaniesCollapsed = computed(() => collapseStates.value.relatedC
 const isVisible = ref(false)
 const observer = ref<IntersectionObserver | null>(null)
 
-// 预加载热门股票数据和组件 - 智能预加载策略
-// 只有在组件可见时才进行预加载
+// 组件挂载后的初始化逻辑
 onMounted(() => {
+  // 设置 IntersectionObserver 监听组件可见性
+  const element = document.querySelector('.business-analysis')
+  if (element) {
+    observer.value = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          isVisible.value = entry.isIntersecting
+          if (entry.isIntersecting && !isInitialized.value) {
+            // 组件可见时才开始加载数据
+            businessAnalysisPerformanceMonitor?.startRender()
+            fetchData()
+          }
+        })
+      },
+      { threshold: 0.1 }
+    )
+    observer.value.observe(element)
+  }
+
   // 延迟预加载，避免影响初始渲染
   // 只在用户空闲时进行预加载
   setTimeout(() => {
@@ -301,27 +259,6 @@ onMounted(() => {
     }
     checkUserActivity()
   }, 3000) // 初始延迟3秒
-})
-
-// 监听组件可见性
-onMounted(() => {
-  const element = document.querySelector('.business-analysis')
-  if (element) {
-    observer.value = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          isVisible.value = entry.isIntersecting
-          if (entry.isIntersecting && !isInitialized.value) {
-            // 组件可见时才开始加载数据
-            businessAnalysisPerformanceMonitor?.startRender()
-            fetchData()
-          }
-        })
-      },
-      { threshold: 0.1 }
-    )
-    observer.value.observe(element)
-  }
 })
 
 onUnmounted(() => {

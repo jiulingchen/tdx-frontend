@@ -1,5 +1,12 @@
+/**
+ * Tool Service Composable
+ * 解耦版本：使用依赖注入，不直接依赖计算器模块
+ */
+
 import { ref, reactive } from 'vue'
-import * as calculators from '../utils/calculators'
+import type { Ref } from 'vue'
+import type { ICalculators } from '../types/calculators.interface'
+import { createCalculatorsAdapter } from '../services/calculatorsAdapter'
 
 // 工具服务状态
 interface ToolServiceState {
@@ -53,7 +60,38 @@ interface ToolServiceState {
   }
 }
 
-export function useToolService() {
+/**
+ * Tool Service Composable 配置接口
+ */
+export interface UseToolServiceOptions {
+  calculators?: ICalculators
+}
+
+/**
+ * Tool Service Composable 返回值接口
+ */
+export interface UseToolServiceReturn {
+  state: ToolServiceState
+  loading: Ref<boolean>
+  error: Ref<string | null>
+  calculateCompoundInterest: () => void
+  calculateRoi: () => void
+  calculateAnnualizedReturn: () => void
+  calculateValueAtRisk: () => void
+  calculateSharpeRatio: () => void
+  calculateMaxDrawdown: () => void
+  resetCalculations: () => void
+  initializeCalculations: () => void
+}
+
+/**
+ * Tool Service Composable
+ * @param options 配置选项，包含计算器接口
+ */
+export function useToolService(options: UseToolServiceOptions = {}): UseToolServiceReturn {
+  // 使用依赖注入的计算器，如果没有提供则使用默认实现
+  const calculators = options.calculators || createCalculatorsAdapter()
+
   // 工具服务状态
   const state = reactive<ToolServiceState>({
     compoundInterest: {
@@ -204,20 +242,15 @@ export function useToolService() {
   }
   
   return {
-    // 状态
     state,
     loading,
     error,
-    
-    // 计算方法
     calculateCompoundInterest,
     calculateRoi,
     calculateAnnualizedReturn,
     calculateValueAtRisk,
     calculateSharpeRatio,
     calculateMaxDrawdown,
-    
-    // 其他方法
     resetCalculations,
     initializeCalculations
   }

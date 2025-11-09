@@ -1,5 +1,9 @@
 import {defineStore} from 'pinia'
-import {toolboxApi} from './toolboxApi'
+import type { IToolboxApi } from './types/toolboxApi.interface'
+import { createToolboxApiAdapter } from './services/toolboxApiAdapter'
+
+// 使用适配器创建 API 实例，实现解耦
+const toolboxApi: IToolboxApi = createToolboxApiAdapter()
 
 export interface ToolboxState {
   health: any

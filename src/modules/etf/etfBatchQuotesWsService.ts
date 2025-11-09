@@ -77,16 +77,35 @@ export class EtfBatchQuotesWsService {
     
     this.eventSource.onerror = (error) => {
       this.status = WebSocketStatus.ERROR
-      const errorMessage = new Error('ETF SSE连接错误')
-      this.callbacks.onError?.(errorMessage)
       
       // 检查 EventSource 状态
-      if (this.eventSource && this.eventSource.readyState === EventSource.CLOSED) {
-        this.fallbackToHttp = true
-        const fallbackError = new Error('ETF SSE连接失败，已回退到HTTP轮询模式')
-        this.callbacks.onError?.(fallbackError)
-        this.disconnect()
+      if (this.eventSource) {
+        // 如果连接已关闭（包括422等HTTP错误状态）
+        if (this.eventSource.readyState === EventSource.CLOSED) {
+          this.fallbackToHttp = true
+          const fallbackError = new Error('ETF SSE连接失败，已回退到HTTP轮询模式')
+          this.callbacks.onError?.(fallbackError)
+          this.disconnect()
+          return
+        }
+        
+        // 如果正在连接但出现错误（可能是422等错误）
+        if (this.eventSource.readyState === EventSource.CONNECTING) {
+          // 延迟检查，如果持续失败则切换到HTTP
+          setTimeout(() => {
+            if (this.eventSource && this.eventSource.readyState === EventSource.CLOSED) {
+              this.fallbackToHttp = true
+              const fallbackError = new Error('ETF SSE连接失败，已回退到HTTP轮询模式')
+              this.callbacks.onError?.(fallbackError)
+              this.disconnect()
+            }
+          }, 1000)
+        }
       }
+      
+      // 发送一般错误消息
+      const errorMessage = new Error('ETF SSE连接错误')
+      this.callbacks.onError?.(errorMessage)
     }
 
     // EventSource 自动处理重连，不需要手动实现
