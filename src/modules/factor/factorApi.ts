@@ -11,7 +11,7 @@ export const factorApi = {
     return http.get(`/api/model/compute`, { params })
   },
   classifications() {
-    return http.get(`/api/factors/classifications`)
+    return http.get(`/api/model/factor-classification`)
   },
   recommendations() {
     return http.get(`/api/factors/recommendations`)

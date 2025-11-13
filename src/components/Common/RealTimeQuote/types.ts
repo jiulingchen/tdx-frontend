@@ -4,7 +4,7 @@
 export interface RealTimeQuoteData {
   // 基础信息
   symbol: string                    // 代码
-  name: string                      // 名称
+  name?: string                     // 名称（改为可选）
   market: string                   // 市场
   
   // 价格信息

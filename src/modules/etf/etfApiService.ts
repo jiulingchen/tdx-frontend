@@ -23,7 +23,7 @@ export class EtfInfoApiService {
         signal
       })
 
-      return response
+      return response.data
     } catch (error: any) {
       // 如果请求被取消，直接重新抛出错误
       if (error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
@@ -65,17 +65,9 @@ export const searchEtf = async (keyword: string, market?: 'SH' | 'SZ'): Promise<
     else if (response?.data?.data?.items && Array.isArray(response.data.data.items)) {
       items = response.data.data.items
     }
-    // 结构3: response.items
-    else if (response?.items && Array.isArray(response.items)) {
-      items = response.items
-    }
-    // 结构4: response.data 本身就是数组
+    // 结构3: response.data 本身就是数组
     else if (Array.isArray(response?.data)) {
       items = response.data
-    }
-    // 结构5: response 本身就是数组
-    else if (Array.isArray(response)) {
-      items = response
     }
     
     return items

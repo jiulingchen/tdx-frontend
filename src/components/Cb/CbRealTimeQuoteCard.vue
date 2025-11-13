@@ -50,24 +50,58 @@ const fetchCbQuoteWs = async (symbol: string): Promise<RealTimeQuoteData> => {
   return new Promise((resolve, reject) => {
     const callbacks = {
       onQuoteUpdate: (quote: ConvertibleBondQuote) => {
-        const quoteData: RealTimeQuoteData = {
-          symbol: quote.symbol,
-          name: quote.name,
-          market: quote.market,
-          lastPrice: quote.lastPrice,
-          change: quote.change,
-          changePercent: quote.changePercent,
-          volume: quote.volume,
-          turnover: quote.turnover,
-          open: quote.open,
-          high: quote.high,
-          low: quote.low,
-          prevClose: quote.prevClose,
-          updateTime: quote.updateTime
+        try {
+          // 确保数值字段正确转换
+          const lastPrice = quote.lastPrice !== undefined && quote.lastPrice !== null ? 
+            parseFloat(quote.lastPrice.toString()) : 
+            ((quote as any).last !== undefined && (quote as any).last !== null ? parseFloat((quote as any).last.toString()) : 0)
+          const prevClose = quote.prevClose !== undefined && quote.prevClose !== null ? 
+            parseFloat(quote.prevClose.toString()) : 
+            ((quote as any).pre_close !== undefined && (quote as any).pre_close !== null ? parseFloat((quote as any).pre_close.toString()) : 0)
+          const open = quote.open !== undefined && quote.open !== null ? parseFloat(quote.open.toString()) : 0
+          const high = quote.high !== undefined && quote.high !== null ? parseFloat(quote.high.toString()) : 0
+          const low = quote.low !== undefined && quote.low !== null ? parseFloat(quote.low.toString()) : 0
+          const volume = quote.volume !== undefined && quote.volume !== null ? parseFloat(quote.volume.toString()) : 0
+          const turnover = quote.turnover !== undefined && quote.turnover !== null ? 
+            parseFloat(quote.turnover.toString()) : 
+            ((quote as any).amount !== undefined && (quote as any).amount !== null ? parseFloat((quote as any).amount.toString()) : 0)
+        
+          // 计算涨跌额和涨跌幅
+          let change = quote.change
+          let changePercent = quote.changePercent
+        
+          // 如果没有提供涨跌额或涨跌幅，则计算
+          if ((change === undefined || change === null) && lastPrice > 0 && prevClose > 0) {
+            change = lastPrice - prevClose
+          }
+          if ((changePercent === undefined || changePercent === null) && lastPrice > 0 && prevClose > 0 && prevClose !== 0) {
+            changePercent = ((lastPrice - prevClose) / prevClose) * 100
+          }
+        
+          const quoteData: RealTimeQuoteData = {
+            symbol: quote.symbol || '',
+            name: quote.name || '',
+            market: quote.market || 'SH',
+            lastPrice: lastPrice,
+            change: change !== undefined && change !== null ? change : 0,
+            changePercent: changePercent !== undefined && changePercent !== null ? changePercent : 0,
+            volume: volume,
+            turnover: turnover,
+            open: open,
+            high: high,
+            low: low,
+            prevClose: prevClose,
+            updateTime: quote.updateTime || new Date().toISOString()
+          }
+          resolve(quoteData)
+        } catch (error) {
+          console.error('Error processing quote data:', error)
+          console.error('Raw quote data:', quote)
+          reject(error)
         }
-        resolve(quoteData)
       },
       onError: (error: Error) => {
+        console.error('CbRealTimeQuoteCard WebSocket error:', error)
         reject(error)
       }
     }
@@ -82,6 +116,7 @@ const fetchCbQuoteWs = async (symbol: string): Promise<RealTimeQuoteData> => {
       const market = props.market || 'SH'
       cbWsApi.subscribeQuote(symbol, market, callbacks)
     } catch (error) {
+      console.error('CbRealTimeQuoteCard subscription error:', error)
       reject(error)
     }
   })
@@ -110,11 +145,12 @@ const fetchCbQuoteWithFallback = async (symbol: string): Promise<RealTimeQuoteDa
 }
 
 const onQuoteUpdate = (quote: RealTimeQuoteData) => {
+
   // Convert RealTimeQuoteData back to ConvertibleBondQuote by adding missing fields with default values
   // Ensure market type compatibility
   const fullQuote: ConvertibleBondQuote = {
     symbol: quote.symbol,
-    name: quote.name,
+    name: quote.name || '',
     market: quote.market as 'SH' | 'SZ', // Type assertion since we know it will be SH or SZ
     lastPrice: quote.lastPrice,
     change: quote.change,
@@ -133,6 +169,7 @@ const onQuoteUpdate = (quote: RealTimeQuoteData) => {
     underlyingChange: 0,
     underlyingChangePercent: 0
   }
+
   quoteData.value = fullQuote
   emit('update:quote', fullQuote)
 }

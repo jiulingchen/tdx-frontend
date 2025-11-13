@@ -189,7 +189,23 @@ const fetchKlineDataWrapper = (symbol: string, market: string, category: string)
 // 适配 RealTimeQuoteWrapper 的 fetch-data 签名
 // 将 string 类型的 market 转换为 'SH' | 'SZ'
 const fetchEtfQuoteWrapper = async (symbol: string, market: string) => {
-  return await fetchEtfQuote(symbol, market as 'SH' | 'SZ')
+  const quote = await fetchEtfQuote(symbol, market as 'SH' | 'SZ')
+  // 确保返回的类型与RealTimeQuoteCard组件期望的类型兼容
+  return {
+    symbol: quote.symbol,
+    name: quote.name,
+    market: quote.market,
+    lastPrice: quote.lastPrice,
+    change: quote.change,
+    changePercent: quote.changePercent,
+    volume: quote.volume,
+    turnover: quote.turnover !== undefined ? quote.turnover : 0, // 确保turnover是必需的number类型
+    open: quote.open || quote.openPrice || 0,
+    high: quote.high || quote.highPrice || 0,
+    low: quote.low || quote.lowPrice || 0,
+    prevClose: quote.prevClose || quote.preClosePrice || 0,
+    updateTime: quote.updateTime || new Date().toISOString()
+  }
 }
 
 // 适配 FinancialOverviewData 数据结构

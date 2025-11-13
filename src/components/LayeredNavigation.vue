@@ -35,18 +35,19 @@
 
         <el-collapse-transition>
           <div v-show="expandedLayers.includes(layer.key)" class="layer-items">
-            <el-menu :default-active="route.path" class="app-menu" mode="vertical" :collapse="false" :unique-opened="false" router>
-              <el-menu-item
-                v-for="item in layer.items"
-                :key="item.key"
-                :index="item.path"
-                :disabled="item.requiresAuth && !authStore.isAuthenticated"
-                class="nav-item layer-item"
-              >
-                <span class="nav-icon">{{ getItemIcon(item.key) }}</span>
-                {{ i18nStore.getTranslation()(item.label) }}
-              </el-menu-item>
-            </el-menu>
+            <div
+              v-for="item in layer.items"
+              :key="item.key"
+              class="nav-item layer-item"
+              :class="{ 
+                'is-active': route.path === item.path,
+                'is-disabled': item.requiresAuth && !authStore.isAuthenticated
+              }"
+              @click="handleNavItemClick(item)"
+            >
+              <span class="nav-icon">{{ getItemIcon(item.key) }}</span>
+              <span>{{ i18nStore.getTranslation()(item.label) }}</span>
+            </div>
           </div>
         </el-collapse-transition>
       </div>
@@ -56,6 +57,8 @@
 
 <script setup lang="ts">
 import {useLayeredNavigation} from '@/modules/layout/LayeredNavigation'
+import type {NavigationItem} from '@/types/navigation'
+import {useRouter} from 'vue-router'
 import '@/assets/styles/components/LayeredNavigation.css'
 
 // 使用组合式函数
@@ -68,6 +71,19 @@ const {
   toggleLayer,
   getItemIcon
 } = useLayeredNavigation()
+
+const router = useRouter()
+
+function handleNavItemClick(item: NavigationItem) {
+  // 如果项被禁用（需要认证但未认证），则不处理
+  if (item.requiresAuth && !authStore.isAuthenticated) {
+    return
+  }
+  // 如果有路径，则进行路由跳转
+  if (item.path) {
+    router.push(item.path)
+  }
+}
 </script>
 
 <style scoped>
@@ -138,10 +154,16 @@ const {
   border-radius: 4px;
   transition: all 0.2s;
   font-size: 13px;
+  cursor: pointer;
 }
 
-.nav-item:hover {
+.nav-item:hover:not(.is-disabled) {
   background-color: var(--el-fill-color-light);
+}
+
+.nav-item.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .nav-item.is-active {

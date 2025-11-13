@@ -1,0 +1,75 @@
+/* 智能因子发现系统数据服务特定样式 */
+@import './FinancialDataService.css';
+
+/* 智能因子发现系统特定的颜色和渐变 */
+.intelligent-discovery-page .page-header-wrapper::before {
+  background: linear-gradient(90deg, #673ab7, #9c27b0);
+}
+
+.intelligent-discovery-page .page-icon {
+  color: #673ab7;
+  background: linear-gradient(135deg, rgba(103, 58, 183, 0.2), rgba(156, 39, 176, 0.2));
+}
+
+.intelligent-discovery-page .pulse-ring {
+  border-color: rgba(103, 58, 183, 0.5);
+}
+
+.intelligent-discovery-page .pulse-ring-inner {
+  border-color: rgba(103, 58, 183, 0.3);
+}
+
+.intelligent-discovery-page .header-icon {
+  color: #673ab7;
+  background: rgba(103, 58, 183, 0.1);
+}
+
+.intelligent-discovery-page .quote-display::before {
+  background: linear-gradient(90deg, #673ab7, #9c27b0);
+}
+
+.intelligent-discovery-page .back-top {
+  background: linear-gradient(135deg, #673ab7, #9c27b0);
+  box-shadow: 0 6px 16px rgba(103, 58, 183, 0.4);
+}
+
+.intelligent-discovery-page .back-top:hover {
+  box-shadow: 0 12px 24px rgba(103, 58, 183, 0.6);
+}
+
+/* 智能因子发现系统卡片样式 */
+.intelligent-discovery-page .intelligent-discovery-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.intelligent-discovery-page .intelligent-discovery-card:hover {
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
+  transform: translateY(-4px);
+}
+
+.intelligent-discovery-page .intelligent-discovery-card :deep(.el-card__body) {
+  padding: 24px;
+}
+
+.intelligent-discovery-page .intelligent-discovery-card :deep(.el-card__header) {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .intelligent-discovery-page .intelligent-discovery-card :deep(.el-card__body) {
+    padding: 16px;
+  }
+
+  .intelligent-discovery-page .intelligent-discovery-card :deep(.el-card__header) {
+    padding: 16px;
+  }
+}
+
+

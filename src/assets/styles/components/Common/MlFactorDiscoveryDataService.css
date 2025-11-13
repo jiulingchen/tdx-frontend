@@ -1,0 +1,75 @@
+/* 机器学习因子发现数据服务特定样式 */
+@import './FinancialDataService.css';
+
+/* 机器学习因子发现服务特定的颜色和渐变 */
+.ml-factor-discovery-page .page-header-wrapper::before {
+  background: linear-gradient(90deg, #9c27b0, #673ab7);
+}
+
+.ml-factor-discovery-page .page-icon {
+  color: #9c27b0;
+  background: linear-gradient(135deg, rgba(156, 39, 176, 0.2), rgba(103, 58, 183, 0.2));
+}
+
+.ml-factor-discovery-page .pulse-ring {
+  border-color: rgba(156, 39, 176, 0.5);
+}
+
+.ml-factor-discovery-page .pulse-ring-inner {
+  border-color: rgba(156, 39, 176, 0.3);
+}
+
+.ml-factor-discovery-page .header-icon {
+  color: #9c27b0;
+  background: rgba(156, 39, 176, 0.1);
+}
+
+.ml-factor-discovery-page .quote-display::before {
+  background: linear-gradient(90deg, #9c27b0, #673ab7);
+}
+
+.ml-factor-discovery-page .back-top {
+  background: linear-gradient(135deg, #9c27b0, #673ab7);
+  box-shadow: 0 6px 16px rgba(156, 39, 176, 0.4);
+}
+
+.ml-factor-discovery-page .back-top:hover {
+  box-shadow: 0 12px 24px rgba(156, 39, 176, 0.6);
+}
+
+/* 机器学习因子发现卡片样式 */
+.ml-factor-discovery-page .ml-discovery-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ml-factor-discovery-page .ml-discovery-card:hover {
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
+  transform: translateY(-4px);
+}
+
+.ml-factor-discovery-page .ml-discovery-card :deep(.el-card__body) {
+  padding: 24px;
+}
+
+.ml-factor-discovery-page .ml-discovery-card :deep(.el-card__header) {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .ml-factor-discovery-page .ml-discovery-card :deep(.el-card__body) {
+    padding: 16px;
+  }
+
+  .ml-factor-discovery-page .ml-discovery-card :deep(.el-card__header) {
+    padding: 16px;
+  }
+}
+
+

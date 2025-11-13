@@ -1,0 +1,70 @@
+/* 错误处理监控服务样式 */
+@import './FinancialDataService.css';
+
+.error-monitoring-page .page-header-wrapper::before {
+  background: linear-gradient(90deg, #ef5350, #ff7043);
+}
+
+.error-monitoring-page .page-icon {
+  color: #ef5350;
+  background: linear-gradient(135deg, rgba(239, 83, 80, 0.2), rgba(255, 112, 67, 0.2));
+}
+
+.error-monitoring-page .pulse-ring {
+  border-color: rgba(239, 83, 80, 0.45);
+}
+
+.error-monitoring-page .pulse-ring-inner {
+  border-color: rgba(255, 112, 67, 0.35);
+}
+
+.error-monitoring-page .header-icon {
+  color: #ef5350;
+  background: rgba(239, 83, 80, 0.12);
+}
+
+.error-monitoring-page .quote-display::before {
+  background: linear-gradient(90deg, #ef5350, #ff7043);
+}
+
+.error-monitoring-page .back-top {
+  background: linear-gradient(135deg, #ef5350, #ff7043);
+  box-shadow: 0 6px 16px rgba(239, 83, 80, 0.4);
+}
+
+.error-monitoring-page .back-top:hover {
+  box-shadow: 0 12px 24px rgba(255, 112, 67, 0.55);
+}
+
+.error-monitoring-page .el-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.error-monitoring-page .el-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+.error-monitoring-page .el-card :deep(.el-card__body) {
+  padding: 24px;
+}
+
+.error-monitoring-page .el-card :deep(.el-card__header) {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+@media (max-width: 768px) {
+  .error-monitoring-page .el-card :deep(.el-card__body) {
+    padding: 16px;
+  }
+
+  .error-monitoring-page .el-card :deep(.el-card__header) {
+    padding: 16px;
+  }
+}

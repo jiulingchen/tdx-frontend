@@ -1,8 +1,3 @@
-/**
- * CB API服务接口
- * 定义统一的CB API服务接口，实现解耦
- */
-
 import type { 
   CbQueryParams,
   CbApiResponse,
@@ -12,8 +7,6 @@ import type {
   CbPaginationResponse
 } from '@/modules/cb/types/cbTypes'
 import type { Schemas } from '@/types/generated/api-types'
-
-type Bar = Schemas.Bar
 
 export interface ICbApiService {
   quote: {
@@ -27,14 +20,13 @@ export interface ICbApiService {
       limit: number,
       adjust: 'none' | 'qfq' | 'hfq',
       signal?: AbortSignal
-    ): Promise<{ bars: Bar[]; name?: string }>
+    ): Promise<CbApiResponse<Schemas.Bar[]>>
   }
   list: {
-    listPaged(params: CbPaginationParams, signal?: AbortSignal): Promise<CbPaginationResponse<ConvertibleBondListItem>>
-    searchPaged(params: CbPaginationParams & { query?: string }, signal?: AbortSignal): Promise<CbPaginationResponse<ConvertibleBondListItem>>
+    listPaged(params: CbPaginationParams, signal?: AbortSignal): Promise<CbApiResponse<CbPaginationResponse>>
+    searchPaged(params: CbPaginationParams & { keyword: string }, signal?: AbortSignal): Promise<CbApiResponse<CbPaginationResponse>>
   }
   market: {
     getMarketOverview(signal?: AbortSignal): Promise<any>
   }
 }
-

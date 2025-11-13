@@ -1,0 +1,65 @@
+/* 因子数据库数据服务特定样式 */
+@import './FinancialDataService.css';
+
+/* 因子数据库服务特定的颜色和渐变 */
+.factor-database-page .page-header-wrapper::before {
+  background: linear-gradient(90deg, #17a2b8, #20c997);
+}
+
+.factor-database-page .page-icon {
+  color: #17a2b8;
+  background: linear-gradient(135deg, rgba(23, 162, 184, 0.2), rgba(32, 201, 151, 0.2));
+}
+
+.factor-database-page .pulse-ring {
+  border-color: rgba(23, 162, 184, 0.5);
+}
+
+.factor-database-page .pulse-ring-inner {
+  border-color: rgba(23, 162, 184, 0.3);
+}
+
+.factor-database-page .header-icon {
+  color: #17a2b8;
+  background: rgba(23, 162, 184, 0.1);
+}
+
+.factor-database-page .quote-display::before {
+  background: linear-gradient(90deg, #17a2b8, #20c997);
+}
+
+.factor-database-page .back-top {
+  background: linear-gradient(135deg, #17a2b8, #20c997);
+  box-shadow: 0 6px 16px rgba(23, 162, 184, 0.4);
+}
+
+.factor-database-page .back-top:hover {
+  box-shadow: 0 12px 24px rgba(23, 162, 184, 0.6);
+}
+
+/* 因子数据库卡片样式 */
+.factor-database-page .factor-database-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.factor-database-page .factor-database-card:hover {
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
+  transform: translateY(-4px);
+}
+
+.factor-database-page .factor-database-card :deep(.el-card__body) {
+  padding: 24px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .factor-database-page .factor-database-card :deep(.el-card__body) {
+    padding: 16px;
+  }
+}
+

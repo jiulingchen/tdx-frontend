@@ -13,6 +13,23 @@ import type { FactorApi } from './factorApi'
 export { factorDataApi }
 export type { FactorApi }
 
+// 因子模型API服务
+export { FactorModelApiService } from './factorModelApiService'
+export type {
+  Factor,
+  FactorParameter,
+  FactorClassification,
+  FactorConstructionConfig,
+  FactorStandardizationConfig,
+  ModelTrainingConfig,
+  ModelEvaluationResult,
+  FactorBacktestResult,
+  FactorPerformanceAnalysis
+} from './types/factorModelTypes'
+
+// Store
+export { useFactorModelStore } from './factorModelStore'
+
 // 统一导出，使用更明确的命名
 export const factorApi = {
   // 因子服务相关（原factor.ts）
@@ -23,3 +40,4 @@ export const factorApi = {
 
 // Composables
 export * from './composables/factorsComposable'
+export * from './composables/useFactorModel'

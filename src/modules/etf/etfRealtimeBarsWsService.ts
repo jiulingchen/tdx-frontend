@@ -2,7 +2,7 @@ import { WebSocketStatus } from '@/core/types/shared'
 import type { Schemas } from '@/types/generated/api-types'
 
 export interface EtfWebSocketCallbacks {
-  onBarsUpdate?: (bars: any[], name?: string) => void
+  onBarsUpdate?: (bars: Schemas.Bar[], name?: string) => void
   onError?: (error: Error) => void
   onConnect?: () => void
   onDisconnect?: () => void
@@ -81,13 +81,14 @@ class EtfRealtimeBarsWsService {
       try {
         const data = JSON.parse(event.data)
         if (data.type === 'realtime_bars' && data.data) {
-          const bars = data.data.bars || []
+          const bars: Schemas.Bar[] = data.data.bars || []
           const name = 'name' in data.data ? data.data.name : undefined
           this.callbacks.onBarsUpdate?.(bars, name)
         } else if (data.bars && Array.isArray(data.bars)) {
           // 直接是 bars 数组格式
+          const bars: Schemas.Bar[] = data.bars
           const name = 'name' in data ? data.name : undefined
-          this.callbacks.onBarsUpdate?.(data.bars, name)
+          this.callbacks.onBarsUpdate?.(bars, name)
         } else if (data.type === 'error') {
           console.error('ETF SSE错误消息:', data.message)
           this.callbacks.onError?.(new Error(data.message))
@@ -103,8 +104,9 @@ class EtfRealtimeBarsWsService {
       try {
         const data = JSON.parse(event.data)
         if (data.bars && Array.isArray(data.bars)) {
+          const bars: Schemas.Bar[] = data.bars
           const name = 'name' in data ? data.name : undefined
-          this.callbacks.onBarsUpdate?.(data.bars, name)
+          this.callbacks.onBarsUpdate?.(bars, name)
         }
       } catch (error) {
         console.error('Error parsing ETF SSE realtime_bars event:', error)

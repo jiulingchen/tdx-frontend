@@ -1,0 +1,70 @@
+/* 多市场适配器服务样式 */
+@import './FinancialDataService.css';
+
+.multi-market-page .page-header-wrapper::before {
+  background: linear-gradient(90deg, #0288d1, #26a69a);
+}
+
+.multi-market-page .page-icon {
+  color: #0288d1;
+  background: linear-gradient(135deg, rgba(2, 136, 209, 0.18), rgba(38, 166, 154, 0.18));
+}
+
+.multi-market-page .pulse-ring {
+  border-color: rgba(2, 136, 209, 0.45);
+}
+
+.multi-market-page .pulse-ring-inner {
+  border-color: rgba(38, 166, 154, 0.35);
+}
+
+.multi-market-page .header-icon {
+  color: #0288d1;
+  background: rgba(2, 136, 209, 0.12);
+}
+
+.multi-market-page .quote-display::before {
+  background: linear-gradient(90deg, #0288d1, #26a69a);
+}
+
+.multi-market-page .back-top {
+  background: linear-gradient(135deg, #0288d1, #26a69a);
+  box-shadow: 0 6px 16px rgba(2, 136, 209, 0.4);
+}
+
+.multi-market-page .back-top:hover {
+  box-shadow: 0 12px 24px rgba(38, 166, 154, 0.55);
+}
+
+.multi-market-page .el-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.multi-market-page .el-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+.multi-market-page .el-card :deep(.el-card__body) {
+  padding: 24px;
+}
+
+.multi-market-page .el-card :deep(.el-card__header) {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+@media (max-width: 768px) {
+  .multi-market-page .el-card :deep(.el-card__body) {
+    padding: 16px;
+  }
+
+  .multi-market-page .el-card :deep(.el-card__header) {
+    padding: 16px;
+  }
+}

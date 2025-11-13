@@ -14,6 +14,7 @@ export const cbWsApi = {
    * 返回: 可转债报价数据
    */
   subscribeQuote(symbol: string, market: 'SH' | 'SZ', callbacks: CbWebSocketCallbacks) {
+
     // 先取消之前的订阅
     this.unsubscribeQuote()
     

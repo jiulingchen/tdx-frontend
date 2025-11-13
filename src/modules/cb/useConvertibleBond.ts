@@ -4,7 +4,9 @@ import { serviceRegistry, SERVICE_KEYS, type ICbApiService } from '@/core'
 import type { 
   ConvertibleBondQuote, 
   ConvertibleBondListItem,
-  CbQuoteApiResponse
+  CbQuoteApiResponse,
+  CbPaginationParams,
+  CbApiResponse
 } from './types/cbTypes'
 import type { Schemas } from '@/types/generated/api-types'
 
@@ -109,29 +111,46 @@ export function useConvertibleBond() {
           if ('success' in response) {
             if (response.success && response.data) {
               // 将API返回的数据转换为前端需要的格式
-              const apiData = response.data as unknown as CbQuoteApiResponse
-              const quoteData = {
-                symbol: apiData.symbol,
-                name: apiData.name,
-                market: apiData.market,
-                lastPrice: parseFloat(apiData.last || '0'),
-                change: parseFloat(apiData.last || '0') - parseFloat(apiData.pre_close || '0'),
-                changePercent: parseFloat(apiData.last || '0') && parseFloat(apiData.pre_close || '0') 
-                  ? ((parseFloat(apiData.last || '0') - parseFloat(apiData.pre_close || '0')) / parseFloat(apiData.pre_close || '1')) * 100
-                  : 0,
-                volume: parseInt(apiData.volume || '0'),
-                turnover: parseFloat(apiData.amount || '0'),
-                open: parseFloat(apiData.open || '0'),
-                high: parseFloat(apiData.high || '0'),
-                low: parseFloat(apiData.low || '0'),
-                prevClose: parseFloat(apiData.pre_close || '0'),
-                conversionPremium: 0, // API未提供，设置默认值
-                bondYield: 0, // API未提供，设置默认值
-                impliedVolatility: 0, // API未提供，设置默认值
-                underlyingPrice: 0, // API未提供，设置默认值
-                underlyingChange: 0, // API未提供，设置默认值
-                underlyingChangePercent: 0, // API未提供，设置默认值
-                updateTime: apiData.timestamp || new Date().toISOString()
+              const apiData = response.data as any;
+              
+              // 安全地解析数值字段
+              const lastPrice = parseFloat(String(apiData.lastPrice || apiData.last || 0)) || 0;
+              const prevClose = parseFloat(String(apiData.prevClose || apiData.pre_close || 0)) || 0;
+              const open = parseFloat(String(apiData.open || 0)) || 0;
+              const high = parseFloat(String(apiData.high || 0)) || 0;
+              const low = parseFloat(String(apiData.low || 0)) || 0;
+              const volume = parseInt(String(apiData.volume || 0)) || 0;
+              const turnover = parseFloat(String(apiData.turnover || apiData.amount || 0)) || 0;
+              
+              // 计算涨跌额和涨跌幅
+              let change = 0;
+              let changePercent = 0;
+              
+              if (prevClose !== 0) {
+                change = lastPrice - prevClose;
+                changePercent = (change / prevClose) * 100;
+              }
+              
+              const quoteData: ConvertibleBondQuote = {
+                symbol: apiData.symbol || symbol,
+                name: apiData.name || '',
+                market: apiData.market || correctMarket,
+                lastPrice: lastPrice,
+                change: change,
+                changePercent: changePercent,
+                volume: volume,
+                turnover: turnover,
+                open: open,
+                high: high,
+                low: low,
+                prevClose: prevClose,
+                conversionPremium: apiData.conversionPremium || 0,
+                bondYield: apiData.bondYield || 0,
+                impliedVolatility: apiData.impliedVolatility || 0,
+                underlyingPrice: apiData.underlyingPrice || 0,
+                underlyingChange: apiData.underlyingChange || 0,
+                underlyingChangePercent: apiData.underlyingChangePercent || 0,
+                updateTime: apiData.updateTime || apiData.timestamp || new Date().toISOString()
               };
               
               currentQuote.value = quoteData;
@@ -143,31 +162,48 @@ export function useConvertibleBond() {
             }
           } 
           // 情况2: 直接返回数据对象格式 (没有success属性，但有symbol等数据属性)
-          else if ('symbol' in response && 'name' in response && 'last' in response) {
+          else if ('symbol' in response && 'name' in response) {
             // 直接返回了数据对象，而不是包装在data属性中
-            const apiData = response as unknown as CbQuoteApiResponse
-            const quoteData = {
-              symbol: apiData.symbol,
-              name: apiData.name,
-              market: apiData.market,
-              lastPrice: parseFloat(apiData.last || '0'),
-              change: parseFloat(apiData.last || '0') - parseFloat(apiData.pre_close || '0'),
-              changePercent: parseFloat(apiData.last || '0') && parseFloat(apiData.pre_close || '0') 
-                ? ((parseFloat(apiData.last || '0') - parseFloat(apiData.pre_close || '0')) / parseFloat(apiData.pre_close || '1')) * 100
-                : 0,
-              volume: parseInt(apiData.volume || '0'),
-              turnover: parseFloat(apiData.amount || '0'),
-              open: parseFloat(apiData.open || '0'),
-              high: parseFloat(apiData.high || '0'),
-              low: parseFloat(apiData.low || '0'),
-              prevClose: parseFloat(apiData.pre_close || '0'),
-              conversionPremium: 0, // API未提供，设置默认值
-              bondYield: 0, // API未提供，设置默认值
-              impliedVolatility: 0, // API未提供，设置默认值
-              underlyingPrice: 0, // API未提供，设置默认值
-              underlyingChange: 0, // API未提供，设置默认值
-              underlyingChangePercent: 0, // API未提供，设置默认值
-              updateTime: apiData.timestamp || new Date().toISOString()
+            const apiData = response as any;
+            
+            // 安全地解析数值字段
+            const lastPrice = parseFloat(String(apiData.lastPrice || apiData.last || 0)) || 0;
+            const prevClose = parseFloat(String(apiData.prevClose || apiData.pre_close || 0)) || 0;
+            const open = parseFloat(String(apiData.open || 0)) || 0;
+            const high = parseFloat(String(apiData.high || 0)) || 0;
+            const low = parseFloat(String(apiData.low || 0)) || 0;
+            const volume = parseInt(String(apiData.volume || 0)) || 0;
+            const turnover = parseFloat(String(apiData.turnover || apiData.amount || 0)) || 0;
+            
+            // 计算涨跌额和涨跌幅
+            let change = 0;
+            let changePercent = 0;
+            
+            if (prevClose !== 0) {
+              change = lastPrice - prevClose;
+              changePercent = (change / prevClose) * 100;
+            }
+            
+            const quoteData: ConvertibleBondQuote = {
+              symbol: apiData.symbol || symbol,
+              name: apiData.name || '',
+              market: apiData.market || correctMarket,
+              lastPrice: lastPrice,
+              change: change,
+              changePercent: changePercent,
+              volume: volume,
+              turnover: turnover,
+              open: open,
+              high: high,
+              low: low,
+              prevClose: prevClose,
+              conversionPremium: apiData.conversionPremium || 0,
+              bondYield: apiData.bondYield || 0,
+              impliedVolatility: apiData.impliedVolatility || 0,
+              underlyingPrice: apiData.underlyingPrice || 0,
+              underlyingChange: apiData.underlyingChange || 0,
+              underlyingChangePercent: apiData.underlyingChangePercent || 0,
+              updateTime: apiData.updateTime || apiData.timestamp || new Date().toISOString()
             };
             
             currentQuote.value = quoteData;
@@ -317,11 +353,15 @@ export function useConvertibleBond() {
       if (!cbApiService) {
         throw new Error('CB API服务未注册')
       }
-      const response = await cbApiService.list.listPaged({
-        market: listMarket.value,
+      
+      // 构造分页参数
+      const params: CbPaginationParams & { market?: 'SH' | 'SZ' } = {
         page: cbListPage.value,
-        size: cbListPageSize.value
-      }, controller.signal) // 传递AbortSignal参数
+        size: cbListPageSize.value,
+        market: listMarket.value
+      };
+      
+      const response = await cbApiService.list.listPaged(params, controller.signal) // 传递AbortSignal参数
       
       // [useConvertibleBond] API响应
       
@@ -394,11 +434,15 @@ export function useConvertibleBond() {
       if (!cbApiService) {
         throw new Error('CB API服务未注册')
       }
-      const response = await cbApiService.list.searchPaged({
-        keyword,
+      
+      // 构造分页搜索参数
+      const params: CbPaginationParams & { keyword: string } = {
         page: cbListPage.value,
-        size: cbListPageSize.value
-      }, controller.signal) // 传递AbortSignal参数
+        size: cbListPageSize.value,
+        keyword: keyword
+      };
+      
+      const response = await cbApiService.list.searchPaged(params, controller.signal) // 传递AbortSignal参数
       
       if (response.success && response.data) {
         cbListItems.value = response.data.items || []

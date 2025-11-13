@@ -1,0 +1,70 @@
+/* 绩效归因分析服务特定样式 */
+@import './FinancialDataService.css';
+
+.performance-attribution-page .page-header-wrapper::before {
+  background: linear-gradient(90deg, #00bcd4, #0097a7);
+}
+
+.performance-attribution-page .page-icon {
+  color: #00bcd4;
+  background: linear-gradient(135deg, rgba(0, 188, 212, 0.2), rgba(0, 151, 167, 0.2));
+}
+
+.performance-attribution-page .pulse-ring {
+  border-color: rgba(0, 188, 212, 0.5);
+}
+
+.performance-attribution-page .pulse-ring-inner {
+  border-color: rgba(0, 188, 212, 0.3);
+}
+
+.performance-attribution-page .header-icon {
+  color: #00bcd4;
+  background: rgba(0, 188, 212, 0.12);
+}
+
+.performance-attribution-page .quote-display::before {
+  background: linear-gradient(90deg, #00bcd4, #0097a7);
+}
+
+.performance-attribution-page .back-top {
+  background: linear-gradient(135deg, #00bcd4, #0097a7);
+  box-shadow: 0 6px 16px rgba(0, 188, 212, 0.4);
+}
+
+.performance-attribution-page .back-top:hover {
+  box-shadow: 0 12px 24px rgba(0, 188, 212, 0.6);
+}
+
+.performance-attribution-page .el-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.performance-attribution-page .el-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+.performance-attribution-page .el-card :deep(.el-card__body) {
+  padding: 24px;
+}
+
+.performance-attribution-page .el-card :deep(.el-card__header) {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+@media (max-width: 768px) {
+  .performance-attribution-page .el-card :deep(.el-card__body) {
+    padding: 16px;
+  }
+
+  .performance-attribution-page .el-card :deep(.el-card__header) {
+    padding: 16px;
+  }
+}

@@ -84,6 +84,7 @@ export class CbWebSocketService {
     }
 
     this.eventSource.onopen = () => {
+
       this.status = WebSocketStatus.CONNECTED
       this.fallbackToHttp = false
       this.callbacks.onOpen?.()
@@ -92,12 +93,38 @@ export class CbWebSocketService {
     // 监听默认的 message 事件
     this.eventSource.onmessage = (event) => {
       try {
-        const message: WebSocketMessage = JSON.parse(event.data)
-        if (message.type === 'quote' && message.data) {
-          this.callbacks.onQuoteUpdate?.(message.data as ConvertibleBondQuote)
-        } else if (message && typeof message === 'object' && !message.type) {
-          // 直接是 quote 对象
-          this.callbacks.onQuoteUpdate?.(message as ConvertibleBondQuote)
+
+        // 尝试解析为JSON
+        let data: any;
+        try {
+          data = JSON.parse(event.data);
+        } catch {
+          // 如果不是JSON格式，直接使用原始数据
+          data = event.data;
+        }
+        
+
+        // 处理不同格式的数据
+        if (data && typeof data === 'object') {
+          // 如果有type字段且为quote
+          if (data.type === 'quote' && data.data) {
+            
+            this.callbacks.onQuoteUpdate?.(data.data as ConvertibleBondQuote)
+          } 
+          // 如果直接是报价数据对象
+          else if (data.symbol && data.name) {
+            
+            this.callbacks.onQuoteUpdate?.(data as ConvertibleBondQuote)
+          }
+          // 如果是包装对象但没有type字段
+          else if (!data.type) {
+            
+            this.callbacks.onQuoteUpdate?.(data as ConvertibleBondQuote)
+          } else {
+
+          }
+        } else {
+
         }
       } catch (error) {
         console.error('Error parsing SSE message:', error)
@@ -108,18 +135,41 @@ export class CbWebSocketService {
     // 监听自定义事件类型
     this.eventSource.addEventListener('quote', (event: any) => {
       try {
-        const data = JSON.parse(event.data)
+
+        // 尝试解析为JSON
+        let data: any;
+        try {
+          data = JSON.parse(event.data);
+        } catch {
+          // 如果不是JSON格式，直接使用原始数据
+          data = event.data;
+        }
+        
+
+        // 处理不同格式的数据
         if (data && typeof data === 'object') {
-          this.callbacks.onQuoteUpdate?.(data as ConvertibleBondQuote)
+          // 如果有data字段，使用data字段的值
+          if (data.data && typeof data.data === 'object') {
+            
+            this.callbacks.onQuoteUpdate?.(data.data as ConvertibleBondQuote)
+          } 
+          // 否则直接使用data
+          else {
+            
+            this.callbacks.onQuoteUpdate?.(data as ConvertibleBondQuote)
+          }
+        } else {
+
         }
       } catch (error) {
         console.error('Error parsing SSE quote event:', error)
+        console.error('Raw quote event data:', event.data)
       }
     })
 
     this.eventSource.onerror = (error) => {
-      this.status = WebSocketStatus.ERROR
       console.error('SSE error for', symbol, market, ':', error)
+      this.status = WebSocketStatus.ERROR
       
       // 检查是否是开发环境（已移除调试日志）
       const isDevelopment = import.meta.env.DEV
@@ -129,6 +179,7 @@ export class CbWebSocketService {
       
       // 检查 EventSource 状态
       if (this.eventSource && this.eventSource.readyState === EventSource.CLOSED) {
+
         this.fallbackToHttp = true
         const fallbackError = new Error('SSE连接失败，已回退到HTTP轮询模式')
         this.callbacks.onError?.(fallbackError)
@@ -183,7 +234,7 @@ export class CbWebSocketService {
 
 // 创建可转债SSE服务实例
 // 默认URL从 ws:// 改为 http://，路径从 /ws/ 改为 /sse/
-const baseUrl = import.meta.env.VITE_CB_WEBSOCKET_URL || 'ws://localhost:8000/api/cb/ws/quote'
+const baseUrl = import.meta.env.VITE_CB_WEBSOCKET_URL || 'ws://localhost:8000/api/cb/sse/quote'
 const sseUrl = baseUrl.replace(/^ws[s]?:\/\//, window.location.protocol === 'https:' ? 'https://' : 'http://')
   .replace('/ws/', '/sse/')
 export const cbWebSocketService = new CbWebSocketService(sseUrl)

@@ -242,9 +242,9 @@ export class EtfWebSocketService {
 
 // 创建ETF SSE服务实例
 // 默认URL从 ws:// 改为 http://，路径从 /ws/ 改为 /sse/
-const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+const protocol = window.location.protocol === 'https:' ? 'https:' : 'http:'
 const host = window.location.host
-const baseUrl = import.meta.env.VITE_ETF_WEBSOCKET_URL || `${protocol}//${host}/api/etf/ws/quote`
+const baseUrl = import.meta.env.VITE_ETF_WEBSOCKET_URL || `${protocol}//${host}/api/etf/sse/quote`
 const sseUrl = baseUrl.replace(/^ws[s]?:\/\//, window.location.protocol === 'https:' ? 'https://' : 'http://')
   .replace('/ws/', '/sse/')
 export const etfWebSocketService = new EtfWebSocketService(sseUrl)

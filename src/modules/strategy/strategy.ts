@@ -11,6 +11,7 @@ export interface StrategyParamSchemaField {
 
 export interface StrategyInfo {
   name: string
+  title?: string
   description?: string
   version?: string
   author?: string
@@ -42,20 +43,32 @@ export interface StrategySignal {
 
 export const strategyApi = {
   async listDetail(): Promise<StrategyDetailResponse> {
-    const res = await http.get('/api/strategy/models/detail')
+    const res = await http.get('/api/strategy/strategies')
     const data = res.data
+    // Handle API response format: { success: true, data: [...], message: "..." }
+    if (data && typeof data === 'object' && 'data' in data && Array.isArray(data.data)) {
+      return { items: data.data as StrategyInfo[] }
+    }
+    // Handle direct array response
     if (Array.isArray(data)) {
       return { items: data as StrategyInfo[] }
     }
+    // Handle { items: [] } format
     if (data && Array.isArray((data as any).items)) {
       return { items: (data as any).items }
     }
     return { items: [] }
   },
   async list(): Promise<{ items: string[] }> {
-    const res = await http.get('/api/strategy/models')
+    const res = await http.get('/api/strategy/strategies')
     const data = res.data
+    // Handle API response format: { success: true, data: [...], message: "..." }
+    if (data && typeof data === 'object' && 'data' in data && Array.isArray(data.data)) {
+      return { items: data.data.map((s: StrategyInfo) => s.name || s.title || '') }
+    }
+    // Handle direct array response
     if (Array.isArray(data)) return { items: data as string[] }
+    // Handle { items: [] } format
     if (data && Array.isArray((data as any).items)) return { items: (data as any).items }
     return { items: [] }
   },

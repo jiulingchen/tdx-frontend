@@ -28,6 +28,7 @@ const routeToMenuGroupMap: Record<string, string> = {
   
   // 策略执行层
   '/strategy': 'strategy_execution',
+  '/strategy-management': 'strategy_execution',
   '/factor-signal': 'strategy_execution',
   '/factor-portfolio-strategy': 'strategy_execution',
   '/multi-factor-optimizer': 'strategy_execution',
@@ -39,7 +40,7 @@ const routeToMenuGroupMap: Record<string, string> = {
   '/cross-market-arbitrage': 'risk_management',
   
   // 系统支撑层
-  '/monitor/gpu': 'system_support',
+  '/gpu-acceleration': 'system_support',
   '/streaming': 'system_support',
   '/multi-market': 'system_support',
   '/errors': 'system_support',
@@ -75,9 +76,17 @@ const routeToI18nMap: Record<string, string> = {
   '/market': 'market',
   '/factors': 'factors',
   '/table-demo': 'table',
+  '/system': 'system',
+  '/system/users': 'system',
+  '/system/roles': 'system',
+  '/system/permissions': 'system',
+  '/system/menus': 'system',
+  '/system/audit-logs': 'system',
+  '/system/config': 'system',
   '/strategy': 'strategy',
   '/strategy/list': 'strategy',
   '/strategy/detail': 'strategy',
+  '/strategy-management': 'strategy',
   '/backtest': 'backtest',
   '/backtest/config': 'backtest',
   '/backtest/results': 'backtest',
@@ -86,6 +95,16 @@ const routeToI18nMap: Record<string, string> = {
   '/monitor': 'monitor',
   '/monitor/gpu': 'monitor',
   '/toolbox': 'toolbox',
+  '/model': 'model',
+  '/factor-database': 'factor',
+  '/factor-quality': 'factor',
+  '/risk': 'factor',
+  '/performance': 'factor',
+  '/ml-discovery': 'intelligent_analysis',
+  '/factor-selection': 'intelligent_analysis',
+  '/adaptive-model': 'intelligent_analysis',
+  '/intelligent-discovery': 'intelligent_analysis',
+  '/factor-signal': 'strategy_execution',
   '/docs': 'docs',
   '/settings': 'settings'
 }

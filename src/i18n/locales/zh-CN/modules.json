@@ -9,6 +9,9 @@
   "modules.toolbox.description": "提供数据导入导出、指标计算、格式转换等通用工具。",
   "modules.model.title": "因子模型服务",
   "modules.model.description": "管理因子库、因子构造与标准化、模型训练与评估。",
+  "modules.model.tag1": "因子库管理",
+  "modules.model.tag2": "模型训练",
+  "modules.model.tag3": "因子回测",
   "modules.system.title": "系统管理服务",
   "modules.system.description": "系统设置、用户与权限、审计日志与服务健康监控。",
 

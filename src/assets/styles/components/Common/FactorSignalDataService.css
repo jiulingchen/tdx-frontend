@@ -1,0 +1,75 @@
+/* 因子信号生成数据服务特定样式 */
+@import './FinancialDataService.css';
+
+/* 因子信号生成服务特定的颜色和渐变 */
+.factor-signal-page .page-header-wrapper::before {
+  background: linear-gradient(90deg, #2196f3, #1976d2);
+}
+
+.factor-signal-page .page-icon {
+  color: #2196f3;
+  background: linear-gradient(135deg, rgba(33, 150, 243, 0.2), rgba(25, 118, 210, 0.2));
+}
+
+.factor-signal-page .pulse-ring {
+  border-color: rgba(33, 150, 243, 0.5);
+}
+
+.factor-signal-page .pulse-ring-inner {
+  border-color: rgba(33, 150, 243, 0.3);
+}
+
+.factor-signal-page .header-icon {
+  color: #2196f3;
+  background: rgba(33, 150, 243, 0.1);
+}
+
+.factor-signal-page .quote-display::before {
+  background: linear-gradient(90deg, #2196f3, #1976d2);
+}
+
+.factor-signal-page .back-top {
+  background: linear-gradient(135deg, #2196f3, #1976d2);
+  box-shadow: 0 6px 16px rgba(33, 150, 243, 0.4);
+}
+
+.factor-signal-page .back-top:hover {
+  box-shadow: 0 12px 24px rgba(33, 150, 243, 0.6);
+}
+
+/* 因子信号生成卡片样式 */
+.factor-signal-page .factor-signal-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.factor-signal-page .factor-signal-card:hover {
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
+  transform: translateY(-4px);
+}
+
+.factor-signal-page .factor-signal-card :deep(.el-card__body) {
+  padding: 24px;
+}
+
+.factor-signal-page .factor-signal-card :deep(.el-card__header) {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .factor-signal-page .factor-signal-card :deep(.el-card__body) {
+    padding: 16px;
+  }
+
+  .factor-signal-page .factor-signal-card :deep(.el-card__header) {
+    padding: 16px;
+  }
+}
+
+

@@ -1,0 +1,65 @@
+/* 策略管理数据服务特定样式 */
+@import './FinancialDataService.css';
+
+/* 策略管理服务特定的颜色和渐变 */
+.strategy-management-page .page-header-wrapper::before {
+  background: linear-gradient(90deg, #409eff, #67c23a);
+}
+
+.strategy-management-page .page-icon {
+  color: #409eff;
+  background: linear-gradient(135deg, rgba(64, 158, 255, 0.2), rgba(103, 194, 58, 0.2));
+}
+
+.strategy-management-page .pulse-ring {
+  border-color: rgba(64, 158, 255, 0.5);
+}
+
+.strategy-management-page .pulse-ring-inner {
+  border-color: rgba(64, 158, 255, 0.3);
+}
+
+.strategy-management-page .header-icon {
+  color: #409eff;
+  background: rgba(64, 158, 255, 0.1);
+}
+
+.strategy-management-page .quote-display::before {
+  background: linear-gradient(90deg, #409eff, #67c23a);
+}
+
+.strategy-management-page .back-top {
+  background: linear-gradient(135deg, #409eff, #67c23a);
+  box-shadow: 0 6px 16px rgba(64, 158, 255, 0.4);
+}
+
+.strategy-management-page .back-top:hover {
+  box-shadow: 0 12px 24px rgba(64, 158, 255, 0.6);
+}
+
+/* 策略卡片样式 */
+.strategy-management-page .strategy-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.strategy-management-page .strategy-card:hover {
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
+  transform: translateY(-4px);
+}
+
+.strategy-management-page .strategy-card :deep(.el-card__body) {
+  padding: 24px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .strategy-management-page .strategy-card :deep(.el-card__body) {
+    padding: 16px;
+  }
+}
+

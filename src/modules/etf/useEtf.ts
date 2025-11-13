@@ -22,6 +22,20 @@ export interface EtfItem {
   preClose?: number
 }
 
+// 市场概览类型
+interface MarketOverview {
+  totalEtfs: number
+  avgChangePercent: number
+  totalVolume: number
+  totalAmount: number
+  risingCount: number
+  shCount: number
+  szCount: number
+  shPercentage: number
+  szPercentage: number
+  topCategories: Array<{ name: string; count: number }>
+}
+
 export function useEtf() {
   // 响应式状态
   const querySymbol = ref('')
@@ -47,16 +61,17 @@ export function useEtf() {
   const pendingRequests = new Map<string, Promise<any>>()
 
   // 市场概览状态
-  const overview = ref({
+  const overview = ref<MarketOverview>({
     totalEtfs: 0,
     avgChangePercent: 0,
     totalVolume: 0,
+    totalAmount: 0,
     risingCount: 0,
     shCount: 0,
     szCount: 0,
     shPercentage: 0,
     szPercentage: 0,
-    topCategories: [] as Array<{ name: string; count: number }>
+    topCategories: []
   })
 
   // 使用ETF市场composable
@@ -306,11 +321,34 @@ export function useEtf() {
     if (pendingRequests.has(cacheKey)) {
       try {
         const result = await pendingRequests.get(cacheKey)!
-        if (result) {
-          etfListItems.value = result.items
-          etfListTotal.value = result.total
-          etfListPage.value = page
-          etfListPageSize.value = size
+        // 修正：确保正确处理响应数据，而不是直接访问.items
+        if (result && result.data) {
+          // 如果result是AxiosResponse对象，需要访问result.data
+          const data = result.data;
+          // 处理不同的响应结构
+          let items: EtfItem[] = [];
+          let total = 0;
+          
+          // 结构1: data.data 是数组
+          if (data.data && Array.isArray(data.data)) {
+            items = data.data.map(normalizeEtfItem);
+            total = data.total || data.count || data.data.length;
+          }
+          // 结构2: data 包含 items
+          else if (data.items && Array.isArray(data.items)) {
+            items = data.items.map(normalizeEtfItem);
+            total = data.total || data.count || data.items.length;
+          }
+          // 结构3: data 本身就是数组
+          else if (Array.isArray(data)) {
+            items = data.map(normalizeEtfItem);
+            total = data.length;
+          }
+          
+          etfListItems.value = items;
+          etfListTotal.value = total;
+          etfListPage.value = page;
+          etfListPageSize.value = size;
         }
         return
       } catch (err) {
@@ -338,7 +376,6 @@ export function useEtf() {
         const response = await http.get('/api/etf/list-paged', { params })
         
         // 处理不同的响应结构
-        let responseData: any = null
         let items: EtfItem[] = []
         let total = 0
         
@@ -364,15 +401,15 @@ export function useEtf() {
             items = response.data.map(normalizeEtfItem)
             total = response.data.length
           }
-          // 结构5: response 本身包含 items
-          else if (response.items && Array.isArray(response.items)) {
-            items = response.items.map(normalizeEtfItem)
-            total = response.total || response.count || response.items.length
+          // 结构5: response.data 本身包含 items（修正：访问response.data.items而不是response.items）
+          else if (response.data && response.data.items && Array.isArray(response.data.items)) {
+            items = response.data.items.map(normalizeEtfItem)
+            total = response.data.total || response.data.count || response.data.items.length
           }
-          // 结构6: response 本身就是数组
-          else if (Array.isArray(response)) {
-            items = response.map(normalizeEtfItem)
-            total = response.length
+          // 结构6: response.data 本身就是数组
+          else if (Array.isArray(response.data)) {
+            items = response.data.map(normalizeEtfItem)
+            total = response.data.length
           }
         }
         

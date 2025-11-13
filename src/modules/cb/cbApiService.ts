@@ -625,7 +625,7 @@ export class CbDataApiService {
    * 获取可转债K线数据
    */
   static async getCbBars(symbol: string, market: 'SH' | 'SZ', period: string = 'day', limit: number = 200, adjust: 'none'|'qfq'|'hfq' = 'none', signal?: AbortSignal): Promise<CbApiResponse<Bar[]>> {
-    const response: AxiosResponse<any> = await http.get('/api/cb/realtime-bars', {
+    const response: AxiosResponse<Schemas.BarsResponse> = await http.get('/api/cb/realtime-bars', {
       params: {
         symbol,
         market,

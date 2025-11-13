@@ -1,0 +1,70 @@
+/* 实时流式计算服务样式 */
+@import './FinancialDataService.css';
+
+.streaming-service-page .page-header-wrapper::before {
+  background: linear-gradient(90deg, #1e88e5, #7e57c2);
+}
+
+.streaming-service-page .page-icon {
+  color: #1e88e5;
+  background: linear-gradient(135deg, rgba(30, 136, 229, 0.18), rgba(126, 87, 194, 0.18));
+}
+
+.streaming-service-page .pulse-ring {
+  border-color: rgba(30, 136, 229, 0.45);
+}
+
+.streaming-service-page .pulse-ring-inner {
+  border-color: rgba(126, 87, 194, 0.35);
+}
+
+.streaming-service-page .header-icon {
+  color: #1e88e5;
+  background: rgba(30, 136, 229, 0.12);
+}
+
+.streaming-service-page .quote-display::before {
+  background: linear-gradient(90deg, #1e88e5, #7e57c2);
+}
+
+.streaming-service-page .back-top {
+  background: linear-gradient(135deg, #1e88e5, #7e57c2);
+  box-shadow: 0 6px 16px rgba(30, 136, 229, 0.4);
+}
+
+.streaming-service-page .back-top:hover {
+  box-shadow: 0 12px 24px rgba(126, 87, 194, 0.55);
+}
+
+.streaming-service-page .el-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.streaming-service-page .el-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+.streaming-service-page .el-card :deep(.el-card__body) {
+  padding: 24px;
+}
+
+.streaming-service-page .el-card :deep(.el-card__header) {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+@media (max-width: 768px) {
+  .streaming-service-page .el-card :deep(.el-card__body) {
+    padding: 16px;
+  }
+
+  .streaming-service-page .el-card :deep(.el-card__header) {
+    padding: 16px;
+  }
+}

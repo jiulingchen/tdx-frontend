@@ -2,10 +2,10 @@ import http from '@/api/http'
 
 export const strategyApi = {
   listModels() {
-    return http.get(`/api/strategy/models`)
+    return http.get(`/api/strategy/strategies`)
   },
   modelsDetail() {
-    return http.get(`/api/strategy/models/detail`)
+    return http.get(`/api/strategy/strategies`)
   },
   run(body: Record<string, any>) {
     return http.post(`/api/strategy/run`, body)

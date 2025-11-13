@@ -9,6 +9,9 @@
   "modules.toolbox.description": "Common tools for import/export, indicator calculation and format conversion.",
   "modules.model.title": "Factor Model Service",
   "modules.model.description": "Manage factor library, construction/standardization, model training and evaluation.",
+  "modules.model.tag1": "Factor Library",
+  "modules.model.tag2": "Model Training",
+  "modules.model.tag3": "Factor Backtest",
   "modules.system.title": "System Management Service",
   "modules.system.description": "Settings, users/permissions, audit logs and service health.",
 

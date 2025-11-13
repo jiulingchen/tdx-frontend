@@ -1,0 +1,70 @@
+/* GPU 加速计算服务样式 */
+@import './FinancialDataService.css';
+
+.gpu-acceleration-page .page-header-wrapper::before {
+  background: linear-gradient(90deg, #5c6bc0, #42a5f5);
+}
+
+.gpu-acceleration-page .page-icon {
+  color: #5c6bc0;
+  background: linear-gradient(135deg, rgba(92, 107, 192, 0.18), rgba(66, 165, 245, 0.18));
+}
+
+.gpu-acceleration-page .pulse-ring {
+  border-color: rgba(92, 107, 192, 0.5);
+}
+
+.gpu-acceleration-page .pulse-ring-inner {
+  border-color: rgba(66, 165, 245, 0.3);
+}
+
+.gpu-acceleration-page .header-icon {
+  color: #5c6bc0;
+  background: rgba(92, 107, 192, 0.12);
+}
+
+.gpu-acceleration-page .quote-display::before {
+  background: linear-gradient(90deg, #5c6bc0, #42a5f5);
+}
+
+.gpu-acceleration-page .back-top {
+  background: linear-gradient(135deg, #5c6bc0, #42a5f5);
+  box-shadow: 0 6px 16px rgba(92, 107, 192, 0.4);
+}
+
+.gpu-acceleration-page .back-top:hover {
+  box-shadow: 0 12px 24px rgba(66, 165, 245, 0.6);
+}
+
+.gpu-acceleration-page .el-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.gpu-acceleration-page .el-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+.gpu-acceleration-page .el-card :deep(.el-card__body) {
+  padding: 24px;
+}
+
+.gpu-acceleration-page .el-card :deep(.el-card__header) {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+@media (max-width: 768px) {
+  .gpu-acceleration-page .el-card :deep(.el-card__body) {
+    padding: 16px;
+  }
+
+  .gpu-acceleration-page .el-card :deep(.el-card__header) {
+    padding: 16px;
+  }
+}

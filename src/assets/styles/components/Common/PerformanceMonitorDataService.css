@@ -1,0 +1,75 @@
+/* 性能监控数据服务特定样式 */
+@import './FinancialDataService.css';
+
+/* 性能监控服务特定的颜色和渐变 */
+.performance-monitor-page .page-header-wrapper::before {
+  background: linear-gradient(90deg, #409eff, #67c23a);
+}
+
+.performance-monitor-page .page-icon {
+  color: #409eff;
+  background: linear-gradient(135deg, rgba(64, 158, 255, 0.2), rgba(103, 194, 58, 0.2));
+}
+
+.performance-monitor-page .pulse-ring {
+  border-color: rgba(64, 158, 255, 0.5);
+}
+
+.performance-monitor-page .pulse-ring-inner {
+  border-color: rgba(64, 158, 255, 0.3);
+}
+
+.performance-monitor-page .header-icon {
+  color: #409eff;
+  background: rgba(64, 158, 255, 0.1);
+}
+
+.performance-monitor-page .quote-display::before {
+  background: linear-gradient(90deg, #409eff, #67c23a);
+}
+
+.performance-monitor-page .back-top {
+  background: linear-gradient(135deg, #409eff, #67c23a);
+  box-shadow: 0 6px 16px rgba(64, 158, 255, 0.4);
+}
+
+.performance-monitor-page .back-top:hover {
+  box-shadow: 0 12px 24px rgba(64, 158, 255, 0.6);
+}
+
+/* 性能监控卡片样式 */
+.performance-monitor-page .performance-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.performance-monitor-page .performance-card:hover {
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
+  transform: translateY(-4px);
+}
+
+.performance-monitor-page .performance-card :deep(.el-card__body) {
+  padding: 24px;
+}
+
+.performance-monitor-page .performance-card :deep(.el-card__header) {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .performance-monitor-page .performance-card :deep(.el-card__body) {
+    padding: 16px;
+  }
+
+  .performance-monitor-page .performance-card :deep(.el-card__header) {
+    padding: 16px;
+  }
+}
+
+

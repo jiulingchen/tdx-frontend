@@ -1,129 +1,44 @@
 import type { ConvertibleBondQuote, ConvertibleBondListItem } from './types/cbTypes';
-import type { Schemas } from '@/types/generated/api-types';
+import type { Schemas } from '../../types/generated/api-types';
+
 export declare function useConvertibleBond(): {
-    querySymbol: import("vue").Ref<string, string>;
-    currentQuote: import("vue").Ref<{
-        symbol: string;
-        name: string;
-        market: "SH" | "SZ";
-        lastPrice: number;
-        change: number;
-        changePercent: number;
-        volume: number;
-        turnover: number;
-        open: number;
-        high: number;
-        low: number;
-        prevClose: number;
-        conversionPremium: number;
-        bondYield: number;
-        impliedVolatility: number;
-        underlyingPrice: number;
-        underlyingChange: number;
-        underlyingChangePercent: number;
-        updateTime: string;
-    } | null, ConvertibleBondQuote | {
-        symbol: string;
-        name: string;
-        market: "SH" | "SZ";
-        lastPrice: number;
-        change: number;
-        changePercent: number;
-        volume: number;
-        turnover: number;
-        open: number;
-        high: number;
-        low: number;
-        prevClose: number;
-        conversionPremium: number;
-        bondYield: number;
-        impliedVolatility: number;
-        underlyingPrice: number;
-        underlyingChange: number;
-        underlyingChangePercent: number;
-        updateTime: string;
-    } | null>;
-    cbListLoading: import("vue").Ref<boolean, boolean>;
-    cbListItems: import("vue").Ref<{
-        symbol: string;
-        name: string;
-        market: "SH" | "SZ";
-        issue_date: string;
-        list_date: string;
-        issue_scale: string;
-        credit_rating: string;
-        underlyingSymbol?: string | undefined;
-        underlyingName?: string | undefined;
-        lastPrice?: number | undefined;
-        changePercent?: number | undefined;
-        conversionPremium?: number | undefined;
-        bondYield?: number | undefined;
-        volume?: number | undefined;
-        updateTime?: string | undefined;
-    }[], ConvertibleBondListItem[] | {
-        symbol: string;
-        name: string;
-        market: "SH" | "SZ";
-        issue_date: string;
-        list_date: string;
-        issue_scale: string;
-        credit_rating: string;
-        underlyingSymbol?: string | undefined;
-        underlyingName?: string | undefined;
-        lastPrice?: number | undefined;
-        changePercent?: number | undefined;
-        conversionPremium?: number | undefined;
-        bondYield?: number | undefined;
-        volume?: number | undefined;
-        updateTime?: string | undefined;
-    }[]>;
-    cbListPage: import("vue").Ref<number, number>;
-    cbListPageSize: import("vue").Ref<number, number>;
-    cbListTotal: import("vue").Ref<number, number>;
-    listMarket: import("vue").Ref<"SH" | "SZ", "SH" | "SZ">;
-    showBackTop: import("vue").Ref<boolean, boolean>;
-    isIconRotating: import("vue").Ref<boolean, boolean>;
-    showMonitor: import("vue").Ref<boolean, boolean>;
-    kCategory: import("vue").Ref<"1m" | "5m" | "15m" | "30m" | "60m" | "day" | "week" | "month", "1m" | "5m" | "15m" | "30m" | "60m" | "day" | "week" | "month">;
-    klineBars: import("vue").Ref<{
-        symbol: string;
-        market: "SH" | "SZ";
-        category: string;
-        time: string;
-        open: number;
-        high: number;
-        low: number;
-        close: number;
-        volume: number;
-        amount: number;
-    }[], Schemas.Bar[] | {
-        symbol: string;
-        market: "SH" | "SZ";
-        category: string;
-        time: string;
-        open: number;
-        high: number;
-        low: number;
-        close: number;
-        volume: number;
-        amount: number;
-    }[]>;
-    klineLoading: import("vue").Ref<boolean, boolean>;
-    overview: import("vue").Ref<any, any>;
-    goBack: () => void;
-    clearQuery: () => void;
-    handleQuery: (symbol?: string, maxRetries?: number) => Promise<void>;
-    handleKCategoryChange: (category: "1m" | "5m" | "15m" | "30m" | "60m" | "day" | "week" | "month") => void;
-    fetchKlineData: (symbol: string, category?: "1m" | "5m" | "15m" | "30m" | "60m" | "day" | "week" | "month", market?: "SH" | "SZ") => Promise<void>;
-    handleIconHover: () => void;
-    handleIconLeave: () => void;
-    scrollToTop: () => void;
-    handleFetchCbList: (retryCount?: number) => Promise<void>;
-    handleCbListPageChange: (page: number) => void;
-    handleCbListSizeChange: (size: number) => void;
-    handleListMarketChange: (market: "SH" | "SZ") => void;
-    handleCbListSearch: (keyword: string, retryCount?: number) => Promise<void>;
-    handleCbListRefresh: () => void;
-    handleViewCbDetails: (item: any) => void;
-    fetchMarketOverview: () => Promise<void>;
+  // 路由相关
+  querySymbol: string;
+  currentQuote: ConvertibleBondQuote | null;
+  
+  // 列表相关状态
+  cbListLoading: boolean;
+  cbListItems: ConvertibleBondListItem[];
+  cbListPage: number;
+  cbListPageSize: number;
+  cbListTotal: number;
+  listMarket: 'SH' | 'SZ';
+  
+  // UI相关状态
+  showBackTop: boolean;
+  isIconRotating: boolean;
+  showMonitor: boolean;
+  
+  // K线图相关状态
+  kCategory: '1m' | '5m' | '15m' | '30m' | '60m' | 'day' | 'week' | 'month';
+  klineBars: Schemas.Bar[];
+  klineLoading: boolean;
+
+  // 查询loading状态
+  isLoading: boolean;
+
+  // 市场概览状态
+  overview: any;
+  
+  // 方法
+  handleScroll: () => void;
+  scrollToTop: () => void;
+  handleIconHover: () => void;
+  handleIconLeave: () => void;
+  goBack: () => void;
+  clearQuery: () => void;
+  handleQueryWithRetry: (maxRetries?: number) => Promise<void>;
+  fetchKlineData: (symbol: string, category: string) => Promise<void>;
+  fetchCbList: (page?: number) => Promise<void>;
+  getMarketFromSymbol: (symbol: string) => 'SH' | 'SZ';
 };

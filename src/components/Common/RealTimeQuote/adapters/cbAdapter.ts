@@ -27,22 +27,38 @@ export async function fetchCbQuote(symbol: string): Promise<RealTimeQuoteData> {
     // 处理不同格式的API响应
     const apiData: any = response.data;
     
+    // 安全地解析数值字段
+    const lastPrice = parseFloat(String(apiData.lastPrice || apiData.last || 0)) || 0;
+    const prevClose = parseFloat(String(apiData.prevClose || apiData.pre_close || 0)) || 0;
+    const open = parseFloat(String(apiData.open || 0)) || 0;
+    const high = parseFloat(String(apiData.high || 0)) || 0;
+    const low = parseFloat(String(apiData.low || 0)) || 0;
+    const volume = parseInt(String(apiData.volume || 0)) || 0;
+    const turnover = parseFloat(String(apiData.turnover || apiData.amount || 0)) || 0;
+    
+    // 计算涨跌额和涨跌幅
+    let change = 0;
+    let changePercent = 0;
+    
+    if (prevClose !== 0) {
+      change = lastPrice - prevClose;
+      changePercent = (change / prevClose) * 100;
+    }
+    
     // 确保我们有正确的数据格式
     const quoteData: any = {
       symbol: apiData.symbol || symbol,
       name: apiData.name || '',
       market: apiData.market || correctMarket,
-      lastPrice: parseFloat(String(apiData.lastPrice || apiData.last || 0)),
-      change: parseFloat(String(apiData.lastPrice || apiData.last || 0)) - parseFloat(String(apiData.prevClose || apiData.pre_close || 0)),
-      changePercent: parseFloat(String(apiData.prevClose || apiData.pre_close || 0)) && parseFloat(String(apiData.prevClose || apiData.pre_close || 0)) !== 0 
-        ? ((parseFloat(String(apiData.lastPrice || apiData.last || 0)) - parseFloat(String(apiData.prevClose || apiData.pre_close || 0))) / parseFloat(String(apiData.prevClose || apiData.pre_close || 1))) * 100 
-        : 0,
-      volume: parseInt(String(apiData.volume || 0)),
-      turnover: parseFloat(String(apiData.turnover || apiData.amount || 0)),
-      open: parseFloat(String(apiData.open || 0)),
-      high: parseFloat(String(apiData.high || 0)),
-      low: parseFloat(String(apiData.low || 0)),
-      prevClose: parseFloat(String(apiData.prevClose || apiData.pre_close || 0)),
+      lastPrice: lastPrice,
+      change: change,
+      changePercent: changePercent,
+      volume: volume,
+      turnover: turnover,
+      open: open,
+      high: high,
+      low: low,
+      prevClose: prevClose,
       updateTime: apiData.updateTime || apiData.timestamp || new Date().toISOString(),
       // 可转债特有的字段，设置默认值
       conversionPremium: 0,

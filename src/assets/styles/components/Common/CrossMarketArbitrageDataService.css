@@ -1,0 +1,70 @@
+/* 跨市场套利服务样式 */
+@import './FinancialDataService.css';
+
+.cross-market-arbitrage-page .page-header-wrapper::before {
+  background: linear-gradient(90deg, #1e88e5, #26c6da);
+}
+
+.cross-market-arbitrage-page .page-icon {
+  color: #1e88e5;
+  background: linear-gradient(135deg, rgba(30, 136, 229, 0.18), rgba(38, 198, 218, 0.18));
+}
+
+.cross-market-arbitrage-page .pulse-ring {
+  border-color: rgba(30, 136, 229, 0.5);
+}
+
+.cross-market-arbitrage-page .pulse-ring-inner {
+  border-color: rgba(38, 198, 218, 0.3);
+}
+
+.cross-market-arbitrage-page .header-icon {
+  color: #1e88e5;
+  background: rgba(30, 136, 229, 0.12);
+}
+
+.cross-market-arbitrage-page .quote-display::before {
+  background: linear-gradient(90deg, #1e88e5, #26c6da);
+}
+
+.cross-market-arbitrage-page .back-top {
+  background: linear-gradient(135deg, #1e88e5, #26c6da);
+  box-shadow: 0 6px 16px rgba(30, 136, 229, 0.4);
+}
+
+.cross-market-arbitrage-page .back-top:hover {
+  box-shadow: 0 12px 24px rgba(30, 136, 229, 0.6);
+}
+
+.cross-market-arbitrage-page .el-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.cross-market-arbitrage-page .el-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+.cross-market-arbitrage-page .el-card :deep(.el-card__body) {
+  padding: 24px;
+}
+
+.cross-market-arbitrage-page .el-card :deep(.el-card__header) {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+@media (max-width: 768px) {
+  .cross-market-arbitrage-page .el-card :deep(.el-card__body) {
+    padding: 16px;
+  }
+
+  .cross-market-arbitrage-page .el-card :deep(.el-card__header) {
+    padding: 16px;
+  }
+}

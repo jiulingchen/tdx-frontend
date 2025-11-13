@@ -4,14 +4,17 @@
  */
 
 import { ref, watch, onMounted, onUnmounted, computed } from 'vue'
-import type { RealTimeQuoteProps, RealTimeQuoteData } from './types'
-import { serviceRegistry, SERVICE_KEYS, type IMarketWsApiService, type IEtfWsApiService, type ICbWsApiService } from '@/core'
+import type { RealTimeQuoteProps } from './types'
+import type { RealTimeQuoteData as SharedRealTimeQuoteData } from '@/core/types/shared'
+import { serviceRegistry, SERVICE_KEYS, type IMarketWsApiService, type ICbWsApiService } from '@/core'
 import type { Schemas } from '@/types/generated/api-types'
 import type { ConvertibleBondQuote } from '@/modules/cb/types/cbTypes'
 import http from '@/api/http'
 // 直接同步导入 useEtfQuoteWs，因为 composable 必须在 setup 的同步上下文中调用才能注册生命周期钩子
 // 虽然直接导入，但 composable 内部已经使用了依赖注入，所以不会造成强耦合
 import { useEtfQuoteWs } from '@/modules/etf/composables/useEtfQuoteWs'
+import { fetchCbQuote } from './adapters/cbAdapter'
+import { fetchEtfQuote } from './adapters/etfAdapter'
 
 // 使用API生成的Quote类型
 type Quote = Schemas.Quote
@@ -20,7 +23,7 @@ type Quote = Schemas.Quote
  * 实时报价组合式函数（使用SSE）
  */
 export function useRealTimeQuoteSse(props: RealTimeQuoteProps) {
-  const quoteData = ref<RealTimeQuoteData | null>(null)
+  const quoteData = ref<SharedRealTimeQuoteData | null>(null)
   const loading = ref(false)
   const priceAnimationClass = ref('')
   const error = ref<string | null>(null)
@@ -42,7 +45,21 @@ export function useRealTimeQuoteSse(props: RealTimeQuoteProps) {
 
   // 如果传入了报价数据，直接使用（ETF或CB模式下跳过，避免初始空值覆盖SSE数据）
   if (props.quote && !props.isEtfMode && !props.isCbMode) {
-    quoteData.value = props.quote
+    quoteData.value = {
+      symbol: props.quote.symbol || '',
+      name: props.quote.name || '',
+      market: (props.quote.market === 'SH' || props.quote.market === 'SZ') ? props.quote.market : 'SH',
+      lastPrice: props.quote.lastPrice || 0,
+      change: props.quote.change || 0,
+      changePercent: props.quote.changePercent || 0,
+      volume: props.quote.volume || 0,
+      turnover: props.quote.turnover || 0,
+      open: props.quote.open || 0,
+      high: props.quote.high || 0,
+      low: props.quote.low || 0,
+      prevClose: props.quote.prevClose || 0,
+      updateTime: props.quote.updateTime || new Date().toISOString()
+    }
   }
 
   // 计算价格变化类
@@ -142,7 +159,21 @@ export function useRealTimeQuoteSse(props: RealTimeQuoteProps) {
       if (props.isEtfMode) {
         if (props.fetchData) {
           const data = await props.fetchData(props.symbol, props.market)
-          quoteData.value = data
+          quoteData.value = {
+            symbol: data.symbol || '',
+            name: data.name || '',
+            market: (data.market === 'SH' || data.market === 'SZ') ? data.market : 'SH',
+            lastPrice: data.lastPrice || 0,
+            change: data.change || 0,
+            changePercent: data.changePercent || 0,
+            volume: data.volume || 0,
+            turnover: data.turnover || 0,
+            open: data.open || 0,
+            high: data.high || 0,
+            low: data.low || 0,
+            prevClose: data.prevClose || 0,
+            updateTime: data.updateTime || new Date().toISOString()
+          }
           error.value = null
           return
         }
@@ -150,18 +181,45 @@ export function useRealTimeQuoteSse(props: RealTimeQuoteProps) {
         if (fetchEtfQuote) {
           const data = await fetchEtfQuote(props.symbol, props.market as 'SH' | 'SZ')
           if (data) {
-            quoteData.value = data
+            quoteData.value = {
+              symbol: data.symbol || '',
+              name: data.name || '',
+              market: (data.market === 'SH' || data.market === 'SZ') ? data.market : 'SH',
+              lastPrice: data.lastPrice || 0,
+              change: data.change || 0,
+              changePercent: data.changePercent || 0,
+              volume: data.volume || 0,
+              turnover: data.turnover || 0,
+              open: data.open || 0,
+              high: data.high || 0,
+              low: data.low || 0,
+              prevClose: data.prevClose || 0,
+              updateTime: data.updateTime || new Date().toISOString()
+            }
             error.value = null
           }
         }
-        return
-      }
-      
+      } 
       // 可转债模式使用可转债专用接口
-      if (props.isCbMode) {
+      else if (props.isCbMode) {
         if (props.fetchData) {
-          const data = await props.fetchData(props.symbol, props.market)
-          quoteData.value = data
+          // 可转债模式下，market参数是可选的，因为可以根据代码自动推断
+          const data = await props.fetchData(props.symbol, props.market || 'SH')
+          quoteData.value = {
+            symbol: data.symbol || '',
+            name: data.name || '',
+            market: (data.market === 'SH' || data.market === 'SZ') ? data.market : 'SH',
+            lastPrice: data.lastPrice || 0,
+            change: data.change || 0,
+            changePercent: data.changePercent || 0,
+            volume: data.volume || 0,
+            turnover: data.turnover || 0,
+            open: data.open || 0,
+            high: data.high || 0,
+            low: data.low || 0,
+            prevClose: data.prevClose || 0,
+            updateTime: data.updateTime || new Date().toISOString()
+          }
           error.value = null
           return
         }
@@ -169,48 +227,71 @@ export function useRealTimeQuoteSse(props: RealTimeQuoteProps) {
         if (fetchCbQuote) {
           const data = await fetchCbQuote(props.symbol)
           if (data) {
-            quoteData.value = data
+            quoteData.value = {
+              symbol: data.symbol || '',
+              name: data.name || '',
+              market: (data.market === 'SH' || data.market === 'SZ') ? data.market : 'SH',
+              lastPrice: data.lastPrice || 0,
+              change: data.change || 0,
+              changePercent: data.changePercent || 0,
+              volume: data.volume || 0,
+              turnover: data.turnover || 0,
+              open: data.open || 0,
+              high: data.high || 0,
+              low: data.low || 0,
+              prevClose: data.prevClose || 0,
+              updateTime: data.updateTime || new Date().toISOString()
+            }
             error.value = null
           }
         }
-        return
       }
-      
-      // 股票模式使用股票接口
-      if (props.fetchData) {
-        const data = await props.fetchData(props.symbol, props.market)
-        quoteData.value = data
-        error.value = null
-        return
+      // 股票模式使用通用接口
+      else {
+        if (props.fetchData) {
+          const data = await props.fetchData(props.symbol, props.market)
+          quoteData.value = {
+            symbol: data.symbol || '',
+            name: data.name || '',
+            market: (data.market === 'SH' || data.market === 'SZ') ? data.market : 'SH',
+            lastPrice: data.lastPrice || 0,
+            change: data.change || 0,
+            changePercent: data.changePercent || 0,
+            volume: data.volume || 0,
+            turnover: data.turnover || 0,
+            open: data.open || 0,
+            high: data.high || 0,
+            low: data.low || 0,
+            prevClose: data.prevClose || 0,
+            updateTime: data.updateTime || new Date().toISOString()
+          }
+          error.value = null
+        } else {
+          // 使用HTTP API获取初始数据
+          const response = await http.get(`/api/stock/quote?symbol=${props.symbol}&market=${props.market}`)
+          if (response?.data) {
+            const data = response.data
+            quoteData.value = {
+              symbol: data.symbol || props.symbol,
+              name: data.name || '',
+              market: data.market || props.market,
+              lastPrice: data.lastPrice || data.last || 0,
+              change: data.change || (data.lastPrice || data.last || 0) - (data.prevClose || data.pre_close || 0),
+              changePercent: data.changePercent || (data.prevClose || data.pre_close || 0) !== 0 
+                ? (((data.lastPrice || data.last || 0) - (data.prevClose || data.pre_close || 0)) / (data.prevClose || data.pre_close || 1)) * 100
+                : 0,
+              volume: data.volume || 0,
+              turnover: data.turnover || data.amount || 0,
+              open: data.open || 0,
+              high: data.high || 0,
+              low: data.low || 0,
+              prevClose: data.prevClose || data.pre_close || 0,
+              updateTime: data.updateTime || data.timestamp || new Date().toISOString()
+            }
+            error.value = null
+          }
+        }
       }
-      
-      const response = await http.get('/api/stock/quote', {
-        params: { symbol: props.symbol, market: props.market }
-      })
-      
-      const quote: Quote = response.data
-      
-      const convertedQuote: RealTimeQuoteData = {
-        symbol: quote.symbol,
-        name: quote.name || quoteData.value?.name || props.quote?.name || '',
-        market: quote.market,
-        lastPrice: quote.last,
-        change: quote.last - quote.pre_close,
-        changePercent: quote.pre_close !== 0 
-          ? ((quote.last - quote.pre_close) / quote.pre_close) * 100 
-          : 0,
-        volume: quote.volume,
-        turnover: quote.amount,
-        open: quote.open,
-        high: quote.high,
-        low: quote.low,
-        prevClose: quote.pre_close,
-        updateTime: quote.timestamp
-      }
-      
-      previousPrice = convertedQuote.lastPrice
-      quoteData.value = convertedQuote
-      error.value = null
     } catch (err: any) {
       error.value = err?.message || '获取初始报价失败'
     } finally {
@@ -247,37 +328,75 @@ export function useRealTimeQuoteSse(props: RealTimeQuoteProps) {
         // 建立SSE连接，持续接收数据更新
         cbWsApi.subscribeQuote(props.symbol!, props.market as 'SH' | 'SZ', {
           onQuoteUpdate: (quote: ConvertibleBondQuote) => {
-            const convertedQuote: RealTimeQuoteData = {
-              symbol: quote.symbol,
-              name: quote.name || quoteData.value?.name || props.quote?.name || '',
-              market: quote.market,
-              lastPrice: quote.lastPrice || quote.last || 0,
-              change: quote.change ?? (quote.lastPrice && quote.prevClose ? quote.lastPrice - quote.prevClose : 0),
-              changePercent: quote.changePercent ?? (quote.prevClose && quote.prevClose !== 0 && quote.lastPrice 
-                ? ((quote.lastPrice - quote.prevClose) / quote.prevClose) * 100 
-                : 0),
-              volume: quote.volume || 0,
-              turnover: quote.turnover || quote.amount || 0,
-              open: quote.open || 0,
-              high: quote.high || 0,
-              low: quote.low || 0,
-              prevClose: quote.prevClose || quote.preClose || 0,
-              updateTime: quote.updateTime || quote.timestamp || new Date().toISOString()
-            }
+            try {
+
+              // 安全地解析数值字段
+              const lastPrice = quote.lastPrice !== undefined && quote.lastPrice !== null ? 
+                parseFloat(quote.lastPrice.toString()) : 
+                ((quote as any).last !== undefined && (quote as any).last !== null ? parseFloat((quote as any).last.toString()) : 0)
+              const prevClose = quote.prevClose !== undefined && quote.prevClose !== null ? 
+                parseFloat(quote.prevClose.toString()) : 
+                ((quote as any).pre_close !== undefined && (quote as any).pre_close !== null ? parseFloat((quote as any).pre_close.toString()) : 0)
+              const open = quote.open !== undefined && quote.open !== null ? parseFloat(quote.open.toString()) : 0
+              const high = quote.high !== undefined && quote.high !== null ? parseFloat(quote.high.toString()) : 0
+              const low = quote.low !== undefined && quote.low !== null ? parseFloat(quote.low.toString()) : 0
+              const volume = quote.volume !== undefined && quote.volume !== null ? parseFloat(quote.volume.toString()) : 0
+              const turnover = quote.turnover !== undefined && quote.turnover !== null ? 
+                parseFloat(quote.turnover.toString()) : 
+                ((quote as any).amount !== undefined && (quote as any).amount !== null ? parseFloat((quote as any).amount.toString()) : 0)
             
-            // 触发动画效果
-            if (previousPrice !== null && previousPrice !== convertedQuote.lastPrice) {
-              priceAnimationClass.value = convertedQuote.lastPrice > previousPrice ? 'price-up' : 'price-down'
-              setTimeout(() => {
-                priceAnimationClass.value = ''
-              }, 300)
-            }
-            previousPrice = convertedQuote.lastPrice
+              // 计算涨跌额和涨跌幅
+              let change = quote.change
+              let changePercent = quote.changePercent
             
-            quoteData.value = convertedQuote
-            error.value = null
-            isSseConnected.value = true
-            loading.value = false
+              // 如果没有提供涨跌额或涨跌幅，则计算
+              if ((change === undefined || change === null) && lastPrice > 0 && prevClose > 0) {
+                change = lastPrice - prevClose
+              }
+              if ((changePercent === undefined || changePercent === null) && lastPrice > 0 && prevClose > 0 && prevClose !== 0) {
+                changePercent = ((lastPrice - prevClose) / prevClose) * 100
+              }
+            
+              const convertedQuote: SharedRealTimeQuoteData = {
+                symbol: quote.symbol || '',
+                name: quote.name || quoteData.value?.name || props.quote?.name || '',
+                market: quote.market || 'SH',
+                lastPrice: lastPrice,
+                change: change !== undefined && change !== null ? change : 0,
+                changePercent: changePercent !== undefined && changePercent !== null ? changePercent : 0,
+                volume: volume,
+                turnover: turnover,
+                open: open,
+                high: high,
+                low: low,
+                prevClose: prevClose,
+                updateTime: quote.updateTime || new Date().toISOString()
+              }
+              
+
+            
+              // 触发动画效果
+              if (previousPrice !== null && previousPrice !== convertedQuote.lastPrice) {
+                priceAnimationClass.value = convertedQuote.lastPrice > previousPrice ? 'price-up' : 'price-down'
+                setTimeout(() => {
+                  priceAnimationClass.value = ''
+                }, 300)
+              }
+              previousPrice = convertedQuote.lastPrice
+              
+              quoteData.value = convertedQuote
+              error.value = null
+              isSseConnected.value = true
+              loading.value = false
+              
+
+            } catch (error: any) {
+              console.error('Error processing CB quote data:', error)
+              console.error('Raw CB quote data:', quote)
+              error.value = '数据处理错误: ' + (error?.message || '未知错误')
+              isSseConnected.value = false
+              loading.value = false
+            }
           },
           onError: (err: Error) => {
             error.value = err.message || 'SSE连接错误'
@@ -339,7 +458,7 @@ export function useRealTimeQuoteSse(props: RealTimeQuoteProps) {
           const change = (newQuote as any).change ?? (typeof lastPrice === 'number' && typeof prevClose === 'number' ? (lastPrice - prevClose) : 0)
           const changePercent = (newQuote as any).changePercent ?? (typeof prevClose === 'number' && prevClose !== 0 && typeof lastPrice === 'number' ? ((lastPrice - prevClose) / prevClose) * 100 : 0)
           
-          const newQuoteData: RealTimeQuoteData = {
+          const newQuoteData: SharedRealTimeQuoteData = {
             symbol: (newQuote as any).symbol || props.symbol || '',
             name: (newQuote as any).name || props.quote?.name || '',
             market: (newQuote as any).market || props.market || 'SH',
@@ -389,7 +508,7 @@ export function useRealTimeQuoteSse(props: RealTimeQuoteProps) {
       // 建立SSE连接，持续接收数据更新
       marketWsApi.subscribeQuote(props.symbol!, props.market as 'SH' | 'SZ', {
         onQuoteUpdate: (quote: Quote) => {
-          const convertedQuote: RealTimeQuoteData = {
+          const convertedQuote: SharedRealTimeQuoteData = {
             symbol: quote.symbol,
             name: quote.name || quoteData.value?.name || props.quote?.name || '',
             market: quote.market,
@@ -497,4 +616,3 @@ export function useRealTimeQuoteSse(props: RealTimeQuoteProps) {
     isSseConnected
   }
 }
-

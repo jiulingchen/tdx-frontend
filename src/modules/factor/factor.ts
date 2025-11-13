@@ -2,7 +2,7 @@ import http from '@/api/http'
 
 export const factorApi = {
   async listClassifications() {
-    const res = await http.get('/api/factors/classifications')
+    const res = await http.get('/api/model/factor-classification')
     return res.data
   },
   async profile(factor_name: string) {

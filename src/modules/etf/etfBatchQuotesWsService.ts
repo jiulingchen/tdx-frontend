@@ -36,7 +36,7 @@ export class EtfBatchQuotesWsService {
     
     try {
       this.eventSource = new EventSource(fullUrl)
-    } catch (error) {
+    } catch (_error) {
       const errorMessage = new Error('ETF SSE连接创建失败')
       this.callbacks.onError?.(errorMessage)
       return
@@ -58,7 +58,7 @@ export class EtfBatchQuotesWsService {
           // 直接是 quotes 对象
           this.callbacks.onQuotesUpdate?.(data as Record<string, Schemas.Quote>)
         }
-      } catch (error) {
+      } catch (_error) {
         // ignore
       }
     }
@@ -70,12 +70,12 @@ export class EtfBatchQuotesWsService {
         if (data && typeof data === 'object') {
           this.callbacks.onQuotesUpdate?.(data as Record<string, Schemas.Quote>)
         }
-      } catch (error) {
+      } catch (_error) {
         // ignore
       }
     })
     
-    this.eventSource.onerror = (error) => {
+    this.eventSource.onerror = (_error) => {
       this.status = WebSocketStatus.ERROR
       
       // 检查 EventSource 状态

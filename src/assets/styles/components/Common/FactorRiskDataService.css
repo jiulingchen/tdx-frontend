@@ -1,0 +1,89 @@
+/* 因子风险控制数据服务特定样式 */
+@import './FinancialDataService.css';
+
+/* 因子风险控制服务特定的颜色和渐变 */
+.factor-risk-page .page-header-wrapper::before {
+  background: linear-gradient(90deg, #f56c6c, #e6a23c);
+}
+
+.factor-risk-page .page-icon {
+  color: #f56c6c;
+  background: linear-gradient(135deg, rgba(245, 108, 108, 0.2), rgba(230, 162, 60, 0.2));
+}
+
+.factor-risk-page .pulse-ring {
+  border-color: rgba(245, 108, 108, 0.5);
+}
+
+.factor-risk-page .pulse-ring-inner {
+  border-color: rgba(245, 108, 108, 0.3);
+}
+
+.factor-risk-page .header-icon {
+  color: #f56c6c;
+  background: rgba(245, 108, 108, 0.1);
+}
+
+.factor-risk-page .quote-display::before {
+  background: linear-gradient(90deg, #f56c6c, #e6a23c);
+}
+
+.factor-risk-page .back-top {
+  background: linear-gradient(135deg, #f56c6c, #e6a23c);
+  box-shadow: 0 6px 16px rgba(245, 108, 108, 0.4);
+}
+
+.factor-risk-page .back-top:hover {
+  box-shadow: 0 12px 24px rgba(245, 108, 108, 0.6);
+}
+
+/* 因子风险控制卡片样式 */
+.factor-risk-page .factor-risk-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.09);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-bottom: 24px;
+}
+
+.factor-risk-page .factor-risk-card:hover {
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
+  transform: translateY(-4px);
+}
+
+.factor-risk-page .factor-risk-card :deep(.el-card__body) {
+  padding: 24px;
+}
+
+.factor-risk-page .factor-risk-card :deep(.el-card__header) {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+/* 风险网格样式 */
+.factor-risk-page .risk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+  gap: 24px;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .factor-risk-page .risk-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .factor-risk-page .factor-risk-card :deep(.el-card__body) {
+    padding: 16px;
+  }
+
+  .factor-risk-page .factor-risk-card :deep(.el-card__header) {
+    padding: 16px;
+  }
+}
+
+

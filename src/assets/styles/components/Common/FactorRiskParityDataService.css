@@ -1,0 +1,70 @@
+/* 因子风险平价服务样式 */
+@import './FinancialDataService.css';
+
+.factor-risk-parity-page .page-header-wrapper::before {
+  background: linear-gradient(90deg, #4caf50, #009688);
+}
+
+.factor-risk-parity-page .page-icon {
+  color: #4caf50;
+  background: linear-gradient(135deg, rgba(76, 175, 80, 0.18), rgba(0, 150, 136, 0.18));
+}
+
+.factor-risk-parity-page .pulse-ring {
+  border-color: rgba(76, 175, 80, 0.5);
+}
+
+.factor-risk-parity-page .pulse-ring-inner {
+  border-color: rgba(0, 150, 136, 0.3);
+}
+
+.factor-risk-parity-page .header-icon {
+  color: #4caf50;
+  background: rgba(76, 175, 80, 0.12);
+}
+
+.factor-risk-parity-page .quote-display::before {
+  background: linear-gradient(90deg, #4caf50, #009688);
+}
+
+.factor-risk-parity-page .back-top {
+  background: linear-gradient(135deg, #4caf50, #009688);
+  box-shadow: 0 6px 16px rgba(0, 150, 136, 0.4);
+}
+
+.factor-risk-parity-page .back-top:hover {
+  box-shadow: 0 12px 24px rgba(0, 150, 136, 0.6);
+}
+
+.factor-risk-parity-page .el-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.factor-risk-parity-page .el-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+.factor-risk-parity-page .el-card :deep(.el-card__body) {
+  padding: 24px;
+}
+
+.factor-risk-parity-page .el-card :deep(.el-card__header) {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+@media (max-width: 768px) {
+  .factor-risk-parity-page .el-card :deep(.el-card__body) {
+    padding: 16px;
+  }
+
+  .factor-risk-parity-page .el-card :deep(.el-card__header) {
+    padding: 16px;
+  }
+}

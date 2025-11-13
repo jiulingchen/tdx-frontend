@@ -115,19 +115,17 @@
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import { Loading, TrendCharts, Money } from '@element-plus/icons-vue'
 import { getApiService, API_SERVICE_KEYS } from '@/core'
-import LatestDividendsSplits from './LatestDividendsSplits.vue'
-import Dividends from './Dividends.vue'
+import type { DividendsSplitsData } from '@/modules/market/parsers/dividendsSplitsParser'
+import { performanceMonitor } from '@/utils/performanceUtils'
 
 // 使用动态导入获取解析函数，避免直接依赖
 let parseDividendsSplits: any = null
-let DividendsSplitsData: any = null
 
 // 初始化解析函数（通过动态导入，避免直接依赖）
 onMounted(async () => {
   const dividendsSplitsParserModule = await import('@/modules/market/parsers/dividendsSplitsParser').catch(() => null)
   if (dividendsSplitsParserModule) {
     parseDividendsSplits = dividendsSplitsParserModule.parseDividendsSplits
-    DividendsSplitsData = dividendsSplitsParserModule.DividendsSplitsData
   }
 })
 
@@ -156,48 +154,67 @@ let debounceTimer: number | null = null
 // 折叠面板状态管理
 const activeCollapseItems = ref<string[]>([])
 
-// 缓存管理
+// 缓存 - 使用正确的类型
 const cache = new Map<string, { data: DividendsSplitsData | null, rawContent: string, timestamp: number }>()
 const CACHE_DURATION = 5 * 60 * 1000 // 5分钟缓存
 
 // 请求状态管理
 const requestInProgress = ref(false)
-const lastRequestKey = ref<string>('')
+const lastRequestKey = ref('')
 
-// 加载进度
+// 进度条
 const loadingProgress = ref(0)
-let progressTimer: number | null = null
+let progressInterval: number | null = null
 
-// 是否有分红数据
-const hasDividendData = computed(() => {
-  return data.value?.dividendHistory && data.value.dividendHistory.length > 0
-})
+// 开始进度条动画
+const startProgress = () => {
+  loadingProgress.value = 0
+  if (progressInterval) {
+    clearInterval(progressInterval)
+  }
+  progressInterval = window.setInterval(() => {
+    // 模拟加载进度，但不超过90%
+    if (loadingProgress.value < 90) {
+      loadingProgress.value += Math.random() * 5
+    }
+  }, 100) as any
+}
 
-// 是否有最新分红扩股数据
-const hasLatestData = computed(() => {
-  if (!data.value) return false
-  
-  // 检查是否有任何有效的统计数据
-  return (
-    data.value.dividendCount > 0 ||
-    data.value.bonusCount > 0 ||
-    data.value.additionalIssueCount > 0 ||
-    data.value.rightsIssueCount > 0 ||
-    (data.value.updateDate && data.value.updateDate.trim() !== '')
-  )
-})
+// 停止进度条
+const stopProgress = () => {
+  if (progressInterval) {
+    clearInterval(progressInterval)
+    progressInterval = null
+  }
+  loadingProgress.value = 100
+  // 短暂延迟后重置为0，提供视觉反馈
+  setTimeout(() => {
+    if (!loading.value) {
+      loadingProgress.value = 0
+    }
+  }, 300)
+}
 
 // 计算属性
 const hasData = computed(() => {
-  if (!data.value) return false
-  
-  // 检查是否有任何有效数据
-  return (
-    (data.value.dividendHistory && data.value.dividendHistory.length > 0) ||
-    data.value.dividendCount > 0 ||
-    data.value.bonusCount > 0 ||
-    data.value.additionalIssueCount > 0
+  return !!data.value && (
+    data.value.potentialBonusAbility || 
+    data.value.potentialDividendAbility || 
+    data.value.potentialRightsIssueAbility ||
+    (data.value.dividendHistory && data.value.dividendHistory.length > 0)
   )
+})
+
+const hasLatestData = computed(() => {
+  return !!data.value && (
+    data.value.potentialBonusAbility || 
+    data.value.potentialDividendAbility || 
+    data.value.potentialRightsIssueAbility
+  )
+})
+
+const hasDividendData = computed(() => {
+  return !!data.value && data.value.dividendHistory && data.value.dividendHistory.length > 0
 })
 
 // 分红概述
@@ -235,143 +252,45 @@ const setCachedData = (key: string, data: DividendsSplitsData | null, rawContent
   })
 }
 
-// 清理过期缓存
-const cleanExpiredCache = (): void => {
-  const now = Date.now()
-  for (const [key, value] of cache.entries()) {
-    if (now - value.timestamp > CACHE_DURATION) {
-      cache.delete(key)
-    }
-  }
-}
-
-// 性能监控
-const performanceMonitor = {
-  startTime: 0,
-  endTime: 0,
-  
-  start() {
-    this.startTime = performance.now()
-  },
-  
-  end(label: string) {
-    this.endTime = performance.now()
-    const duration = this.endTime - this.startTime
-    
-    // 如果耗时超过1秒，记录性能警告（已移除调试日志）
-    if (duration > 1000) {
-      // 性能警告：耗时过长
-    }
-  }
-}
-
-const stopProgress = () => {
-  if (progressTimer) {
-    clearInterval(progressTimer)
-    progressTimer = null
-  }
-  loadingProgress.value = 100
-  setTimeout(() => {
-    loadingProgress.value = 0
-  }, 500)
-}
-
-// 进度条控制
-const startProgress = () => {
-  loadingProgress.value = 0
-  progressTimer = setInterval(() => {
-    if (loadingProgress.value < 90) {
-      loadingProgress.value += Math.random() * 10
-    }
-  }, 200)
-}
-
 // 优化的数据解析函数
 const parseDataOptimized = async (content: string) => {
-  performanceMonitor.start()
-  
   try {
+    // 使用 nextTick 确保在下一个事件循环中执行
     await nextTick()
     
-    // 如果内容为空或只有空白字符，返回空数据结构
-    if (!content || content.trim() === '') {
-      data.value = {
-        symbol: props.symbol || '',
-        companyName: '',
-        updateDate: '',
-        potentialBonusAbility: false,
-        potentialDividendAbility: false,
-        potentialRightsIssueAbility: false,
-        consecutiveNoDividendPeriods: 0,
-        dividendCount: 0,
-        dividendTotalAmount: '',
-        bonusCount: 0,
-        capitalExpansionMultiple: '',
-        additionalIssueCount: 0,
-        additionalIssueTotalAmount: '',
-        rightsIssueCount: 0,
-        rightsIssueTotalAmount: '',
-        dividendHistory: []
-      }
-      performanceMonitor.end('数据解析(空数据)')
-      return data.value
+    // 解析数据
+    if (typeof parseDividendsSplits === 'function') {
+      const parsed = parseDividendsSplits(content)
+      data.value = parsed
+      return parsed
+    } else {
+      throw new Error('分红扩股数据解析函数未初始化')
     }
-    
-    if (!parseDividendsSplits) {
-      throw new Error('解析函数未初始化')
-    }
-    const parsed = parseDividendsSplits(content)
-    data.value = parsed
-    performanceMonitor.end('数据解析')
-    return parsed
   } catch (error) {
-    console.error('解析分红扩股数据失败:', error)
-    // 解析失败时也返回空数据结构，而不是null
-    data.value = {
-      symbol: props.symbol || '',
-      companyName: '',
-      updateDate: '',
-      potentialBonusAbility: false,
-      potentialDividendAbility: false,
-      potentialRightsIssueAbility: false,
-      consecutiveNoDividendPeriods: 0,
-      dividendCount: 0,
-      dividendTotalAmount: '',
-      bonusCount: 0,
-      capitalExpansionMultiple: '',
-      additionalIssueCount: 0,
-      additionalIssueTotalAmount: '',
-      rightsIssueCount: 0,
-      rightsIssueTotalAmount: '',
-      dividendHistory: []
-    }
-    performanceMonitor.end('数据解析(错误)')
-    return data.value
+    data.value = null
+    throw error
   }
 }
 
-// 优化的防抖数据获取函数
-const fetchDataDebounced = async () => {
+// 防抖的数据获取函数
+const fetchDataDebounced = () => {
   if (debounceTimer) {
     clearTimeout(debounceTimer)
   }
   
-  // 清理过期缓存
-  cleanExpiredCache()
-  
-  debounceTimer = setTimeout(async () => {
-    await fetchData()
-  }, 200) // 减少防抖时间到200ms
+  debounceTimer = setTimeout(() => {
+    fetchData()
+  }, 300) as any // 300ms 防抖
 }
 
 // 获取数据
-// 优化的数据获取函数
 const fetchData = async () => {
-  performanceMonitor.start()
+  performanceMonitor.startTimer('dividendsSplitsFetch')
   
   if (!props.symbol || !props.market) {
     error.value = '缺少必要的参数'
-    performanceMonitor.end('数据获取(参数错误)')
+    performanceMonitor.endTimer('dividendsSplitsFetch')
+    performanceMonitor.recordDataFetch(performanceMonitor.endTimer('dividendsSplitsFetch'))
     return
   }
   
@@ -382,7 +301,8 @@ const fetchData = async () => {
   if (cached) {
     data.value = cached.data
     rawContent.value = cached.rawContent
-    performanceMonitor.end('数据获取(缓存)')
+    performanceMonitor.endTimer('dividendsSplitsFetch')
+    performanceMonitor.recordDataFetch(performanceMonitor.endTimer('dividendsSplitsFetch'))
     return
   }
   
@@ -417,10 +337,10 @@ const fetchData = async () => {
     
     let contentToParse = ''
     
-    // MarketApiService返回的是response.data，所以response就是实际的数据
+    // MarketApiService返回的是response.data，所以需要访问response.data
     // 实际数据格式: { symbol: "000001", market: "SZ", count: 1, items: [...] }
-    if (response && response.items && Array.isArray(response.items) && response.items.length > 0) {
-      const firstItem = response.items[0]
+    if (response?.data && response.data.items && Array.isArray(response.data.items) && response.data.items.length > 0) {
+      const firstItem = response.data.items[0]
       
       if (firstItem && typeof firstItem === 'object' && 'content' in firstItem) {
         // 处理content字段，即使为空字符串也是有效的情况
@@ -431,12 +351,12 @@ const fetchData = async () => {
         error.value = '数据格式不符合预期'
         return
       }
-    } else if (response && typeof response === 'object' && 'content' in response) {
+    } else if (response?.data && typeof response.data === 'object' && 'content' in response.data) {
       // 直接内容格式，content可能为空字符串
-      contentToParse = (response as any).content || ''
-    } else if (response && typeof response === 'string') {
+      contentToParse = response.data.content || ''
+    } else if (response?.data && typeof response.data === 'string') {
       // 字符串格式
-      contentToParse = response
+      contentToParse = response.data
     } else {
       error.value = 'API返回数据格式不符合预期'
       return
@@ -476,12 +396,13 @@ const fetchData = async () => {
     // 缓存成功的数据
     setCachedData(cacheKey, data.value, rawContent.value)
     
-    performanceMonitor.end('数据获取(API)')
+    const fetchTime = performanceMonitor.endTimer('dividendsSplitsFetch')
+    performanceMonitor.recordDataFetch(fetchTime)
     
   } catch (err: any) {
     console.error('获取分红扩股数据失败:', err)
     error.value = err.message || '网络请求失败'
-    performanceMonitor.end('数据获取(错误)')
+    performanceMonitor.endTimer('dividendsSplitsFetch')
   } finally {
     loading.value = false
     requestInProgress.value = false

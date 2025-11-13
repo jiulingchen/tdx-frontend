@@ -113,7 +113,8 @@ const {
 // 监听报价数据变化并触发事件
 watch(quoteData, (newQuote) => {
   if (newQuote) {
-    emit('update:quote', newQuote)
+    // 类型断言，因为我们知道这里的 newQuote 符合 RealTimeQuoteData 接口
+    emit('update:quote', newQuote as RealTimeQuoteData)
   }
 }, { immediate: true })
 </script>
