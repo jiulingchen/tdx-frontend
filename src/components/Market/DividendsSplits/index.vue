@@ -1,122 +1,11 @@
-<template>
-  <div class="dividends-splits">
-    <div v-if="!symbol" class="center">
-      <el-empty description="请选择股票代码" />
-    </div>
-
-    <div v-else>
-      <div v-if="loading" class="center">
-        <div class="loading-content">
-          <el-icon class="loading-icon"><Loading /></el-icon>
-          <p class="loading-text">正在加载分红扩股数据...</p>
-          <el-skeleton :rows="5" animated class="skeleton-loader" />
-          <div class="loading-progress">
-            <el-progress 
-              :percentage="loadingProgress" 
-              :show-text="false" 
-              status="success"
-              :stroke-width="3"
-            />
-            <span class="progress-text">{{ loadingProgress }}%</span>
-          </div>
-        </div>
-      </div>
-      
-      <div v-else-if="error" class="center">
-        <el-alert :title="error" type="error" show-icon>
-          <template #default>
-            <div class="error-content">
-              <p>{{ error }}</p>
-              <el-button type="primary" size="small" @click="refreshData">
-                重新加载
-              </el-button>
-            </div>
-          </template>
-        </el-alert>
-      </div>
-
-      <div v-else-if="!hasData" class="center">
-        <el-empty description="暂无分红扩股数据" />
-      </div>
-
-      <div v-else class="dividends-modules">
-        <!-- 最新分红扩股组件 -->
-        <el-collapse v-model="activeCollapseItems" class="dividends-collapse">
-          <el-collapse-item 
-            name="latest" 
-            :disabled="!hasLatestData"
-            class="dividends-collapse-item"
-          >
-            <template #title>
-              <div class="collapse-title">
-                <div class="header-left">
-                  <el-icon class="header-icon"><TrendCharts /></el-icon>
-                  <div class="header-content">
-                    <h3 class="header-title">最新分红扩股</h3>
-                    <span class="header-subtitle">Latest Dividends & Stock Splits</span>
-                  </div>
-                </div>
-              </div>
-            </template>
-            <template #default>
-              <div v-if="hasLatestData" class="content-wrapper">
-                <LatestDividendsSplits :data="data" />
-              </div>
-              <div v-else class="empty-state">
-                <el-icon class="empty-state-icon"><TrendCharts /></el-icon>
-                <div class="empty-state-text">
-                  <p>暂无最新分红扩股数据</p>
-                  <p>该股票可能尚未进行分红扩股操作</p>
-                </div>
-              </div>
-            </template>
-          </el-collapse-item>
-
-          <!-- 分红组件 -->
-          <el-collapse-item 
-            name="dividends" 
-            :disabled="!hasDividendData"
-            class="dividends-collapse-item"
-          >
-            <template #title>
-              <div class="collapse-title">
-                <div class="header-left">
-                  <el-icon class="header-icon"><Money /></el-icon>
-                  <div class="header-content">
-                    <h3 class="header-title">分红历史</h3>
-                    <span class="header-subtitle">Dividend History</span>
-                  </div>
-                </div>
-              </div>
-            </template>
-            <template #default>
-              <div v-if="hasDividendData" class="content-wrapper">
-                <Dividends 
-                  :dividend-history="data?.dividendHistory || []"
-                  :dividend-summary="dividendSummary"
-                />
-              </div>
-              <div v-else class="empty-state">
-                <el-icon class="empty-state-icon"><Money /></el-icon>
-                <div class="empty-state-text">
-                  <p>暂无分红历史数据</p>
-                  <p>该股票可能尚未进行分红操作</p>
-                </div>
-              </div>
-            </template>
-          </el-collapse-item>
-        </el-collapse>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
-import { Loading, TrendCharts, Money } from '@element-plus/icons-vue'
 import { getApiService, API_SERVICE_KEYS } from '@/core'
 import type { DividendsSplitsData } from '@/modules/market/parsers/dividendsSplitsParser'
 import { performanceMonitor } from '@/utils/performanceUtils'
+import { Coin, Collection } from '@element-plus/icons-vue'
+import LatestDividendsSplits from './LatestDividendsSplits.vue'
+import Dividends from './Dividends.vue'
 
 // 使用动态导入获取解析函数，避免直接依赖
 let parseDividendsSplits: any = null
@@ -196,14 +85,14 @@ const stopProgress = () => {
 }
 
 // 计算属性
-const hasData = computed(() => {
-  return !!data.value && (
-    data.value.potentialBonusAbility || 
-    data.value.potentialDividendAbility || 
-    data.value.potentialRightsIssueAbility ||
-    (data.value.dividendHistory && data.value.dividendHistory.length > 0)
-  )
-})
+// const hasData = computed(() => {
+//   return !!data.value && (
+//     data.value.potentialBonusAbility || 
+//     data.value.potentialDividendAbility || 
+//     data.value.potentialRightsIssueAbility ||
+//     (data.value.dividendHistory && data.value.dividendHistory.length > 0)
+//   )
+// })
 
 const hasLatestData = computed(() => {
   return !!data.value && (
@@ -463,271 +352,107 @@ onMounted(() => {
 })
 </script>
 
+<template>
+  <div class="dividends-splits-container">
+    <!-- 加载状态 -->
+    <div v-if="loading" class="loading-container">
+      <el-skeleton :rows="3" animated />
+    </div>
+    
+    <!-- 错误状态 -->
+    <div v-else-if="error" class="error-container">
+      <el-alert :title="error" type="error" show-icon />
+      <div class="error-actions">
+        <el-button type="primary" size="small" @click="refreshData">
+          重新加载
+        </el-button>
+      </div>
+    </div>
+    
+    <!-- 数据展示 -->
+    <div v-else-if="data" class="data-container">
+      <!-- 折叠面板 -->
+      <el-collapse v-model="activeCollapseItems" accordion>
+        <!-- 最新分红扩股 -->
+        <el-collapse-item name="latest">
+          <template #title>
+            <div class="collapse-header">
+              <el-icon><Coin /></el-icon>
+              <span class="header-text">最新分红扩股</span>
+              <el-tag v-if="hasLatestData" type="success" size="small" effect="dark">有数据</el-tag>
+              <el-tag v-else type="info" size="small" effect="dark">无数据</el-tag>
+            </div>
+          </template>
+          <LatestDividendsSplits :data="data" />
+        </el-collapse-item>
+        
+        <!-- 分红历史 -->
+        <el-collapse-item name="dividends">
+          <template #title>
+            <div class="collapse-header">
+              <el-icon><Collection /></el-icon>
+              <span class="header-text">分红历史</span>
+              <el-tag v-if="hasDividendData" type="success" size="small" effect="dark">有数据</el-tag>
+              <el-tag v-else type="info" size="small" effect="dark">无数据</el-tag>
+            </div>
+          </template>
+          <Dividends 
+            :dividend-history="data.dividendHistory || []" 
+            :dividend-summary="dividendSummary"
+          />
+        </el-collapse-item>
+      </el-collapse>
+    </div>
+    
+    <!-- 空状态 -->
+    <div v-else class="empty-container">
+      <el-empty description="暂无数据" />
+    </div>
+  </div>
+</template>
+
 <style scoped>
-.dividends-splits {
-  padding: 16px;
+.dividends-splits-container {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
 }
 
-.center {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 200px;
-}
-
-.loading-content {
+.loading-container,
+.error-container,
+.empty-container {
+  padding: 20px;
   text-align: center;
 }
 
-.loading-icon {
-  font-size: 24px;
-  margin-bottom: 8px;
+.error-actions {
+  margin-top: 16px;
 }
 
-.loading-text {
-  margin: 8px 0;
-  color: #666;
+.data-container {
+  padding: 0;
 }
 
-.error-content {
-  text-align: center;
-}
-
-.dividends-modules {
+.collapse-header {
   display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-/* 加载状态优化 */
-.loading-content {
-  text-align: center;
-  padding: 40px 20px;
-}
-
-.loading-icon {
-  font-size: 32px;
-  color: #409eff;
-  margin-bottom: 16px;
-  animation: rotate 2s linear infinite;
-}
-
-.loading-text {
-  color: #606266;
-  font-size: 14px;
-  margin-bottom: 20px;
-}
-
-.skeleton-loader {
-  margin: 20px 0;
-}
-
-.loading-progress {
-  margin-top: 20px;
-  display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 8px;
-}
-
-.progress-text {
-  font-size: 12px;
-  color: #909399;
-  font-weight: 500;
-}
-
-@keyframes rotate {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* 折叠面板样式 */
-.dividends-collapse {
-  border: none;
-  background: transparent;
-}
-
-.dividends-collapse-item {
-  margin-bottom: 16px;
-  border: 1px solid #e4e7ed;
-  border-radius: 8px;
-  overflow: hidden;
-  background: #ffffff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-}
-
-.dividends-collapse-item:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  transform: translateY(-1px);
-}
-
-.dividends-collapse-item:last-child {
-  margin-bottom: 0;
-}
-
-/* 折叠面板展开状态的特殊样式 */
-.dividends-collapse-item.is-active {
-  border-color: #409eff;
-  box-shadow: 0 4px 20px rgba(64, 158, 255, 0.15);
-}
-
-.dividends-collapse-item.is-active:hover {
-  box-shadow: 0 6px 24px rgba(64, 158, 255, 0.2);
-}
-
-/* 覆盖Element Plus的默认折叠面板样式 */
-.dividends-collapse-item :deep(.el-collapse-item__header) {
-  background: #fafbfc;
-  border-bottom: 1px solid #f0f2f5;
-  padding: 0;
-  height: auto;
-  line-height: normal;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  cursor: pointer;
-}
-
-.dividends-collapse-item :deep(.el-collapse-item__header):hover {
-  background: #f0f0f0;
-}
-
-.dividends-collapse-item :deep(.el-collapse-item__content) {
-  padding: 0;
-  background: #ffffff;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.dividends-collapse-item :deep(.el-collapse-item__wrap) {
-  border: none;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* 折叠箭头样式优化 */
-.dividends-collapse-item :deep(.el-collapse-item__arrow) {
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  color: #909399;
   font-size: 16px;
-  margin-right: 16px;
-}
-
-.dividends-collapse-item.is-active :deep(.el-collapse-item__arrow) {
-  color: #409eff;
-  transform: rotate(90deg);
-}
-
-.dividends-collapse-item :deep(.el-collapse-item__arrow):hover {
-  color: #409eff;
-}
-
-.collapse-title {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  padding: 16px 20px;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.header-icon {
-  font-size: 20px;
-  color: #409eff;
-  background: #dbeafe;
-  border-radius: 6px;
-  padding: 8px;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-}
-
-.header-content {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.header-title {
-  font-size: 18px;
   font-weight: 600;
   color: #333;
-  margin: 0;
 }
 
-.header-subtitle {
-  font-size: 12px;
-  color: #666;
-  font-weight: 400;
+.collapse-header .el-icon {
+  font-size: 18px;
+  color: #409eff;
 }
 
-
-/* 禁用状态的样式 */
-.dividends-collapse-item.is-disabled :deep(.el-collapse-item__header) {
-  opacity: 0.7;
-  cursor: not-allowed;
-  background: #f8f9fa;
+.header-text {
+  flex: 1;
 }
 
-.dividends-collapse-item.is-disabled :deep(.el-collapse-item__header):hover {
-  background: #f8f9fa;
-}
-
-.dividends-collapse-item.is-disabled .header-title {
-  color: #c0c4cc;
-}
-
-.dividends-collapse-item.is-disabled .header-subtitle {
-  color: #d3d4d6;
-}
-
-.dividends-collapse-item.is-disabled .header-icon {
-  color: #d3d4d6;
-  background: #f0f0f0;
-}
-
-.dividends-collapse-item.is-disabled :deep(.el-collapse-item__arrow) {
-  color: #d3d4d6;
-}
-
-/* 内容包装器样式 */
-.content-wrapper {
-  padding: 0;
-}
-
-/* 空状态提示样式 */
-.empty-state {
-  padding: 40px 20px;
-  text-align: center;
-  color: #909399;
-}
-
-.empty-state-icon {
-  font-size: 48px;
-  color: #e4e7ed;
-  margin-bottom: 16px;
-}
-
-.empty-state-text {
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.empty-state-text p {
-  margin: 8px 0;
-}
-
-.empty-state-text p:first-child {
-  font-weight: 500;
-  color: #606266;
+.collapse-header .el-tag {
+  margin-left: 8px;
 }
 </style>

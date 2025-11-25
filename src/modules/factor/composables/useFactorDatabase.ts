@@ -142,12 +142,14 @@ export function useFactorDatabase() {
     loadFactors()
   }
 
-  function handleCategoryChange() {
+  function handleCategoryChange(newCategory: string) {
+    category.value = newCategory
     page.value = 1
     loadFactors()
   }
 
-  function handleStatusChange() {
+  function handleStatusChange(newStatus: 'active' | 'inactive' | 'draft' | '') {
+    status.value = newStatus
     page.value = 1
     loadFactors()
   }

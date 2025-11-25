@@ -1,8 +1,8 @@
 <template>
   <div class="market-page factor-database-page">
     <PageHeader
-      :title="$t('modules.factor_database.title')"
-      :subtitle="$t('modules.factor_database.description')"
+      :title="t('modules.factor_database.title')"
+      :subtitle="t('modules.factor_database.description')"
       :tags="headerTags"
       @back="goBack"
     />
@@ -18,11 +18,11 @@
           :status="status"
           :page="page"
           :page-size="pageSize"
-          :total="filteredFactors.length"
+          :total="total"
           :classifications="classifications"
           @update:keyword="keyword = $event"
-          @update:category="category = $event"
-          @update:status="status = $event"
+          @update:category="handleCategoryChange"
+          @update:status="handleStatusChange"
           @search="handleSearch"
           @refresh="handleRefresh"
           @view="handleViewFactor"
@@ -74,7 +74,6 @@ const headerTags = computed(() => [
 // 使用因子数据库组合式函数
 const {
   loading,
-  factors,
   classifications,
   selectedFactor,
   page,
@@ -83,7 +82,6 @@ const {
   keyword,
   category,
   status,
-  filteredFactors,
   paginatedFactors,
   loadFactors,
   loadClassifications,
@@ -130,7 +128,7 @@ async function handleViewFactor(factor: any) {
   }
 }
 
-function handleEditFactor(factor: any) {
+function handleEditFactor() {
   // TODO: 实现编辑功能
 
   detailVisible.value = false

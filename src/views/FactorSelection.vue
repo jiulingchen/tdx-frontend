@@ -66,7 +66,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useI18n } from 'vue-i18n'
 import { CaretTop, Plus } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { PageHeader } from '@/components/Common/PageHeader'
@@ -77,8 +76,6 @@ import { useFactorSelection, type SelectionConfig, type SelectionResult } from '
 import '@/assets/styles/components/Common/FactorSelectionDataService.css'
 
 const router = useRouter()
-const { t } = useI18n()
-
 // 页面头部标签
 const headerTags = computed(() => [
   { type: 'primary' as const, text: '多目标筛选' },
@@ -90,13 +87,11 @@ const headerTags = computed(() => [
 const {
   loading,
   factors,
-  selectionResults,
   selectedResult,
   keyword,
   methodFilter,
   page,
   pageSize,
-  total,
   filteredResults,
   paginatedResults,
   loadFactors,
@@ -159,7 +154,8 @@ async function handleExportResult(result: SelectionResult) {
   try {
     // TODO: 实现导出功能
     ElMessage.success('导出功能开发中')
-    
+    // For now, we're just acknowledging the parameter to avoid the TS warning
+    console.log('Exporting result:', result.id)
   } catch (error: any) {
     console.error('导出结果失败:', error)
     ElMessage.error('导出结果失败')

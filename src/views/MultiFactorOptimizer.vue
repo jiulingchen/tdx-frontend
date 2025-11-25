@@ -20,8 +20,8 @@
           :page-size="pageSize"
           :total="filteredTasks.length"
           @update:keyword="keyword = $event"
-          @update:statusFilter="statusFilter = $event"
-          @update:methodFilter="methodFilter = $event"
+          @update:statusFilter="statusFilter = $event; handleStatusChange()"
+          @update:methodFilter="methodFilter = $event; handleMethodChange()"
           @search="handleSearch"
           @refresh="handleRefresh"
           @create="handleCreate"
@@ -74,7 +74,7 @@ import { useMultiFactorOptimizer, type OptimizationConfig, type OptimizationTask
 import '@/assets/styles/components/Common/MultiFactorOptimizerDataService.css'
 
 const router = useRouter()
-const { t } = useI18n()
+useI18n() // 初始化国际化功能，模板中使用$t()
 
 // 页面头部标签
 const headerTags = computed(() => [
@@ -87,7 +87,6 @@ const headerTags = computed(() => [
 const {
   loading,
   factors,
-  tasks,
   selectedTask,
   optimizationResult,
   keyword,
@@ -95,7 +94,6 @@ const {
   methodFilter,
   page,
   pageSize,
-  total,
   filteredTasks,
   paginatedTasks,
   loadFactors,

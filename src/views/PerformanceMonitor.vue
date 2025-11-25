@@ -28,7 +28,7 @@
           :status-filter="statusFilter"
           :page="page"
           :page-size="pageSize"
-          :total="filteredJobs.length"
+          :total="total"
           @update:keyword="keyword = $event"
           @update:statusFilter="statusFilter = $event"
           @search="handleSearch"
@@ -63,7 +63,8 @@ import { usePerformanceMonitor, type ComputeJob } from '@/modules/factor/composa
 import '@/assets/styles/components/Common/PerformanceMonitorDataService.css'
 
 const router = useRouter()
-const { t } = useI18n()
+// 保留 useI18n 调用以确保 i18n 正常工作
+useI18n()
 
 // 页面头部标签
 const headerTags = computed(() => [
@@ -76,13 +77,11 @@ const headerTags = computed(() => [
 const {
   loading,
   metrics,
-  jobs,
   keyword,
   statusFilter,
   page,
   pageSize,
   total,
-  filteredJobs,
   paginatedJobs,
   loadMetrics,
   loadJobs,
@@ -117,7 +116,7 @@ async function handleRefresh() {
 
 async function handleViewJob(job: ComputeJob) {
   try {
-    const detail = await getJobDetail(job.id)
+    await getJobDetail(job.id)
     // 这里可以打开一个详情对话框或抽屉
 
     // TODO: 实现详情展示组件

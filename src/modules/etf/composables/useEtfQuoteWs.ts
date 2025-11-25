@@ -5,13 +5,15 @@ export interface UseEtfQuoteWsOptions {
   market?: 'SH' | 'SZ'
   name?: string
   enabled?: boolean
+  maxReconnectAttempts?: number
 }
 
 export function useEtfQuoteWs(options: UseEtfQuoteWsOptions) {
-  const { name = '', enabled = true } = options
+  const { name = '', enabled = true, maxReconnectAttempts = 5 } = options
   // 使用响应式变量存储symbol和market，以便动态更新
   const symbolRef = ref(options.symbol || '')
   const marketRef = ref(options.market || 'SH')
+  const maxReconnectAttemptsRef = ref(maxReconnectAttempts)
 
   // 状态
   const quoteData = ref<any>({
@@ -33,7 +35,6 @@ export function useEtfQuoteWs(options: UseEtfQuoteWsOptions) {
   const wsConnected = ref(false)
   const ws = ref<EventSource | null>(null)
   const reconnectAttempts = ref(0)
-  const maxReconnectAttempts = 5
   const reconnectInterval = 3000
   const connectionTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
 
@@ -232,16 +233,24 @@ export function useEtfQuoteWs(options: UseEtfQuoteWsOptions) {
     }
     wsConnected.value = false
     loading.value = false
-    reconnectAttempts.value = 0
+    // 注意：这里不重置 reconnectAttempts，只有在成功连接后才重置
   }
 
   // 重试连接
   const retry = () => {
+    // 检查是否超过最大重连次数
+    if (reconnectAttempts.value >= maxReconnectAttemptsRef.value) {
+      console.warn('❌ 已达到最大重连次数，停止重连')
+      handleError(new Error('已达到最大重连次数'))
+      return
+    }
+        
     disconnect()
-    reconnectAttempts.value = 0
+    reconnectAttempts.value++
+    console.log(`⏳ 正在尝试第 ${reconnectAttempts.value} 次重连...`)
     setTimeout(() => {
       connect()
-    }, 1000)
+    }, reconnectInterval)
   }
 
   // 错误处理

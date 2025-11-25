@@ -230,7 +230,7 @@ export class EtfWebSocketService {
   }
 
   // SSE不支持客户端发送消息，此方法保留用于兼容性
-  public sendMessage(message: EtfWebSocketMessage): void {
+  public sendMessage(): void {
     // SSE不支持客户端发送消息，参数应在连接URL中传递
   }
   

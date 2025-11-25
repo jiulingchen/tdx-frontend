@@ -139,7 +139,7 @@ import { useFactorCorrelation, type RedundancyAnalysis } from '@/modules/factor/
 import '@/assets/styles/components/Common/FactorCorrelationDataService.css'
 
 const router = useRouter()
-const { t } = useI18n()
+const { t: _t } = useI18n()
 
 // 页面头部标签
 const headerTags = computed(() => [
@@ -152,7 +152,6 @@ const headerTags = computed(() => [
 const {
   loading,
   factors,
-  correlationMatrix,
   topPairs,
   collinearityDiagnostics,
   redundancyAnalysis,

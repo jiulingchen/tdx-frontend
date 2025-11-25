@@ -4,9 +4,7 @@ import { serviceRegistry, SERVICE_KEYS, type ICbApiService } from '@/core'
 import type { 
   ConvertibleBondQuote, 
   ConvertibleBondListItem,
-  CbQuoteApiResponse,
-  CbPaginationParams,
-  CbApiResponse
+  CbPaginationParams
 } from './types/cbTypes'
 import type { Schemas } from '@/types/generated/api-types'
 

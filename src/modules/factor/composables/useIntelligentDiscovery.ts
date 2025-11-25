@@ -6,8 +6,6 @@
 import { ref, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import http from '@/api/http'
-import { FactorLibraryApiService } from '../factorModelApiService'
-import type { Factor } from '../types/factorModelTypes'
 
 // 发现流水线阶段
 export type PipelineStage = 'discovery' | 'evaluation' | 'validation' | 'deployment' | 'completed' | 'failed'
@@ -82,7 +80,6 @@ export interface PipelineConfig {
 export function useIntelligentDiscovery() {
   // 状态
   const loading = ref(false)
-  const factors = ref<Factor[]>([])
   const pipelines = ref<DiscoveryPipeline[]>([])
   const selectedPipeline = ref<DiscoveryPipeline | null>(null)
   const discoveredFactors = ref<DiscoveredFactor[]>([])
@@ -151,15 +148,6 @@ export function useIntelligentDiscovery() {
   })
 
   // 方法
-  async function loadFactors() {
-    try {
-      const result = await FactorLibraryApiService.listFactors()
-      factors.value = result.items
-    } catch (error: any) {
-      console.error('加载因子列表失败:', error)
-      factors.value = []
-    }
-  }
 
   async function loadPipelines() {
     loading.value = true
@@ -341,7 +329,6 @@ export function useIntelligentDiscovery() {
   return {
     // 状态
     loading,
-    factors,
     pipelines,
     selectedPipeline,
     discoveredFactors,
@@ -359,7 +346,6 @@ export function useIntelligentDiscovery() {
     paginatedFactors,
     
     // 方法
-    loadFactors,
     loadPipelines,
     loadDiscoveredFactors,
     startPipeline,

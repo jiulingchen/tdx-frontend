@@ -222,7 +222,7 @@ export class CbWebSocketService {
   }
 
   // SSE不支持客户端发送消息，此方法保留用于兼容性
-  public sendMessage(message: WebSocketMessage): void {
+  public sendMessage(_message: WebSocketMessage): void {
     // SSE不支持客户端发送消息，参数应在连接URL中传递
   }
   

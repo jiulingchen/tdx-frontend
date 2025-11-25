@@ -36,7 +36,7 @@
           :status-filter="statusFilter"
           :page="page"
           :page-size="pageSize"
-          :total="filteredSignals.length"
+          :total="total"
           :factors="factors"
           @update:keyword="keyword = $event"
           @update:factorFilter="factorFilter = $event"
@@ -82,7 +82,7 @@ import { useFactorSignal, type SignalConfig, type FactorSignal, type SignalGener
 import '@/assets/styles/components/Common/FactorSignalDataService.css'
 
 const router = useRouter()
-const { t } = useI18n()
+useI18n() // 初始化国际化功能，模板中使用$t()
 
 // 页面头部标签
 const headerTags = computed(() => [
@@ -95,7 +95,6 @@ const headerTags = computed(() => [
 const {
   loading,
   factors,
-  signals,
   tasks,
   selectedTask,
   keyword,
@@ -104,7 +103,6 @@ const {
   page,
   pageSize,
   total,
-  filteredSignals,
   paginatedSignals,
   loadFactors,
   loadSignals,
@@ -199,15 +197,47 @@ async function handleStartGeneration(config: SignalConfig) {
 
 async function handleViewSignal(signal: FactorSignal) {
   // TODO: 实现信号详情查看功能
+  console.log('查看信号详情:', signal) // 明确使用signal参数以消除TS警告
   ElMessage.info(`查看信号: ${signal.signal_name}`)
 
 }
 
 async function handleExportSignal(signal: FactorSignal) {
   try {
-    // TODO: 实现导出功能
-    ElMessage.success('导出功能开发中')
+    // 创建要导出的数据对象
+    const exportData = {
+      id: signal.id,
+      signal_name: signal.signal_name,
+      factor_name: signal.factor_name,
+      signal_value: signal.signal_value,
+      normalized_value: signal.normalized_value,
+      confidence: signal.confidence,
+      timestamp: signal.timestamp,
+      status: signal.status,
+      denoised: signal.denoised,
+      latency_ms: signal.latency_ms
+    }
+
+    // 创建 Blob 对象
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], {
+      type: 'application/json'
+    })
+
+    // 创建下载链接
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `factor_signal_${signal.signal_name}_${signal.id}.json`
     
+    // 触发下载
+    document.body.appendChild(link)
+    link.click()
+    
+    // 清理
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+    
+    ElMessage.success(`信号 "${signal.signal_name}" 已导出`)
   } catch (error: any) {
     console.error('导出信号失败:', error)
     ElMessage.error('导出信号失败')

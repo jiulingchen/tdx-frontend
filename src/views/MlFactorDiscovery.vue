@@ -77,7 +77,7 @@ import { useMlFactorDiscovery, type DiscoveryConfig, type DiscoveredFactor, type
 import '@/assets/styles/components/Common/MlFactorDiscoveryDataService.css'
 
 const router = useRouter()
-const { t } = useI18n()
+useI18n() // 初始化国际化功能，模板中使用$t()
 
 // 页面头部标签
 const headerTags = computed(() => [
@@ -90,13 +90,11 @@ const headerTags = computed(() => [
 const {
   loading,
   tasks,
-  discoveredFactors,
   selectedTask,
   keyword,
   statusFilter,
   page,
   pageSize,
-  total,
   filteredFactors,
   paginatedFactors,
   loadTasks,
