@@ -11,4 +11,4 @@ const testItem: ConvertibleBondListItem = {
   credit_rating: 'AAA'
 };
 
-console.log(testItem);
+// console.log(testItem); // 保留示例但不实际输出

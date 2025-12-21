@@ -197,8 +197,9 @@ async function handleViewFactor(factor: DiscoveredFactor) {
   // TODO: 实现因子详情查看功能
   ElMessage.info(`查看因子: ${factor.name}`)
   
-  // 临时访问factor属性以避免TS6133警告
-  console.log('Viewing factor:', factor.id, factor.name);
+  // 临时访问factor属性以避免TS6133警告（生产环境不再输出日志）
+  void factor.id
+  void factor.name
 }
 
 async function handleDeployFactor(factor: DiscoveredFactor) {
@@ -215,8 +216,9 @@ async function handleDeployFactor(factor: DiscoveredFactor) {
     // TODO: 实现部署因子到因子库的功能
     ElMessage.success('因子已部署到因子库')
     
-    // 临时访问factor属性以避免TS6133警告
-    console.log('Deploying factor:', factor.id, factor.name);
+    // 临时访问factor属性以避免TS6133警告（生产环境不再输出日志）
+    void factor.id
+    void factor.name
   } catch (error: any) {
     if (error !== 'cancel') {
       console.error('部署因子失败:', error)
@@ -230,8 +232,9 @@ async function handleExportFactor(factor: DiscoveredFactor) {
     // TODO: 实现导出功能
     ElMessage.success('导出功能开发中')
     
-    // 临时访问factor属性以避免TS6133警告
-    console.log('Exporting factor:', factor.id, factor.name);
+    // 临时访问factor属性以避免TS6133警告（生产环境不再输出日志）
+    void factor.id
+    void factor.name
   } catch (error: any) {
     console.error('导出因子失败:', error)
     ElMessage.error('导出因子失败')

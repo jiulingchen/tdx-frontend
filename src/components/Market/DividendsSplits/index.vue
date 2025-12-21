@@ -226,26 +226,26 @@ const fetchData = async () => {
     
     let contentToParse = ''
     
-    // MarketApiService返回的是response.data，所以需要访问response.data
+    // MarketApiService 已经返回的是 response.data，本身就是后端JSON：
     // 实际数据格式: { symbol: "000001", market: "SZ", count: 1, items: [...] }
-    if (response?.data && response.data.items && Array.isArray(response.data.items) && response.data.items.length > 0) {
-      const firstItem = response.data.items[0]
+    if (response && Array.isArray((response as any).items) && (response as any).items.length > 0) {
+      const firstItem = (response as any).items[0]
       
       if (firstItem && typeof firstItem === 'object' && 'content' in firstItem) {
         // 处理content字段，即使为空字符串也是有效的情况
-        contentToParse = firstItem.content || ''
+        contentToParse = (firstItem as any).content || ''
       } else if (firstItem && typeof firstItem === 'string') {
         contentToParse = firstItem
       } else {
         error.value = '数据格式不符合预期'
         return
       }
-    } else if (response?.data && typeof response.data === 'object' && 'content' in response.data) {
+    } else if (response && typeof response === 'object' && 'content' in (response as any)) {
       // 直接内容格式，content可能为空字符串
-      contentToParse = response.data.content || ''
-    } else if (response?.data && typeof response.data === 'string') {
+      contentToParse = (response as any).content || ''
+    } else if (typeof response === 'string') {
       // 字符串格式
-      contentToParse = response.data
+      contentToParse = response
     } else {
       error.value = 'API返回数据格式不符合预期'
       return

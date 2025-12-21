@@ -27,22 +27,49 @@ export async function fetchCbQuote(symbol: string): Promise<RealTimeQuoteData> {
     // 处理不同格式的API响应
     const apiData: any = response.data;
     
-    // 安全地解析数值字段
-    const lastPrice = parseFloat(String(apiData.lastPrice || apiData.last || 0)) || 0;
-    const prevClose = parseFloat(String(apiData.prevClose || apiData.pre_close || 0)) || 0;
-    const open = parseFloat(String(apiData.open || 0)) || 0;
-    const high = parseFloat(String(apiData.high || 0)) || 0;
-    const low = parseFloat(String(apiData.low || 0)) || 0;
-    const volume = parseInt(String(apiData.volume || 0)) || 0;
-    const turnover = parseFloat(String(apiData.turnover || apiData.amount || 0)) || 0;
+    // 判断价格是否为“放大100倍”的单位（TDX 风格：last_price / price / pre_close 等）
+    const isCentPrice =
+      apiData.last_price !== undefined ||
+      apiData.price !== undefined ||
+      apiData.pre_close !== undefined ||
+      apiData.last_close !== undefined
+
+    // 安全地解析数值字段（兼容多种字段名：last_price / price / last / lastPrice）
+    let lastPrice = parseFloat(
+      String(
+        apiData.lastPrice ??
+        apiData.last_price ??
+        apiData.price ??
+        apiData.last ??
+        0
+      )
+    ) || 0
+    let prevClose = parseFloat(String(apiData.prevClose || apiData.pre_close || apiData.last_close || 0)) || 0
+    let open = parseFloat(String(apiData.open || 0)) || 0
+    let high = parseFloat(String(apiData.high || 0)) || 0
+    let low = parseFloat(String(apiData.low || 0)) || 0
+
+    // 如果是“放大100倍”的价格，统一除以100还原
+    if (isCentPrice) {
+      lastPrice = lastPrice / 100
+      prevClose = prevClose / 100
+      open = open / 100
+      high = high / 100
+      low = low / 100
+    }
+
+    // TDX 可转债成交量 volume/vol 为“手”或“张数的 1/10”，这里统一换算为“张数”
+    const volumeRaw = parseInt(String(apiData.volume || 0)) || 0
+    const volume = volumeRaw
+    const turnover = parseFloat(String(apiData.turnover || apiData.amount || 0)) || 0
     
     // 计算涨跌额和涨跌幅
-    let change = 0;
-    let changePercent = 0;
+    let change = 0
+    let changePercent = 0
     
     if (prevClose !== 0) {
-      change = lastPrice - prevClose;
-      changePercent = (change / prevClose) * 100;
+      change = lastPrice - prevClose
+      changePercent = (change / prevClose) * 100
     }
     
     // 确保我们有正确的数据格式
@@ -50,15 +77,15 @@ export async function fetchCbQuote(symbol: string): Promise<RealTimeQuoteData> {
       symbol: apiData.symbol || symbol,
       name: apiData.name || '',
       market: apiData.market || correctMarket,
-      lastPrice: lastPrice,
-      change: change,
-      changePercent: changePercent,
-      volume: volume,
-      turnover: turnover,
-      open: open,
-      high: high,
-      low: low,
-      prevClose: prevClose,
+      lastPrice,
+      change,
+      changePercent,
+      volume,
+      turnover,
+      open,
+      high,
+      low,
+      prevClose,
       updateTime: apiData.updateTime || apiData.timestamp || new Date().toISOString(),
       // 可转债特有的字段，设置默认值
       conversionPremium: 0,

@@ -15,4 +15,4 @@ const testBar: Schemas.Bar = {
   amount: 100000000
 };
 
-console.log(testBar);
+// console.log(testBar); // 保留示例但不实际输出

@@ -1,3 +1,12 @@
+/**
+ * ETF批量报价SSE服务（保留作为备选方案）
+ * 
+ * 注意：此SSE服务应保留作为备选方案，即使已实现WebSocket服务。
+ * 某些客户端可能不支持WebSocket，SSE可以作为降级方案。
+ * 
+ * WebSocket服务：etfBatchQuotesWebSocketService.ts
+ * SSE服务：etfBatchQuotesWsService.ts（当前文件）
+ */
 import { WebSocketStatus, type BatchQuotesCallbacks } from '@/core/types/shared'
 import type { Schemas } from '@/types/generated/api-types'
 

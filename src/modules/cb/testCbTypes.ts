@@ -11,7 +11,7 @@ const testItem: ConvertibleBondListItem = {
   credit_rating: 'AAA'
 };
 
-console.log(testItem);
+// console.log(testItem); // 保留示例但不实际输出
 
 // Test that the ConvertibleBondQuote type is properly imported
 import type { ConvertibleBondQuote } from './types/cbTypes';
@@ -38,4 +38,4 @@ const testQuote: ConvertibleBondQuote = {
   updateTime: '2023-01-01T10:00:00Z'
 };
 
-console.log(testQuote);
+// console.log(testQuote); // 保留示例但不实际输出

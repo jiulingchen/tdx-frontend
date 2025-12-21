@@ -88,15 +88,34 @@ export class CbBatchQuotesWsService {
     this.eventSource.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data)
+
+        // 1) 标准格式：{ type: 'quotes', data: { [symbol]: quote } }
         if (data.type === 'quotes' && data.data) {
-          // 使用适配器确保数据格式正确
           const adaptedQuotes: Record<string, ConvertibleBondQuote> = {}
           Object.keys(data.data).forEach(symbol => {
             adaptedQuotes[symbol] = adaptCbQuote(data.data[symbol])
           })
           this.callbacks.onQuotesUpdate?.(adaptedQuotes as Record<string, ConvertibleBondQuote>)
-        } else if (data && typeof data === 'object' && !data.type) {
-          // 直接是 quotes 对象
+          return
+        }
+
+        // 2) 当前后端返回格式：{ count: 1, items: [ { ... quote ... } ] }
+        if (Array.isArray(data.items)) {
+          const adaptedQuotes: Record<string, ConvertibleBondQuote> = {}
+          data.items.forEach((item: any) => {
+            if (!item) return
+            const symbol = item.symbol || item.code || ''
+            if (!symbol) return
+            adaptedQuotes[symbol] = adaptCbQuote(item)
+          })
+          if (Object.keys(adaptedQuotes).length > 0) {
+            this.callbacks.onQuotesUpdate?.(adaptedQuotes)
+          }
+          return
+        }
+
+        // 3) 退化格式：直接是 { [symbol]: quote } 对象
+        if (data && typeof data === 'object' && !data.type) {
           const adaptedQuotes: Record<string, ConvertibleBondQuote> = {}
           Object.keys(data).forEach(symbol => {
             adaptedQuotes[symbol] = adaptCbQuote(data[symbol])
@@ -113,6 +132,21 @@ export class CbBatchQuotesWsService {
     this.eventSource.addEventListener('quotes', (event: any) => {
       try {
         const data = JSON.parse(event.data)
+
+        if (Array.isArray(data?.items)) {
+          const adaptedQuotes: Record<string, ConvertibleBondQuote> = {}
+          data.items.forEach((item: any) => {
+            if (!item) return
+            const symbol = item.symbol || item.code || ''
+            if (!symbol) return
+            adaptedQuotes[symbol] = adaptCbQuote(item)
+          })
+          if (Object.keys(adaptedQuotes).length > 0) {
+            this.callbacks.onQuotesUpdate?.(adaptedQuotes)
+          }
+          return
+        }
+
         if (data && typeof data === 'object') {
           const adaptedQuotes: Record<string, ConvertibleBondQuote> = {}
           Object.keys(data).forEach(symbol => {
@@ -188,9 +222,14 @@ export class CbBatchQuotesWsService {
   }
 }
 
-// 创建可转债批量行情SSE服务实例
-// 默认URL从 ws:// 改为 http://，路径从 /ws/ 改为 /sse/
-const baseUrl = import.meta.env.VITE_CB_WEBSOCKET_URL_BATCH || 'ws://localhost:8000/api/cb/ws/quotes'
-const sseUrl = baseUrl.replace(/^ws[s]?:\/\//, window.location.protocol === 'https:' ? 'https://' : 'http://')
-  .replace('/ws/', '/sse/')
+// 创建可转债批量行情SSE服务实例（保留用于向后兼容）
+// 统一使用相对路径，通过前端或网关的 /api/cb 代理到后端 tdx-cb-service
+// 开发环境：由 Vite 代理到 http://127.0.0.1:8002
+// 生产环境：由网关/Nginx 代理到可转债服务
+const sseUrl = '/api/cb/sse/quotes'
 export const cbBatchQuotesWsService = new CbBatchQuotesWsService(sseUrl)
+
+// 导出高性能WebSocket二进制协议服务（推荐使用，支持批量报价）
+export { cbWebSocketBinaryService } from './services/cbWebSocketBinaryService'
+export type { CbWebSocketCallbacks } from './services/cbWebSocketBinaryService'
+export { WebSocketStatus as BinaryWebSocketStatus } from './services/cbWebSocketBinaryService'

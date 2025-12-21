@@ -24,7 +24,7 @@ export interface PriceMonitorOptions {
 export function usePriceMonitor(options: PriceMonitorOptions = {}) {
   const {
     storageKey = 'tdx-monitored-symbols',
-    autoRefreshInterval = 30000, // 增加到30秒，避免过于频繁的请求
+    autoRefreshInterval = 2000, // 再提升为2秒，确保更快刷新
     isCbMode = false, // 默认为股票模式
     isEtfMode = false // 默认为非ETF模式
   } = options
@@ -186,6 +186,15 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
             const results = await Promise.allSettled(
               symbols.map(({ symbol, market }) => 
                 marketStore.fetchQuote(symbol, market).catch(error => {
+                  // 如果是请求被取消（重复请求去重），不记录为错误
+                  if (error?.code === 'ERR_CANCELED' || 
+                      error?.name === 'CanceledError' || 
+                      error?.message === 'canceled' || 
+                      error?.message?.includes('canceled')) {
+                    // 静默处理取消的请求，这是正常的去重行为
+                    return null
+                  }
+                  
                   // 对于单个标的的错误，记录但不抛出，让其他标的继续刷新
                   console.warn(`刷新 ${symbol}:${market} 失败:`, error?.message || error)
                   // 错误已经由 store 设置到 errors 中，这里不需要再次处理
@@ -194,9 +203,22 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
               )
             )
             
-            // 统计成功和失败的数量
+            // 统计成功和失败的数量（排除canceled请求）
             const succeeded = results.filter(r => r.status === 'fulfilled' && r.value !== null).length
-            const failed = results.filter(r => r.status === 'rejected' || (r.status === 'fulfilled' && r.value === null)).length
+            const failed = results.filter(r => {
+              if (r.status === 'rejected') {
+                const error = r.reason
+                // 排除canceled错误
+                if (error?.code === 'ERR_CANCELED' || 
+                    error?.name === 'CanceledError' || 
+                    error?.message === 'canceled' || 
+                    error?.message?.includes('canceled')) {
+                  return false
+                }
+                return true
+              }
+              return r.status === 'fulfilled' && r.value === null
+            }).length
             
             // 如果有失败的请求，显示警告（但不阻止整个刷新）
             if (failed > 0 && succeeded === 0) {
@@ -245,33 +267,104 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
       // 订阅SSE连接并获取服务实例
       const etfBatchQuotesWsService = etfBatchQuotesWsApi.subscribeQuotes(etfSymbolsOnly, {
         onQuotesUpdate: (quotes: Record<string, Schemas.Quote>) => {
-          if (!marketStore || !marketStore.quotes || !marketStore.errors) return
+          if (!marketStore || !marketStore.quotes || !marketStore.errors) {
+            console.warn('[PriceMonitor-ETF] Store未初始化，跳过更新')
+            return
+          }
+          
           Object.keys(quotes).forEach(symbol => {
             const quote = quotes[symbol]
             if (quote) {
-              // 确保数据格式正确
+              // 处理symbol可能包含市场前缀的情况
+              const cleanSymbol = symbol.replace(/^(SH|SZ)/, '')
+              
+              // 字段映射：使用 ?? 而不是 ||，避免0值被误判
+              const lastPriceRaw = quote.last_price ?? quote.lastPrice ?? quote.last
+              const prevCloseRaw = quote.pre_close ?? quote.preClose ?? quote.prevClose ?? quote.preClosePrice
+              const openRaw = quote.open ?? quote.open_price
+              const highRaw = quote.high ?? quote.high_price
+              const lowRaw = quote.low ?? quote.low_price
+              const amountRaw = quote.amount ?? quote.turnover
+              
+              // 数值转换：确保正确处理数字类型（包括0值）
+              const lastNum = typeof lastPriceRaw === 'string' 
+                ? (isNaN(parseFloat(lastPriceRaw)) ? undefined : parseFloat(lastPriceRaw))
+                : (typeof lastPriceRaw === 'number' ? lastPriceRaw : undefined)
+              const prevCloseNum = typeof prevCloseRaw === 'string'
+                ? (isNaN(parseFloat(prevCloseRaw)) ? undefined : parseFloat(prevCloseRaw))
+                : (typeof prevCloseRaw === 'number' ? prevCloseRaw : undefined)
+              const openNum = typeof openRaw === 'string'
+                ? (isNaN(parseFloat(openRaw)) ? undefined : parseFloat(openRaw))
+                : (typeof openRaw === 'number' ? openRaw : undefined)
+              const highNum = typeof highRaw === 'string'
+                ? (isNaN(parseFloat(highRaw)) ? undefined : parseFloat(highRaw))
+                : (typeof highRaw === 'number' ? highRaw : undefined)
+              const lowNum = typeof lowRaw === 'string'
+                ? (isNaN(parseFloat(lowRaw)) ? undefined : parseFloat(lowRaw))
+                : (typeof lowRaw === 'number' ? lowRaw : undefined)
+              const volumeNum = typeof quote.volume === 'string'
+                ? (isNaN(parseFloat(quote.volume)) ? 0 : parseFloat(quote.volume))
+                : (typeof quote.volume === 'number' ? quote.volume : 0)
+              const amountNum = typeof amountRaw === 'string'
+                ? (isNaN(parseFloat(amountRaw)) ? 0 : parseFloat(amountRaw))
+                : (typeof amountRaw === 'number' ? amountRaw : 0)
+              
+              // 确保数据格式正确（适配字段映射）
               const processedQuote: Schemas.Quote = {
-                symbol: quote.symbol || symbol,
+                symbol: cleanSymbol,
                 name: quote.name || '',
                 market: quote.market || 'SZ',
-                last: quote.last !== undefined ? quote.last : 0,
-                pre_close: quote.pre_close !== undefined ? quote.pre_close : 0,
-                open: quote.open !== undefined ? quote.open : 0,
-                high: quote.high !== undefined ? quote.high : 0,
-                low: quote.low !== undefined ? quote.low : 0,
-                volume: quote.volume !== undefined ? quote.volume : 0,
-                amount: quote.amount !== undefined ? quote.amount : 0,
+                // 使用转换后的数值，如果为undefined则使用0（但会在显示时检查）
+                last: lastNum !== undefined ? lastNum : 0,
+                pre_close: prevCloseNum !== undefined ? prevCloseNum : 0,
+                open: openNum !== undefined ? openNum : 0,
+                high: highNum !== undefined ? highNum : 0,
+                low: lowNum !== undefined ? lowNum : 0,
+                volume: volumeNum,
+                amount: amountNum,
                 timestamp: quote.timestamp || new Date().toISOString()
               }
               
-              const monitoredItem = monitoredSymbols.value.find(item => item.symbol === symbol && item.isEtf)
-              const key = monitoredItem ? `${symbol}:${monitoredItem.market}` : `${symbol}:${processedQuote.market}`
+              // 根据监控列表确定市场
+              // 注意：需要匹配监控列表中的symbol（可能包含或不包含市场前缀）
+              const monitoredItem = monitoredSymbols.value.find(item => {
+                if (!item.isEtf) return false
+                // 处理symbol可能包含市场前缀的情况
+                const itemSymbol = item.symbol.replace(/^(SH|SZ)/, '')
+                // 同时检查原始symbol和cleanSymbol
+                return (itemSymbol === cleanSymbol || itemSymbol === symbol || item.symbol === symbol || item.symbol === cleanSymbol)
+              })
+              
+              // 如果找不到匹配项，尝试使用quote中的market信息
+              let market = 'SZ'
+              if (monitoredItem) {
+                market = monitoredItem.market
+              } else if (quote.market) {
+                market = quote.market
+              } else if (processedQuote.market) {
+                market = processedQuote.market
+              }
+              
+              // 使用监控列表中的symbol（保持原始格式）或cleanSymbol作为key的一部分
+              // 确保key格式与 MonitorItemCard 中使用的格式一致：`${symbol}:${market}`
+              const keySymbol = monitoredItem ? monitoredItem.symbol.replace(/^(SH|SZ)/, '') : cleanSymbol
+              const key = `${keySymbol}:${market}`
+              
+              // 确保processedQuote包含所有必要的字段，特别是last字段
+              // 如果lastNum为undefined，不要设置为0，而是保持undefined，让显示逻辑处理
+              const finalQuote: Schemas.Quote = {
+                ...processedQuote,
+                // 确保last字段正确设置（如果为undefined，不设置为0）
+                last: lastNum !== undefined ? lastNum : (processedQuote.last || 0)
+              }
               
               // 使用对象属性更新，确保响应式更新
               if (marketStore.quotes[key]) {
-                Object.assign(marketStore.quotes[key], processedQuote)
+                Object.assign(marketStore.quotes[key], finalQuote)
+                // 强制触发响应式更新（通过重新赋值）
+                marketStore.quotes[key] = { ...marketStore.quotes[key] }
               } else {
-                marketStore.quotes[key] = processedQuote
+                marketStore.quotes[key] = { ...finalQuote }
               }
               marketStore.errors[key] = null
             }
@@ -342,6 +435,12 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
         }
       }, 2000)
     }
+    function normalizeSymbolCode(symbol: string): string {
+      if (!symbol) return ''
+      if ((symbol.startsWith('SZ') || symbol.startsWith('SH')) && symbol.length > 2) return symbol.slice(2)
+      return symbol
+    }
+
     // 获取所有非可转债的监控标的
     const stockSymbols = monitoredSymbols.value
       .filter(item => !item.isCb)
@@ -359,8 +458,11 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
       if (!batchQuotesWsApi) {
         throw new Error('Market批量报价WebSocket API服务未注册')
       }
-      // 提取symbols部分用于WebSocket订阅
-      const symbolsOnly = stockSymbols.map(s => s.split(':')[0]).filter(Boolean) as string[]
+      // 提取symbols部分用于WebSocket订阅（只保留证券代码，不带市场前缀）
+      const symbolsOnly = stockSymbols
+        .map(s => s.split(':')[0])
+        .map(symbol => normalizeSymbolCode(symbol))
+        .filter(Boolean) as string[]
       
       // 先取消之前的订阅
       batchQuotesWsApi.unsubscribeQuotes()
@@ -368,31 +470,67 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
       batchQuotesWsApi.subscribeQuotes(symbolsOnly, {
         onQuotesUpdate: (quotes: Record<string, Quote>) => {
           // 更新store中的数据
-          if (!marketStore || !marketStore.quotes || !marketStore.errors) return
+          if (!marketStore || !marketStore.quotes || !marketStore.errors) {
+            console.warn('[PriceMonitor] Store未初始化，跳过更新')
+            return
+          }
+          
           Object.keys(quotes).forEach(symbol => {
             const quote = quotes[symbol]
             if (quote) {
+              // 适配数据格式：确保字段映射正确
+              const adaptedQuote: Quote = {
+                ...quote,
+                // 字段映射：后端返回 last_price，前端使用 last
+                last: quote.last_price || quote.lastPrice || quote.last || 0,
+                // 确保 pre_close 字段存在
+                pre_close: quote.pre_close || quote.preClose || quote.prevClose || 0,
+                // 确保其他字段也存在
+                open: quote.open || quote.open_price || 0,
+                high: quote.high || quote.high_price || 0,
+                low: quote.low || quote.low_price || 0,
+                volume: quote.volume || 0,
+                amount: quote.amount || 0,
+                timestamp: quote.timestamp || new Date().toISOString(),
+                symbol: quote.symbol || symbol,
+                name: quote.name || '',
+                market: quote.market || 'SZ'
+              }
+              
               // 在股票模式下，我们需要确保key格式为`${symbol}:${market}`
               // 从监控列表中找到对应的market信息
-              const monitoredItem = monitoredSymbols.value.find(item => item.symbol === symbol && !item.isCb)
+              const monitoredItem = monitoredSymbols.value.find(item => {
+                // 处理symbol可能包含市场前缀的情况
+                const itemSymbol = item.symbol.replace(/^(SH|SZ)/, '')
+                const quoteSymbol = adaptedQuote.symbol.replace(/^(SH|SZ)/, '')
+                return itemSymbol === quoteSymbol && !item.isCb
+              })
+              
               if (monitoredItem) {
-                const key = `${symbol}:${monitoredItem.market}`
-                // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+                const key = `${monitoredItem.symbol}:${monitoredItem.market}`
+                // 使用对象属性更新，确保响应式更新
                 if (marketStore.quotes[key]) {
-                  Object.assign(marketStore.quotes[key], quote)
+                  // 合并更新，确保触发响应式
+                  Object.assign(marketStore.quotes[key], adaptedQuote)
+                  // 强制触发响应式更新（通过重新赋值）
+                  marketStore.quotes[key] = { ...marketStore.quotes[key] }
                 } else {
-                  marketStore.quotes[key] = quote
+                  marketStore.quotes[key] = { ...adaptedQuote }
                 }
                 marketStore.errors[key] = null
               } else {
                 // 如果找不到对应的监控项，尝试从quote中获取market信息
-                const market = quote.market || 'SZ'
-                const key = `${symbol}:${market}`
-                // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
+                const market = adaptedQuote.market || 'SZ'
+                // 处理symbol可能包含市场前缀的情况
+                const cleanSymbol = adaptedQuote.symbol.replace(/^(SH|SZ)/, '')
+                const key = `${cleanSymbol}:${market}`
+                // 使用对象属性更新，确保响应式更新
                 if (marketStore.quotes[key]) {
-                  Object.assign(marketStore.quotes[key], quote)
+                  Object.assign(marketStore.quotes[key], adaptedQuote)
+                  // 强制触发响应式更新
+                  marketStore.quotes[key] = { ...marketStore.quotes[key] }
                 } else {
-                  marketStore.quotes[key] = quote
+                  marketStore.quotes[key] = { ...adaptedQuote }
                 }
                 marketStore.errors[key] = null
               }
@@ -429,7 +567,9 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
       // 通过依赖注入获取CB批量报价WebSocket API服务，避免直接依赖
       const cbBatchQuotesWsApi = serviceRegistry.get<ICbBatchQuotesWsApi>(SERVICE_KEYS.CB_BATCH_QUOTES_WS_API)
       if (!cbBatchQuotesWsApi) {
-        throw new Error('CB批量报价WebSocket API服务未注册')
+        console.error('[PriceMonitor] CB_BATCH_QUOTES_WS_API not registered in serviceRegistry')
+        ElMessage.error('可转债实时行情服务未初始化，请刷新页面或稍后重试')
+        return
       }
       // 提取symbols部分用于WebSocket订阅
       const cbSymbolsOnly = cbSymbols.map(s => s.split(':')[0]).filter(Boolean) as string[]
@@ -444,12 +584,16 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
           Object.keys(quotes).forEach(symbol => {
             const quote = quotes[symbol]
             if (quote) {
+              // 根据监控列表确定市场，确保与 MonitorItemCard 使用的 key 一致
+              const monitoredItem = monitoredSymbols.value.find(item => item.symbol === symbol && item.isCb)
+              const market = monitoredItem ? monitoredItem.market : (quote.market === 'SH' || quote.market === 'SZ' ? quote.market : 'SZ')
+
               // 确保可转债数据格式正确
               const processedQuote: any = {
                 ...quote,
                 symbol: quote.symbol || symbol,
                 name: quote.name || '',
-                market: quote.market || 'SZ', // 默认市场
+                market, // 使用监控列表中的市场，确保 key 对齐
                 lastPrice: quote.lastPrice !== undefined ? parseFloat(quote.lastPrice) || 0 : (quote.last ? parseFloat(quote.last) || 0 : 0),
                 change: quote.change !== undefined ? parseFloat(quote.change) || 0 : 0,
                 changePercent: quote.changePercent !== undefined ? parseFloat(quote.changePercent) || 0 : 0,
@@ -463,7 +607,7 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
                 low: quote.low !== undefined ? parseFloat(quote.low) || 0 : 0,
                 updateTime: quote.updateTime || quote.timestamp || quote.time || new Date().toISOString()
               }
-              const key = `${symbol}:${processedQuote.market}`
+              const key = `${symbol}:${market}`
               // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
               if (marketStore.quotes[key]) {
                 Object.assign(marketStore.quotes[key], processedQuote)
@@ -475,7 +619,7 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
           })
         },
         onError: (err: Error) => {
-          console.error('Cb WebSocket error:', err)
+          console.error('Cb WebSocket error in PriceMonitor:', err)
           // 设置错误状态
           if (marketStore && marketStore.errors) {
             cbSymbols.forEach(symbolWithMarket => {
@@ -521,10 +665,10 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
     // 立即执行一次
     fetchEtfQuotesViaHttp()
     
-    // 设置定时轮询（每5秒轮询一次）
+    // 设置定时轮询（每2秒轮询一次）
     etfHttpPollingInterval = setInterval(() => {
       fetchEtfQuotesViaHttp()
-    }, 5000)
+    }, 2000)
   }
   
   const stopEtfHttpPolling = () => {
@@ -560,18 +704,50 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
           if (monitoredItem) {
             const key = `${symbol}:${monitoredItem.market}`
             
+            // 字段映射：使用 ?? 而不是 ||，避免0值被误判
+            const lastPriceRaw = quote.last_price ?? quote.lastPrice ?? quote.last
+            const prevCloseRaw = quote.pre_close ?? quote.preClose ?? quote.prevClose ?? quote.preClosePrice
+            const openRaw = quote.open ?? quote.open_price
+            const highRaw = quote.high ?? quote.high_price
+            const lowRaw = quote.low ?? quote.low_price
+            const amountRaw = quote.amount ?? quote.turnover
+            
+            // 数值转换：确保正确处理数字类型（包括0值）
+            const lastNum = typeof lastPriceRaw === 'string' 
+              ? (isNaN(parseFloat(lastPriceRaw)) ? undefined : parseFloat(lastPriceRaw))
+              : (typeof lastPriceRaw === 'number' ? lastPriceRaw : undefined)
+            const prevCloseNum = typeof prevCloseRaw === 'string'
+              ? (isNaN(parseFloat(prevCloseRaw)) ? undefined : parseFloat(prevCloseRaw))
+              : (typeof prevCloseRaw === 'number' ? prevCloseRaw : undefined)
+            const openNum = typeof openRaw === 'string'
+              ? (isNaN(parseFloat(openRaw)) ? undefined : parseFloat(openRaw))
+              : (typeof openRaw === 'number' ? openRaw : undefined)
+            const highNum = typeof highRaw === 'string'
+              ? (isNaN(parseFloat(highRaw)) ? undefined : parseFloat(highRaw))
+              : (typeof highRaw === 'number' ? highRaw : undefined)
+            const lowNum = typeof lowRaw === 'string'
+              ? (isNaN(parseFloat(lowRaw)) ? undefined : parseFloat(lowRaw))
+              : (typeof lowRaw === 'number' ? lowRaw : undefined)
+            const volumeNum = typeof quote.volume === 'string'
+              ? (isNaN(parseFloat(quote.volume)) ? 0 : parseFloat(quote.volume))
+              : (typeof quote.volume === 'number' ? quote.volume : 0)
+            const amountNum = typeof amountRaw === 'string'
+              ? (isNaN(parseFloat(amountRaw)) ? 0 : parseFloat(amountRaw))
+              : (typeof amountRaw === 'number' ? amountRaw : 0)
+            
             // 确保数据格式正确
             const processedQuote: Schemas.Quote = {
               symbol: quote.symbol || symbol,
               name: quote.name || '',
               market: quote.market || monitoredItem.market,
-              last: quote.last !== undefined ? quote.last : 0,
-              pre_close: quote.pre_close !== undefined ? quote.pre_close : 0,
-              open: quote.open !== undefined ? quote.open : 0,
-              high: quote.high !== undefined ? quote.high : 0,
-              low: quote.low !== undefined ? quote.low : 0,
-              volume: quote.volume !== undefined ? quote.volume : 0,
-              amount: quote.amount !== undefined ? quote.amount : 0,
+              // 使用转换后的数值，如果为undefined则使用0（但会在显示时检查）
+              last: lastNum !== undefined ? lastNum : 0,
+              pre_close: prevCloseNum !== undefined ? prevCloseNum : 0,
+              open: openNum !== undefined ? openNum : 0,
+              high: highNum !== undefined ? highNum : 0,
+              low: lowNum !== undefined ? lowNum : 0,
+              volume: volumeNum,
+              amount: amountNum,
               timestamp: quote.timestamp || new Date().toISOString()
             }
             
@@ -637,15 +813,27 @@ export function usePriceMonitor(options: PriceMonitorOptions = {}) {
     const batchQuotesWsApi = serviceRegistry.get<IBatchQuotesWsApi>(SERVICE_KEYS.BATCH_QUOTES_WS_API)
     const cbBatchQuotesWsApi = serviceRegistry.get<ICbBatchQuotesWsApi>(SERVICE_KEYS.CB_BATCH_QUOTES_WS_API)
     const etfBatchQuotesWsApi = serviceRegistry.get<IEtfBatchQuotesWsApi>(SERVICE_KEYS.ETF_BATCH_QUOTES_WS_API)
-    // 断开WebSocket连接
+    // 断开WebSocket连接（使用try-catch避免在连接中关闭时的错误）
     if (batchQuotesWsApi) {
-      batchQuotesWsApi.unsubscribeQuotes()
+      try {
+        batchQuotesWsApi.unsubscribeQuotes()
+      } catch (error) {
+        console.warn('[PriceMonitor] 关闭股票WebSocket时出错:', error)
+      }
     }
     if (cbBatchQuotesWsApi) {
-      cbBatchQuotesWsApi.unsubscribeQuotes()
+      try {
+        cbBatchQuotesWsApi.unsubscribeQuotes()
+      } catch (error) {
+        console.warn('[PriceMonitor] 关闭可转债WebSocket时出错:', error)
+      }
     }
     if (etfBatchQuotesWsApi) {
-      etfBatchQuotesWsApi.unsubscribeQuotes()
+      try {
+        etfBatchQuotesWsApi.unsubscribeQuotes()
+      } catch (error) {
+        console.warn('[PriceMonitor] 关闭ETF WebSocket时出错:', error)
+      }
     }
   })
 

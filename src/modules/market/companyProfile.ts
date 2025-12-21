@@ -124,7 +124,8 @@ export const useCompanyProfile = (props: Props) => {
   
   // 优化的解析函数，使用缓存和性能监控
   const parsed = computed(() => {
-    const content = profile.value?.content || ''
+    // 注意：profile.value 是包含 data 字段的响应对象，实际内容在 data.content 中
+    const content = profile.value?.data?.content || profile.value?.content || ''
     if (!content) {
       return {
         basic: createEmptyBasic(),
@@ -138,7 +139,8 @@ export const useCompanyProfile = (props: Props) => {
 
   // 从首行头部提取名称兜底
   const headerCompanyName = computed(() => {
-    const first = (profile.value?.content || '').split(/\r?\n/, 1)[0] || ''
+    const content = profile.value?.data?.content || profile.value?.content || ''
+    const first = content.split(/\r?\n/, 1)[0] || ''
     const m = first.match(/◇\s*\S+\s+([^\s]+)\s/)
     return m ? m[1].trim() : ''
   })
@@ -274,7 +276,7 @@ export const useCompanyProfile = (props: Props) => {
 
   // 关联企业原始内容（用于调试）
   const relatedSectionPreview = computed(() => {
-    const content = profile.value?.content || ''
+    const content = profile.value?.data?.content || profile.value?.content || ''
     const lines = content.split(/\r\n|\n/)
     let startIndex = -1
     let endIndex = -1

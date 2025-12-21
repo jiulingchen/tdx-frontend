@@ -44,6 +44,13 @@ export function useEtf() {
   const kCategory = ref('day')
   const showBackTop = ref(false)
   const isIconRotating = ref(false)
+  
+  // 保存上一次查询的symbol和market，用于检测手动切换
+  const previousSymbol = ref<string | null>(null)
+  const previousMarket = ref<'SH' | 'SZ' | null>(null)
+  
+  // 组件刷新key，用于强制刷新特定组件
+  const componentRefreshKey = ref(0)
 
   // ETF列表相关状态
   const etfListLoading = ref(false)
@@ -152,8 +159,60 @@ export function useEtf() {
       return
     }
 
+    // 检测是否是手动切换symbol（之前有查询过，且symbol或market发生了变化）
+    const isManualSwitch = previousSymbol.value !== null && 
+                          previousMarket.value !== null &&
+                          (previousSymbol.value !== trimmedSymbol || previousMarket.value !== effectiveMarket)
+
+    // 如果是手动切换，先关闭所有连接，然后局部刷新相关组件
+    if (isManualSwitch) {
+      // 关闭所有WebSocket和SSE连接（使用try-catch避免错误）
+      try {
+        setKlineEnabled(false)
+        unsubscribeKline()
+        disconnectQuote()
+      } catch (error) {
+        console.warn('[useEtf] 关闭连接时出错:', error)
+      }
+      
+      // 清理状态
+      clearMarketQuery()
+      
+      // 不再更新URL参数，避免改变浏览器地址栏
+      // const url = new URL(window.location.href)
+      // url.searchParams.set('symbol', trimmedSymbol)
+      // url.searchParams.set('market', effectiveMarket)
+      // window.history.replaceState({}, '', url.toString())
+      
+      // 清空当前报价，触发组件重新渲染
+      currentQuote.value = null
+      
+      // 清空K线数据
+      klineBars.value = []
+      klineName.value = ''
+      
+      // 更新组件刷新key，强制刷新组件
+      componentRefreshKey.value++
+      
+      // 等待一小段时间确保连接完全关闭（增加到300ms，给WebSocket更多时间）
+      await new Promise(resolve => setTimeout(resolve, 300))
+    }
+
+    // 更新当前查询的symbol和market
     querySymbol.value = trimmedSymbol
     queryMarket.value = effectiveMarket
+    
+    // 保存当前查询的symbol和market作为下一次的前一次值
+    previousSymbol.value = trimmedSymbol
+    previousMarket.value = effectiveMarket
+    
+    // 不再更新URL参数，避免改变浏览器地址栏
+    // if (!isManualSwitch) {
+    //   const url = new URL(window.location.href)
+    //   url.searchParams.set('symbol', trimmedSymbol)
+    //   url.searchParams.set('market', effectiveMarket)
+    //   window.history.replaceState({}, '', url.toString())
+    // }
 
     try {
       // 获取ETF报价
@@ -234,6 +293,9 @@ export function useEtf() {
     clearMarketQuery()
     setKlineEnabled(false)
     disconnectQuote()
+    // 清除之前的查询记录
+    previousSymbol.value = null
+    previousMarket.value = null
   }
 
   const fetchKlineDataHandler = async (symbol: string, category: string, market?: 'SH' | 'SZ') => {
@@ -279,7 +341,8 @@ export function useEtf() {
       symbol: item.symbol || '',
       name: item.name || '',
       market: item.market || 'SH',
-      lastPrice: parseFloat(item.lastPrice || item.last || 0),
+      // 优先使用 last_price（与后端统一），兼容 lastPrice 和 last
+      lastPrice: parseFloat(item.last_price || item.lastPrice || item.last || 0),
       changePercent: parseFloat(item.changePercent || item.change_percent || 0),
       volume: parseInt(item.volume || 0),
       amount: parseFloat(item.amount || item.turnover || 0),
@@ -680,6 +743,18 @@ export function useEtf() {
     handleFetchEtfList()
     refreshOverview()
     window.addEventListener('scroll', handleScroll)
+    
+    // 检查URL参数，如果有symbol则自动查询
+    const urlParams = new URLSearchParams(window.location.search)
+    const urlSymbol = urlParams.get('symbol')
+    const urlMarket = urlParams.get('market') as 'SH' | 'SZ' | null
+    
+    if (urlSymbol && urlMarket && (urlMarket === 'SH' || urlMarket === 'SZ')) {
+      // 延迟执行，确保其他初始化完成
+      setTimeout(() => {
+        handleQuery(urlSymbol, urlMarket)
+      }, 100)
+    }
   })
 
   // 组件卸载时清理
@@ -717,6 +792,7 @@ export function useEtf() {
     etfListPageSize,
     etfListTotal,
     overview,
+    componentRefreshKey, // 组件刷新key
     
     // 计算属性
     adaptedQuote,

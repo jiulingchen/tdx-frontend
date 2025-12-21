@@ -130,13 +130,41 @@ export function useCbRealtimeKline(options: UseCbRealtimeKlineOptions) {
     }
   }
 
-  // 监听参数变化并自动重新订阅
+  // 监听参数变化并自动重新订阅（添加防抖，避免频繁切换）
   // 注意：只监听symbol和market的变化，不监听period的变化，因为period的变化由外部手动调用resubscribe处理
+  let resubscribeTimer: ReturnType<typeof setTimeout> | null = null
+  
   watch([currentSymbol, currentMarket], ([newSymbol, newMarket], [oldSymbol, oldMarket]) => {
+    // 检查值是否真的变化
+    if (newSymbol === oldSymbol && newMarket === oldMarket) {
+      return
+    }
+    
     // 只有在值真正改变时才重新订阅
     if (enabled && newSymbol && newMarket &&
         (newSymbol !== oldSymbol || newMarket !== oldMarket)) {
-      resubscribe(newSymbol, newMarket, currentPeriod.value)
+      // 清除之前的防抖定时器
+      if (resubscribeTimer) {
+        clearTimeout(resubscribeTimer)
+        resubscribeTimer = null
+      }
+      
+      // 防抖：延迟重新订阅，避免参数连续变化时频繁重新订阅
+      resubscribeTimer = setTimeout(() => {
+        // 再次检查值是否变化（防止在延迟期间值又变回去了）
+        if (currentSymbol.value !== oldSymbol || currentMarket.value !== oldMarket) {
+          resubscribe(currentSymbol.value, currentMarket.value, currentPeriod.value)
+        }
+        resubscribeTimer = null
+      }, 300) // 300ms防抖，避免频繁切换
+    }
+  })
+  
+  // 组件卸载时清理定时器
+  onUnmounted(() => {
+    if (resubscribeTimer) {
+      clearTimeout(resubscribeTimer)
+      resubscribeTimer = null
     }
   })
 

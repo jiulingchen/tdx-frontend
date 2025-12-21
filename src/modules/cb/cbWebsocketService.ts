@@ -1,4 +1,5 @@
 import type { ConvertibleBondQuote } from './types/cbTypes'
+import { adaptCbQuote } from './adapters/cbQuoteAdapter'
 
 // SSE连接状态枚举
 export enum WebSocketStatus {
@@ -41,7 +42,7 @@ export class CbWebSocketService {
     this.callbacks = callbacks
   }
 
-  // 连接到SSE服务器
+  // 连接到SSE服务器（基于 /api/cb/sse/quotes，单标的场景实际只订阅一个）
   public connect(symbol: string, market: string): void {
     // 参数验证：如果 symbol 或 market 为 null、undefined 或空字符串，则不连接
     if (!symbol || !market || symbol === 'null' || market === 'null') {
@@ -69,10 +70,10 @@ export class CbWebSocketService {
     this.market = market
     this.status = WebSocketStatus.CONNECTING
     
-    // 将 WebSocket URL 转换为 SSE URL
-    const sseUrl = this.url.replace(/^ws[s]?:\/\//, window.location.protocol === 'https:' ? 'https://' : 'http://')
-      .replace('/ws/', '/sse/')
-    const fullUrl = `${sseUrl}?symbol=${symbol}&market=${market}`
+    // 统一使用相对路径 /api/cb/sse/quotes，通过代理转发到后端
+    // 后端根据代码前缀自动推断市场，这里只传 symbols 即可
+    const sseUrl = this.url
+    const fullUrl = `${sseUrl}?symbols=${symbol}`
     
     try {
       this.eventSource = new EventSource(fullUrl)
@@ -106,25 +107,22 @@ export class CbWebSocketService {
 
         // 处理不同格式的数据
         if (data && typeof data === 'object') {
-          // 如果有type字段且为quote
-          if (data.type === 'quote' && data.data) {
-            
-            this.callbacks.onQuoteUpdate?.(data.data as ConvertibleBondQuote)
+          // 批量格式：{ count, items: [...] }
+          if (Array.isArray((data as any).items) && (data as any).items.length > 0) {
+            const first = (data as any).items[0]
+            const adapted = adaptCbQuote(first)
+            this.callbacks.onQuoteUpdate?.(adapted)
           } 
           // 如果直接是报价数据对象
-          else if (data.symbol && data.name) {
-            
-            this.callbacks.onQuoteUpdate?.(data as ConvertibleBondQuote)
+          else if ((data as any).symbol || (data as any).code) {
+            const adapted = adaptCbQuote(data)
+            this.callbacks.onQuoteUpdate?.(adapted)
           }
           // 如果是包装对象但没有type字段
-          else if (!data.type) {
-            
-            this.callbacks.onQuoteUpdate?.(data as ConvertibleBondQuote)
-          } else {
-
+          else if (!(data as any).type) {
+            const adapted = adaptCbQuote(data)
+            this.callbacks.onQuoteUpdate?.(adapted)
           }
-        } else {
-
         }
       } catch (error) {
         console.error('Error parsing SSE message:', error)
@@ -148,18 +146,22 @@ export class CbWebSocketService {
 
         // 处理不同格式的数据
         if (data && typeof data === 'object') {
-          // 如果有data字段，使用data字段的值
-          if (data.data && typeof data.data === 'object') {
-            
-            this.callbacks.onQuoteUpdate?.(data.data as ConvertibleBondQuote)
-          } 
-          // 否则直接使用data
-          else {
-            
-            this.callbacks.onQuoteUpdate?.(data as ConvertibleBondQuote)
+          // 批量格式：{ count, items: [...] }
+          if (Array.isArray((data as any).items) && (data as any).items.length > 0) {
+            const first = (data as any).items[0]
+            const adapted = adaptCbQuote(first)
+            this.callbacks.onQuoteUpdate?.(adapted)
           }
-        } else {
-
+          // 包装对象 data.data
+          else if ((data as any).data && typeof (data as any).data === 'object') {
+            const adapted = adaptCbQuote((data as any).data)
+            this.callbacks.onQuoteUpdate?.(adapted)
+          } 
+          // 否则直接使用 data
+          else {
+            const adapted = adaptCbQuote(data)
+            this.callbacks.onQuoteUpdate?.(adapted)
+          }
         }
       } catch (error) {
         console.error('Error parsing SSE quote event:', error)
@@ -232,9 +234,12 @@ export class CbWebSocketService {
   }
 }
 
-// 创建可转债SSE服务实例
-// 默认URL从 ws:// 改为 http://，路径从 /ws/ 改为 /sse/
-const baseUrl = import.meta.env.VITE_CB_WEBSOCKET_URL || 'ws://localhost:8000/api/cb/sse/quote'
-const sseUrl = baseUrl.replace(/^ws[s]?:\/\//, window.location.protocol === 'https:' ? 'https://' : 'http://')
-  .replace('/ws/', '/sse/')
+// 创建可转债SSE服务实例（保留用于向后兼容）
+// 统一使用相对路径 /api/cb/sse/quotes，通过前端或网关代理到后端 tdx-cb-service
+const sseUrl = '/api/cb/sse/quotes'
 export const cbWebSocketService = new CbWebSocketService(sseUrl)
+
+// 导出高性能WebSocket二进制协议服务（推荐使用）
+export { cbWebSocketBinaryService } from './services/cbWebSocketBinaryService'
+export type { CbWebSocketCallbacks } from './services/cbWebSocketBinaryService'
+export { WebSocketStatus as BinaryWebSocketStatus } from './services/cbWebSocketBinaryService'

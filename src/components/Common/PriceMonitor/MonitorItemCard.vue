@@ -128,12 +128,19 @@ const quoteData = computed(() => {
         // 检查数据是否有效
         // 根据日志，数据对象已经有 symbol、lastPrice 等属性
         if (quoteValue && typeof quoteValue === 'object' && quoteValue !== null) {
-          // 检查是否有 symbol 属性（这是最可靠的检查方式）
-          if (quoteValue.symbol !== undefined && quoteValue.symbol !== null) {
-            return quoteValue
-          }
-          // 或者检查是否有 lastPrice 属性
-          if (quoteValue.lastPrice !== undefined || quoteValue.last_price !== undefined || quoteValue.last !== undefined) {
+          // 计算一个“有效价格”用于判断是否采用 cbQuote 的数据
+          const candidateLast =
+            quoteValue.lastPrice ??
+            quoteValue.last_price ??
+            quoteValue.last
+
+          const lastNum =
+            typeof candidateLast === 'string'
+              ? parseFloat(candidateLast)
+              : candidateLast
+
+          // 只有当价格是有效数字且大于 0 时，才优先使用 cbQuote 的数据
+          if (typeof lastNum === 'number' && !isNaN(lastNum) && lastNum > 0) {
             return quoteValue
           }
         }
@@ -176,23 +183,35 @@ const formatPrice = computed(() => {
       }
     }
     return '--'
-  } else if (props.isEtfMode && 'last' in quoteData.value) {
+  } else if (props.isEtfMode) {
     // ETF数据 - 保留三位小数
-    const etfQuote = quoteData.value as Quote
-    const last = etfQuote.last
+    const etfQuote = quoteData.value as any
+    if (!etfQuote) {
+      return '--'
+    }
+    
+    // 字段映射：使用 ?? 而不是 ||，避免0值被误判
+    // 优先检查 last 字段（这是处理后的字段），然后检查原始字段
+    const last = etfQuote.last ?? etfQuote.last_price ?? etfQuote.lastPrice
     // 处理字符串格式的数值
-    const lastNum = typeof last === 'string' ? parseFloat(last) : last
-    if (typeof lastNum === 'number' && !isNaN(lastNum)) {
+    const lastNum = typeof last === 'string' 
+      ? (isNaN(parseFloat(last)) ? undefined : parseFloat(last))
+      : (typeof last === 'number' ? last : undefined)
+    
+    // 如果价格是有效数字（包括0），则显示；否则显示"--"
+    // 注意：价格为0可能是停牌，应该显示0.000而不是"--"
+    if (lastNum !== undefined && typeof lastNum === 'number' && !isNaN(lastNum)) {
       return lastNum.toFixed(3)
     }
     return '--'
-  } else if (!props.isCbMode && !props.isEtfMode && 'last' in quoteData.value) {
+  } else if (!props.isCbMode && !props.isEtfMode && quoteData.value) {
     // 股票数据 - 保留两位小数
-    const stockQuote = quoteData.value as Quote
-    const last = stockQuote.last
+    const stockQuote = quoteData.value as any
+    // 字段映射：后端返回 last_price，前端使用 last
+    const last = stockQuote.last_price ?? stockQuote.lastPrice ?? stockQuote.last ?? 0
     // 处理字符串格式的数值
     const lastNum = typeof last === 'string' ? parseFloat(last) : last
-    if (typeof lastNum === 'number' && !isNaN(lastNum)) {
+    if (typeof lastNum === 'number' && !isNaN(lastNum) && lastNum > 0) {
       return lastNum.toFixed(2)
     }
     return '--'
@@ -204,7 +223,7 @@ const formatPrice = computed(() => {
 const formatChange = computed(() => {
   if (!quoteData.value) return '--'
 
-  let changePercent = 0
+  let changePercent: number | undefined = undefined
   if (props.isCbMode) {
     // 可转债数据
     const cbQuote = quoteData.value as any
@@ -236,20 +255,46 @@ const formatChange = computed(() => {
         }
       }
     }
-  } else if ((props.isEtfMode || (!props.isCbMode && !props.isEtfMode)) && 'last' in quoteData.value && ('pre_close' in quoteData.value || 'prevClose' in quoteData.value)) {
-    // ETF或股票数据
-    const stockQuote = quoteData.value as Quote
-    const last = stockQuote.last
+  } else if (props.isEtfMode) {
+    // ETF数据 - 字段映射
+    const etfQuote = quoteData.value as any
+    // 字段映射：使用 ?? 而不是 ||，避免0值被误判
+    const last = etfQuote.last_price ?? etfQuote.lastPrice ?? etfQuote.last
+    const preClose = etfQuote.pre_close ?? etfQuote.preClose ?? etfQuote.prevClose ?? etfQuote.preClosePrice
+    // 处理字符串格式的数值
+    const lastNum = typeof last === 'string' 
+      ? (isNaN(parseFloat(last)) ? undefined : parseFloat(last))
+      : (typeof last === 'number' ? last : undefined)
+    const preCloseNum = typeof preClose === 'string'
+      ? (isNaN(parseFloat(preClose)) ? undefined : parseFloat(preClose))
+      : (typeof preClose === 'number' ? preClose : undefined)
+
+    // 只有当两个值都是有效数字且昨收不为0时才计算涨跌幅
+    if (lastNum !== undefined && preCloseNum !== undefined &&
+        typeof lastNum === 'number' && typeof preCloseNum === 'number' &&
+        !isNaN(lastNum) && !isNaN(preCloseNum) && preCloseNum !== 0) {
+      changePercent = ((lastNum - preCloseNum) / preCloseNum * 100)
+    }
+    // 如果价格无效或昨收为0，changePercent保持为undefined，最终会显示"--"
+  } else if (!props.isCbMode && !props.isEtfMode && quoteData.value) {
+    // 股票数据
+    const stockQuote = quoteData.value as any
+    // 字段映射：后端返回 last_price，前端使用 last
+    const last = stockQuote.last_price ?? stockQuote.lastPrice ?? stockQuote.last ?? 0
+    const preClose = stockQuote.pre_close ?? stockQuote.preClose ?? stockQuote.prevClose ?? 0
     // 处理字符串格式的数值
     const lastNum = typeof last === 'string' ? parseFloat(last) : last
-    // 处理可能的不同字段名
-    const preClose = 'pre_close' in stockQuote ? stockQuote.pre_close : (stockQuote as any).prevClose
     const preCloseNum = typeof preClose === 'string' ? parseFloat(preClose) : preClose
 
     if (typeof lastNum === 'number' && typeof preCloseNum === 'number' &&
         !isNaN(lastNum) && !isNaN(preCloseNum) && preCloseNum !== 0) {
       changePercent = ((lastNum - preCloseNum) / preCloseNum * 100)
     }
+  }
+
+  // 如果涨跌幅未定义或无效，返回"--"
+  if (changePercent === undefined || isNaN(changePercent)) {
+    return '--'
   }
 
   const sign = changePercent > 0 ? '+' : ''
@@ -291,14 +336,34 @@ const formatChangeAmount = computed(() => {
         }
       }
     }
-  } else if ((props.isEtfMode || (!props.isCbMode && !props.isEtfMode)) && 'last' in quoteData.value && ('pre_close' in quoteData.value || 'prevClose' in quoteData.value)) {
-    // ETF或股票数据
-    const stockQuote = quoteData.value as Quote
-    const last = stockQuote.last
+  } else if (props.isEtfMode && quoteData.value) {
+    // ETF数据 - 字段映射
+    const etfQuote = quoteData.value as any
+    // 字段映射：使用 ?? 而不是 ||，避免0值被误判
+    const last = etfQuote.last_price ?? etfQuote.lastPrice ?? etfQuote.last
+    const preClose = etfQuote.pre_close ?? etfQuote.preClose ?? etfQuote.prevClose ?? etfQuote.preClosePrice
+    // 处理字符串格式的数值
+    const lastNum = typeof last === 'string' 
+      ? (isNaN(parseFloat(last)) ? undefined : parseFloat(last))
+      : (typeof last === 'number' ? last : undefined)
+    const preCloseNum = typeof preClose === 'string'
+      ? (isNaN(parseFloat(preClose)) ? undefined : parseFloat(preClose))
+      : (typeof preClose === 'number' ? preClose : undefined)
+
+    // 只有当两个值都是有效数字时才计算涨跌额
+    if (lastNum !== undefined && preCloseNum !== undefined &&
+        typeof lastNum === 'number' && typeof preCloseNum === 'number' &&
+        !isNaN(lastNum) && !isNaN(preCloseNum)) {
+      change = lastNum - preCloseNum
+    }
+  } else if (!props.isCbMode && !props.isEtfMode && quoteData.value) {
+    // 股票数据 - 字段映射
+    const stockQuote = quoteData.value as any
+    // 字段映射：后端返回 last_price，前端使用 last
+    const last = stockQuote.last_price ?? stockQuote.lastPrice ?? stockQuote.last ?? 0
+    const preClose = stockQuote.pre_close ?? stockQuote.preClose ?? stockQuote.prevClose ?? 0
     // 处理字符串格式的数值
     const lastNum = typeof last === 'string' ? parseFloat(last) : last
-    // 处理可能的不同字段名
-    const preClose = 'pre_close' in stockQuote ? stockQuote.pre_close : (stockQuote as any).prevClose
     const preCloseNum = typeof preClose === 'string' ? parseFloat(preClose) : preClose
 
     if (typeof lastNum === 'number' && typeof preCloseNum === 'number' &&
@@ -450,14 +515,34 @@ const priceChangeClass = computed(() => {
         }
       }
     }
-  } else if ((props.isEtfMode || (!props.isCbMode && !props.isEtfMode)) && 'last' in quoteData.value && ('pre_close' in quoteData.value || 'prevClose' in quoteData.value)) {
-    // ETF或股票数据
-    const stockQuote = quoteData.value as Quote
-    const last = stockQuote.last
+  } else if (props.isEtfMode && quoteData.value) {
+    // ETF数据 - 字段映射
+    const etfQuote = quoteData.value as any
+    // 字段映射：使用 ?? 而不是 ||，避免0值被误判
+    const last = etfQuote.last_price ?? etfQuote.lastPrice ?? etfQuote.last
+    const preClose = etfQuote.pre_close ?? etfQuote.preClose ?? etfQuote.prevClose ?? etfQuote.preClosePrice
+    // 处理字符串格式的数值
+    const lastNum = typeof last === 'string' 
+      ? (isNaN(parseFloat(last)) ? undefined : parseFloat(last))
+      : (typeof last === 'number' ? last : undefined)
+    const preCloseNum = typeof preClose === 'string'
+      ? (isNaN(parseFloat(preClose)) ? undefined : parseFloat(preClose))
+      : (typeof preClose === 'number' ? preClose : undefined)
+
+    // 只有当两个值都是有效数字时才计算涨跌额
+    if (lastNum !== undefined && preCloseNum !== undefined &&
+        typeof lastNum === 'number' && typeof preCloseNum === 'number' &&
+        !isNaN(lastNum) && !isNaN(preCloseNum)) {
+      changeValue = lastNum - preCloseNum
+    }
+  } else if (!props.isCbMode && !props.isEtfMode && quoteData.value) {
+    // 股票数据 - 字段映射
+    const stockQuote = quoteData.value as any
+    // 字段映射：后端返回 last_price，前端使用 last
+    const last = stockQuote.last_price ?? stockQuote.lastPrice ?? stockQuote.last ?? 0
+    const preClose = stockQuote.pre_close ?? stockQuote.preClose ?? stockQuote.prevClose ?? 0
     // 处理字符串格式的数值
     const lastNum = typeof last === 'string' ? parseFloat(last) : last
-    // 处理可能的不同字段名
-    const preClose = 'pre_close' in stockQuote ? stockQuote.pre_close : (stockQuote as any).prevClose
     const preCloseNum = typeof preClose === 'string' ? parseFloat(preClose) : preClose
 
     if (typeof lastNum === 'number' && typeof preCloseNum === 'number' &&

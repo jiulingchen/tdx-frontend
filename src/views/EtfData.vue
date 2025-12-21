@@ -18,6 +18,7 @@
       <!-- 实时报价显示 -->
       <RealTimeQuoteWrapper
         v-if="currentQuote"
+        :key="`quote-${componentRefreshKey}`"
         :symbol="currentQuote.symbol"
         :market="currentQuote.market"
         :quote="adaptedQuote || undefined"
@@ -32,6 +33,7 @@
       <transition name="slide-fade">
         <KlineChartSection
           v-if="currentQuote"
+          :key="`kline-${componentRefreshKey}`"
           :symbol="currentQuote.symbol"
           :market="currentQuote.market"
           :name="klineName || adaptedQuote?.name"
@@ -44,7 +46,7 @@
       </transition>
 
       <!-- 价格监控 -->
-      <PriceMonitorSection :is-etf-mode="true" />
+      <PriceMonitorSection :key="`monitor-${componentRefreshKey}`" :is-etf-mode="true" />
 
       <div class="market-grid">
         <!-- 市场概览 -->
@@ -114,41 +116,42 @@ import { useEtf } from '@/modules/etf/useEtf'
 // 在 setup 的顶层同步调用 composable
 const useEtfResult = useEtf()
 
-// 使用ETF组合式函数
-const {
-  // 响应式状态
-  querySymbol,
-  queryMarket,
-  currentQuote,
-  etfListLoading,
-  etfListItems,
-  etfListPage,
-  etfListPageSize,
-  etfListTotal,
-  showBackTop,
-  listMarket,
-  kCategory,
-  klineBars,
-  klineName,
-  overview,
-  adaptedQuote,
-  isLoading,
+  // 使用ETF组合式函数
+  const {
+    // 响应式状态
+    querySymbol,
+    queryMarket,
+    currentQuote,
+    etfListLoading,
+    etfListItems,
+    etfListPage,
+    etfListPageSize,
+    etfListTotal,
+    showBackTop,
+    listMarket,
+    kCategory,
+    klineBars,
+    klineName,
+    overview,
+    adaptedQuote,
+    isLoading,
+    componentRefreshKey,
 
-  // 方法
-  goBack,
-  handleQuery,
-  clearQuery,
-  fetchKlineData,
-  scrollToTop,
-  handleFetchEtfList,
-  handleEtfListPageChange,
-  handleEtfListSizeChange,
-  handleListMarketChange,
-  handleEtfListSearch,
-  handleEtfListRefresh,
-  handleViewEtfDetails,
-  refreshOverview
-} = useEtfResult || {
+    // 方法
+    goBack,
+    handleQuery,
+    clearQuery,
+    fetchKlineData,
+    scrollToTop,
+    handleFetchEtfList,
+    handleEtfListPageChange,
+    handleEtfListSizeChange,
+    handleListMarketChange,
+    handleEtfListSearch,
+    handleEtfListRefresh,
+    handleViewEtfDetails,
+    refreshOverview
+  } = useEtfResult || {
   querySymbol: ref(''),
   queryMarket: ref('SH' as 'SH' | 'SZ'),
   currentQuote: ref(null),
@@ -165,6 +168,7 @@ const {
   overview: ref(null),
   adaptedQuote: ref(null),
   isLoading: ref(false),
+  componentRefreshKey: ref(0),
   goBack: () => {},
   handleQuery: async () => {},
   clearQuery: () => {},

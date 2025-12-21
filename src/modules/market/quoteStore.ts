@@ -67,8 +67,22 @@ export const useQuoteStore = defineStore('quote', {
       try {
         // 开始获取数据
         const response = await marketApi.getQuote(symbol, market)
-        // API响应
-        const quote: Quote = response.data
+        // API响应 - 适配字段格式（后端返回 last_price，前端使用 last）
+        const rawQuote = response.data
+        const quote: Quote = {
+          ...rawQuote,
+          // 字段映射：后端返回 last_price，前端使用 last
+          last: rawQuote.last_price || rawQuote.lastPrice || rawQuote.last || 0,
+          // 确保 pre_close 字段存在
+          pre_close: rawQuote.pre_close || rawQuote.preClose || rawQuote.prevClose || 0,
+          // 确保其他字段也存在
+          open: rawQuote.open || rawQuote.open_price || 0,
+          high: rawQuote.high || rawQuote.high_price || 0,
+          low: rawQuote.low || rawQuote.low_price || 0,
+          volume: rawQuote.volume || 0,
+          amount: rawQuote.amount || 0,
+          timestamp: rawQuote.timestamp || new Date().toISOString()
+        }
         // 使用对象属性更新，而不是替换整个对象，确保无状态刷新
         if (this.quotes[key]) {
           Object.assign(this.quotes[key], quote)

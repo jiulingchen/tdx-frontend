@@ -362,14 +362,17 @@ export function useConvertibleBond() {
       const response = await cbApiService.list.listPaged(params, controller.signal) // 传递AbortSignal参数
       
       // [useConvertibleBond] API响应
-      
-      // 修复判断逻辑，正确处理API响应
+      // 修复判断逻辑，兼容后端返回items或data两种字段
       if (response && response.success !== false && response.data) {
-        // API返回的是{success: boolean, data: CbPaginationResponse}结构
-        cbListItems.value = response.data.items || []
-        // 修复：API返回的是count字段而不是total字段
-        cbListTotal.value = response.data.count !== undefined ? response.data.count : (response.data.total || 0)
-        // [useConvertibleBond] 设置total值
+        const payload: any = response.data
+        cbListItems.value = Array.isArray(payload.items)
+          ? payload.items
+          : Array.isArray(payload.data)
+            ? payload.data
+            : []
+        cbListTotal.value = payload.count !== undefined
+          ? payload.count
+          : (payload.total !== undefined ? payload.total : 0)
       } else {
         // 如果没有数据，设置为空数组
         cbListItems.value = []
@@ -443,8 +446,15 @@ export function useConvertibleBond() {
       const response = await cbApiService.list.searchPaged(params, controller.signal) // 传递AbortSignal参数
       
       if (response.success && response.data) {
-        cbListItems.value = response.data.items || []
-        cbListTotal.value = response.data.total || 0
+        const payload: any = response.data
+        cbListItems.value = Array.isArray(payload.items)
+          ? payload.items
+          : Array.isArray(payload.data)
+            ? payload.data
+            : []
+        cbListTotal.value = payload.count !== undefined
+          ? payload.count
+          : (payload.total !== undefined ? payload.total : 0)
       } else {
         cbListItems.value = []
         cbListTotal.value = 0

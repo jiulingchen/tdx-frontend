@@ -5,6 +5,7 @@
 import http from '@/api/http'
 import type { AxiosResponse } from 'axios'
 import { getApiService, API_SERVICE_KEYS } from '@/core'
+import { marketApi } from './marketApi'
 // 移除直接导入，使用依赖注入
 // import { GpuMonitorApiService } from '../gpu/gpuMonitorApiService'
 
@@ -281,6 +282,15 @@ export class MarketApiService {
       // 如果服务未注册，返回null
       return null
     }
+  }
+
+  /**
+   * 股票市场概览
+   * 使用已有的 `marketApi.getMarketOverview` 实现，返回：
+   * { szCount, shCount, totalVolume, totalAmount }
+   */
+  static async getMarketOverview(): Promise<{ szCount: number; shCount: number; totalVolume: number; totalAmount: number }> {
+    return marketApi.getMarketOverview()
   }
 
   /**

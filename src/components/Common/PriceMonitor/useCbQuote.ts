@@ -62,7 +62,13 @@ export function useCbQuote(symbol: string, market: 'SH' | 'SZ', options: CbQuote
           if (response.success && response.data) {
             rawData = response.data
           } else {
-            throw new Error(response.message || '获取数据失败')
+            // 如果是超时错误，静默处理（价格监控主要依赖 SSE，HTTP 只是兜底）
+            const errorMsg = response.message || '获取数据失败'
+            if (errorMsg.includes('超时') || errorMsg.includes('timeout')) {
+              // 超时错误静默处理，不抛出异常，让组件继续使用 SSE 数据
+              return
+            }
+            throw new Error(errorMsg)
           }
         }
         // 情况2: 直接返回数据格式 (没有success字段，但有symbol等数据字段)
@@ -108,7 +114,14 @@ export function useCbQuote(symbol: string, market: 'SH' | 'SZ', options: CbQuote
       }
     } catch (err: any) {
       // 获取可转债数据失败
-      console.error(`[useCbQuote] Error fetching quote for ${symbol}:${market}:`, err)
+      const errorMsg = err?.message || '获取数据失败'
+      
+      // 如果是超时错误，静默处理（价格监控主要依赖 SSE，HTTP 只是兜底）
+      if (errorMsg.includes('超时') || errorMsg.includes('timeout') || err?.code === 'ECONNABORTED') {
+        // 超时错误不记录到 error.value，让组件继续使用 SSE 数据
+        loading.value = false
+        return
+      }
       
       // 如果还有重试机会，延迟后重试
       if (retryCount < maxRetries) {
@@ -119,9 +132,10 @@ export function useCbQuote(symbol: string, market: 'SH' | 'SZ', options: CbQuote
         return fetchQuote(retryCount + 1)
       }
       
-      // 超过最大重试次数，显示错误信息
-      error.value = err?.message || '获取数据失败'
-      // 获取可转债数据失败
+      // 超过最大重试次数，只记录非超时错误
+      if (!errorMsg.includes('超时') && !errorMsg.includes('timeout')) {
+        error.value = errorMsg
+      }
     } finally {
       loading.value = false
     }

@@ -65,19 +65,28 @@ export const useStockListStore = defineStore('stockList', {
     async fetchStockList(market?: 'SH' | 'SZ', limit?: number): Promise<{ market: string; count: number; items: StockItem[] }> {
       const key = `stock-list:${market || 'all'}:${limit || 'all'}`
       const hit = marketCache.get<{ market: string; count: number; items: StockItem[] }>(key)
-      if (hit) return hit
-
+      if (hit) {
+        // 命中缓存时也更新 state
+        this.stockList = Array.isArray(hit.items) ? hit.items : []
+        return hit
+      }
+    
       try {
+        this.loading.stockList = true
+    
         const params: any = {}
         if (market) params.market = market
         if (limit) params.limit = limit
-
+    
         const res = await requestWithRetry<{ market: string; count: number; items: StockItem[] }>({
           url: '/api/stock/list',
           method: 'GET',
           params
         })
-
+    
+        // 同步到 state
+        this.stockList = Array.isArray(res.items) ? res.items : []
+    
         // 缓存5分钟
         marketCache.set(key, res, 300000)
         return res
@@ -85,6 +94,8 @@ export const useStockListStore = defineStore('stockList', {
         const errorMessage = error?.message || '获取股票列表失败'
         this.errors.stockList = errorMessage
         throw error
+      } finally {
+        this.loading.stockList = false
       }
     },
 
@@ -99,26 +110,46 @@ export const useStockListStore = defineStore('stockList', {
       const key = `stock-list-paged:${market || 'all'}:${page}:${size}:${sortBy || 'default'}`
       const hit = marketCache.get<PaginatedResponse<StockItem>>(key)
       if (hit) {
+        // 命中缓存时同步更新 state
+        this.stockListPaged = hit
         return hit
       }
-
+    
       try {
+        this.loading.stockList = true
         const response = await marketApi.getStockListPaged(market, page, size, sortBy)
-        const result: PaginatedResponse<StockItem> = response.data || { items: [], total: 0, page: page, size: size, pages: 0 }
+    
+        // 后端返回结构：{ market, data, total, page, size, pages }
+        const payload: any = response.data || {}
+        const result: PaginatedResponse<StockItem> = {
+          items: Array.isArray(payload.items)
+            ? payload.items
+            : Array.isArray(payload.data)
+              ? payload.data
+              : [],
+          total: payload.total ?? 0,
+          page: payload.page ?? page,
+          size: payload.size ?? size,
+          pages: payload.pages ?? 0
+        }
+    
+        // 更新 state + 缓存
+        this.stockListPaged = result
         marketCache.set(key, result, 300000)
         return result
       } catch (error: any) {
         const errorMessage = error?.message || '获取分页股票列表失败'
         this.errors.stockList = errorMessage
-
-        // 返回默认的分页结果，避免前端出错
-        return {
+    
+        const fallback: PaginatedResponse<StockItem> = {
           items: [],
           total: 0,
-          page: page,
-          size: size,
+          page,
+          size,
           pages: 0
         }
+        this.stockListPaged = fallback
+        return fallback
       } finally {
         this.loading.stockList = false
       }

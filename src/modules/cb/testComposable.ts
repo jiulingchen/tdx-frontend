@@ -7,7 +7,7 @@ const {
   cbListItems 
 } = useConvertibleBond();
 
-// Test that the types are properly recognized
-console.log(querySymbol.value);
-console.log(currentQuote.value);
-console.log(cbListItems.value);
+// Test that the types are properly recognized（不实际输出日志）
+void querySymbol.value
+void currentQuote.value
+void cbListItems.value

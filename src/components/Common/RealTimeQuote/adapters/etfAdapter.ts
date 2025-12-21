@@ -18,25 +18,8 @@ export async function fetchEtfQuote(symbol: string, market: 'SH' | 'SZ'): Promis
     
     // 检查API返回的数据是否为空
     if (!apiData || (typeof apiData === 'object' && Object.keys(apiData).length === 0)) {
-      // 如果API返回null，可能是请求被取消，返回默认数据而不是抛出错误
-      if (apiData === null) {
-        return {
-          symbol,
-          name: '',
-          market: correctMarket,
-          lastPrice: 0,
-          change: 0,
-          changePercent: 0,
-          volume: 0,
-          turnover: 0,
-          openPrice: 0,
-          open: 0,
-          high: 0,
-          low: 0,
-          prevClose: 0,
-          updateTime: new Date().toISOString()
-        }
-      }
+      // 如果API返回null，抛出错误而不是返回全0数据
+      // 这样可以触发错误处理，让用户知道数据获取失败
       throw new Error('获取ETF报价失败: API返回空数据')
     }
     
@@ -44,8 +27,9 @@ export async function fetchEtfQuote(symbol: string, market: 'SH' | 'SZ'): Promis
     const quoteData: any = apiData || {}
     
     // 计算基础价格数据，使用空值合并运算符处理null/undefined
-    const lastPrice = parseFloat(String(quoteData?.lastPrice ?? quoteData?.last ?? 0))
-    const prevClose = parseFloat(String(quoteData?.prevClose ?? quoteData?.pre_close ?? 0))
+    // 字段映射：后端返回 last_price，前端使用 lastPrice
+    const lastPrice = parseFloat(String(quoteData?.last_price ?? quoteData?.lastPrice ?? quoteData?.last ?? 0))
+    const prevClose = parseFloat(String(quoteData?.pre_close ?? quoteData?.preClose ?? quoteData?.prevClose ?? quoteData?.preClosePrice ?? 0))
     
     // 计算涨跌额
     let change = 0
@@ -118,10 +102,11 @@ function getMarketFromSymbol(symbol: string): 'SH' | 'SZ' {
 }
 
 export function adaptEtfQuote(quote: any, name?: string): RealTimeQuoteData {
-  const lastPrice = quote.last || 0
-  const prevClose = quote.pre_close || 0
-  const change = quote.last && quote.pre_close ? quote.last - quote.pre_close : 0
-  const changePercent = quote.last && quote.pre_close ? ((quote.last - quote.pre_close) / quote.pre_close) * 100 : 0
+  // 字段映射：后端返回 last_price，前端使用 lastPrice
+  const lastPrice = quote.last_price || quote.lastPrice || quote.last || 0
+  const prevClose = quote.pre_close || quote.preClose || quote.prevClose || quote.preClosePrice || 0
+  const change = lastPrice && prevClose ? lastPrice - prevClose : 0
+  const changePercent = lastPrice && prevClose && prevClose !== 0 ? ((lastPrice - prevClose) / prevClose) * 100 : 0
   
   return {
     symbol: quote.symbol,

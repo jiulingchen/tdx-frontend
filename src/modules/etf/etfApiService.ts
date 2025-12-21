@@ -102,7 +102,7 @@ export const fetchEtfQuote = async (symbol: string, market: 'SH' | 'SZ'): Promis
         symbol,
         market
       },
-      timeout: 30000
+      timeout: 8000 // 8秒超时，与后端5秒超时+缓冲时间匹配
     })
     
     // 处理不同格式的API响应
@@ -111,9 +111,16 @@ export const fetchEtfQuote = async (symbol: string, market: 'SH' | 'SZ'): Promis
     
     // 标准axios响应格式：response.data 是实际数据
     if (response?.data && typeof response.data === 'object') {
-      // 检查 response.data 是否包含报价数据的特征字段
-      if ('symbol' in response.data || 'last' in response.data || 'lastPrice' in response.data) {
+      // 检查 response.data 是否包含报价数据的特征字段（适配多种字段名）
+      if ('symbol' in response.data || 'last' in response.data || 'lastPrice' in response.data || 'last_price' in response.data) {
         apiData = response.data
+        // 适配字段映射：后端返回 last_price，前端使用 last
+        if (apiData.last_price !== undefined && apiData.last === undefined) {
+          apiData.last = apiData.last_price
+        }
+        if (apiData.pre_close !== undefined && apiData.preClose === undefined) {
+          apiData.preClose = apiData.pre_close
+        }
       }
       // 如果 response.data 是数组，取第一个元素
       else if (Array.isArray(response.data) && response.data.length > 0) {
@@ -148,8 +155,10 @@ export const fetchEtfQuote = async (symbol: string, market: 'SH' | 'SZ'): Promis
     }
     
     // 确保数值字段是数值类型，使用空值合并运算符处理null/undefined
-    const last = parseFloat(String(apiData?.lastPrice ?? apiData?.last ?? 0))
-    const preClose = parseFloat(String(apiData?.prevClose ?? apiData?.pre_close ?? 0))
+    // 优先使用 last_price（与后端统一），兼容 lastPrice 和 last
+    // 字段映射：后端返回 last_price，前端使用 last
+    const last = parseFloat(String(apiData?.last_price ?? apiData?.lastPrice ?? apiData?.last ?? 0))
+    const preClose = parseFloat(String(apiData?.pre_close ?? apiData?.preClose ?? apiData?.prevClose ?? apiData?.preClosePrice ?? 0))
     let change = 0
     let changePercent = 0
     
@@ -180,6 +189,15 @@ export const fetchEtfQuote = async (symbol: string, market: 'SH' | 'SZ'): Promis
       // 静默处理取消的请求，这是正常的去重行为
       return null
     }
+    
+    // 如果是超时错误，返回null而不是抛出错误（允许调用方使用缓存数据）
+    if (error?.code === 'ECONNABORTED' || 
+        error?.message?.includes('timeout') ||
+        error?.response?.status === 504) {
+      console.warn(`获取ETF报价超时: symbol=${symbol}, market=${market}`, error)
+      return null
+    }
+    
     // 如果是网络错误或其他错误，记录并抛出
     console.error('获取ETF报价失败:', error)
     throw error

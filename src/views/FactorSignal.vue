@@ -197,9 +197,9 @@ async function handleStartGeneration(config: SignalConfig) {
 
 async function handleViewSignal(signal: FactorSignal) {
   // TODO: 实现信号详情查看功能
-  console.log('查看信号详情:', signal) // 明确使用signal参数以消除TS警告
+  // 明确使用signal参数以消除TS警告（生产环境不再输出日志）
+  void signal
   ElMessage.info(`查看信号: ${signal.signal_name}`)
-
 }
 
 async function handleExportSignal(signal: FactorSignal) {

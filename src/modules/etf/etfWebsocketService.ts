@@ -98,10 +98,11 @@ export class EtfWebSocketService {
           ? (raw.type === 'quote' && raw.data ? raw.data : raw)
           : null
         
-        if (payload && (payload.symbol || payload.last || payload.lastPrice)) {
-          // 兼容两种字段风格
-          const lastPriceRaw = payload.lastPrice ?? payload.last ?? 0
-          const prevCloseRaw = payload.prevClose ?? payload.pre_close ?? 0
+        if (payload && (payload.symbol || payload.last || payload.lastPrice || payload.last_price)) {
+          // 优先使用 last_price（与后端统一），兼容 lastPrice 和 last
+          const lastPriceRaw = payload.last_price ?? payload.lastPrice ?? payload.last ?? 0
+          // 优先使用 pre_close（与后端统一），兼容 prevClose 和 preClose
+          const prevCloseRaw = payload.pre_close ?? payload.prevClose ?? payload.preClose ?? 0
           const turnoverRaw = payload.turnover ?? payload.amount ?? 0
           const updateTime = payload.updateTime ?? payload.timestamp ?? payload.time ?? new Date().toISOString()
           const lastNum = typeof lastPriceRaw === 'string' ? parseFloat(lastPriceRaw) || 0 : lastPriceRaw || 0
@@ -144,9 +145,11 @@ export class EtfWebSocketService {
           ? (raw.type === 'quote' && raw.data ? raw.data : raw)
           : null
         
-        if (payload && (payload.symbol || payload.last || payload.lastPrice)) {
-          const lastPriceRaw = payload.lastPrice ?? payload.last ?? 0
-          const prevCloseRaw = payload.prevClose ?? payload.pre_close ?? 0
+        if (payload && (payload.symbol || payload.last || payload.lastPrice || payload.last_price)) {
+          // 优先使用 last_price（与后端统一），兼容 lastPrice 和 last
+          const lastPriceRaw = payload.last_price ?? payload.lastPrice ?? payload.last ?? 0
+          // 优先使用 pre_close（与后端统一），兼容 prevClose 和 preClose
+          const prevCloseRaw = payload.pre_close ?? payload.prevClose ?? payload.preClose ?? 0
           const turnoverRaw = payload.turnover ?? payload.amount ?? 0
           const updateTime = payload.updateTime ?? payload.timestamp ?? payload.time ?? new Date().toISOString()
           const lastNum = typeof lastPriceRaw === 'string' ? parseFloat(lastPriceRaw) || 0 : lastPriceRaw || 0

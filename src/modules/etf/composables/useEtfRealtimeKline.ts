@@ -184,7 +184,15 @@ export function useEtfRealtimeKline(options: UseEtfRealtimeKlineOptions = {}) {
   })
 
   // 监听参数变化（使用防抖，避免频繁重新订阅）
-  watch([currentSymbol, currentMarket, currentCategory, currentLimit], () => {
+  watch([currentSymbol, currentMarket, currentCategory, currentLimit], ([newSymbol, newMarket, newCategory, newLimit], [oldSymbol, oldMarket, oldCategory, oldLimit]) => {
+    // 检查值是否真的变化
+    if (newSymbol === oldSymbol && 
+        newMarket === oldMarket && 
+        newCategory === oldCategory && 
+        newLimit === oldLimit) {
+      return
+    }
+    
     if (enabledState.value) {
       // 清除之前的防抖定时器
       if (resubscribeTimer) {
@@ -194,9 +202,15 @@ export function useEtfRealtimeKline(options: UseEtfRealtimeKlineOptions = {}) {
       
       // 延迟重新订阅，避免参数连续变化时频繁重新订阅
       resubscribeTimer = setTimeout(() => {
-        resubscribe()
+        // 再次检查值是否变化（防止在延迟期间值又变回去了）
+        if (currentSymbol.value !== oldSymbol || 
+            currentMarket.value !== oldMarket || 
+            currentCategory.value !== oldCategory || 
+            currentLimit.value !== oldLimit) {
+          resubscribe()
+        }
         resubscribeTimer = null
-      }, 200)
+      }, 300) // 增加到300ms防抖，避免频繁切换
     }
   })
 

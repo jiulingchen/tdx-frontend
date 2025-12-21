@@ -154,8 +154,8 @@ async function handleExportResult(result: SelectionResult) {
   try {
     // TODO: 实现导出功能
     ElMessage.success('导出功能开发中')
-    // For now, we're just acknowledging the parameter to avoid the TS warning
-    console.log('Exporting result:', result.id)
+    // For now, we're just acknowledging the parameter to avoid the TS warning（生产环境不再输出日志）
+    void result.id
   } catch (error: any) {
     console.error('导出结果失败:', error)
     ElMessage.error('导出结果失败')

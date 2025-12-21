@@ -27,6 +27,7 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
   let kChart: echarts.ECharts | null = null
   // 添加防抖定时器
   let watchDataChangeDebounceTimer: number | null = null
+  let categoryChangeTimer: ReturnType<typeof setTimeout> | null = null
 
   // 从props中推断市场
   const inferMarket = (): 'SH' | 'SZ' => {
@@ -256,36 +257,74 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
   //   }
   // })
 
-  // 监听symbol变化
+  // 监听symbol变化（添加防抖，避免频繁切换）
+  let symbolChangeTimer: ReturnType<typeof setTimeout> | null = null
+  let lastSymbol: string | undefined = undefined
+  
   watch(() => props.symbol, (newSymbol, oldSymbol) => {
-    if (enableRealtime.value && newSymbol !== oldSymbol && newSymbol && oldSymbol) {
-      // symbol变化时，先关闭旧连接，清空旧数据和缓存，再建立新连接
-      // 清空缓存数据，避免显示旧symbol的数据
-      cachedBars.value = []
-      
-      if (isEtf.value && etfRealtimeKline) {
-        // ETF: 先取消订阅关闭旧连接，清空旧数据
-        etfRealtimeKline.unsubscribe()
-        if (etfRealtimeKline.bars) {
-          etfRealtimeKline.bars.value = []
+    // 检查值是否真的变化
+    if (newSymbol === oldSymbol || !enableRealtime.value || !newSymbol || !oldSymbol) {
+      return
+    }
+    
+    // 清除之前的防抖定时器
+    if (symbolChangeTimer) {
+      clearTimeout(symbolChangeTimer)
+      symbolChangeTimer = null
+    }
+    
+    // 防抖：延迟处理，避免频繁切换
+    symbolChangeTimer = setTimeout(() => {
+      // 再次检查值是否变化（防止在延迟期间值又变回去了）
+      if (props.symbol !== lastSymbol && props.symbol && lastSymbol) {
+        lastSymbol = props.symbol
+        
+        // symbol变化时，先关闭旧连接，清空旧数据和缓存，再建立新连接
+        // 清空缓存数据，避免显示旧symbol的数据
+        cachedBars.value = []
+        
+        if (isEtf.value && etfRealtimeKline) {
+          // ETF: 先取消订阅关闭旧连接，清空旧数据
+          etfRealtimeKline.unsubscribe()
+          if (etfRealtimeKline.bars) {
+            etfRealtimeKline.bars.value = []
+          }
+          // 更新参数并重新订阅（会先关闭旧连接，再建立新连接）
+          setTimeout(() => {
+            etfRealtimeKline.updateParams(props.symbol, market.value, mapCategoryToEtf(props.kCategory || 'day'))
+          }, 100)
+        } else if (isCb.value && cbRealtimeKline) {
+          // CB: 先清空旧数据，然后resubscribe（会先unsubscribe关闭旧连接，再subscribe建立新连接）
+          if (cbRealtimeKline.bars) {
+            cbRealtimeKline.bars.value = []
+          }
+          cbRealtimeKline.resubscribe(props.symbol, market.value, props.kCategory || 'day')
+        } else if (stockRealtimeKline) {
+          // Stock: 先清空旧数据，然后resubscribe（会先unsubscribe关闭旧连接，再subscribe建立新连接）
+          if (stockRealtimeKline.bars) {
+            stockRealtimeKline.bars.value = []
+          }
+          stockRealtimeKline.resubscribe(props.symbol, market.value, props.kCategory || 'day')
         }
-        // 更新参数并重新订阅（会先关闭旧连接，再建立新连接）
-        setTimeout(() => {
-          etfRealtimeKline.updateParams(newSymbol, market.value, mapCategoryToEtf(props.kCategory || 'day'))
-        }, 100)
-      } else if (isCb.value && cbRealtimeKline) {
-        // CB: 先清空旧数据，然后resubscribe（会先unsubscribe关闭旧连接，再subscribe建立新连接）
-        if (cbRealtimeKline.bars) {
-          cbRealtimeKline.bars.value = []
-        }
-        cbRealtimeKline.resubscribe(newSymbol, market.value, props.kCategory || 'day')
-      } else if (stockRealtimeKline) {
-        // Stock: 先清空旧数据，然后resubscribe（会先unsubscribe关闭旧连接，再subscribe建立新连接）
-        if (stockRealtimeKline.bars) {
-          stockRealtimeKline.bars.value = []
-        }
-        stockRealtimeKline.resubscribe(newSymbol, market.value, props.kCategory || 'day')
       }
+      symbolChangeTimer = null
+    }, 300) // 300ms防抖，避免频繁切换
+  })
+  
+  // 初始化lastSymbol
+  onMounted(() => {
+    lastSymbol = props.symbol
+  })
+  
+  // 清理定时器
+  onBeforeUnmount(() => {
+    if (symbolChangeTimer) {
+      clearTimeout(symbolChangeTimer)
+      symbolChangeTimer = null
+    }
+    if (categoryChangeTimer) {
+      clearTimeout(categoryChangeTimer)
+      categoryChangeTimer = null
     }
   })
 
@@ -301,29 +340,38 @@ export function useKlineChartSection(props: KlineChartProps, emit: KlineChartEmi
         // 清空缓存数据，避免显示旧周期的数据
         cachedBars.value = []
         
-        // 根据类型调用相应的composable
-        // 所有类型都先关闭旧连接，再建立新连接
-        if (isEtf.value && etfRealtimeKline) {
-          // ETF: updateParams内部会调用resubscribe，resubscribe会先unsubscribe再subscribe
-          // 先清空旧周期的数据，避免显示错误的数据
-          if (etfRealtimeKline.bars) {
-            etfRealtimeKline.bars.value = []
-          }
-          // 更新参数并重新订阅（会先关闭旧连接，再建立新连接）
-          etfRealtimeKline.updateParams(props.symbol, market.value, mapCategoryToEtf(name))
-        } else if (isCb.value && cbRealtimeKline) {
-          // CB: 先清空旧周期的数据，然后resubscribe（会先unsubscribe关闭旧连接，再subscribe建立新连接）
-          if (cbRealtimeKline.bars) {
-            cbRealtimeKline.bars.value = []
-          }
-          cbRealtimeKline.resubscribe(props.symbol, market.value, name)
-        } else if (stockRealtimeKline) {
-          // Stock: 先清空旧周期的数据，然后resubscribe（会先unsubscribe关闭旧连接，再subscribe建立新连接）
-          if (stockRealtimeKline.bars) {
-            stockRealtimeKline.bars.value = []
-          }
-          stockRealtimeKline.resubscribe(props.symbol, market.value, name)
+        // 添加防抖，避免频繁切换周期
+        if (categoryChangeTimer) {
+          clearTimeout(categoryChangeTimer)
+          categoryChangeTimer = null
         }
+        
+        categoryChangeTimer = setTimeout(() => {
+          // 根据类型调用相应的composable
+          // 所有类型都先关闭旧连接，再建立新连接
+          if (isEtf.value && etfRealtimeKline) {
+            // ETF: updateParams内部会调用resubscribe，resubscribe会先unsubscribe再subscribe
+            // 先清空旧周期的数据，避免显示错误的数据
+            if (etfRealtimeKline.bars) {
+              etfRealtimeKline.bars.value = []
+            }
+            // 更新参数并重新订阅（会先关闭旧连接，再建立新连接）
+            etfRealtimeKline.updateParams(props.symbol, market.value, mapCategoryToEtf(name))
+          } else if (isCb.value && cbRealtimeKline) {
+            // CB: 先清空旧周期的数据，然后resubscribe（会先unsubscribe关闭旧连接，再subscribe建立新连接）
+            if (cbRealtimeKline.bars) {
+              cbRealtimeKline.bars.value = []
+            }
+            cbRealtimeKline.resubscribe(props.symbol, market.value, name)
+          } else if (stockRealtimeKline) {
+            // Stock: 先清空旧周期的数据，然后resubscribe（会先unsubscribe关闭旧连接，再subscribe建立新连接）
+            if (stockRealtimeKline.bars) {
+              stockRealtimeKline.bars.value = []
+            }
+            stockRealtimeKline.resubscribe(props.symbol, market.value, name)
+          }
+          categoryChangeTimer = null
+        }, 300) // 300ms防抖，避免频繁切换
       }
       // 注意：不在这里立即渲染图表
       // 当WebSocket数据到达后，watch会监听到chartBars的变化并自动重新渲染

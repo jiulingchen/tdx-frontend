@@ -1,4 +1,4 @@
-import { batchQuotesWsService, type BatchQuotesWsCallbacks } from './batchQuotesWsService'
+import { batchQuotesWebSocketService, type BatchQuotesWsCallbacks } from './batchQuotesWebSocketService'
 import type { Schemas } from '@/types/generated/api-types'
 import http from '@/api/http'
 
@@ -6,13 +6,13 @@ import http from '@/api/http'
 type Quote = Schemas.Quote
 
 /**
- * 批量行情WebSocket API服务
+ * 批量行情WebSocket API服务（使用二进制协议）
  */
 export const batchQuotesWsApi = {
   /**
    * 订阅多个股票报价数据
    * WebSocket: /api/stock/ws/quotes
-   * 功能: 实时获取多个股票的报价数据
+   * 功能: 实时获取多个股票的报价数据（支持增量更新和数据压缩）
    * 参数: symbols
    * 返回: 股票报价数据映射
    */
@@ -21,57 +21,89 @@ export const batchQuotesWsApi = {
     this.unsubscribeQuotes()
     
     // 设置回调函数
-    batchQuotesWsService.setCallbacks(callbacks)
+    batchQuotesWebSocketService.setCallbacks(callbacks)
     
     // 连接到WebSocket服务器
-    batchQuotesWsService.connect(symbols)
+    batchQuotesWebSocketService.connect(symbols)
     
-    return batchQuotesWsService
+    return batchQuotesWebSocketService
   },
   
   /**
    * 取消订阅股票报价数据
    */
   unsubscribeQuotes() {
-    batchQuotesWsService.disconnect()
+    batchQuotesWebSocketService.disconnect()
+  },
+  
+  /**
+   * 动态订阅新标的
+   */
+  async subscribe(symbol: string, market: string) {
+    await batchQuotesWebSocketService.subscribe(symbol, market)
+  },
+  
+  /**
+   * 动态取消订阅标的
+   */
+  async unsubscribe(symbol: string, market: string) {
+    await batchQuotesWebSocketService.unsubscribe(symbol, market)
   },
   
   /**
    * 获取多个股票报价数据（兼容原有API接口）
    */
   getQuotes(symbols: string[]): Promise<{ data: Record<string, Quote> }> {
-    // 如果已回退到HTTP，则使用HTTP请求
-    if (batchQuotesWsService.isFallbackToHttp()) {
+    // 如果WebSocket需要回退，直接使用HTTP请求
+    if (batchQuotesWebSocketService.shouldFallbackToSSE()) {
       return http.get(`/api/stock/quotes`, {
         params: { symbols: symbols.join(',') }
       }).then(response => ({ data: response.data }));
     }
     
+    // 尝试使用WebSocket，如果失败则回退到HTTP
     return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        // 5秒超时，回退到HTTP
+        http.get(`/api/stock/quotes`, {
+          params: { symbols: symbols.join(',') }
+        }).then(response => {
+          resolve({ data: response.data });
+        }).catch(httpError => {
+          reject(httpError);
+        });
+      }, 5000);
+      
       const callbacks: BatchQuotesWsCallbacks = {
         onQuotesUpdate: (quotes: Record<string, Quote>) => {
+          clearTimeout(timeout)
           resolve({ data: quotes })
         },
         onError: (error: Error) => {
-          // 如果是回退错误，则尝试使用HTTP
-          if (error.message.includes('回退到HTTP')) {
-            http.get(`/api/stock/quotes`, {
-              params: { symbols: symbols.join(',') }
-            }).then(response => {
-              resolve({ data: response.data });
-            }).catch(httpError => {
-              reject(httpError);
-            });
-          } else {
-            reject(error)
-          }
+          clearTimeout(timeout)
+          // WebSocket失败，回退到HTTP
+          http.get(`/api/stock/quotes`, {
+            params: { symbols: symbols.join(',') }
+          }).then(response => {
+            resolve({ data: response.data });
+          }).catch(httpError => {
+            reject(httpError);
+          });
         }
       }
       
       try {
         this.subscribeQuotes(symbols, callbacks)
       } catch (error) {
-        reject(error)
+        clearTimeout(timeout)
+        // 如果WebSocket连接失败，直接使用HTTP
+        http.get(`/api/stock/quotes`, {
+          params: { symbols: symbols.join(',') }
+        }).then(response => {
+          resolve({ data: response.data });
+        }).catch(httpError => {
+          reject(httpError);
+        });
       }
     })
   }
